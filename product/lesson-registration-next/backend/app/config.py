@@ -15,6 +15,8 @@ _ORIGIN = re.compile(r"^https?://[A-Za-z0-9.-]+(:\d{1,5})?$")
 @dataclass(frozen=True)
 class Settings:
     external_execution_enabled: bool = False
+    reference_observation_enabled: bool = False
+    reference_public_pages: tuple[str, ...] = ()
     trusted_origins: tuple[str, ...] = ()
     session_secret: str | None = field(default=None, repr=False)
     session_issuer: str = "chajayou"
@@ -22,16 +24,20 @@ class Settings:
     google_client_id: str | None = None
     openai_api_key: str | None = field(default=None, repr=False)
     openai_model: str | None = None
-    a2_max_input_tokens: int | None = None
-    a2_max_output_tokens: int | None = None
+    w03_max_input_tokens: int | None = None
+    w03_max_output_tokens: int | None = None
+    ma_max_input_tokens: int | None = None
+    ma_max_output_tokens: int | None = None
     metrics_bearer_token: str | None = field(default=None, repr=False)
     consent_policy_version: str | None = None
+    ai_transfer_policy_version: str | None = None
     cookie_secure: bool = True
     materials_base_url: str | None = None
     upload_grant_budget_bytes: int | None = None
     upload_max_pixels: int = 20_000_000
     upload_max_bytes: int = 10 * 1024 * 1024
-    upload_allowed_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/gif", "image/webp")
+    upload_max_video_bytes: int = 500 * 1024 * 1024
+    upload_allowed_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/gif", "image/webp", "video/mp4")
     upload_grant_ttl_seconds: int = 300
     file_cleanup_grace_seconds: int = 3600
     read_url_ttl_seconds: int = 60
@@ -40,6 +46,8 @@ class Settings:
     remote_viewer_max_sessions: int = 1
 
     def __post_init__(self) -> None:
+        if self.ai_transfer_policy_version is not None and not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", self.ai_transfer_policy_version):
+            raise ValueError("AI_TRANSFER_POLICY_VERSION must be a safe notice version")
         if self.file_cleanup_grace_seconds <= self.upload_grant_ttl_seconds:
             raise ValueError("FILE_CLEANUP_GRACE_SECONDS must exceed UPLOAD_GRANT_TTL_SECONDS")
 
@@ -124,18 +132,23 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     openai_model = _optional(env, "OPENAI_MODEL")
     if openai_key is not None and openai_model is None:
         raise ValueError("OPENAI_MODEL is required when an OpenAI API key is configured")
-    a2_input = _optional(env, "A2_MAX_INPUT_TOKENS")
-    a2_output = _optional(env, "A2_MAX_OUTPUT_TOKENS")
-    if (a2_input is None) != (a2_output is None):
-        raise ValueError("configure both A2_MAX_INPUT_TOKENS and A2_MAX_OUTPUT_TOKENS")
-    a2_limits = ((_parse_positive("A2_MAX_INPUT_TOKENS", a2_input, 1),
-                  _parse_positive("A2_MAX_OUTPUT_TOKENS", a2_output, 1)) if a2_input is not None else (None, None))
+    def profile_limits(agent):
+        input_name, output_name = f"{agent}_MAX_INPUT_TOKENS", f"{agent}_MAX_OUTPUT_TOKENS"
+        # Blank compose values are disabled, never silently assigned a budget.
+        inp, out = env.get(input_name) or None, env.get(output_name) or None
+        if (inp is None) != (out is None):
+            raise ValueError(f"configure both {input_name} and {output_name}")
+        return ((_parse_positive(input_name, inp, 1), _parse_positive(output_name, out, 1))
+                if inp is not None else (None, None))
+    w03_limits, ma_limits = (profile_limits(agent) for agent in ("W03", "MA"))
     return Settings(
         materials_base_url=base_url,
         upload_grant_budget_bytes=(_parse_positive("UPLOAD_GRANT_BUDGET_BYTES", env["UPLOAD_GRANT_BUDGET_BYTES"], 1)
                                    if "UPLOAD_GRANT_BUDGET_BYTES" in env else None),
         upload_max_pixels=_parse_positive("UPLOAD_MAX_PIXELS", env.get("UPLOAD_MAX_PIXELS"), Settings.upload_max_pixels),
         upload_max_bytes=_parse_positive("UPLOAD_MAX_BYTES", env.get("UPLOAD_MAX_BYTES"), 10 * 1024 * 1024),
+        upload_max_video_bytes=_parse_positive(
+            "UPLOAD_MAX_VIDEO_BYTES", env.get("UPLOAD_MAX_VIDEO_BYTES"), 500 * 1024 * 1024),
         upload_allowed_types=tuple(t.strip() for t in types.split(",")) if types else Settings.upload_allowed_types,
         upload_grant_ttl_seconds=_parse_positive("UPLOAD_GRANT_TTL_SECONDS", env.get("UPLOAD_GRANT_TTL_SECONDS"), 300),
         file_cleanup_grace_seconds=_parse_positive("FILE_CLEANUP_GRACE_SECONDS", env.get("FILE_CLEANUP_GRACE_SECONDS"), 3600),
@@ -146,6 +159,8 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         remote_viewer_max_sessions=_parse_positive(
             "REMOTE_VIEWER_MAX_SESSIONS", env.get("REMOTE_VIEWER_MAX_SESSIONS"), 1),
         external_execution_enabled=_parse_bool("EXTERNAL_EXECUTION_ENABLED", env.get("EXTERNAL_EXECUTION_ENABLED")),
+        reference_observation_enabled=_parse_bool("REFERENCE_OBSERVATION_ENABLED", env.get("REFERENCE_OBSERVATION_ENABLED")),
+        reference_public_pages=tuple(x.strip() for x in env.get("BROWSER_REFERENCE_PUBLIC_PAGES", "").split(",") if x.strip()),
         trusted_origins=_parse_origins(env.get("TRUSTED_ORIGINS")),
         session_secret=secret,
         session_issuer=_optional(env, "SESSION_ISSUER") or "chajayou",
@@ -153,9 +168,12 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         google_client_id=_optional(env, "GOOGLE_CLIENT_ID"),
         openai_api_key=openai_key,
         openai_model=openai_model,
-        a2_max_input_tokens=a2_limits[0],
-        a2_max_output_tokens=a2_limits[1],
+        w03_max_input_tokens=w03_limits[0],
+        w03_max_output_tokens=w03_limits[1],
+        ma_max_input_tokens=ma_limits[0],
+        ma_max_output_tokens=ma_limits[1],
         metrics_bearer_token=metrics_token,
         consent_policy_version=_optional(env, "CONSENT_POLICY_VERSION"),
+        ai_transfer_policy_version=env.get("AI_TRANSFER_POLICY_VERSION") or None,
         cookie_secure=_parse_bool("COOKIE_SECURE", env.get("COOKIE_SECURE"), default=True),
     )

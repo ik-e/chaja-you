@@ -74,6 +74,7 @@ def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, rol
         login_form_selector=locate("login_form", roles["login_form"]),
         logged_in_selector=locate("logged_in", roles["logged_in"]) if roles.get("logged_in") else None,
         account_handle_attr=roles.get("account_mark"), login_path=roles.get("login_url"),
+        update_readback=dict(roles.get("update_readback", {})),
         detail_fields={field: locate(field, where) for field, where in roles.get("detail", {}).items()},
         gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())), **own)
 

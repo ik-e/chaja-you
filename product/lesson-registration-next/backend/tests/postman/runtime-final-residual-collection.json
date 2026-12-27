@@ -1,0 +1,1021 @@
+{
+  "info": {
+    "name": "Final candidate remaining conflict and import branches",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Candidate routes, synthetic repository fault preconditions, no external effects."
+  },
+  "item": [
+    {
+      "name": "Remaining branches",
+      "item": [
+        {
+          "name": "A01 mock Google login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "g_csrf_token=fixture-gtok"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/google",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "credential",
+                  "value": "fixture-credential",
+                  "type": "text"
+                },
+                {
+                  "key": "g_csrf_token",
+                  "value": "fixture-gtok",
+                  "type": "text"
+                }
+              ]
+            },
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01 reaches product login route\",()=>pm.response.to.have.status(303));",
+                  "pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/\");",
+                  "const hs=pm.response.headers.all().filter(h=>h.key.toLowerCase()===\"set-cookie\").map(h=>h.value).join(\";\");",
+                  "const m=hs.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/);",
+                  "pm.test(\"A01 issued CSRF cookie\",()=>pm.expect(m).to.not.eql(null));",
+                  "if(m) pm.environment.set(\"csrfToken\",decodeURIComponent(m[1]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "A02 get account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A02 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().code).to.eql(\"SUCCESS\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fixture account and repository state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);",
+                  "pm.environment.set(\"accountId\",String(pm.response.json().account_id));",
+                  "pm.expect(pm.response.json().app_source).to.equal(\"app/main.py\");",
+                  "pm.expect(pm.response.json().openapi_sha256).to.eql(\"cab915402093d3e78cc6e26e68481360dcb4ca70f92cbd05484e4e6b7b930a83\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A05 enable synthetic background access",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"background_access\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A05 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().code).to.eql(\"SUCCESS\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P01 list product reference platforms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/platforms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"P01 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set(\"platformId\",String(pm.response.json().data[0].platform_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L01 create latest lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"Postman synthetic lesson\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01 persisted through product route\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"lessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L04 save draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/draft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": {\"lesson\": {\"title\": \"Postman synthetic draft\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L04 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 race injected after lesson pin read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"race_lesson\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01 race injected after lesson pin read\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01-409 concurrent lesson update blocks stale preparation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01-409 concurrent lesson update blocks stale preparation\",()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().code).to.eql('CONFLICT');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01-409 old preparation not accepted; no work effects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01-409 old preparation not accepted; no work effects\",()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json(); pm.expect(d.lessons[0].latest.lesson.title).to.eql('Synthetic concurrent latest edit'); pm.expect(d.external_effects).to.have.lengthOf(0); pm.expect(d.operation_rows.filter(x=>x.action==='W01' && x.type==='REQUEST')).to.have.lengthOf(0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 prepare synthetic listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"create_listing\": true, \"title\": \"Synthetic source\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 prepare synthetic listing\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set('listingUrl',pm.response.json().listing_url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W02 read synthetic listing for import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/external-targets/observe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targets\": [{\"platform_id\": {{platformId}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W02 import precondition\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"importWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 W02 terminal current evidence",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{importWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 W02 terminal current evidence\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.status).to.eql('ended');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W02_CANCEL ended READ conflict",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{importWorkId}}/cancel-login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W02_CANCEL ended READ conflict\",()=>{pm.response.to.have.status(409);pm.expect(pm.response.json().code).to.eql(\"CONFLICT\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W02_CANCEL missing work",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/9007199254740991/cancel-login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W02_CANCEL missing work\",()=>{pm.response.to.have.status(404);pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01-422 valid URL not present in observed eligible list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/imports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"work_id\":{{importWorkId}},\"targets\":[{\"platform_id\":1,\"url\":\"https://synthetic-platform.invalid/unobserved\",\"lesson_id\":null}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01-422 valid URL not present in observed eligible list\",()=>pm.response.to.have.status(422));",
+                  "pm.expect(pm.response.json().code).to.eql('UNPROCESSABLE');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01-422 duplicate source with differing destinations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/imports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"work_id\":{{importWorkId}},\"targets\":[{\"platform_id\":1,\"url\":\"{{listingUrl}}\",\"lesson_id\":null},{\"platform_id\":1,\"url\":\"{{listingUrl}}\",\"lesson_id\":\"{{lessonId}}\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01-422 duplicate source with differing destinations\",()=>pm.response.to.have.status(422));",
+                  "pm.expect(pm.response.json().code).to.eql('UNPROCESSABLE');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 projection fault injected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"import_projection_invalid\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 projection fault injected\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 import synthetic listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/imports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"work_id\": {{importWorkId}}, \"targets\": [{\"platform_id\": {{platformId}}, \"url\": \"{{listingUrl}}\", \"lesson_id\": null}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 product route accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"importWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 invalid projection must not confirm",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{importWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 invalid projection must not confirm\",()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json().data; pm.expect(d.status).to.eql('ended'); pm.expect(d.results[0].result).not.to.eql('confirmed');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 invalid projection leaves lesson unchanged",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 invalid projection leaves lesson unchanged\",()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json(); pm.expect(d.lessons).to.have.lengthOf(1); pm.expect(d.lessons[0].applied).to.eql(null); pm.expect(d.external_effects).to.have.lengthOf(0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inject committed active external claim as guard precondition",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"inject_active_claim\":\"{{lessonId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Inject committed active external claim as guard precondition\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().claim_id).to.be.a('number');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L04-CONFLICT draft save during active claim",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/draft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\":{\"lesson\":{\"title\":\"Must not replace\"}},\"materials\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L04-CONFLICT draft save during active claim\",()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().code).to.eql('CONFLICT');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L06-409 retirement during active claim",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L06-409 retirement during active claim\",()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().code).to.eql('CONFLICT');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A03-CONFLICT account retirement during active claim",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A03-CONFLICT account retirement during active claim\",()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().code).to.eql('CONFLICT');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Guarded mutation leaves existing draft active and no external effect",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Guarded mutation leaves existing draft active and no external effect\",()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json(); pm.expect(d.lessons[0].draft.lesson.title).to.eql('Postman synthetic draft'); pm.expect(d.lessons[0].retired).to.eql(false); pm.expect(d.external_effects).to.have.lengthOf(0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A03 conflict leaves account active",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A03 conflict leaves account active\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

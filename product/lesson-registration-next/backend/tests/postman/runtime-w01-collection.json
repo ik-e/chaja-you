@@ -1,0 +1,692 @@
+{
+  "info": {
+    "name": "Runtime 17.5 W01 branch verification",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Runtime-copy product W01 route/service with synthetic Harness adapters; includes runtime-only supplement and omit_materials fields. No real egress."
+  },
+  "item": [
+    {
+      "name": "Runtime W01 product branches",
+      "item": [
+        {
+          "name": "A01 mock Google login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "g_csrf_token=fixture-gtok"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/google",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "credential",
+                  "value": "fixture-credential",
+                  "type": "text"
+                },
+                {
+                  "key": "g_csrf_token",
+                  "value": "fixture-gtok",
+                  "type": "text"
+                }
+              ]
+            },
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01 reaches product login route\",()=>pm.response.to.have.status(303));",
+                  "pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/\");",
+                  "const hs=pm.response.headers.all().filter(h=>h.key.toLowerCase()===\"set-cookie\").map(h=>h.value).join(\";\");",
+                  "const m=hs.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/);",
+                  "pm.test(\"A01 issued CSRF cookie\",()=>pm.expect(m).to.not.eql(null));",
+                  "if(m) pm.environment.set(\"csrfToken\",decodeURIComponent(m[1]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Fixture account and repository state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);",
+                  "pm.environment.set(\"accountId\",String(pm.response.json().account_id));",
+                  "pm.expect(pm.response.json().app_source).to.equal(\"app/main.py\");",
+                  "pm.expect(pm.response.json().openapi_sha256).to.eql(\"cab915402093d3e78cc6e26e68481360dcb4ca70f92cbd05484e4e6b7b930a83\");",
+                  "pm.environment.set(\"prompiePlatformId\",String(pm.response.json().prompie_platform_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L01 create latest lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"Postman synthetic lesson\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01 persisted through product route\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"lessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F01 request upload grant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/materials/uploads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"size_bytes\": 69, \"media_type\": \"image/png\", \"sha256\": \"KtyzBNsDIcE5KfIFCuVLXbEnPOC+0Ub3cN93DEwT4sg=\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"F01 product route\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"fileId\",pm.response.json().data.file_id);",
+                  "pm.environment.set(\"fileUrl\",pm.response.json().data.url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Synthetic storage stages granted bytes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/stage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\": {{accountId}}, \"file_id\": \"{{fileId}}\", \"media_type\": \"image/png\", \"data_b64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPgUbIAAACkAGeY0OCYAAAAAElFTkSuQmCC\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"synthetic staging only\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L04 finalize material through product save",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/draft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": {\"lesson\": {\"title\": \"Postman synthetic draft\"}}, \"materials\": [{\"url\": \"{{fileUrl}}\", \"targets\": [\"/draft/lesson\"]}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"product save finalizes uploaded material\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L05 save material into latest version",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/latest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": {\"lesson\": {\"title\": \"Postman synthetic lesson with material\"}}, \"materials\": [{\"url\": \"{{fileUrl}}\", \"targets\": [\"/latest/lesson\"]}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L05 latest material persisted\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 runtime supplement is passed and projected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1,\"supplement\":{\"title\":\"Supplement supplied to runtime W01\"}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01 supplement HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const t=pm.response.json().data.targets[0];",
+                  "pm.test(\"supplement changes actual service input\",()=>pm.expect(t.inputs.some(x=>x.field_id===\"title\" && x.value===\"Supplement supplied to runtime W01\")).to.eql(true));",
+                  "pm.environment.set(\"runtimeSupplementPrepId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 duplicate target tuple returns conflict",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1},{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"duplicate targets rejected by contract HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"duplicate targets code\",()=>pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 UPDATE supplement accepted but unlinked target blocked",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"UPDATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1,\"supplement\":{\"title\":\"updated title\"}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"update supplement HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"UPDATE without link is blocked\",()=>{const j=pm.response.json(); pm.expect(j.code).to.eql(\"SUCCESS\"); pm.expect(j.data.targets[0].executable).to.eql(false); pm.expect(j.data.targets[0].errors[0].code).to.eql(\"TARGET_NOT_LINKED\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 StrictBool rejects string omit_materials as 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1,\"omit_materials\":\"true\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"StrictBool malformed input HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"malformed W01 code\",()=>pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 unknown lesson is per-target blocked 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"00000000-0000-4000-8000-000000000001\",\"platform_id\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"unknown lesson HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"blocked reason is retained\",()=>pm.expect(pm.response.json().data.targets[0].errors[0].code).to.eql(\"LESSON_NOT_FOUND\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 Prompie material gate without explicit omit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":{{prompiePlatformId}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prompie material gate HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const t=pm.response.json().data.targets[0];",
+                  "pm.test(\"blocked until explicit material exclusion\",()=>{pm.expect(t.executable).to.eql(false);pm.expect(t.errors[0].code).to.eql(\"MATERIALS_NOT_SUPPORTED\");pm.expect(t.material_exclusion_available).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 Prompie explicit material omission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":{{prompiePlatformId}},\"omit_materials\":true}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prompie omission HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const t=pm.response.json().data.targets[0];",
+                  "pm.test(\"omitted material count observed\",()=>pm.expect(t.omitted_material_count).to.eql(1));",
+                  "pm.environment.set(\"runtimeOmitExecutable\",String(t.executable));",
+                  "pm.environment.set(\"runtimeOmitError\",t.errors.length?t.errors[0].code:\"none\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 contract documented 422 candidate is actually 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1,\"omit_materials\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01 no semantic 422 branch HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"W01 contract failure maps to BAD_REQUEST\",()=>pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

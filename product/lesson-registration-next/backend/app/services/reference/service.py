@@ -10,10 +10,10 @@ P3/P4 (monitoring, guarded version insert) belong to S01/S02 and are implemented
 """
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any
 
-from app.ports.types import PlatformRow, Purpose, Target
+from app.ports.types import PlatformList, PlatformRow, Purpose, Target
 from app.ports.uow import UnitOfWorkFactory
 from app.services.errors import NotFound, ServiceError
 from app.services.operations.digest import canonical_digest
@@ -40,6 +40,19 @@ class ReferenceSnapshot:
     digest: str
     reference: dict[str, Any]
     homepage_url: str | None = None  # platform group key (rules blob lookup)
+    # Runtime-only projection of verified S01 correspondence; the persisted Reference
+    # remains unchanged and its exact digest is still the work approval pin.
+    locator_bindings: tuple[tuple[str,str,str], ...] = field(default=(), compare=False)
+
+    def resolve_locator(self,page_url,locator):
+        matches=[after for page,before,after in self.locator_bindings if page==page_url and before==locator]
+        return matches[0] if len(matches)==1 else locator
+
+    def resolve_binding(self,binding):
+        if not isinstance(binding,dict) or binding.get("locator_kind")!="fixed":
+            return binding
+        return {**binding,"locator":self.resolve_locator(binding.get("page_url"),binding.get("locator"))}
+
 
 
 @dataclass(frozen=True)
@@ -64,6 +77,117 @@ class NoEvidenceSupport(SupportPolicy):
 
     def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
         return SupportFacts("unverified", "support_evidence_missing")
+
+
+class StoredPlatformSupport(SupportPolicy):
+    """Project the stored platform support flag to each operation purpose.
+
+    `is_supported` is the persisted operator decision for this platform generation group. A false flag
+    stays unverified; setting it true explicitly admits the platform for all declared purposes. Separate
+    execution gates still control whether external write commands may run.
+    """
+
+    def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+        return SupportFacts("supported", None) if row.is_supported else SupportFacts("unverified", "support_not_enabled")
+
+
+class ReviewedPurposeSupport(SupportPolicy):
+    """The persisted flag admits a platform, not all operations on a new Reference.
+
+    Review each purpose against the exact reviewed Reference generation. A new
+    platform or version cannot inherit a verified purpose accidentally.
+    """
+    def __init__(self, reviewed: dict[tuple[str, int, str], frozenset[Purpose]]):
+        self._reviewed = dict(reviewed)
+
+    def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+        if not row.is_supported:
+            return SupportFacts("unverified", "support_not_enabled")
+        version = _version(row)
+        if version is None or purpose not in self._reviewed.get((row.homepage_url, version, canonical_digest(row.reference)), frozenset()):
+            return SupportFacts("unverified", "support_evidence_missing")
+        return SupportFacts("supported", None)
+
+
+
+class LocalPlayaValidationSupport(SupportPolicy):
+    """Only the explicitly enabled loopback workbench can exercise an unproven V3.
+    Persistent platform flags and production policy remain unchanged.
+    """
+    def __init__(self, ordinary, reference):
+        self.ordinary=ordinary
+        self.pin=canonical_digest(reference)
+
+    def facts(self, anchor, row, purpose, target=None):
+        if row.homepage_url=="https://hiphopplaya.com" and _version(row)==3 and canonical_digest(row.reference)==self.pin:
+            return SupportFacts("supported", "local_validation_only")
+        return self.ordinary.facts(anchor,row,purpose,target)
+
+
+def local_playa_validation_enabled(env, origins):
+    from urllib.parse import urlsplit
+    if (env.get("CHAJAYOU_TEST_PLAYA_WORKBENCH_ENABLED","false").lower()!="true"
+            or env.get("CHAJAYOU_TEST_PREVIEW_ENABLED","false").lower()!="true"
+            or not origins):
+        return False
+    return all(urlsplit(o).scheme=="http" and urlsplit(o).hostname in {"127.0.0.1","localhost","::1"} for o in origins)
+
+class LocalLEValidationSupport(SupportPolicy):
+    """Pinned LE sandbox admission; never changes production support flags."""
+    def __init__(self, ordinary, reference):
+        self.ordinary = ordinary
+        self.pin = canonical_digest(reference)
+
+    def facts(self, anchor, row, purpose, target=None):
+        if (row.homepage_url == "https://hiphople.com" and _version(row) == 3
+                and canonical_digest(row.reference) == self.pin
+                and purpose in {Purpose.READ, Purpose.IMPORT}):
+            return SupportFacts("supported", "local_validation_only")
+        return self.ordinary.facts(anchor, row, purpose, target)
+
+
+def local_platform_validation_enabled(env, origins, flag):
+    from urllib.parse import urlsplit
+    return (env.get(flag, "false").lower() == "true"
+            and env.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() == "true"
+            and bool(origins)
+            and all(urlsplit(o).scheme == "http" and urlsplit(o).hostname in
+                    {"127.0.0.1", "localhost", "::1"} for o in origins))
+
+
+def local_le_validation_enabled(env, origins):
+    return local_platform_validation_enabled(env, origins, "CHAJAYOU_TEST_LE_WORKBENCH_ENABLED")
+
+
+class LocalPrompieValidationSupport(SupportPolicy):
+    """Pinned local curriculum validation; write requires explicit separate opt-in."""
+    def __init__(self, ordinary, reference, *, allow_write=False):
+        self.ordinary = ordinary
+        self.pin = canonical_digest(reference)
+        self.purposes = {Purpose.READ, Purpose.IMPORT} | ({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE} if allow_write else set())
+
+    def facts(self, anchor, row, purpose, target=None):
+        if (row.homepage_url == "https://prompie.com" and _version(row) == 3
+                and canonical_digest(row.reference) == self.pin and purpose in self.purposes):
+            return SupportFacts("supported", "local_validation_only")
+        return self.ordinary.facts(anchor, row, purpose, target)
+
+
+class LocalSoomgoValidationSupport(SupportPolicy):
+    """One own public profile is the linked lesson target, never one URL per category."""
+    def __init__(self,ordinary,reference,*,allow_write=False):
+        self.ordinary=ordinary
+        self.pin=canonical_digest(reference)
+        self.purposes = {Purpose.READ, Purpose.IMPORT} | ({Purpose.UPDATE} if allow_write else set())
+    def facts(self,anchor,row,purpose,target=None):
+        if row.homepage_url=="https://soomgo.com":
+            if purpose in (Purpose.CREATE,Purpose.DELETE):
+                return SupportFacts("unsupported","profile_has_no_listing_create_delete")
+            if (_version(row)==4 and canonical_digest(row.reference)==self.pin and
+                    purpose in self.purposes):
+                return SupportFacts("supported","local_validation_only")
+            return SupportFacts("unverified","support_evidence_missing")
+        return self.ordinary.facts(anchor,row,purpose,target)
 
 
 def _version(row: PlatformRow) -> int | None:
@@ -116,13 +240,25 @@ class ReferenceService:
                 for g in self.groups()]
 
     # ---------- P2 + getSupport ----------
-    def snapshot(self, platform_id: int, purpose: Purpose, target: Target | None = None
-                 ) -> tuple[ReferenceSnapshot, SupportFacts]:
-        group = self._group(platform_id)
+    @staticmethod
+    def _snapshot_group(group: PlatformGroup) -> ReferenceSnapshot:
         if group.current is None:
             raise ReferenceMissing()
         row = group.current
-        snap = ReferenceSnapshot(platform_id=group.anchor_id, row_id=row.id, version=_version(row),
+        return ReferenceSnapshot(platform_id=group.anchor_id, row_id=row.id, version=_version(row),
                                  digest=canonical_digest(row.reference), reference=row.reference,
                                  homepage_url=group.homepage_url)
-        return snap, self._facts(group, purpose, target)
+
+    def _resolved_snapshot(self, group):
+        snap = self._snapshot_group(group)
+        resolver = getattr(self._support,"bindings_for",None)
+        return replace(snap,locator_bindings=resolver(group.anchor_id,group.current)) if callable(resolver) else snap
+
+    def current_snapshot(self, platform_id: int) -> ReferenceSnapshot:
+        """Resolve form conversion context without choosing a work purpose."""
+        return self._resolved_snapshot(self._group(platform_id))
+
+    def snapshot(self, platform_id: int, purpose: Purpose, target: Target | None = None
+                 ) -> tuple[ReferenceSnapshot, SupportFacts]:
+        group = self._group(platform_id)
+        return self._resolved_snapshot(group), self._facts(group, purpose, target)

@@ -315,10 +315,17 @@ class ReadWorkService:
             ObservationStatus.PARTIAL: Outcome.UNKNOWN, ObservationStatus.UNKNOWN: Outcome.UNKNOWN,
         }[observation.status]
         data = {"goal_index": index, "read_status": observation.status.value, "result": wire}
-        self._end(task_id, outcome, data, [error] if error else None, locks)
+        end_id = self._end(task_id, outcome, data, [error] if error else None, locks)
+        if self._action == "W02" and observation.status is ObservationStatus.NOT_FOUND and goal.get("lesson_id") and goal.get("url"):
+            from app.services.lesson.reconciliation import confirmed_absence, reconcile_deleted_link
+            if confirmed_absence(goal, wire):
+                try:
+                    reconcile_deleted_link(self._s, request, goal, end_id)
+                except ServiceError:
+                    logger.warning("Exact absence recorded, applied link reconciliation pending (work %d)", request.id)
 
     def _end(self, task_id: int, outcome: Outcome, result: JsonObject, errors: list | None,
-             locks: list[Lock], refs=()) -> None:
+             locks: list[Lock], refs=()) -> int:
         def reconcile(uow: UnitOfWork) -> int | None:
             task = uow.operations.get(task_id)
             ends = work_rows(uow, task, OperationType.END)
@@ -334,7 +341,7 @@ class ReadWorkService:
                 return prior
             return OperationWriter(uow.operations).end(task_id, outcome, result, errors, refs)
 
-        run_transaction(self._factory, store, locks=locks, reconcile=reconcile)
+        return run_transaction(self._factory, store, locks=locks, reconcile=reconcile)
 
     def _finish(self, request: OperationRow, locks: list[Lock]) -> None:
         def read(uow: UnitOfWork):

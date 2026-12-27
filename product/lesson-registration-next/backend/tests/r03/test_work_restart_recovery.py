@@ -38,6 +38,7 @@ def orphaned_claim():
     with pytest.raises(ProcessDied):
         worker.run(account, work_id)
     claim, = harness.db.operations.find_by_first_ref(work_id, OperationType.TASK, "DELETE_EXTERNAL")
+    assert claim.data.get("attempt_no") == 1
     assert not harness.db.operations.find_by_first_ref(claim.id, OperationType.END)
     return harness, owner, account, services, work_id, claim, commands, incidents
 
@@ -245,3 +246,31 @@ def test_repeated_sweeps_report_the_same_bad_work_only_once():
     for _ in range(3):
         assert sweep_unresolved_work(services, reported) == []
     assert [(i.event_class, i.work_id) for i in incidents] == [(IncidentClass.WORK_RECORD_UNCONFIRMED, 12345)]
+
+
+def test_orphaned_create_with_materials_closes_unknown_without_leaking_input_or_replay():
+    from tests.r03.test_applied_write import write_fixture
+
+    harness, owner, _, account, browser, lesson_id, body = write_fixture("CREATE", internal_material=True)
+    services = harness.app.state.services
+    worker = ChangeWorkService(services, True)
+    work_id, _ = worker.accept_execution(account, "orphaned-create-material", body["preparation_id"], [(lesson_id, 1)])
+    sends = []
+
+    def execute(command, reference):
+        sends.append(command)
+        assert command.materials
+        raise ProcessDied()
+
+    browser.execute = execute
+    with pytest.raises(ProcessDied):
+        worker.run(account, work_id)
+    assert harness.db.operations.get(work_id).data["targets"][0]["materials"]
+    later = replace(services, clock=lambda: NOW + WORK_DEADLINE + CLAIM_SETTLE_GRACE, live_work=LiveWork())
+    assert recover_expired_work(later, account, work_id)
+    result = owner.get(f"/works/{work_id}")
+    conforms("W04", result)
+    wire, = result.json()["data"]["results"]
+    assert wire["external_effect"] == "unknown" and "materials" not in wire
+    ChangeWorkService(later, True).run(account, work_id)
+    assert len(sends) == 1

@@ -8,7 +8,9 @@ from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import MutationUnknown, ServiceInternalError, ServiceUnavailable
 from app.services.external import FIELDS, element_is_safe, observe_import_detail
-from app.services.import_projection import ImportProjection
+from app.services.file_cleanup import cleanup_fenced
+from app.services.import_projection import ImportProjection, materialize_kmong_images, materialize_playa_images, project_kmong_form, project_playa_form, project_le_form, project_prompie_form, project_soomgo_form
+from app.services.lesson.materials import validate_material_targets
 from app.services.operations.digest import canonical_digest
 from app.services.operations.outcomes import Outcome
 from app.services.operations.writer import OperationWriter
@@ -104,9 +106,42 @@ class ImportWork:
             return None, None
         candidate = services.import_projector(target, fields, snapshot)
         # Only explicitly verified Reference fields cross the lesson content boundary.
-        expected = {"lesson": {field.field_id: field.value for field in fields}}
+        if len(fields) == 1 and fields[0].field_id in ("prompie_form","soomgo_form"):
+            project = project_prompie_form if fields[0].field_id=="prompie_form" else project_soomgo_form
+            expected_projection = project(fields[0].value)
+            expected = expected_projection.content if expected_projection else None
+            if expected_projection is None or candidate != expected_projection:
+                return None, None
+        elif len(fields) == 1 and fields[0].field_id == "le_form":
+            expected_projection = project_le_form(fields[0].value)
+            expected = expected_projection.content if expected_projection else None
+            if expected_projection is None or candidate != expected_projection:
+                return None, None
+        elif len(fields)==1 and fields[0].field_id=="playa_form":
+            expected_projection=project_playa_form(fields[0].value)
+            expected=expected_projection.content if expected_projection else None
+            if expected_projection is None or candidate!=expected_projection:return None,None
+        elif len(fields)==1 and fields[0].field_id=="kmong_form":
+            expected_projection=project_kmong_form(fields[0].value)
+            expected=expected_projection.content if expected_projection else None
+            if expected_projection is None or candidate != expected_projection:
+                return None, None
+        else:
+            expected = {"lesson": {field.field_id: field.value for field in fields}}
+            if candidate is not None and candidate.media_urls:
+                return None, None
         if candidate is None or candidate.content != expected:
             return None, None
+        if services.import_image is not None and snapshot.homepage_url in {"https://kmong.com","https://hiphopplaya.com"}:
+            try:
+                materialize = materialize_playa_images if snapshot.homepage_url=="https://hiphopplaya.com" else materialize_kmong_images
+                candidate = materialize(candidate, request.account_id, services.import_image,
+                                        within_deadline=lambda: services.clock() < deadline)
+            except Exception as exc:
+                # Do not commit URL-only images as a finished import after transfer failure.
+                import logging
+                logging.getLogger(__name__).warning("Observed image import failed: %s", type(exc).__name__)
+                return None, None
         return snapshot, candidate
 
     def _commit(self, request: OperationRow, task_id: int, index: int, goal: JsonObject, lock: Lock,
@@ -114,6 +149,9 @@ class ImportWork:
         account_id = request.account_id
         requested_lesson_id = UUID(goal["lesson_id"]) if goal["lesson_id"] else None
         lesson_id = requested_lesson_id or uuid4()
+        base = self._services.materials_base_url
+        prefix = f"{base}/materials/" if base else None
+        file_ids = [UUID(url[len(prefix):]) for url in candidate.media_urls if prefix and url.startswith(prefix)] if candidate else []
 
         def saved(uow: UnitOfWork) -> bool | None:
             task = uow.operations.get(task_id)
@@ -129,6 +167,8 @@ class ImportWork:
             changes = None
             if candidate is not None and write and self._services.clock() < deadline:
                 changes = self._destination(uow, account_id, goal, requested_lesson_id, snapshot)
+                if changes is not None and any(cleanup_fenced(uow, account_id, fid) for fid in file_ids):
+                    changes = None
                 if changes is not None:
                     decision = "confirmed"
 
@@ -150,23 +190,37 @@ class ImportWork:
             if changes is not None:
                 result["basis"] = {"source_work_id": request.data["source_work_id"],
                                    "reference_row_id": snapshot.row_id, "reference_digest": snapshot.digest,
-                                   "verified_fields": list(candidate.content["lesson"])}
+                                   "verified_fields": list(candidate.content.get("lesson",{})) +
+                                    (["profile"] if "profile" in candidate.content else [])}
             end_id = OperationWriter(uow.operations).end(
                 task_id, Outcome.SUCCESS if changes is not None else Outcome.FAILED, result, errors)
             if changes is not None:
                 row, now = changes
                 applied = {"platform_id": goal["platform_id"], "url": goal["url"], "record_id": end_id,
                            "content": candidate.content}
+                prior_applied=list(row.applied or []) if row else []
+                applied_index=len(prior_applied)
+                materials=[{**m,"targets":list(m["targets"])} for m in row.materials] if row else []
+                by_url={m["url"]:m for m in materials}
+                targets=[f"/applied/{applied_index}/content/lesson"]
+                if row is None:targets.insert(0,"/draft/lesson")
+                for url in candidate.media_urls:
+                    if url not in by_url:
+                        by_url[url]={"url":url,"targets":[]};materials.append(by_url[url])
+                    by_url[url]["targets"].extend(t for t in targets if t not in by_url[url]["targets"])
+                snapshots={"draft":row.draft if row else candidate.content,"latest":row.latest if row else None,
+                           "applied":[*prior_applied,applied]}
+                validate_material_targets(materials,snapshots)
                 if row is None:
                     updated = uow.lessons.insert(LessonRow(
-                        lesson_id, 1, account_id, None, None, [applied], [], now, now, None))
+                        lesson_id, 1, account_id, candidate.content, None, [applied], materials, now, now, None))
                 else:
-                    updated = uow.lessons.update(replace(row, applied=[*(row.applied or []), applied]), row.version)
+                    updated = uow.lessons.update(replace(row, applied=snapshots["applied"], materials=materials), row.version)
                 if not updated:
                     raise ServiceInternalError()
             return True
 
-        locks = [Lock.account(account_id), lock]
+        locks = [Lock.account(account_id), lock, *(Lock.file(account_id, fid) for fid in file_ids)]
         try:
             run_transaction(self._factory, lambda uow: finish(uow, write=True), locks=locks, reconcile=saved)
         except ServiceInternalError:

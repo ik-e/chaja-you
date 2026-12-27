@@ -1,0 +1,399 @@
+{
+  "info": {
+    "name": "Final candidate reference pin race: W01 to W03",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Actual backend copied from the 15176 runtime, imported from runtime-copy; Harness only from development tests; isolated in-memory DB and synthetic external adapters on 18178."
+  },
+  "item": [
+    {
+      "name": "Reference pin race",
+      "item": [
+        {
+          "name": "A01 mock Google login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "g_csrf_token=fixture-gtok"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/google",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "credential",
+                  "value": "fixture-credential",
+                  "type": "text"
+                },
+                {
+                  "key": "g_csrf_token",
+                  "value": "fixture-gtok",
+                  "type": "text"
+                }
+              ]
+            },
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01 reaches product login route\",()=>pm.response.to.have.status(303));",
+                  "pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/\");",
+                  "const hs=pm.response.headers.all().filter(h=>h.key.toLowerCase()===\"set-cookie\").map(h=>h.value).join(\";\");",
+                  "const m=hs.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/);",
+                  "pm.test(\"A01 issued CSRF cookie\",()=>pm.expect(m).to.not.eql(null));",
+                  "if(m) pm.environment.set(\"csrfToken\",decodeURIComponent(m[1]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "A02 get account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A02 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().code).to.eql(\"SUCCESS\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fixture account and repository state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);",
+                  "pm.environment.set(\"accountId\",String(pm.response.json().account_id));",
+                  "pm.expect(pm.response.json().app_source).to.equal(\"app/main.py\");",
+                  "pm.expect(pm.response.json().openapi_sha256).to.eql(\"cab915402093d3e78cc6e26e68481360dcb4ca70f92cbd05484e4e6b7b930a83\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A05 enable synthetic background access",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"background_access\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A05 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().code).to.eql(\"SUCCESS\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P01 list product reference platforms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/platforms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"P01 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set(\"platformId\",String(pm.response.json().data[0].platform_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L01 create latest lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"Postman synthetic lesson\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01 persisted through product route\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"lessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reference generation changes after pin read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"race_reference\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('inject',()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Observe W01 reference-race behavior",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\":\"CREATE\",\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('reference race W01 response',()=>pm.expect([200,409]).to.include(pm.response.code));",
+                  "if(pm.response.code===200) pm.environment.set('preparationId',String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W03 stale reference must block external effect",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\":{{preparationId}},\"targets\":[{\"lesson_id\":\"{{lessonId}}\",\"platform_id\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('stale reference is not accepted',()=>pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "No external effect from stale reference",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('no external effect',()=>pm.expect(pm.response.json().external_effects).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

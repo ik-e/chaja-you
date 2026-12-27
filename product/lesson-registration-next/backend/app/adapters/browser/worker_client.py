@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from contextlib import nullcontext
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
@@ -21,6 +22,7 @@ from app.ports.external import (
     ObservationStatus,
     ObservedField,
     Tri,
+    WriteFailureStage,
 )
 from app.ports.types import (
     CreateTarget,
@@ -83,6 +85,8 @@ class BrowserWorkerClient:
         self.keep_profile = keep_profile
         self.viewer_base_url = (viewer_base_url or "").rstrip("/")
         self.timeout = timeout
+        self.material_transfer = None
+        self.recovery_admission_allowed = None  # set only by consented W03 composition
 
     def _call(
         self,
@@ -112,6 +116,13 @@ class BrowserWorkerClient:
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             raise RuntimeError("browser worker unavailable") from exc
 
+    def test_preview(self, account_id: int, work_id: int, seq: int | None = None):
+        path = f"/internal/v1/test-preview/{account_id}/{work_id}"
+        return self._call(path + (f"?seq={seq}" if seq is not None else ""), timeout=3)
+
+    def close_test_preview(self, account_id: int, work_id: int):
+        return self._call(f"/internal/v1/test-preview/{account_id}/{work_id}/close", method="POST", timeout=3)
+
     def check_ready(self, require_writes: bool = False) -> bool:
         status = self._call("/internal/v1/health", method="GET", timeout=2)
         return status.get("ready") is True and (
@@ -124,7 +135,10 @@ class BrowserWorkerClient:
     def _body(
         self, account_id: int, target: Target, work_record_id: int | None, **extra
     ):
-        profile = self._profile(target.platform_id)
+        pinned = getattr(self.profiles, "for_reference", None)
+        profile = (pinned(target.platform_id, extra["reference"])
+                   if callable(pinned) and isinstance(extra.get("reference"), dict)
+                   else self._profile(target.platform_id))
         return {
             "account_id": account_id,
             "platform_id": target.platform_id,
@@ -180,7 +194,20 @@ class BrowserWorkerClient:
         work_record_id: int | None = None,
     ) -> ObservationEvidence:
         return self._observe(
-            account_id, target, scope, reference, work_record_id, False
+            account_id, target, scope, reference, work_record_id, False, False
+        )
+
+    def observe_in_viewer(
+        self,
+        account_id: int,
+        target: Target,
+        scope: ObservationScope,
+        reference: dict,
+        work_record_id: int,
+    ) -> ObservationEvidence:
+        """Run the post-login observation only in the work's existing authenticated viewer."""
+        return self._observe(
+            account_id, target, scope, reference, work_record_id, False, True
         )
 
     def observe_existing(
@@ -194,16 +221,23 @@ class BrowserWorkerClient:
         return self._observe(account_id, target, scope, reference, work_record_id, True)
 
     def _observe(
-        self, account_id, target, scope, reference, work_record_id, existing_only
+        self, account_id, target, scope, reference, work_record_id, existing_only,
+        viewer_session_required=False,
     ):
-        body = self._body(
-            account_id,
-            target,
-            work_record_id,
-            scope=scope.value,
-            reference=reference,
-            existing_only=existing_only,
-        )
+        from app.adapters.browser.reference_profile import ReferenceMismatch
+        try:
+            body = self._body(
+                account_id,
+                target,
+                work_record_id,
+                scope=scope.value,
+                reference=reference,
+                existing_only=existing_only,
+                viewer_session_required=viewer_session_required,
+            )
+        except ReferenceMismatch:
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN,
+                                       reason_code="reference_version_mismatch")
         value = self._call("/internal/v1/observe", body)
         return ObservationEvidence(
             target,
@@ -226,19 +260,38 @@ class BrowserWorkerClient:
         )
 
     def execute(self, command, reference):
-        body = self._body(
-            command.account_id,
-            command.target,
-            command.work_record_id,
-            claim_record_id=command.claim_record_id,
-            purpose=command.purpose.value,
-            reference_version=command.reference_version,
-            inputs=list(command.inputs),
-            materials=list(command.materials),
-            expected_effects=list(command.expected_effects),
-            reference=reference,
-        )
-        value = self._call("/internal/v1/execute", body)
+        from app.adapters.browser.reference_profile import ReferenceMismatch
+        try:
+            body = self._body(
+                command.account_id,
+                command.target,
+                command.work_record_id,
+                claim_record_id=command.claim_record_id,
+                purpose=command.purpose.value,
+                reference_version=command.reference_version,
+                inputs=list(command.inputs),
+                materials=list(command.materials),
+                expected_effects=list(command.expected_effects),
+                reference=reference,
+            )
+        except ReferenceMismatch:
+            # No IPC request was made: no external effect could have occurred.
+            return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
+                                  reason_code="reference_version_mismatch", failure_stage=WriteFailureStage.BROWSER_CREATION)
+        if command.locator_bindings:
+            body["locator_bindings"] = [list(pair) for pair in command.locator_bindings]
+        if self.recovery_admission_allowed is not None and self.recovery_admission_allowed(command) is True:
+            body["allow_recovery"] = True
+        upload_requested = any(row.get("value_type") in {"file", "file[]"} for row in command.inputs)
+        transfer = self.material_transfer if upload_requested else None
+        with transfer.open(command) if transfer is not None else nullcontext() as ticket:
+            if ticket:
+                body["material_ticket"] = ticket
+            value = self._call("/internal/v1/execute", body, timeout=480)
+        return self._attempt_evidence(value)
+
+    @staticmethod
+    def _attempt_evidence(value):
         return AttemptEvidence(
             EffectState(value["effect"]),
             value["claim_record_id"],
@@ -254,7 +307,80 @@ class BrowserWorkerClient:
                 for row in value.get("observed", [])
             ),
             value.get("reason_code"),
+            WriteFailureStage(value["failure_stage"])
+            if value.get("failure_stage") in {stage.value for stage in WriteFailureStage}
+            else None,
         )
+
+    def inspect_reference(self,base):
+        """Accountless, exact persisted public Reference inspection; no user browser profile."""
+        from app.services.operations.digest import canonical_digest
+        if (not isinstance(base.reference,dict) or type(base.reference.get("version")) is not int
+                or base.reference["version"]!=base.version or canonical_digest(base.reference)!=base.digest):
+            raise ValueError("reference inspection identity mismatch")
+        value=self._call("/internal/v1/reference/inspect",{"platform_id":base.platform_id,"row_id":base.row_id,
+            "version":base.version,"digest":base.digest,"homepage_url":base.homepage_url,"reference":base.reference})
+        if (not isinstance(value,dict) or value.get("status")!="partial" or value.get("platform_id")!=base.platform_id
+                or value.get("version")!=base.version or value.get("digest")!=base.digest):
+            raise ValueError("reference inspection identity mismatch")
+        return value
+
+    def recovery_proof(self, command, attempt, reference):
+        """Fetch only a Worker-staged, independently verified first-attempt proof."""
+        from app.services.operations.retry import NoEffectProof, valid_proof
+        try:
+            value = self._call("/internal/v1/recovery/proof", {
+                "account_id":command.account_id,"platform_id":command.target.platform_id,
+                "work_record_id":command.work_record_id,"first_claim_record_id":command.claim_record_id})
+            proof=NoEffectProof(**value)
+            return proof if valid_proof(command,attempt,proof) else None
+        except (RuntimeError,TypeError,ValueError):
+            return None
+
+    def promote_recovery(self, command, first_claim_id, invocation_id, active, clock):
+        """Call only after the API committed the second TASK. No candidate values in IPC."""
+        from app.ai.work_recovery import RecoveryScope, FieldScope
+        value=self._call("/internal/v1/recovery/promote", {
+            "account_id":command.account_id,"platform_id":command.target.platform_id,
+            "work_record_id":command.work_record_id,"claim_record_id":command.claim_record_id,
+            "first_claim_record_id":first_claim_id,"invocation_id":invocation_id})
+        if set(value)-{"native_continuation","current_page_ref"}!={"pages","observation_scopes","actions","fields","deadline","max_calls"} or ("native_continuation" in value and value["native_continuation"] is not True):
+            raise ValueError("invalid recovery admission")
+        scope=RecoveryScope(frozenset(value["pages"]),{p:frozenset(v) for p,v in value["observation_scopes"].items()},dict(value["actions"]),
+                            {f:FieldScope(v["page_ref"],frozenset(v["approved_value_refs"]),frozenset(v["approved_option_refs"])) for f,v in value["fields"].items()})
+        deadline=datetime.fromisoformat(value["deadline"])
+        if deadline.tzinfo is None or deadline<=clock(): raise ValueError("recovery deadline expired")
+        broker=self.recovery_broker(command,invocation_id,scope,deadline,value["max_calls"],active,clock)
+        current_page=value.get("current_page_ref")
+        if current_page is not None and (not isinstance(current_page,str) or current_page not in scope.pages):
+            raise ValueError("invalid current recovery page")
+        broker.current_page=current_page
+        broker.native_continuation=value.get("native_continuation") is True
+        return broker
+
+    def native_recovery(self,command,invocation_id):
+        return self._attempt_evidence(self._call("/internal/v1/recovery/native", {"account_id":command.account_id,"platform_id":command.target.platform_id,"work_record_id":command.work_record_id,"claim_record_id":command.claim_record_id,"invocation_id":invocation_id}))
+
+    def finish_recovery(self, command, invocation_id):
+        return self._attempt_evidence(self._call("/internal/v1/recovery/finish",{
+            "account_id":command.account_id,"platform_id":command.target.platform_id,
+            "work_record_id":command.work_record_id,"claim_record_id":command.claim_record_id,
+            "invocation_id":invocation_id}))
+
+    def recovery_step(self, command, invocation_id: str, tool_request: dict):
+        """Only a code-registered Worker session may accept this opaque typed request."""
+        return self._call("/internal/v1/recovery/step", {
+            "account_id": command.account_id, "platform_id": command.target.platform_id,
+            "work_record_id": command.work_record_id, "claim_record_id": command.claim_record_id,
+            "invocation_id": invocation_id, "tool_request": tool_request,
+        })
+
+    def recovery_broker(self, command, invocation_id, scope, deadline, max_calls, active, clock):
+        """Construct a bounded API mirror of a separately admitted Worker session."""
+        from app.ai.work_recovery import RemoteToolBroker
+
+        return RemoteToolBroker(scope, lambda request: self.recovery_step(command, invocation_id, request),
+                                clock, deadline, max_calls, invocation_id, active)
 
     def exists(self, account_id: int, platform_anchor: int) -> bool:
         return (
@@ -279,7 +405,8 @@ class BrowserWorkerClient:
         return Tri(result["result"])
 
     def release_work_resources(self, work_record_id: int) -> Tri:
-        return Tri.YES
+        result=self._call("/internal/v1/work/release", {"work_record_id":work_record_id})
+        return Tri(result["result"])
 
     def list_retained(self, account_id: int | None = None):
         suffix = "" if account_id is None else "?account_id=" + quote(str(account_id))
@@ -318,9 +445,15 @@ class BrowserWorkerClient:
         )
 
     def revoke(self, account_id: int, work_record_id: int | None = None) -> None:
+        keep = False
+        if work_record_id is None:
+            try:
+                keep = bool(self.keep_profile(account_id))
+            except Exception:
+                pass  # fail closed even if the account-consent lookup failed
         self._call(
             "/internal/v1/viewer/revoke",
-            {"account_id": account_id, "work_record_id": work_record_id},
+            {"account_id": account_id, "work_record_id": work_record_id, "keep_profile": keep},
         )
 
     def viewer_page(self, session_id: str, account_id: int) -> bytes | None:

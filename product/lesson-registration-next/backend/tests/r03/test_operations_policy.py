@@ -4,7 +4,7 @@ import pytest
 from app.services.operations.digest import canonical_digest
 from app.services.operations.outcomes import Outcome, aggregate, end_payload, write_goal_outcome
 from app.services.operations.registry import (
-    REQUEST_POLICIES, TASK_ACTIONS, Policy, records_api_call,
+    REQUEST_POLICIES, TASK_ACTIONS, API_ACTIONS, Policy, records_api_call,
 )
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 
@@ -15,15 +15,23 @@ OPENAPI_18 = {"A01", "A02", "A03", "A04", "A05", "L01", "L02", "L03", "L04", "L0
 # --- registry ---
 
 def test_request_actions_are_18_operations_plus_system_runs_and_file_telemetry():
-    assert set(REQUEST_POLICIES) == OPENAPI_18 | {"S01", "S02", "S03", "S06", "F01", "F02"}
+    assert set(REQUEST_POLICIES) == OPENAPI_18 | {"S01", "S02", "S03", "S06", "F01", "F02", "W02_CANCEL"}
     assert REQUEST_POLICIES["F01"] is Policy.TELEMETRY_ONLY and REQUEST_POLICIES["F02"] is Policy.TELEMETRY_ONLY
     assert not {"S04", "S05", "S07"} & set(REQUEST_POLICIES)
 
 
-def test_task_actions_match_registry_v02():
+def test_api_registry_matches_published_contract():
+    from app.schemas.contract import CONTRACT
+    assert API_ACTIONS == CONTRACT.operation_ids()
+    assert REQUEST_POLICIES["W02_CANCEL"] is Policy.TELEMETRY_ONLY
+    assert not records_api_call("W02_CANCEL", False)
+    assert not records_api_call("W02_CANCEL", True)
+
+
+def test_task_actions_match_registry_v02_with_reconciliation_overlay():
     assert TASK_ACTIONS == {"EXTERNAL_WORK", "EXTERNAL_GOAL", "CREATE_EXTERNAL", "UPDATE_EXTERNAL", "DELETE_EXTERNAL",
                             "OBSERVE_REFERENCE", "REFERENCE_RUN", "RESTORE_REFERENCE", "REFERENCE_INCIDENT",
-                            "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE"}
+                            "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE", "RECONCILE_APPLIED_DELETE"}
 
 
 @pytest.mark.parametrize("action,is_error,expected", [

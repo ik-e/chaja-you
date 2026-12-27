@@ -30,6 +30,13 @@ _INTEGRITY = "업로드한 파일을 확인할 수 없습니다. 다시 업로�
 
 
 def decoded_media_type(data: bytes, pixel_limit: int) -> str | None:
+    # MP4 files begin with a 32-bit box size followed by the ISO BMFF ftyp box.
+    # The upload grant bounds the complete object; this check avoids parsing or trusting a filename.
+    if len(data) >= 12 and data[4:8] == b"ftyp":
+        box_size = int.from_bytes(data[:4], "big")
+        if 12 <= box_size <= len(data):
+            return "video/mp4"
+        return None
     formats = {"PNG": "image/png", "JPEG": "image/jpeg", "GIF": "image/gif", "WEBP": "image/webp"}
     try:
         with Image.open(BytesIO(data), formats=tuple(formats)) as image:
@@ -104,7 +111,8 @@ class FileService:
         storage = self._storage()
         if media_type not in self._settings.upload_allowed_types:
             raise FileRejected(415, "UNSUPPORTED_MEDIA_TYPE", "지원하지 않는 파일 형식입니다.")
-        if size_bytes > self._settings.upload_max_bytes:
+        max_bytes = self._settings.upload_max_video_bytes if media_type == "video/mp4" else self._settings.upload_max_bytes
+        if size_bytes > max_bytes:
             raise FileRejected(413, "PAYLOAD_TOO_LARGE", "파일이 허용 크기를 넘습니다.")
         limit = self._settings.upload_grant_budget_bytes
         if limit is not None:
@@ -118,6 +126,60 @@ class FileService:
                            self._settings.upload_grant_ttl_seconds)
         return {"file_id": str(file_id), "url": self.stable_url(file_id),
                 "upload": {"url": grant.url, "fields": dict(grant.fields), "expires_at": grant.expires_at.isoformat()}}
+
+    def import_kmong_image(self, account_id: int, url: str) -> str:
+        """Compatibility entry point for the existing Kmong import."""
+        from app.services.lesson.materials import media_reference
+        if media_reference(url, "image") != url:
+            raise _integrity()
+        return self.import_observed_image(account_id,url)
+
+    def import_observed_image(self, account_id: int, url: str) -> str:
+        """Observed canonical image URL only; no redirects, authentication or video."""
+        from app.services.lesson.materials import media_reference
+        from app.services.lesson.playa_html import playa_image_reference
+        import time
+        from urllib.error import URLError
+        from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+        if media_reference(url, "image") != url and playa_image_reference(url) != url:
+            raise _integrity()
+        limit = self._settings.upload_max_bytes
+        deadline = time.monotonic() + 30
+
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        opener = build_opener(ProxyHandler({}), NoRedirect())
+        request = Request(url, headers={"Accept": "image/png,image/jpeg,image/gif,image/webp", "Accept-Encoding": "identity", "User-Agent": "Mozilla/5.0"})
+        try:
+            with opener.open(request, timeout=15) as response:
+                if response.status != 200:
+                    raise _integrity()
+                declared = response.headers.get("content-length")
+                if declared is not None and (not declared.isdecimal() or int(declared) > limit):
+                    raise _integrity()
+                body = bytearray()
+                while chunk := response.read(min(65536, limit + 1 - len(body))):
+                    body.extend(chunk)
+                    if len(body) > limit or time.monotonic() >= deadline:
+                        raise _integrity()
+        except (URLError, OSError):
+            raise ServiceUnavailable() from None
+        data = bytes(body)
+        media_type = decoded_media_type(data, self._settings.upload_max_pixels)
+        if media_type not in {"image/png", "image/jpeg", "image/gif", "image/webp"} or media_type not in self._settings.upload_allowed_types:
+            raise _integrity()
+        sha = base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")
+        file_id = uuid4()
+        storage = self._storage()
+        self._call(storage.stage_imported_image, account_id, file_id, data, media_type, sha)
+        self.finalize(account_id, file_id)
+        facts = self._call(storage.stat_final, account_id, file_id)
+        if facts is None or facts.sha256 != sha or facts.size_bytes != len(data) or facts.media_type != media_type:
+            raise _integrity()
+        return self.stable_url(file_id)
 
     # ---------- F02 ----------
     def read_url(self, account_id: int, file_id: UUID) -> str:
@@ -141,7 +203,7 @@ class FileService:
         facts = self._call(storage.stat_staging, account_id, file_id)
         if facts is None:
             raise Conflict("업로드가 아직 완료되지 않았습니다. 업로드 후 다시 저장해 주세요.")
-        limit = self._settings.upload_max_bytes
+        limit = self._settings.upload_max_video_bytes if facts.media_type == "video/mp4" else self._settings.upload_max_bytes
         if facts.size_bytes > limit:
             raise _integrity()
         data = self._call(storage.read_staging_bytes, account_id, file_id, facts.version_id, limit)

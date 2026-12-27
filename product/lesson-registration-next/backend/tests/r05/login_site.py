@@ -14,8 +14,9 @@ FORM = """<form id="login-form" method="post" action="/login" style="margin:0">
 
 
 class LoginSite:
-    def __init__(self):
+    def __init__(self, *, session_only=False):
         self.hits: list[str] = []
+        self.session_valid = True
         site = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -33,9 +34,17 @@ class LoginSite:
             def do_GET(self):
                 site.hits.append(f"GET {self.path}")
                 jar = SimpleCookie(self.headers.get("Cookie", ""))
-                user = jar["sid"].value if "sid" in jar else None
+                user = jar["sid"].value if "sid" in jar and site.session_valid else None
                 if self.path.startswith("/login"):
                     return self._send(200, FORM)
+                if self.path == "/items":
+                    if user is None:
+                        return self._send(302, headers=[("Location", "/login")])
+                    return self._send(
+                        200,
+                        f'<div id="viewer" data-handle="{user}">내 계정</div>'
+                        '<ul><li><a href="/items/1">로그인 세션의 레슨</a></li></ul>',
+                    )
                 if self.path in ("/history-a", "/history-b"):
                     return self._send(200, f"<h1>{self.path}</h1>")
                 if user is None:
@@ -48,7 +57,7 @@ class LoginSite:
                 site.hits.append(f"POST {self.path} {'ok' if good else 'wrong'}")
                 if not good:
                     return self._send(200, FORM + "<p>다시 입력</p>")
-                return self._send(303, headers=[("Location", "/home"), ("Set-Cookie", "sid=h_hana; Path=/; Max-Age=86400; HttpOnly")])
+                return self._send(303, headers=[("Location", "/home"), ("Set-Cookie", "sid=h_hana; Path=/; HttpOnly" + ("" if session_only else "; Max-Age=86400"))])
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]

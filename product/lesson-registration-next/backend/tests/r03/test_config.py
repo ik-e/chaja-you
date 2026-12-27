@@ -66,10 +66,22 @@ def test_openai_secret_sources_are_exclusive():
         load_settings({"OPENAI_API_KEY": "one", "OPENAI_API_KEY_FILE": "two", "OPENAI_MODEL": "candidate"})
 
 
-def test_a2_profile_limits_must_be_paired_positive_values():
-    with pytest.raises(ValueError, match="both A2_MAX"):
-        load_settings({"A2_MAX_INPUT_TOKENS": "4096"})
-    with pytest.raises(ValueError):
-        load_settings({"A2_MAX_INPUT_TOKENS": "0", "A2_MAX_OUTPUT_TOKENS": "512"})
-    settings = load_settings({"A2_MAX_INPUT_TOKENS": "4096", "A2_MAX_OUTPUT_TOKENS": "1024"})
-    assert (settings.a2_max_input_tokens, settings.a2_max_output_tokens) == (4096, 1024)
+def test_retired_a2_profile_limits_are_ignored():
+    settings = load_settings({"A2_MAX_INPUT_TOKENS": "4096"})
+    assert not hasattr(settings, "a2_max_input_tokens")
+    assert settings.w03_max_input_tokens is settings.ma_max_input_tokens is None
+
+
+@pytest.mark.parametrize("agent",["W03","MA"])
+def test_additional_profiles_require_paired_positive_limits(agent):
+    with pytest.raises(ValueError,match="configure both"):
+        load_settings({f"{agent}_MAX_INPUT_TOKENS":"4096"})
+    settings=load_settings({f"{agent}_MAX_INPUT_TOKENS":"4096",f"{agent}_MAX_OUTPUT_TOKENS":"1000"})
+    assert getattr(settings,f"{agent.lower()}_max_input_tokens")==4096
+    assert getattr(settings,f"{agent.lower()}_max_output_tokens")==1000
+
+
+def test_compose_blank_ai_policy_and_limits_are_disabled():
+    settings=load_settings({"AI_TRANSFER_POLICY_VERSION":"",**{f"{a}_MAX_{k}_TOKENS":"" for a in ("A2","W03","MA") for k in ("INPUT","OUTPUT")}})
+    assert settings.ai_transfer_policy_version is None
+    assert settings.w03_max_input_tokens is settings.ma_max_input_tokens is None

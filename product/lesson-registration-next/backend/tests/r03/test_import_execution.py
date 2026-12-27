@@ -22,7 +22,7 @@ def listed_import():
 
 
 @pytest.mark.parametrize("existing", [False, True])
-def test_i01_atomically_saves_only_the_applied_slot_from_verified_detail(existing):
+def test_i01_atomically_saves_verified_detail_as_draft_and_applied_provenance(existing):
     harness, client, csrf, account, browser, source = listed_import()
     destination = uuid4() if existing else None
     draft = {"lesson": {"title": "Existing draft"}}
@@ -68,7 +68,8 @@ def test_i01_atomically_saves_only_the_applied_slot_from_verified_detail(existin
         assert wire["lesson_id"] == str(destination)
     row, = harness.db.lessons.list_active(account)
     assert str(row.id) == wire["lesson_id"]
-    assert (row.draft, row.latest) == ((draft, latest) if existing else (None, None))
+    assert (row.draft, row.latest) == ((draft, latest) if existing else (
+        {"lesson": {"title": "Verified detail", "description": "Verified description"}}, None))
     link, = row.applied
     assert link["content"] == {"lesson": {"title": "Verified detail", "description": "Verified description"}}
     end = harness.db.operations.get(link["record_id"])

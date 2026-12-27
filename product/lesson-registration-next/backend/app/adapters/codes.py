@@ -6,8 +6,9 @@ actions (OpenAPI 17.5 DB_Reference_action.type). Exception plans reuse this list
 PRESS_KEYS: PRESS is limited to single navigation/confirmation keys (the Reference schema allows any string;
 the executor narrows it). No modifier combinations (Ctrl/Alt/Meta), so no shortcuts can trigger side effects.
 
-ReasonCode: every reason_code an R05 adapter returns, grouped by where it appears. R03 enters exception
-diagnosis only for AttemptEvidence NOT_REACHED + STRUCTURE_CHANGED.
+ReasonCode: every reason_code an R05 adapter returns. The effect is a separate fact.
+NOT_REACHED + STRUCTURE_CHANGED is a preliminary candidate for diagnosis only; an independently
+verified no-effect boundary and authorized scope are still required before another write attempt.
 """
 from enum import Enum
 
@@ -53,6 +54,40 @@ class ReasonCode(str, Enum):
     PLATFORM_NOT_SUPPORTED = "platform_not_supported"
     PROFILE_BUSY = "profile_busy"
     PROFILE_MISSING = "profile_missing"  # existing-profile-only S06 access/observation
+
+    # Runtime diagnostics: reason does not establish the external effect or AI eligibility.
+    ACCESS_UNAVAILABLE = "access_unavailable"
+    ACCESS_UNKNOWN = "access_unknown"
+    APPROVED_EFFECT_MISMATCH = "approved_effect_mismatch"
+    APPROVED_FILE_LOADER_UNAVAILABLE = "approved_file_loader_unavailable"
+    APPROVED_INPUT_BINDING_UNRESOLVED = "approved_input_binding_unresolved"
+    APPROVED_INPUT_INVALID = "approved_input_invalid"
+    APPROVED_INPUT_REFERENCE_MISMATCH = "approved_input_reference_mismatch"
+    APPROVED_INPUTS_NOT_ON_EFFECT_PAGE = "approved_inputs_not_on_effect_page"
+    INPUT_UNAVAILABLE = "input_unavailable"
+    OWNERSHIP_UNCONFIRMED = "ownership_unconfirmed"
+    PAGE_UNAVAILABLE = "page_unavailable"
+    PRECONDITION_FAILED = "precondition_failed"
+    PURPOSE_NOT_WRITABLE = "purpose_not_writable"
+    REFERENCE_DIALOG_PATH_UNRESOLVED = "reference_dialog_path_unresolved"
+    REFERENCE_LOCATOR_INVALID = "reference_locator_invalid"
+    REFERENCE_LOCATOR_UNRESOLVED = "reference_locator_unresolved"
+    REFERENCE_OPERATION_AMBIGUOUS = "reference_operation_ambiguous"
+    REFERENCE_OPERATION_MISSING = "reference_operation_missing"
+    REFERENCE_PAGE_URL_INVALID = "reference_page_url_invalid"
+    REFERENCE_PAGE_URL_PARAMETER_UNRESOLVED = "reference_page_url_parameter_unresolved"
+    REFERENCE_PAGES_MISSING = "reference_pages_missing"
+    REFERENCE_PLAN_REJECTED = "reference_plan_rejected"
+    REFERENCE_RESULT_CHECK_MISSING = "reference_result_check_missing"
+    REFERENCE_RESULT_READBACK_MISSING = "reference_result_readback_missing"
+    REFERENCE_RESULT_URL_INVALID = "reference_result_url_invalid"
+    REFERENCE_URL_OUTSIDE_PLATFORM = "reference_url_outside_platform"
+    REFERENCE_VERSION_MISMATCH = "reference_version_mismatch"
+    REQUIRED_CREATE_INPUT_MISSING = "required_create_input_missing"
+    SAVE_UNCONFIRMED = "save_unconfirmed"
+    VIEWER_SESSION_UNAVAILABLE = "viewer_session_unavailable"
+    WORKER_FAILURE = "worker_failure"
+    WORKER_UNAVAILABLE = "worker_unavailable"
 
 
 ATTEMPT_REASONS = {

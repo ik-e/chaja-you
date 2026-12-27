@@ -40,7 +40,8 @@ class History:
                 latest["changed"] = latest["value"] != entries[1][2]["value"]
             body[name] = latest
         if summary:
-            body = {name: body[name] for name in _SUMMARY}
+            names = (*_SUMMARY, "registration_status") if body["registration_status"]["state"] == "absent" else _SUMMARY
+            body = {name: body[name] for name in names}
         if self.failure:
             body.update(error=self.failure[2], attempted_at=self.failure[0].isoformat())
         return {"platform_id": platform_id, "url": url, **body}
@@ -107,6 +108,9 @@ def lesson_observations(uow: UnitOfWork, account_id: int, lessons: list[LessonRo
             if history is None or (goal_url and url != goal_url):
                 continue
             body = item["observation"]
+            if (goal_url == url and wire.get("error", {}).get("code") == "TARGET_NOT_FOUND"
+                    and end.data.get("result", {}).get("read_status") == "not_found"):
+                body = {**body, "registration_status": {"state": "absent", "observed_at": end.created_at.isoformat()}}
             history.add(body, item.get("error") or body.get("error"), end.created_at, end.id)
     return {lesson_id: [observation for key in applied
                         if (observation := histories[key].project(*key, summary)) is not None]

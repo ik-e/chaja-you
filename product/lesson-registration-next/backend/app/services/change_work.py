@@ -1,12 +1,19 @@
 """W03 and I01 durable admission, with safe termination when execution prerequisites are absent."""
 
 import logging
+import json
+import re
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import datetime
 from uuid import UUID
 
-from app.ports.external import EffectState, WriteCommand
+from app.ports.external import (
+    SAFE_WRITE_FAILURE_CODES,
+    EffectState,
+    WriteCommand,
+    WriteFailureStage,
+)
 from app.ports.repositories import RepositoryRejected
 from app.ports.types import (
     CreateTarget,
@@ -34,6 +41,7 @@ from app.services.external import (
     adapter_failure,
     await_login,
     element_is_safe,
+    release_login_viewer,
     verify_effect,
 )
 from app.services.file_cleanup import cleanup_fenced
@@ -46,6 +54,8 @@ from app.services.lesson.materials import (
     validate_material_targets,
 )
 from app.services.operations.digest import canonical_digest
+from app.services.lesson.materials import latest_materials, approved_material_routes_match
+from app.services.operations.retry import retry_candidate, valid_proof
 from app.services.operations.outcomes import Outcome, write_goal_outcome
 from app.services.operations.safety import is_safe_business_url
 from app.services.operations.writer import RECORD_VERSION, OperationWriter
@@ -56,6 +66,10 @@ from app.services.work_recovery import recover_expired_work, recover_owned_work
 from app.services.work_resources import release_work_resources
 from app.services.work_runtime import WORK_DEADLINE, WorkAlreadyStarted
 from app.services.work_status import (
+    _effect_claims, _goal_tasks,
+    active_external_write_scope,
+    independent_delete_basis,
+    external_write_scope,
     accepted,
     finish_goals,
     terminal,
@@ -65,6 +79,7 @@ from app.services.write_projection import (
     TextPlan,
     approved_text_plan,
     text_confirmation,
+    title_confirmation,
 )
 
 logger = logging.getLogger(__name__)
@@ -289,6 +304,10 @@ class ChangeWorkService:
             or _digest(current.reference) != pins["reference_digest"]
         ):
             raise stale
+        resolver = getattr(self._s.support_policy, "bindings_for", None)
+        bindings = resolver(platform_id,current) if callable(resolver) else ()
+        if [list(pair) for pair in bindings] != pins.get("locator_bindings", []):
+            raise stale
         applied = _group_links(lesson, anchors, platform_id)
         goal = {"platform_id": platform_id, "lesson_id": str(lesson_id)}
         if purpose is Purpose.CREATE:
@@ -331,6 +350,11 @@ class ChangeWorkService:
                 for material in material_files
             ]
         if purpose is Purpose.DELETE:
+            recovery=basis["pins"].get("independent_delete_basis")
+            if recovery is not None and independent_delete_basis(
+                uow,account_id,platform_id,lesson_id,url,self._s.clock()
+            )!=recovery:
+                raise stale
             effects = ["EXTERNAL_DELETE"]
             if (
                 lesson.draft is None
@@ -343,7 +367,11 @@ class ChangeWorkService:
         elif (
             lesson.latest is None
             or _digest(lesson.latest) != pins.get("latest_digest")
-            or _digest(lesson.materials) != pins.get("materials_digest")
+            or (
+                _digest(latest_materials(lesson.materials)) != pins["latest_materials_digest"]
+                if "latest_materials_digest" in pins else
+                _digest(lesson.materials) != pins.get("materials_digest")
+            )
             or not basis.get("plan_items")
         ):
             raise stale
@@ -472,6 +500,7 @@ class ChangeWorkService:
                         and (
                             request.data["operation"] == "DELETE"
                             or self._s.write_text_mappings
+                            or self._s.write_mapping_resolver is not None
                         )
                         and self._s.write_admission is not None
                         and self._s.external_access is not None
@@ -527,6 +556,20 @@ class ChangeWorkService:
 
         finish_goals(self._factory, request, representative, scope_lock)
 
+    def _write_mappings(self, uow, basis):
+        resolver = self._s.write_mapping_resolver
+        if resolver is None:
+            return self._s.write_text_mappings
+        pins = basis["pins"]
+        group = next((g for g in group_platforms(uow.platforms.list_all())
+                      if g.anchor_id == basis["platform_id"]), None)
+        row = group.current if group is not None else None
+        if (row is None or row.id != pins["reference_row_id"]
+                or row.reference["version"] != pins["reference_version"]
+                or _digest(row.reference) != pins["reference_digest"]):
+            return ()
+        return resolver(row, group.anchor_id)
+
     def _execute_goal(
         self,
         request: OperationRow,
@@ -543,17 +586,11 @@ class ChangeWorkService:
         platform_id, lesson_id = goal["platform_id"], UUID(goal["lesson_id"])
         if purpose is Purpose.CREATE:
             target = CreateTarget(platform_id, lesson_id)
-            identity = {
-                "platform_id": platform_id,
-                "lesson_id": str(lesson_id),
-                "account_id": account_id,
-            }
         else:
             target = LinkedDetail(platform_id, lesson_id, goal["url"])
-            identity = {"platform_id": platform_id, "url": target.url}
-        scope = "external:" + canonical_digest(identity)
+        scope = external_write_scope(account_id, platform_id, lesson_id, None if purpose is Purpose.CREATE else target.url)
         plan = (
-            approved_text_plan(basis, self._s.write_text_mappings)
+            run_read(self._factory, lambda uow: approved_text_plan(basis, self._write_mappings(uow, basis)))
             if purpose is not Purpose.DELETE
             else None
         )
@@ -577,16 +614,18 @@ class ChangeWorkService:
                 for t in work_rows(uow, request, OperationType.TASK, claim_action)
                 if t.data.get("goal_index") == index
             ]
-            if len(tasks) > 1 or len(claims) > 1 or (claims and not tasks):
+            if len(tasks) > 1 or len(claims) > 2 or (claims and not tasks):
                 raise ServiceUnavailable()
             if not tasks:
                 return None
             task = tasks[0]
             if task.data != goal_data:
                 raise ServiceUnavailable()
+            if len(claims) == 2:
+                return task, _effect_claims(uow, request, _goal_tasks(uow, request)).get(index)
             return task, claims[0] if claims else None
 
-        def executable_version(uow: UnitOfWork) -> int | None:
+        def executable_version(uow: UnitOfWork, *, retry_first: int | None = None) -> int | None:
             if self._s.clock() >= deadline:
                 return None
             account = uow.accounts.get(account_id)
@@ -608,23 +647,23 @@ class ChangeWorkService:
             if (
                 current_goal != goal
                 or not self._s.write_admission(uow, target, purpose)
-                or self._active_scope(uow, scope)
+                or (self._active_scope(uow, scope, excluding_claim=retry_first) and not (
+                    retry_first is None and purpose is Purpose.DELETE and basis["pins"].get("independent_delete_basis") is not None
+                    and independent_delete_basis(uow,account_id,platform_id,lesson_id,target.url,self._s.clock())
+                        ==basis["pins"]["independent_delete_basis"]
+                ))
             ):
                 return None
             if purpose is not Purpose.DELETE:
                 lesson = uow.lessons.get(lesson_id, account_id)
                 if (
                     plan is None
-                    or plan != approved_text_plan(basis, self._s.write_text_mappings)
+                    or plan != approved_text_plan(basis, self._write_mappings(uow, basis))
                     or lesson is None
-                    or any(
-                        pointer.startswith("/latest/")
-                        and material["url"]
-                        not in {
-                            file.get("url") for file in basis.get("material_files", [])
-                        }
-                        for material in lesson.materials
-                        for pointer in material["targets"]
+                    or not approved_material_routes_match(
+                        lesson.materials, basis, purpose.value,
+                        next((row.homepage_url for row in uow.platforms.list_all()
+                              if row.id == basis["pins"]["reference_row_id"]), None)
                     )
                 ):
                     return None
@@ -687,6 +726,7 @@ class ChangeWorkService:
                     "scope_key": scope,
                     "platforms_version": basis["pins"]["reference_version"],
                     "execution_claim": True,
+                    "attempt_no": 1,
                     "goal_task_ref": task,
                     "preparation_id": request.data["preparation_id"],
                     "lesson_version": admitted_version,
@@ -714,6 +754,7 @@ class ChangeWorkService:
                 != (request.id, task, request.data["preparation_id"])
                 or claim.data.get("scope_key") != scope
                 or claim.data.get("execution_claim") is not True
+                or type(claim.data.get("attempt_no", 1)) is not int or claim.data.get("attempt_no", 1) != 1
                 or claim.data.get("lesson_version") != admitted_version
             ):
                 raise MutationUnknown()
@@ -732,8 +773,51 @@ class ChangeWorkService:
                 raise MutationUnknown()
             return claim.id, reference, admitted_version
 
+        def admit_retry(first_command, first_attempt, proof):
+            # Proof generation happens outside the DB transaction, only trusted code may supply it.
+            if not valid_proof(first_command, first_attempt, proof):
+                return None
+            second_id = None
+            first_end_id = None
+            retry_version = None
+
+            def store(uow):
+                nonlocal second_id, first_end_id, retry_version
+                existing = evidence(uow)
+                first = existing[1] if existing is not None else None
+                if (existing is None or existing[0].id != task or first is None
+                        or first.id != first_command.claim_record_id or first.data.get("attempt_no", 1) != 1
+                        or work_rows(uow, first, OperationType.END)
+                        or work_rows(uow, existing[0], OperationType.END)):
+                    raise ServiceUnavailable()
+                if interaction_lease is not None and interaction_lease.cancelled.is_set():
+                    return False
+                retry_version = executable_version(uow, retry_first=first.id)
+                if retry_version is None or retry_version != first.data.get("lesson_version"):
+                    return False
+                writer = OperationWriter(uow.operations)
+                first_end_id = writer.end(first.id, Outcome.FAILED,
+                    {"external_effect": "not_reached", "no_effect_proof": asdict(proof)},
+                    [{"code": "EXTERNAL_EFFECT_NOT_REACHED", "message": "구조 변경으로 첫 시도 미반영 확인"}])
+                second_id = writer.task(account_id, claim_action, (*first.record_refs, first.id, first_end_id),
+                                         {**first.data, "attempt_no": 2})
+                return True
+
+            def reconcile(uow):
+                existing = evidence(uow)
+                latest = existing[1] if existing is not None else None
+                if second_id is None:
+                    return False if latest is not None and latest.id == first_command.claim_record_id else None
+                if latest is not None and latest.id == second_id and latest.record_refs[-2:] == (first_command.claim_record_id, first_end_id):
+                    return True
+                return None
+
+            admitted = run_transaction(self._factory, store, locks=locks, reconcile=reconcile)
+            return (second_id, retry_version) if admitted else None
+
         probed = False
         interaction_lease = None
+        retained_write_viewer = False
         decision = AccessDecision.UNKNOWN
         try:
             if run_read(self._factory, executable_version) is not None:
@@ -760,6 +844,7 @@ class ChangeWorkService:
                                     None,
                                 ),
                             )
+                        retain_for_write = isinstance(viewer_target, str)
                         decision = await_login(
                             self._s,
                             account_id,
@@ -768,7 +853,9 @@ class ChangeWorkService:
                             purpose,
                             viewer_target,
                             deadline,
+                            retain_for_write=retain_for_write,
                         )
+                        retained_write_viewer = retain_for_write and decision is AccessDecision.AVAILABLE
                 except ServiceError:
                     raise
                 except Exception as exc:
@@ -778,6 +865,7 @@ class ChangeWorkService:
             claim = None
             claim_version = None
             effect = EffectState.NOT_REACHED
+            execution_diagnostic = None
             result_url = goal.get("url")
             confirmation = "unknown"
             if decision is AccessDecision.AVAILABLE:
@@ -803,18 +891,92 @@ class ChangeWorkService:
                         else (),
                         materials=tuple(deepcopy(goal.get("materials", []))),
                         expected_effects=(effect_name,),
+                        locator_bindings=tuple(tuple(pair) for pair in basis["pins"].get("locator_bindings", [])),
                     )
                     try:
                         attempt = self._s.external_commands.execute(command, reference)
                         effect = verify_effect(command, attempt)
+                        proof_adapter = self._s.write_retry_proof
+                        retry_executor = self._s.write_retry_executor
+                        if (proof_adapter is not None and retry_executor is not None and effect is EffectState.NOT_REACHED
+                                and retry_candidate(command, attempt) and self._s.clock() < deadline):
+                            # A trusted independent verifier may return a scoped no-effect proof.
+                            # A model proposal or a reason string alone never admits another write.
+                            try:
+                                proof = proof_adapter(deepcopy(command), deepcopy(attempt), deepcopy(reference))
+                                eligible = valid_proof(command, attempt, proof)
+                                if eligible:
+                                    facts = self._s.external_access.observe_access(account_id, target, purpose, request.id)
+                                    eligible = access_decision(facts) is AccessDecision.AVAILABLE
+                            except Exception as exc:
+                                adapter_failure(exc)
+                                eligible = False
+                            if eligible:
+                                second = admit_retry(command, attempt, proof)
+                                if second is not None:
+                                    claim, claim_version = second
+                                    command = replace(command, claim_record_id=claim)
+                                    if self._s.clock() < deadline:
+                                        attempt = retry_executor(command, reference)
+                                        effect = verify_effect(command, attempt)
+                                    else:
+                                        # No second dispatch occurred. Persist the committed second claim as not reached.
+                                        from app.ports.external import AttemptEvidence
+                                        attempt = AttemptEvidence(EffectState.NOT_REACHED, claim,
+                                            reason_code="precondition_failed", failure_stage=WriteFailureStage.BROWSER_CREATION)
+                                        effect = EffectState.NOT_REACHED
+                        if effect is not EffectState.CONFIRMED:
+                            reason = getattr(attempt, "reason_code", None)
+                            reason_code = reason if reason in SAFE_WRITE_FAILURE_CODES else "worker_failure"
+                            failure_stage = getattr(attempt, "failure_stage", None)
+                            stage = (
+                                failure_stage.value
+                                if failure_stage in set(WriteFailureStage)
+                                else WriteFailureStage.UNKNOWN.value
+                            )
+                            execution_diagnostic = {"reason_code": reason_code, "stage": stage}
                         if effect is EffectState.CONFIRMED and plan is not None:
                             result_url = attempt.url
                             confirmation = text_confirmation(plan, attempt)
+                        elif effect is EffectState.UNKNOWN and purpose is Purpose.CREATE and plan is not None:
+                            # A confirmed draft creation followed by an unconfirmed edit
+                            # must retain the ID for reconciliation, not invite another CREATE.
+                            create_ids = {"KMONG-P07-F01", "KMONG-P07-F02", "KMONG-P07-F03", "KMONG-P07-F04"}
+                            first = [i for i in plan.inputs if i["field_id"] in create_ids]
+                            if (
+                                attempt.claim_record_id == claim and isinstance(attempt.url, str)
+                                and re.fullmatch(r"https://kmong.com/gig/[0-9]+", attempt.url)
+                                and {i["field_id"] for i in first} == create_ids
+                                and all(title_confirmation(i, attempt) == "confirmed" for i in first)
+                            ):
+                                result_url = attempt.url
+                    except ServiceError:
+                        # A storage/commit failure may have admitted a second claim. Recovery reads the durable chain;
+                        # never execute or write an END against a possibly superseded first claim.
+                        raise
                     except (
                         Exception
                     ) as exc:  # after the claim, any failure leaves the effect unknown
                         adapter_failure(exc)
                         effect = EffectState.UNKNOWN
+                        execution_diagnostic = {
+                            "reason_code": "worker_unavailable",
+                            "stage": WriteFailureStage.UNKNOWN.value,
+                        }
+            elif effect is EffectState.NOT_REACHED and probed:
+                execution_diagnostic = {
+                    "reason_code": (
+                        "auth_required" if decision is AccessDecision.INTERACTION_REQUIRED
+                        else "access_unknown" if decision is AccessDecision.UNKNOWN
+                        else "access_unavailable"
+                    ),
+                    "stage": WriteFailureStage.PAGE_ACCESS.value,
+                }
+            if effect is not EffectState.CONFIRMED and execution_diagnostic is None:
+                execution_diagnostic = {
+                    "reason_code": "precondition_failed",
+                    "stage": WriteFailureStage.BROWSER_CREATION.value,
+                }
             try:
                 self._record_effect(
                     request,
@@ -831,6 +993,7 @@ class ChangeWorkService:
                     plan,
                     claim_version,
                     None,
+                    execution_diagnostic,
                 )
             except ServiceError as exc:
                 if claim is not None and effect is not EffectState.UNKNOWN:
@@ -844,38 +1007,12 @@ class ChangeWorkService:
                     record_id=claim,
                 )
         finally:
+            if retained_write_viewer:
+                release_login_viewer(self._s, account_id, request.id, diagnostic_hold=False)
             if probed:
                 release_work_resources(self._s, request)
 
-    @staticmethod
-    def _active_scope(uow: UnitOfWork, scope: str) -> bool:
-        for claim in uow.operations.list_claims_by_scope(scope):
-            ends = work_rows(uow, claim, OperationType.END)
-            if len(ends) != 1 or ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
-                return True
-            if ends[0].data.get("outcome") == Outcome.SUCCESS.value:
-                task_id = claim.data.get("goal_task_ref")
-                if type(task_id) is not int:
-                    return True
-                task = uow.operations.get(task_id)
-                if (
-                    task is None
-                    or task.account_id != claim.account_id
-                    or task.version != claim.version
-                ):
-                    return True
-                goal_ends = work_rows(uow, task, OperationType.END)
-                if len(goal_ends) != 1:
-                    return True
-                applied = (
-                    goal_ends[0]
-                    .data.get("result", {})
-                    .get("result", {})
-                    .get("applied_update")
-                )
-                if applied not in ("confirmed", "not_required"):
-                    return True
-        return False
+    _active_scope = staticmethod(active_external_write_scope)
 
     def _record_effect(
         self,
@@ -893,6 +1030,7 @@ class ChangeWorkService:
         plan: TextPlan | None,
         claim_version: int | None,
         blocked_error: JsonObject | None = None,
+        execution_diagnostic: JsonObject | None = None,
     ) -> None:
         purpose = Purpose(request.data["operation"])
         effect_name = f"EXTERNAL_{purpose.value}"
@@ -988,7 +1126,7 @@ class ChangeWorkService:
                     )
 
             wire = {
-                **goal,
+                **{key: goal[key] for key in ("lesson_id", "platform_id", "url") if key in goal},
                 "external_effect": effect.value,
                 "applied_update": applied,
                 "effects": effects,
@@ -997,6 +1135,8 @@ class ChangeWorkService:
                 wire["url"] = result_url
             if error:
                 wire["error"] = error
+            if error and execution_diagnostic is not None:
+                wire["execution_diagnostic"] = execution_diagnostic
             if not element_is_safe("WriteResult", wire):
                 raise ServiceUnavailable()
             end_id = writer.end(
@@ -1017,6 +1157,7 @@ class ChangeWorkService:
                         result_url,
                         plan.values,
                         end_id,
+                        profile_values=plan.profile_values,
                     )
                 try:
                     saved_row = uow.lessons.update(updated, lesson.version)
@@ -1077,6 +1218,7 @@ class ChangeWorkService:
         url: str,
         values: dict[str, str],
         end_id: int,
+        *, profile_values=None,
     ) -> LessonRow:
         if not is_safe_business_url(url):
             raise MaterialError("approved write URL is invalid")
@@ -1128,7 +1270,33 @@ class ChangeWorkService:
             existing_lesson = content.get("lesson", {})
             if not isinstance(existing_lesson, dict):
                 raise MaterialError("applied content is invalid")
+            if group.homepage_url=="https://hiphopplaya.com":
+                # Merge observed board facts instead of replacing other verified facts.
+                def board_facts(text):
+                    if isinstance(text,str) and text.startswith("Board fields: "):
+                        try:
+                            result=json.loads(text.removeprefix("Board fields: "))
+                            if isinstance(result,dict):return result
+                        except ValueError:pass
+                    return {}
+                prior_facts=board_facts(existing_lesson.get("summary"))
+                new_facts=board_facts(values.get("summary"))
+                merged={**prior_facts,**new_facts}
+                if "description" in values:
+                    merged["HIPHOPPLAYA-P05-F03"]=values["description"]
+                if merged:
+                    values={**values,"summary":"Board fields: "+json.dumps(merged,ensure_ascii=False,separators=(",",":"),sort_keys=True)}
+            if group.homepage_url == "https://soomgo.com" and "faq" in values:
+                updated_questions = {f["question"]: f for f in values["faq"]}
+                merged = [updated_questions.pop(f["question"], f) for f in existing_lesson.get("faq", [])]
+                values = {**values, "faq": merged + list(updated_questions.values())}
             updated_content = {**content, "lesson": {**existing_lesson, **values}}
+            if profile_values:
+                if group.homepage_url == "https://soomgo.com" and "public_links" in profile_values:
+                    by_kind = {v["kind"]:v for v in content.get("profile",{}).get("public_links",[])}
+                    by_kind.update({v["kind"]:v for v in profile_values["public_links"]})
+                    profile_values={**profile_values,"public_links":list(by_kind.values())}
+                updated_content["profile"] = {**content.get("profile", {}), **profile_values}
             try:
                 CONTRACT.validate_component("Content", updated_content)
             except ContractViolation:
@@ -1183,7 +1351,15 @@ class ChangeWorkService:
                         "target": target,
                     },
                 )
-                wire = {**target, "error": error}
+                # W03 targets may carry material identities for execution, but the
+                # public WriteResult contract has no `materials` member. Keep the
+                # durable result to the fields that the result schema accepts.
+                wire = {
+                    key: target[key]
+                    for key in ("lesson_id", "platform_id", "url")
+                    if key in target
+                }
+                wire["error"] = error
                 if operation == "IMPORT":
                     schema = "ImportResult"
                     wire["result"] = "not_reached"

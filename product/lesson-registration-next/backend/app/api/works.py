@@ -1,7 +1,8 @@
 """Work API; W02 accepts before dispatching read work."""
+import os
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Path, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Request
 from fastapi.responses import JSONResponse
 
 from app.api.contract_body import contract_body
@@ -9,10 +10,11 @@ from app.api.envelope import success
 from app.api.identity import csrf_guard, current_auth
 from app.schemas.requests import I01Request, W02Request, W03Request
 from app.services.change_work import ChangeWorkService
-from app.services.errors import ServiceUnavailable
+from app.services.errors import Conflict, ServiceUnavailable
 from app.services.identity.service import AuthContext
 from app.services.read_work import ReadWorkService
-from app.services.work_status import work_status
+from app.services.work_status import accepted, work_status
+from app.services.transaction import run_read
 
 router = APIRouter()
 
@@ -38,6 +40,46 @@ def w04_get(request: Request, work_id: Annotated[int, Path(ge=1, le=900719925474
     if services is None:
         raise ServiceUnavailable()
     return success(work_status(services, ctx.account.id, work_id), "조회되었습니다.")
+
+
+@router.post("/works/{work_id}/cancel-login")
+def w02_cancel_login(request: Request, work_id: Annotated[int, Path(ge=1, le=9007199254740991)],
+                     ctx: AuthContext = Depends(csrf_guard)):
+    services = request.app.state.services
+    if services is None:
+        raise ServiceUnavailable()
+    owned, _ = run_read(services.uow_factory, lambda uow: accepted(uow, ctx.account.id, work_id))
+    if owned.action != "W02":
+        raise Conflict("조회 업무의 로그인 대기만 취소할 수 있습니다.")
+    if not services.live_work.cancel_login(ctx.account.id, work_id, services.clock()):
+        raise Conflict("로그인 대기가 끝났거나 조회 상태가 변경되었습니다. 상태를 확인해 주세요.")
+    return success({"cancel_requested": True}, "로그인 취소가 요청되었습니다.")
+
+
+def _test_worker(request: Request, account_id: int, work_id: int):
+    if os.environ.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() != "true":
+        raise HTTPException(status_code=404)
+    services = request.app.state.services
+    worker = getattr(services, "browser_worker_client", None)
+    if worker is None:
+        raise HTTPException(status_code=404)
+    work_request, _ = run_read(services.uow_factory, lambda uow: accepted(uow, account_id, work_id))
+    if work_request.action != "W03":
+        raise HTTPException(status_code=404)
+    return worker
+
+
+@router.get("/works/{work_id}/test-preview", include_in_schema=False)
+def test_preview(request: Request, work_id: Annotated[int, Path(ge=1)], seq: int | None = None,
+                 ctx: AuthContext = Depends(current_auth)):
+    worker = _test_worker(request, ctx.account.id, work_id)
+    return JSONResponse(worker.test_preview(ctx.account.id, work_id, seq), headers={"Cache-Control": "no-store"})
+
+
+@router.post("/works/{work_id}/test-preview/close", include_in_schema=False)
+def close_test_preview(request: Request, work_id: Annotated[int, Path(ge=1)], ctx: AuthContext = Depends(csrf_guard)):
+    worker = _test_worker(request, ctx.account.id, work_id)
+    return JSONResponse(worker.close_test_preview(ctx.account.id, work_id), headers={"Cache-Control": "no-store"})
 
 
 def _change_work(request: Request) -> ChangeWorkService:

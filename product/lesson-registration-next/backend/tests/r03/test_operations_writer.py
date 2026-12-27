@@ -135,6 +135,7 @@ def test_execution_claim_valid(writer):
 @pytest.mark.parametrize("over", [
     {"goal_index": -1}, {"goal_index": 1.5}, {"goal_index": True}, {"scope_key": ""}, {"platforms_version": 0},
     {"execution_claim": "true"},
+    {"attempt_no": 0}, {"attempt_no": True}, {"attempt_no": 2}, {"attempt_no": 3}, {"attempt_no": None},
 ])
 def test_execution_claim_field_rules(writer, over):
     req = writer.request(ACC, "W03", {"request_id": "r1"})

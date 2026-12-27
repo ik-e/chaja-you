@@ -31,7 +31,8 @@ class InMemoryOperations:
                 return None
             if (same_first and op.type == row.type == OperationType.TASK and op.data.get("execution_claim") is True
                     and row.data.get("execution_claim") is True and row.action in EFFECT_ACTIONS
-                    and row.data.get("goal_index") == op.data.get("goal_index")):
+                    and row.data.get("goal_index") == op.data.get("goal_index")
+                    and row.data.get("attempt_no", 1) == op.data.get("attempt_no", 1)):
                 return None
         new_id = (max((r.id for r in self.rows), default=0)) + 1
         self.rows.append(OperationRow(id=new_id, account_id=op.account_id, version=op.version, type=op.type,

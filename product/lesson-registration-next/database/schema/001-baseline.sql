@@ -39,7 +39,14 @@ END $$;
 CREATE TABLE accounts (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY CHECK(id BETWEEN 1 AND 9007199254740991),
  version integer NOT NULL CHECK(version>0),
- settings jsonb NOT NULL DEFAULT '{"background_access":false}'::jsonb CHECK(jsonb_typeof(settings)='object' AND settings ? 'background_access' AND jsonb_typeof(settings->'background_access')='boolean' AND settings - 'background_access' = '{}'::jsonb),
+ settings jsonb NOT NULL DEFAULT '{"background_access":false}'::jsonb CONSTRAINT accounts_settings_check CHECK ((jsonb_typeof(settings)='object' AND settings ? 'background_access' AND jsonb_typeof(settings->'background_access')='boolean'
+  AND settings - ARRAY['background_access','ai_data_transfer']='{}'::jsonb
+  AND (NOT settings ? 'ai_data_transfer' OR (jsonb_typeof(settings->'ai_data_transfer')='object'
+   AND (settings->'ai_data_transfer') ?& ARRAY['allowed','policy_version']
+   AND (settings->'ai_data_transfer') - ARRAY['allowed','policy_version']='{}'::jsonb
+   AND jsonb_typeof(settings->'ai_data_transfer'->'allowed')='boolean'
+   AND jsonb_typeof(settings->'ai_data_transfer'->'policy_version')='string'
+   AND settings->'ai_data_transfer'->>'policy_version' ~ '^[A-Za-z0-9._-]{1,80}$'))) IS TRUE),
  google_sub text COLLATE "C" NOT NULL UNIQUE CHECK(length(google_sub) BETWEEN 1 AND 255 AND google_sub ~ '^[!-~]+$'),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -145,19 +152,24 @@ CREATE TABLE operations (
   AND CASE WHEN jsonb_typeof(data->'goal_index')='number' THEN (data->>'goal_index')::numeric>=0 AND trunc((data->>'goal_index')::numeric)=(data->>'goal_index')::numeric ELSE false END
   AND jsonb_typeof(data->'scope_key')='string' AND length(data->>'scope_key')>0
   AND CASE WHEN jsonb_typeof(data->'platforms_version')='number' THEN (data->>'platforms_version')::numeric>=1 AND trunc((data->>'platforms_version')::numeric)=(data->>'platforms_version')::numeric ELSE false END
+ ) IS TRUE),
+ CONSTRAINT operations_attempt_no_check CHECK (NOT data ? 'attempt_no' OR (
+  type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL')
+  AND data->'execution_claim'='true'::jsonb AND jsonb_typeof(data->'attempt_no')='number'
+  AND data->'attempt_no' IN ('1'::jsonb,'2'::jsonb)
  ) IS TRUE)
 );
 CREATE UNIQUE INDEX uq_operations_end_task ON operations ((record_refs[1])) WHERE type='END';
 CREATE UNIQUE INDEX uq_operations_response_request ON operations ((record_refs[1])) WHERE type='RESPONSE';
 -- Partial SQL guard, actual approved goal/registry/scope/owner verified before INSERT.
-CREATE UNIQUE INDEX uq_external_claim_goal ON operations ((record_refs[1]), ((data->>'goal_index')::numeric))
+CREATE UNIQUE INDEX uq_external_claim_goal ON operations ((record_refs[1]), ((data->>'goal_index')::numeric), ((COALESCE(data->>'attempt_no','1'))::numeric))
  WHERE type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND data->'execution_claim'='true'::jsonb;
 CREATE INDEX ix_external_claim_scope ON operations ((data->>'scope_key'))
  WHERE type='TASK' AND action IN ('CREATE_EXTERNAL','UPDATE_EXTERNAL','DELETE_EXTERNAL') AND data->'execution_claim'='true'::jsonb;
 CREATE INDEX ix_operations_account_id ON operations(account_id,id);
 CREATE INDEX ix_lessons_owner ON lessons(account_id) WHERE retired_at IS NULL;
 CREATE FUNCTION guard_operation_insert() RETURNS trigger LANGUAGE plpgsql SET search_path=chajayou,pg_catalog AS $$
-DECLARE k bigint; mate operations%ROWTYPE;
+DECLARE k bigint; mate operations%ROWTYPE; prior operations%ROWTYPE; prior_end operations%ROWTYPE; proof jsonb;
 BEGIN
  FOREACH k IN ARRAY NEW.record_refs LOOP
   IF k=NEW.id OR NOT EXISTS(SELECT 1 FROM operations WHERE id=k) THEN RAISE EXCEPTION 'missing or self reference'; END IF;
@@ -171,6 +183,26 @@ BEGIN
  IF NEW.type='TASK' AND NEW.data->'execution_claim'='true'::jsonb THEN
   SELECT * INTO mate FROM operations WHERE id=NEW.record_refs[1];
   IF NOT FOUND OR mate.type<>'REQUEST' OR mate.account_id IS DISTINCT FROM NEW.account_id THEN RAISE EXCEPTION 'invalid claim request'; END IF;
+  IF NEW.data->'attempt_no'='2'::jsonb THEN
+   IF cardinality(NEW.record_refs)<>5 THEN RAISE EXCEPTION 'invalid second attempt refs'; END IF;
+   SELECT * INTO prior FROM operations WHERE id=NEW.record_refs[4];
+   SELECT * INTO prior_end FROM operations WHERE id=NEW.record_refs[5];
+   proof := prior_end.data->'result'->'no_effect_proof';
+   IF (prior.type='TASK' AND prior.action=NEW.action AND prior.account_id=NEW.account_id AND prior.version=NEW.version
+      AND prior.record_refs=NEW.record_refs[1:3] AND COALESCE(prior.data->'attempt_no','1'::jsonb)='1'::jsonb
+      AND prior.data-'attempt_no'=NEW.data-'attempt_no'
+      AND prior_end.type='END' AND prior_end.account_id=NEW.account_id AND prior_end.version=NEW.version
+      AND prior_end.record_refs=ARRAY[prior.id] AND prior_end.data->>'outcome'='FAILED'
+      AND prior_end.data->'result'->>'external_effect'='not_reached'
+      AND jsonb_typeof(proof)='object' AND proof->'claim_record_id'=to_jsonb(prior.id)
+      AND proof->'scope_complete'='true'::jsonb AND proof->'effect_gate_never_opened'='true'::jsonb
+      AND proof->'effect_dispatches'='0'::jsonb
+      AND proof->>'command_digest' ~ '^[a-f0-9]{64}$' AND proof->>'before_digest' ~ '^[a-f0-9]{64}$'
+      AND proof->>'before_digest'=proof->>'after_digest'
+      AND proof - ARRAY['claim_record_id','command_digest','before_digest','after_digest','scope_complete','effect_gate_never_opened','effect_dispatches']='{}'::jsonb
+      AND NOT EXISTS (SELECT 1 FROM operations WHERE type='END' AND record_refs[1]=NEW.record_refs[2])) IS NOT TRUE
+   THEN RAISE EXCEPTION 'second attempt lacks verified first-attempt evidence'; END IF;
+  END IF;
  END IF;
  -- Non-pair roles including null-account/global evidence and historic version compatibility require V16 writer.
  RETURN NEW;

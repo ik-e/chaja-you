@@ -42,7 +42,7 @@ GUEST_PAGES = {
 
 
 def kmong_row(number, title):
-    return ('<div class="w-full"><div class="py-6"><span class="font-bold">승인 전</span><span>#%d</span>'
+    return ('<div class="w-full"><div class="py-6"><span class="font-bold typo-14">승인 전</span><span>#%d</span>'
             '<nav aria-label="카테고리"></nav><h3>%s</h3><button>편집하기</button></div></div>' % (number, title))
 
 

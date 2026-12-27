@@ -277,3 +277,56 @@ class Operations(DbCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RetryClaims(DbCase):
+    def basis(self, *, outcome="FAILED", effect="not_reached", dispatches=0, changed=False):
+        data='{"execution_claim":true,"goal_index":0,"scope_key":"scope-a","platforms_version":1,"lesson_version":1}'
+        observations = "b"*64 if changed else "a"*64
+        return REQUEST + f"""
+INSERT INTO operations(account_id,version,type,action,record_refs,data) VALUES
+ (:acc_id,1,'TASK','EXTERNAL_GOAL',ARRAY[:req_id]::bigint[],'{{}}') RETURNING id \\gset goal_
+INSERT INTO operations(account_id,version,type,action,data) VALUES
+ (:acc_id,1,'REQUEST','W01','{{}}') RETURNING id \\gset prep_
+INSERT INTO operations(account_id,version,type,action,record_refs,data) VALUES
+ (:acc_id,1,'TASK','CREATE_EXTERNAL',ARRAY[:req_id,:goal_id,:prep_id]::bigint[],'{data}') RETURNING id \\gset first_
+INSERT INTO operations(account_id,version,type,record_refs,data) VALUES
+ (:acc_id,1,'END',ARRAY[:first_id]::bigint[],jsonb_build_object('outcome','{outcome}', 'errors','[{{"code":"X"}}]'::jsonb,
+ 'result',jsonb_build_object('external_effect','{effect}','no_effect_proof',jsonb_build_object(
+ 'claim_record_id',:first_id,'command_digest','{'c'*64}','before_digest','{'a'*64}','after_digest','{observations}',
+ 'scope_complete',true,'effect_gate_never_opened',true,'effect_dispatches',{dispatches})))) RETURNING id \\gset end_
+"""
+
+    def second(self, attempt=2, scope="scope-a"):
+        data=f'{{"execution_claim":true,"goal_index":0,"scope_key":"{scope}","platforms_version":1,"lesson_version":1,"attempt_no":{attempt}}}'
+        return f"INSERT INTO operations(account_id,version,type,action,record_refs,data) VALUES (:acc_id,1,'TASK','CREATE_EXTERNAL',ARRAY[:req_id,:goal_id,:prep_id,:first_id,:end_id]::bigint[],'{data}');"
+
+    def test_second_claim_with_complete_prior_proof(self):
+        self.ok(self.basis()+self.second())
+
+    def test_unknown_and_changed_effect_cannot_retry(self):
+        for kwargs in ({"outcome":"UNKNOWN","effect":"unknown"},{"dispatches":1},{"changed":True}):
+            with self.subTest(kwargs=kwargs):
+                self.rejected(self.basis(**kwargs),self.second(),"second attempt lacks verified")
+
+    def test_scope_change_third_and_duplicate_are_blocked(self):
+        self.rejected(self.basis(),self.second(scope="scope-b"),"second attempt lacks verified")
+        self.rejected(self.basis(),self.second(attempt=3),"operations_attempt_no_check")
+        self.rejected(self.basis()+self.second(),self.second(),"uq_external_claim_goal")
+
+
+class AITransferConsent(DbCase):
+    def test_separate_consent_is_optional_versioned_and_strict(self):
+        prefix=ACCOUNT
+        def update(settings):
+            return "UPDATE accounts SET settings='"+settings+"'::jsonb WHERE id=:acc_id;"
+        valid='{"background_access":false,"ai_data_transfer":{"allowed":true,"policy_version":"notice-1"}}'
+        self.ok(prefix+update(valid))
+        for invalid in (
+            '{"background_access":false,"ai_data_transfer":true}',
+            '{"background_access":false,"ai_data_transfer":{"allowed":true}}',
+            '{"background_access":false,"ai_data_transfer":{"allowed":"true","policy_version":"notice-1"}}',
+            '{"background_access":false,"ai_data_transfer":{"allowed":true,"policy_version":"bad version"}}',
+            '{"background_access":false,"ai_data_transfer":{"allowed":true,"policy_version":"notice-1","extra":true}}',
+        ):
+            with self.subTest(invalid=invalid): self.rejected(prefix,update(invalid),"accounts_settings_check")

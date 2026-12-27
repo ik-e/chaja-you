@@ -1,16 +1,14 @@
 """FILE-01: F01 upload grant, F02 authorized read, finalization inside L01/L04/L05 saves."""
 import base64
 import hashlib
+from io import BytesIO
 from uuid import UUID, uuid4
 
-from io import BytesIO
-
 import pytest
-from PIL import Image
-
 from app.ports.outcome import CommitOutcome
 from app.ports.storage import ObjectStorage
 from app.ports.types import OperationType
+from PIL import Image
 from tests.r03.fakes import FakeStorage
 from tests.r03.support import Harness, conforms, mutate
 
@@ -25,6 +23,7 @@ def image_bytes(fmt, size=(2, 2)):
 
 PNG = image_bytes("PNG")
 JPEG = image_bytes("JPEG")
+MP4 = (24).to_bytes(4, "big") + b"ftypisom" + b"\x00\x00\x02\x00isomiso2"
 
 
 @pytest.mark.parametrize("fmt", ["PNG", "JPEG", "GIF", "WEBP"])
@@ -41,6 +40,30 @@ def test_pixel_limit_applies_before_promotion(storage):
     assert not storage.final
 
 
+def test_mp4_is_accepted_and_finalized_with_video_size_limit(storage):
+    h = Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_MAX_VIDEO_BYTES": "64"}, storage=storage)
+    user = h.sign_in()
+    url, file_id = uploaded(h, user, storage, MP4, "video/mp4")
+    assert create_with(user, url).status_code == 201
+    assert (user[2], file_id) in storage.final
+
+
+def test_mp4_over_video_limit_is_rejected_before_grant(storage):
+    h = Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_MAX_VIDEO_BYTES": "23"}, storage=storage)
+    user = h.sign_in()
+    r = grant(user, len(MP4), "video/mp4", sha(MP4))
+    assert (r.status_code, r.json()["code"]) == (413, "PAYLOAD_TOO_LARGE")
+
+
+def test_invalid_mp4_ftyp_box_fails_finalization(h, user, storage):
+    invalid = (999).to_bytes(4, "big") + b"ftypisom"
+    r = grant(user, len(invalid), "video/mp4", sha(invalid))
+    file_id = UUID(r.json()["data"]["file_id"])
+    storage.put_staging(user[2], file_id, invalid, "video/mp4")
+    result = create_with(user, r.json()["data"]["url"])
+    assert (result.status_code, result.json()["code"]) == (422, "FILE_INTEGRITY_FAILED")
+
+
 def sha(data: bytes) -> str:
     return base64.b64encode(hashlib.sha256(data).digest()).decode()
 
@@ -52,7 +75,7 @@ def storage():
 
 @pytest.fixture
 def h(storage):
-    return Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_MAX_BYTES": "1000"}, storage=storage)
+    return Harness(env={"MATERIALS_BASE_URL": BASE, "UPLOAD_MAX_BYTES": "1000", "UPLOAD_MAX_VIDEO_BYTES": "500000"}, storage=storage)
 
 
 @pytest.fixture

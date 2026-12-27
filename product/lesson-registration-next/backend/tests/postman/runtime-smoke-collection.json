@@ -1,0 +1,1201 @@
+{
+  "info": {
+    "name": "Chaja-you Product API 17.5.0 — isolated in-memory smoke",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Actual backend copied from the 15176 runtime, imported from runtime-copy; Harness only from development tests; isolated in-memory DB and synthetic external adapters on 18178."
+  },
+  "item": [
+    {
+      "name": "Product API smoke — actual FastAPI routes",
+      "item": [
+        {
+          "name": "S01 health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"S01 product health\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().status).to.eql(\"bootstrap\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S02 ready",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"S02 product readiness\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.ready).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S03 metrics hides wrong or missing bearer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{productBaseUrl}}/_internal/metrics"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"S03 missing bearer is hidden as 404\",()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S03 metrics allows synthetic bearer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/plain"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer postman-runtime-metrics-token-0123456789"
+              }
+            ],
+            "url": "{{productBaseUrl}}/_internal/metrics"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"S03 authorized metrics\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.text()).to.include(\"http_requests_total\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A01 mock Google login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "g_csrf_token=fixture-gtok"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/google",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "credential",
+                  "value": "fixture-credential",
+                  "type": "text"
+                },
+                {
+                  "key": "g_csrf_token",
+                  "value": "fixture-gtok",
+                  "type": "text"
+                }
+              ]
+            },
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01 reaches product login route\",()=>pm.response.to.have.status(303));",
+                  "pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/\");",
+                  "const hs=pm.response.headers.all().filter(h=>h.key.toLowerCase()===\"set-cookie\").map(h=>h.value).join(\";\");",
+                  "const m=hs.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/);",
+                  "pm.test(\"A01 issued CSRF cookie\",()=>pm.expect(m).to.not.eql(null));",
+                  "if(m) pm.environment.set(\"csrfToken\",decodeURIComponent(m[1]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "A02 get account",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A02 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().code).to.eql(\"SUCCESS\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fixture account and repository state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/state"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);",
+                  "pm.environment.set(\"accountId\",String(pm.response.json().account_id));",
+                  "pm.expect(pm.response.json().app_source).to.equal(\"app/main.py\");",
+                  "pm.expect(pm.response.json().openapi_sha256).to.eql(\"cab915402093d3e78cc6e26e68481360dcb4ca70f92cbd05484e4e6b7b930a83\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A05 enable synthetic background access",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"background_access\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A05 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().code).to.eql(\"SUCCESS\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P01 list product reference platforms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/platforms"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"P01 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set(\"platformId\",String(pm.response.json().data[0].platform_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L01 create latest lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"Postman synthetic lesson\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01 persisted through product route\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"lessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L02 list lessons",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L02 product route\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.some(x=>x.lesson_id===pm.environment.get(\"lessonId\"))).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L03 read lesson",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L03 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L04 save draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/draft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": {\"lesson\": {\"title\": \"Postman synthetic draft\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L04 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L05 save latest",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/latest",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": {\"lesson\": {\"title\": \"Postman synthetic lesson\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L05 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F01 request upload grant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/materials/uploads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"size_bytes\": 69, \"media_type\": \"image/png\", \"sha256\": \"KtyzBNsDIcE5KfIFCuVLXbEnPOC+0Ub3cN93DEwT4sg=\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"F01 product route\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"fileId\",pm.response.json().data.file_id);",
+                  "pm.environment.set(\"fileUrl\",pm.response.json().data.url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Synthetic storage stages granted bytes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/stage",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"account_id\": {{accountId}}, \"file_id\": \"{{fileId}}\", \"media_type\": \"image/png\", \"data_b64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPgUbIAAACkAGeY0OCYAAAAAElFTkSuQmCC\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"synthetic staging only\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L04 finalize material through product save",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/draft",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\": {\"lesson\": {\"title\": \"Postman synthetic draft\"}}, \"materials\": [{\"url\": \"{{fileUrl}}\", \"targets\": [\"/draft/lesson\"]}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"product save finalizes uploaded material\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F02 authorized product file read redirect",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/materials/{{fileId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"F02 product route\",()=>pm.response.to.have.status(303));",
+                  "pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/final/\");"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "W01 prepare create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\": \"CREATE\", \"targets\": [{\"lesson_id\": \"{{lessonId}}\", \"platform_id\": {{platformId}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01 product route\",()=>pm.response.to.have.status(200));",
+                  "const t=pm.response.json().data.targets[0];",
+                  "pm.test(\"fixture conversion is executable\",()=>pm.expect(t.executable).to.eql(true));",
+                  "pm.environment.set(\"preparationId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Configure synthetic platform login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\": \"ok\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W02 observe external target",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/external-targets/observe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targets\": [{\"platform_id\": {{platformId}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W02 product route accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"readWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W04 read W02 work result",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{readWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W04 product route for W02\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data).to.have.property(\"results\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create synthetic external listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"create_listing\": true, \"login\": \"ok\", \"title\": \"Imported synthetic title\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"listingUrl\",pm.response.json().listing_url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W02 read synthetic listing for import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/external-targets/observe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targets\": [{\"platform_id\": {{platformId}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W02 import precondition\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"importWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "I01 import synthetic listing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/imports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"work_id\": {{importWorkId}}, \"targets\": [{\"platform_id\": {{platformId}}, \"url\": \"{{listingUrl}}\", \"lesson_id\": null}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"I01 product route accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"importWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W04 verify I01 work result",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{importWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W04 import result\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data).to.have.property(\"results\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W03 execute approved preparation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\": {{preparationId}}, \"targets\": [{\"lesson_id\": \"{{lessonId}}\", \"platform_id\": {{platformId}}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W03 product route accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"executionWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W04 verify W03 mock external outcome",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{executionWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W04 product result\",()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json().data.results[0];",
+                  "pm.test(\"confirmed mock effect\",()=>pm.expect(r.external_effect).to.eql(\"confirmed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L07 delete draft",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}/draft"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L07 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L06 retire synthetic lesson",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/{{lessonId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L06 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A04 logout synthetic session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/session"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A04 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A01 re-login for retirement case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "g_csrf_token=fixture-gtok"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/google",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "credential",
+                  "value": "fixture-credential",
+                  "type": "text"
+                },
+                {
+                  "key": "g_csrf_token",
+                  "value": "fixture-gtok",
+                  "type": "text"
+                }
+              ]
+            },
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01 re-login\",()=>pm.response.to.have.status(303));",
+                  "const hs=pm.response.headers.all().filter(h=>h.key.toLowerCase()===\"set-cookie\").map(h=>h.value).join(\";\");",
+                  "const m=hs.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/); if(m) pm.environment.set(\"csrfToken\",decodeURIComponent(m[1]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "A03 retire synthetic account last",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A03 product route\",()=>pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

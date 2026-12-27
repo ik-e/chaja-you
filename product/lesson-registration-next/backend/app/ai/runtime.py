@@ -8,6 +8,7 @@ Logs carry invocation id, agent, status, duration and known usage only — never
 """
 import json
 import logging
+import re
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -17,7 +18,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from app.ports.model_provider import ModelProvider, ModelRequest, ModelStatus
-from app.services.operations.safety import UnsafePayload, assert_safe_payload
+from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +61,40 @@ class InvocationResult:
 
 
 def _estimate_tokens(payload: dict[str, Any]) -> int:
-    """Conservative upper bound: one token per character of the canonical JSON."""
-    return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    """Conservative UTF-8 byte bound for the serialized application-controlled input."""
+    return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+_SECRET_TEXT = re.compile(
+    r"(?i)\b(?:access[_-]?token|refresh[_-]?token|id[_-]?token|token|password|passwd|cookie|api[_-]?key|secret)\s*[:=]\s*[^\s,;]{4,}|"
+    r"\bauthorization\s*:\s*bearer\s+[^\s,;]{4,}|\bBearer\s+[A-Za-z0-9._-]{12,}|"
+    r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}|"
+    r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"
+)
+_EMBEDDED_URL = re.compile(r"https?://[^\s<>\"']+")
+
+
+
+_DIRECT_IDENTIFIER = re.compile(
+    r"[\w.+-]+@[\w-]+\.[\w.-]+|"
+    r"(?<![A-Za-z0-9])(?:\+82[ .-]?10|01[016789])[ .-]?\d{3,4}[ .-]?\d{4}(?![A-Za-z0-9])|"
+    r"(?<![A-Za-z0-9])\d{6}[- ]?[1-8]\d{6}(?![A-Za-z0-9])"
+)
+
+
+def contains_direct_identifier(text: str) -> bool:
+    """Detect high-risk common free-text identifiers; not a general PII classifier."""
+    return bool(_DIRECT_IDENTIFIER.search(text))
+
+def _secret_text_present(data: Any) -> bool:
+    if isinstance(data, dict):
+        return any(_secret_text_present(v) for v in data.values())
+    if isinstance(data, list):
+        return any(_secret_text_present(v) for v in data)
+    if isinstance(data, str):
+        return bool(_SECRET_TEXT.search(data)) or contains_direct_identifier(data) or any(
+            not is_safe_business_url(url) for url in _EMBEDDED_URL.findall(data))
+    return False
 
 
 def _measured_tokens(value: Any) -> int | None:
@@ -71,8 +104,12 @@ def _measured_tokens(value: Any) -> int | None:
 
 class AIRuntime:
     def __init__(self, provider: ModelProvider, profiles: dict[str, AgentProfile], clock: Callable[[], datetime], *,
-                 global_limit: int = 4, per_account_limit: int = 1, token_pool: int = 100_000):
+                 global_limit: int = 4, per_account_limit: int = 1, token_pool: int = 100_000,
+                 transfer_authorized: Callable[[Invocation], bool] | None = None):
         self._provider = provider
+        # D-08: domain admission or browser retention consent is not model-transfer consent.
+        # Until the trusted current-consent reader is wired, external provider calls fail closed.
+        self._transfer_authorized = transfer_authorized
         self._profiles = profiles
         self._clock = clock
         self._global_limit = global_limit
@@ -83,26 +120,37 @@ class AIRuntime:
         self._per_account: dict[int | None, int] = {}
         self._reserved = 0
         self.retained: dict[str, int] = {}
+        self._seen_until: dict[str, datetime] = {}
+        self._in_flight_ids: set[str] = set()
         self._validators: dict[tuple[str, str], Draft202012Validator] = {}
 
     # ---------- admission (G04/G08) ----------
-    def _admit(self, account_id: int | None, tokens: int) -> bool:
+    def _admit(self, account_id: int | None, tokens: int, invocation_id: str | None = None,
+               deadline: datetime | None = None) -> str:
         with self._lock:
-            if self._in_flight >= self._global_limit:
-                return False
-            if self._per_account.get(account_id, 0) >= self._per_account_limit:
-                return False
-            if self._reserved + tokens > self._token_pool:
-                return False
+            now = self._clock()
+            self._seen_until = {key: until for key, until in self._seen_until.items() if until > now}
+            if invocation_id is not None and (invocation_id in self._seen_until or invocation_id in self._in_flight_ids
+                                              or invocation_id in self.retained):
+                return "duplicate_invocation"
+            if (self._in_flight >= self._global_limit or self._per_account.get(account_id, 0) >= self._per_account_limit
+                    or self._reserved + tokens > self._token_pool or len(self._seen_until) >= 100_000):
+                return "no_capacity"
             self._in_flight += 1
             self._per_account[account_id] = self._per_account.get(account_id, 0) + 1
             self._reserved += tokens
-            return True
+            if invocation_id is not None:
+                self._seen_until[invocation_id] = deadline
+                self._in_flight_ids.add(invocation_id)
+            return "admitted"
 
     def _release(self, account_id: int | None, tokens: int, invocation_id: str, usage_known: bool) -> None:
         with self._lock:
             self._in_flight -= 1
             self._per_account[account_id] -= 1
+            if self._per_account[account_id] == 0:
+                self._per_account.pop(account_id)
+            self._in_flight_ids.discard(invocation_id)
             if usage_known:
                 self._reserved -= tokens
             else:
@@ -133,7 +181,7 @@ class AIRuntime:
     def _safe(data: Any) -> bool:
         try:
             assert_safe_payload(data)
-            return True
+            return not _secret_text_present(data)
         except UnsafePayload:
             return False
 
@@ -155,18 +203,35 @@ class AIRuntime:
             return done("policy_denied", "caller_not_allowed")
         if not inv.prerequisite_ok:                                                                    # G02
             return done("policy_denied", "prerequisite_missing")
+        def transfer_is_allowed():
+            try:
+                return self._transfer_authorized is not None and self._transfer_authorized(inv) is True
+            except Exception:
+                return False
+        if not transfer_is_allowed():
+            return done("policy_denied", "transfer_not_authorized")
         if (not self._safe(inv.payload) or not self._valid(inv.profile_ref, "in", profile.input_schema, inv.payload)
-                or _estimate_tokens(inv.payload) > profile.max_input_tokens):                          # G03
+                or _estimate_tokens({"input": inv.payload, "instructions": profile.instructions,
+                                     "output_schema": profile.output_schema}) > profile.max_input_tokens):                          # G03
             return done("policy_denied", "input_rejected")
         reservation = profile.max_input_tokens + profile.max_output_tokens
         remaining = (inv.deadline - self._clock()).total_seconds()
         if remaining <= 0:
             return done("timeout", "deadline_elapsed")
-        if not self._admit(inv.account_id, reservation):                                             # G04
-            return done("capacity_exceeded", "no_capacity")
+        admission = self._admit(inv.account_id, reservation, inv.invocation_id, inv.deadline)        # G04
+        if admission != "admitted":
+            return done("policy_denied" if admission == "duplicate_invocation" else "capacity_exceeded", admission)
 
         usage_known = False
         try:
+            # Recheck the trusted current consent immediately at the dispatch boundary.
+            if not transfer_is_allowed():
+                usage_known = True  # zero provider calls, reservation can be released
+                return done("policy_denied", "transfer_not_authorized")
+            remaining = (inv.deadline - self._clock()).total_seconds()
+            if remaining <= 0:
+                usage_known = True
+                return done("timeout", "deadline_elapsed")
             try:                                                                                       # G05
                 model = self._provider.generate(ModelRequest(
                     agent=inv.agent, instructions=profile.instructions, input=inv.payload,

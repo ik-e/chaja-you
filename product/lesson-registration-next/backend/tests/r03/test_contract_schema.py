@@ -8,7 +8,7 @@ from app.schemas.contract import CONTRACT, SPEC_PATH, ContractViolation
 OPERATIONS = {
     "A01", "A02", "A03", "A04", "A05",
     "L01", "L02", "L03", "L04", "L05", "L06", "L07",
-    "P01", "W01", "W02", "W03", "W04", "I01", "F01", "F02",
+    "P01", "W01", "W02", "W03", "W04", "I01", "F01", "F02", "W02_CANCEL",
 }
 UUID = "550e8400-e29b-41d4-a716-446655440000"
 SHA = "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
@@ -26,7 +26,7 @@ def test_vendored_spec_is_byte_identical_to_pinned_baseline():
     assert SPEC_PATH.read_bytes() == _design_spec().read_bytes()
 
 
-def test_contract_exposes_exactly_20_operations():
+def test_contract_exposes_exactly_21_operations():
     assert CONTRACT.operation_ids() == OPERATIONS
 
 

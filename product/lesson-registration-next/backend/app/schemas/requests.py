@@ -18,13 +18,20 @@ class A01Form(StrictModel):
     client_id: str | None = None
 
 
+class AIDataTransferConsent(StrictModel):
+    allowed: StrictBool
+    policy_version: str
+
+
 class A05Request(StrictModel):
-    background_access: StrictBool
+    background_access: StrictBool | None = None
+    ai_data_transfer: AIDataTransferConsent | None = None
 
 
 class MaterialIn(StrictModel):
     url: str
     targets: list[str]
+    purpose: Literal["cover_image", "detail_image", "intro_video", "curriculum_image"] | None = None
 
 
 class L01Request(StrictModel):
@@ -47,9 +54,14 @@ class TargetIn(StrictModel):
     platform_id: int
 
 
+class PreparationTargetIn(TargetIn):
+    supplement: dict[str, Any] | None = None
+    omit_materials: StrictBool = False
+
+
 class W01Request(StrictModel):
     operation: Literal["CREATE", "UPDATE", "DELETE"]
-    targets: list[TargetIn]
+    targets: list[PreparationTargetIn]
 
 
 class W02Target(StrictModel):

@@ -17,7 +17,7 @@ from app.services.file_cleanup import cleanup_fenced
 from app.services.identity.service import IdentityService
 from app.services.lesson.files import FileService
 from app.services.lesson.materials import (
-    MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets,
+    MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets, youtube_reference,
 )
 from app.services.lesson.observations import lesson_observations
 from app.services.operations.conflicts import ensure_no_active_effect
@@ -46,6 +46,18 @@ def _snapshots(row: LessonRow) -> list[str]:
     return [name for name, value in (("draft", row.draft), ("latest", row.latest), ("applied", row.applied)) if value]
 
 
+def _validate_public_links(content: Json) -> None:
+    """Do not accept credential-bearing or non-public URL shapes into typed public links."""
+    from app.services.operations.safety import is_safe_business_url
+    links=(content.get("profile") or {}).get("public_links",[])
+    if not isinstance(links,list):
+        raise Unprocessable("공개 링크 형식이 올바르지 않습니다.")
+    for link in links:
+        url=link.get("url") if isinstance(link,dict) else None
+        if not isinstance(url,str) or not url.startswith("https://") or not is_safe_business_url(url):
+            raise Unprocessable("공개 링크는 로그인이나 인증정보를 포함하지 않는 HTTPS 주소여야 합니다.")
+
+
 def _validated(materials: list[Json], row_view: Json) -> None:
     try:
         validate_material_targets(materials, row_view)
@@ -72,9 +84,16 @@ class LessonService:
         for material in requested:
             file_id = self._files.internal_file_id(material["url"])
             if file_id is None:
+                if material.get("purpose") is not None and not (material["purpose"] == "intro_video" and youtube_reference(material["url"])):
+                    raise Unprocessable("Invalid material source for purpose.")
                 continue
             if material["url"] not in attached:
                 self._files.finalize(account_id, file_id)
+            if material.get("purpose") is not None:
+                facts = self._files._call(self._files._storage().stat_final, account_id, file_id)
+                formats = {"video/mp4"} if material["purpose"] == "intro_video" else {"image/jpeg", "image/png", "image/gif", "image/webp"}
+                if facts is None or facts.media_type not in formats:
+                    raise Unprocessable("Invalid media type for purpose.")
             locks.append(Lock.file(account_id, file_id))
         return locks
 
@@ -113,6 +132,7 @@ class LessonService:
 
     # ---------- L01 ----------
     def create(self, account_id: int, request_id: str, snapshot: str, content: Json, materials: list[Json]) -> UUID:
+        _validate_public_links(content)
         lesson_id, now = uuid4(), self._s.clock()
         merged = _merged([], materials, snapshot)
         view = {"draft": content if snapshot == "draft" else None,
@@ -140,6 +160,7 @@ class LessonService:
     # ---------- L04 / L05 ----------
     def save(self, account_id: int, request_id: str, lesson_id: UUID, snapshot: str, content: Json,
              materials: list[Json]) -> None:
+        _validate_public_links(content)
         action = "L04" if snapshot == "draft" else "L05"
         current = run_read(self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id))
         if current is None or current.retired_at is not None:

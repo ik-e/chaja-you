@@ -1,0 +1,1689 @@
+{
+  "info": {
+    "name": "Runtime API branches — error and state branches",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Actual backend copied from the 15176 runtime, imported from runtime-copy; Harness only from development tests; isolated in-memory DB and synthetic external adapters on 18178."
+  },
+  "item": [
+    {
+      "name": "Product error and injected branches",
+      "item": [
+        {
+          "name": "Unauthenticated A02",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 AUTH_REQUIRED\",()=>pm.response.to.have.status(401));",
+                  "pm.expect(pm.response.json().code).to.eql(\"AUTH_REQUIRED\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A01 mock login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "g_csrf_token=fixture-gtok"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{productBaseUrl}}/auth/google",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "credential",
+                  "value": "fixture-credential",
+                  "type": "text"
+                },
+                {
+                  "key": "g_csrf_token",
+                  "value": "fixture-gtok",
+                  "type": "text"
+                }
+              ]
+            },
+            "followRedirects": false
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A01 303\",()=>pm.response.to.have.status(303));",
+                  "const hs=pm.response.headers.all().filter(h=>h.key.toLowerCase()===\"set-cookie\").map(h=>h.value).join(\";\"); const m=hs.match(/(?:^|;\\s*)XSRF-TOKEN=([^;]+)/); pm.expect(m).to.not.eql(null); if(m)pm.environment.set(\"csrfToken\",decodeURIComponent(m[1]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Missing CSRF on mutation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"draft\", \"content\": {\"lesson\": {\"title\": \"x\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 CSRF_INVALID\",()=>pm.response.to.have.status(403));",
+                  "pm.expect(pm.response.json().code).to.eql(\"CSRF_INVALID\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed contract body",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"draft\", \"content\": {\"lesson\": {\"title\": \"x\"}}, \"materials\": [], \"extra\": \"reject\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 BAD_REQUEST\",()=>pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Semantically empty latest input",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 UNPROCESSABLE\",()=>pm.response.to.have.status(422));",
+                  "pm.expect(pm.response.json().code).to.eql(\"UNPROCESSABLE\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown lesson ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons/00000000-0000-4000-8000-000000000001"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 NOT_FOUND\",()=>pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().code).to.eql(\"NOT_FOUND\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F01 unsupported media type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/materials/uploads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"size_bytes\": 10, \"media_type\": \"application/x-msdownload\", \"sha256\": \"KtyzBNsDIcE5KfIFCuVLXbEnPOC+0Ub3cN93DEwT4sg=\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"415 UNSUPPORTED_MEDIA_TYPE\",()=>pm.response.to.have.status(415));",
+                  "pm.expect(pm.response.json().code).to.eql(\"UNSUPPORTED_MEDIA_TYPE\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F01 over configured upload limit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/materials/uploads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"size_bytes\": 20000001, \"media_type\": \"image/png\", \"sha256\": \"KtyzBNsDIcE5KfIFCuVLXbEnPOC+0Ub3cN93DEwT4sg=\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"413 PAYLOAD_TOO_LARGE\",()=>pm.response.to.have.status(413));",
+                  "pm.expect(pm.response.json().code).to.eql(\"PAYLOAD_TOO_LARGE\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inject synthetic storage unavailable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"storage_unavailable\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "F01 storage dependency unavailable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/materials/uploads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"size_bytes\": 69, \"media_type\": \"image/png\", \"sha256\": \"KtyzBNsDIcE5KfIFCuVLXbEnPOC+0Ub3cN93DEwT4sg=\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"503 UNAVAILABLE\",()=>pm.response.to.have.status(503));",
+                  "pm.expect(pm.response.json().code).to.eql(\"UNAVAILABLE\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore synthetic storage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"storage_unavailable\": false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create lesson for blocked conversion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"blocked conversion\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 created\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"blockedLessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inject converter timeout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"converter_fail\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().converter_fail).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 conversion timeout safe block",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\": \"CREATE\", \"targets\": [{\"lesson_id\": \"{{blockedLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01 returns envelope but executable false\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.targets[0].executable).to.eql(false);",
+                  "pm.environment.set(\"blockedPrepId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore converter and set login required",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"converter_fail\": false, \"login\": \"login_required\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().login).to.eql(\"login_required\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W02 accepted while synthetic login required",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/external-targets/observe",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"targets\": [{\"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W02 accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"authWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W04 login-required work result",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{authWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W04 result\",()=>pm.response.to.have.status(200));",
+                  "const d=pm.response.json().data;",
+                  "pm.test(\"auth required status recorded\",()=>pm.expect(JSON.stringify(d)).to.include(\"EXTERNAL_AUTH_REQUIRED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore platform login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\": \"ok\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().login).to.eql(\"ok\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create lesson for uncertain external outcome",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"uncertain synthetic write\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 created\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"uncertainLessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W01 prepare uncertain-write lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\": \"CREATE\", \"targets\": [{\"lesson_id\": \"{{uncertainLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01 executable\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.targets[0].executable).to.eql(true);",
+                  "pm.environment.set(\"uncertainPrepId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set external login required for W03",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\": \"login_required\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create lesson for login-gated write",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"login gate\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"loginGateLessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prepare login-gated write",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\": \"CREATE\", \"targets\": [{\"lesson_id\": \"{{loginGateLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set(\"loginGatePreparationId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W03 returns accepted while platform login is unavailable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\": {{loginGatePreparationId}}, \"targets\": [{\"lesson_id\": \"{{loginGateLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W03 accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"loginGateWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W04 classifies login gate as not reached",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{loginGateWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W04 result\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.results[0].external_effect).to.eql(\"not_reached\");",
+                  "pm.expect(pm.response.json().data.results[0].error.code).to.eql(\"EXTERNAL_AUTH_REQUIRED\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore login before next synthetic write",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"login\": \"ok\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": []
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inject lost response after fake effect",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"platform_id\": 1, \"fault\": \"lose_response\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().fault).to.eql(\"lose_response\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W03 response-lost external effect",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\": {{uncertainPrepId}}, \"targets\": [{\"lesson_id\": \"{{uncertainLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"202 accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"unknownWorkId\",String(pm.response.json().data.work_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W04 unknown effect retained",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{unknownWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W04 result\",()=>pm.response.to.have.status(200));",
+                  "const r=pm.response.json().data.results[0];",
+                  "pm.test(\"effect remains unknown\",()=>pm.expect(r.external_effect).to.eql(\"unknown\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate uncertain W03 request is not replayed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\": {{uncertainPrepId}}, \"targets\": [{\"lesson_id\": \"{{uncertainLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"replay is idempotently accepted\",()=>pm.response.to.have.status(202));",
+                  "pm.environment.set(\"repeatWorkId\",String(pm.response.json().data.work_id));",
+                  "pm.test(\"same work ID\",()=>pm.expect(pm.environment.get(\"repeatWorkId\")).to.eql(pm.environment.get(\"unknownWorkId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify duplicate has same work ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/works/{{repeatWorkId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"same unresolved work result\",()=>pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.results[0].external_effect).to.eql(\"unknown\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A05 stale AI consent version",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ai_data_transfer\": {\"allowed\": true, \"policy_version\": \"not-current\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 BAD_REQUEST for stale consent policy\",()=>pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().code).to.eql(\"BAD_REQUEST\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create lesson for reference change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"reference race\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"raceLessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prepare before reference revision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\": \"CREATE\", \"targets\": [{\"lesson_id\": \"{{raceLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set(\"racePreparationId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inject new synthetic reference version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"change_reference\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W03 rejects changed reference pins",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\": {{racePreparationId}}, \"targets\": [{\"lesson_id\": \"{{raceLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 CONFLICT after reference pin changes\",()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().code).to.eql(\"CONFLICT\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create lesson for approval expiry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/lessons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"snapshot_type\": \"latest\", \"content\": {\"lesson\": {\"title\": \"approval expiry\"}}, \"materials\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"L01\",()=>pm.response.to.have.status(201));",
+                  "pm.environment.set(\"expiryLessonId\",pm.response.json().data.lesson_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prepare expiring approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/preparations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"operation\": \"CREATE\", \"targets\": [{\"lesson_id\": \"{{expiryLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"W01\",()=>pm.response.to.have.status(200));",
+                  "pm.environment.set(\"expiryPreparationId\",String(pm.response.json().data.preparation_id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Advance fixture clock beyond preparation TTL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/__fixture/control",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"clock_advance_seconds\": 1801}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.expect(pm.response.json().synthetic).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "W03 rejects expired preparation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{productOrigin}}"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/executions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"preparation_id\": {{expiryPreparationId}}, \"targets\": [{\"lesson_id\": \"{{expiryLessonId}}\", \"platform_id\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 CONFLICT after preparation TTL\",()=>pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().code).to.eql(\"CONFLICT\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inject unhandled repository exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"db_unhandled\": true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{productBaseUrl}}/__fixture/control"
+          }
+        },
+        {
+          "name": "A02 maps unexpected repository error to 500",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBaseUrl}}/account"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"500 INTERNAL_ERROR\",()=>pm.response.to.have.status(500));",
+                  "pm.expect(pm.response.json().code).to.eql(\"INTERNAL_ERROR\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

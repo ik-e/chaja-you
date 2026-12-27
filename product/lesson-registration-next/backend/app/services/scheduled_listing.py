@@ -68,6 +68,15 @@ def run_scheduled_day(services: Services, external_enabled: bool, local_date: st
         return [{"status": "unknown"}]
     if not retained:
         return []
+    # The account-level profile (internal anchor zero) may contain multiple
+    # independent platform logins. Only linked, supported, consented platforms
+    # pass the existing eligibility gate; D8 still checks actual authentication.
+    shared_accounts = {a for a, p, _ in retained if p == 0}
+    if shared_accounts:
+        anchors = run_read(services.uow_factory, lambda uow: [g.anchor_id for g in group_platforms(uow.platforms.list_all())])
+        retained = [(a, p, gen) for a, p, gen in retained if a not in shared_accounts] + [
+            (a, anchor, gen) for a, p, gen in retained if p == 0 for anchor in anchors
+        ]
     worker = ReadWorkService(services, external_enabled=True, action="S06")
     results = []
     seen = set()

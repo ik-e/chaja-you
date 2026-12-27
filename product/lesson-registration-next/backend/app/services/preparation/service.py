@@ -8,12 +8,20 @@ preparation_id = RESPONSE record id, issued only when at least one target is exe
 """
 
 import logging
-from dataclasses import dataclass
+import base64
+import hashlib
+import re
+from io import BytesIO
+
+from PIL import Image
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
-from app.ports.types import LessonRow, OperationType, Purpose
+from app.ports.types import LinkedDetail, CreateTarget, LessonRow, OperationType, Purpose
+from app.ports.external import WriteCommand
+from app.adapters.browser.write_plan import WritePlanRejected, preflight_kmong_full_form
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import Conflict, NotFound
@@ -31,6 +39,7 @@ from app.services.preparation.conversion import ConversionRequest, ConversionRes
 from app.services.preparation.engine import ConversionEngine, StaticRules
 from app.services.reference.service import ReferenceMissing, ReferenceService
 from app.services.transaction import Lock, run_read, run_transaction
+from app.services.work_status import active_external_write_scope, external_write_scope, independent_delete_basis
 
 logger = logging.getLogger(__name__)
 Json = dict[str, Any]
@@ -72,7 +81,36 @@ _MESSAGES = {
     "SUPPORT_UNVERIFIED": "이 플랫폼에서 해당 작업 지원이 아직 확인되지 않았습니다.",
     "SUPPORT_UNSUPPORTED": "이 플랫폼에서 지원하지 않는 작업입니다.",
     "CONV_NO_LATEST": "최신본을 먼저 확정해 주세요.",
+    "MAPPING_UNCONFIRMED": "저장된 레슨에서 이 값을 확정하지 못했습니다. 해당 입력이나 플랫폼별 보완값을 확인해 주세요.",
+    "LENGTH_TOO_SHORT": "최소 글자 수를 충족하지 못했습니다.",
+    "LENGTH_EXCEEDED": "최대 글자 수를 초과했습니다.",
+    "NUMBER_OUT_OF_RANGE": "허용된 숫자 범위에 맞춰 입력해 주세요.",
+    "COUNT_EXCEEDED": "허용된 입력 개수에 맞춰 조정해 주세요.",
+    "VALUE_NOT_ALLOWED": "플랫폼에서 허용하지 않는 값입니다. 선택지를 확인해 주세요.",
+    "CHARACTER_NOT_ALLOWED": "플랫폼에서 허용하지 않는 문자가 포함되어 있습니다.",
+    "FORBIDDEN_TEXT": "플랫폼에서 허용하지 않는 문구가 포함되어 있습니다.",
+    "FORMAT_INVALID": "플랫폼의 입력 형식에 맞지 않습니다.",
+    "CONSTRAINT_UNKNOWN": "플랫폼의 입력 조건을 확인하지 못했습니다.",
+    "HOLD_RULE": "이 항목의 변환 규칙이 아직 확인되지 않았습니다.",
+    "REFERENCE_BINDING_MISSING": "플랫폼 입력 위치를 확인하지 못했습니다.",
+    "REFERENCE_CONTRACT_MISMATCH": "플랫폼 입력 조건과 변환 규칙이 일치하지 않습니다.",
+    "EXTERNAL_VIDEO_LINK_NOT_MP4_FILE": "이 위치에는 영상 주소가 아니라 MP4 영상 파일이 필요합니다.",
+    "EXTERNAL_MEDIA_SOURCE_REQUIRED": "실제 업로드할 원본 파일을 확인해 주세요.",
     "CONVERSION_FAILED": "등록 정보를 준비하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    "FILE_FORMAT_INVALID": "자료의 실제 파일 형식 또는 무결성이 올바르지 않습니다.",
+    "FILE_SIZE_EXCEEDED": "플랫폼 파일 크기 제한을 초과했습니다.",
+    "FILE_DIMENSIONS_INVALID": "플랫폼 이미지 해상도 조건에 맞지 않습니다.",
+    "FILE_REQUIRED": "플랫폼에 필요한 자료가 없습니다.",
+    "CURRICULUM_IMAGE_MAPPING_INVALID": "커리큘럼 이미지 연결 또는 형식을 확인해 주세요. 크몽은 항목당 PNG/JPEG 한 장이며, 기존 상품 전체 연결은 항목이 하나일 때만 변환됩니다.",
+    "CURRICULUM_IMAGE_WRITE_UNVERIFIED": "크몽 커리큘럼 이미지의 변환 위치는 확인되었으나 실제 저장 및 재조회가 아직 검증되지 않았습니다.",
+    "KMONG_MATERIALS_INCLUDED_WRITE_UNVERIFIED": "크몽 준비물 제공 포함 값은 저장되어 있으나 해당 외부 입력의 저장·재조회가 아직 검증되지 않았습니다.",
+    "FILE_FORMAT_NOT_ALLOWED": "플랫폼에서 지원하지 않는 파일 형식입니다.",
+    "EXTERNAL_SCOPE_UNRESOLVED": "동일 대상의 진행 중이거나 결과 불명인 외부 작업이 있어 실행할 수 없습니다.",
+    "KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED": "카테고리 변경 후 폼 초기화 경로는 아직 검증되지 않았습니다.",
+    "WRITE_PLAN_UNAVAILABLE": "현재 실행기로 검증 가능한 작업 경로가 없습니다.",
+    "MATERIALS_NOT_SUPPORTED": "이 플랫폼의 등록물은 사진·자료를 지원하지 않습니다. 이번 대상에 한해 자료를 제외할 수 있습니다.",
+    "MATERIAL_EXCLUSION_NOT_ALLOWED": "이 플랫폼의 자료 제외는 지원하지 않습니다.",
+    "SUPPLEMENT_NOT_ALLOWED": "보완할 수 있는 필드가 변경되었거나 지원되지 않는 값입니다.",
     "UNSAFE_VALUE": "안전하게 보관할 수 없는 값이 있어 실행할 수 없습니다.",
 }
 
@@ -105,6 +143,111 @@ class PreparationService:
             services.uow_factory, services.support_policy
         )
 
+    @staticmethod
+    def _kmong_execution_preflight(form, snapshot, account_id, lesson_id):
+        if form.readiness != "READY_FOR_APPROVAL":
+            return None
+        inputs = tuple(row for row in form.items if row.get("status") in _INPUT_STATUSES and row.get("value") is not None)
+        command = WriteCommand(0, 0, account_id, CreateTarget(snapshot.platform_id, lesson_id), Purpose.CREATE,
+                               snapshot.version, inputs=inputs, expected_effects=("EXTERNAL_CREATE",))
+        try:
+            preflight_kmong_full_form(command, snapshot.reference)
+        except WritePlanRejected as exc:
+            logger.warning("Kmong preparation static write plan rejected: %s", exc.reason)
+            return _error("WRITE_PLAN_UNAVAILABLE")
+        return None
+
+    def preview_form(self, account_id: int, lesson_id: UUID, platform_id: int) -> Json:
+        """Read-only full-form conversion; it creates no preparation/approval/execution record."""
+        lesson = run_read(self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id))
+        if lesson is None or lesson.retired_at is not None:
+            raise NotFound()
+        if lesson.latest is None:
+            return {"status": "FAILED", "error": _error("CONV_NO_LATEST"), "fields": []}
+        snapshot = self._reference.current_snapshot(platform_id)
+        if not callable(getattr(self._converter, "convert_form", None)):
+            return {"status": "FAILED", "error": _error("CONV_RULES_MISSING"), "fields": []}
+        try:
+            materials, _ = self._material_context(account_id, lesson, snapshot.homepage_url)
+            from app.services.lesson.materials import partition_optional_materials
+            materials, omitted_materials = partition_optional_materials(materials, snapshot.homepage_url)
+            form = self._converter.convert_form(lesson.latest, platform_id, snapshot=snapshot, materials=materials)
+        except ValueError:
+            return {"status": "FAILED", "error": _error("FILE_UNAVAILABLE"), "fields": []}
+        # Expose form values, not execution permission or storage/credential internals.
+        fields = [
+            {k: row.get(k) for k in ("field_id", "field_name", "value", "value_type", "status", "form_page", "constraint_results", "row_bindings")}
+            for row in form.items
+        ]
+        result = {"platform_id": platform_id, "reference_version": snapshot.version,
+                  "status": form.run_status, "readiness": form.readiness, "fields": fields,
+                  "unresolved": form.unresolved}
+        if omitted_materials:
+            result["omitted_materials"] = omitted_materials
+        if form.error:
+            result["error"] = form.error
+        elif snapshot.homepage_url == "https://kmong.com":
+            if preflight_error := self._kmong_execution_preflight(form, snapshot, account_id, lesson_id):
+                result["readiness"] = "PREVIEW_ONLY"
+                result["error"] = preflight_error
+        elif result["readiness"] == "READY_FOR_APPROVAL":
+            # A complete candidate form is useful independently of external
+            # execution, but never conveys admission for an unverified platform.
+            result["readiness"] = "PREVIEW_ONLY"
+        try:
+            assert_safe_payload(result)
+        except UnsafePayload:
+            return {"status": "FAILED", "error": _error("UNSAFE_VALUE"), "fields": []}
+        return result
+
+    def _material_context(self, account_id: int, lesson: LessonRow, homepage_url: str | None) -> tuple[list[Json], list[Json]]:
+        """Resolve facts for the latest form; file contents are never sent to conversion."""
+        materials = [m for m in (lesson.materials or [])
+                     if any(t == "/latest" or t.startswith("/latest/") for t in m.get("targets", []))]
+        material_files = []
+        material_facts_by_url = {}
+        for file_id in self._files.internal_ids(materials):
+            facts = self._files._call(self._files._storage().stat_final, account_id, file_id)
+            from app.adapters.browser.file_transfer import MAX_FILE_BYTES
+            if facts is None or (homepage_url == "https://kmong.com" and
+                                 not 0 < facts.size_bytes <= MAX_FILE_BYTES):
+                raise ValueError("FILE_UNAVAILABLE")
+            stable_url = self._files.stable_url(file_id)
+            material_facts_by_url[stable_url] = {"media_type": facts.media_type, "size_bytes": facts.size_bytes}
+            if (
+                homepage_url == "https://kmong.com"
+                and facts.media_type in {"image/jpeg", "image/png", "image/gif"}
+                and any(
+                    m["url"] == stable_url and (
+                        "/latest/lesson" in m["targets"]
+                        or m.get("purpose") == "curriculum_image"
+                        or any(re.fullmatch(r"/latest/lesson/packages/\d+", t) for t in m["targets"])
+                    )
+                    for m in materials
+                )
+            ):
+                data = self._files._call(
+                    self._files._storage().read_final_bytes, account_id, file_id, facts.version_id, facts.size_bytes
+                )
+                try:
+                    if len(data) != facts.size_bytes or base64.b64encode(hashlib.sha256(data).digest()).decode("ascii") != facts.sha256:
+                        raise ValueError("file integrity changed")
+                    with Image.open(BytesIO(data)) as image:
+                        if Image.MIME.get(image.format) != facts.media_type:
+                            raise ValueError("file format differs from metadata")
+                        material_facts_by_url[stable_url].update(width=image.width, height=image.height)
+                        image.verify()
+                except (OSError, ValueError, Image.DecompressionBombError):
+                    material_facts_by_url[stable_url]["integrity_valid"] = False
+            if homepage_url=="https://kmong.com" and facts.media_type=="video/mp4":
+                from app.services.lesson.files import decoded_media_type
+                data=self._files._call(self._files._storage().read_final_bytes,account_id,file_id,facts.version_id,facts.size_bytes)
+                if (len(data)!=facts.size_bytes or base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")!=facts.sha256
+                        or decoded_media_type(data, 1_000_000)!="video/mp4"):
+                    material_facts_by_url[stable_url]["integrity_valid"]=False
+            material_files.append({"file_id": str(file_id), "sha256": facts.sha256, "url": stable_url})
+        return ([{**m, **material_facts_by_url.get(m["url"], {})} for m in materials], material_files)
+
     # ---------- public ----------
     def prepare(
         self,
@@ -112,13 +255,19 @@ class PreparationService:
         request_id: str,
         operation: str,
         targets: list[tuple[UUID, int]],
+        supplements=None,
     ) -> Json:
         purpose = Purpose(operation)
+        supplements = supplements or {}
+        if len(set(targets)) != len(targets) or set(supplements) - set(targets):
+            raise Conflict("중복되거나 잘못된 준비 대상입니다.")
+        if supplements and purpose is Purpose.DELETE:
+            raise Conflict("삭제 업무에는 변환 보완값을 사용할 수 없습니다.")
         anchors = {
             row.id: g.anchor_id for g in self._reference.groups() for row in g.rows
         }
         outcomes = [
-            self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors)
+            self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors, *supplements.get((lesson_id, platform_id), ({}, False)))
             for lesson_id, platform_id in targets
         ]
         executable = [i for i, o in enumerate(outcomes) if o.public["executable"]]
@@ -163,7 +312,8 @@ class PreparationService:
                     "input": {
                         "operation": operation,
                         "targets": [
-                            {"lesson_id": str(l), "platform_id": p} for l, p in targets
+                            {"lesson_id": str(l), "platform_id": p,
+                             **({"supplement": supplements[(l,p)][0], "omit_materials": supplements[(l,p)][1]} if (l,p) in supplements else {})} for l, p in targets
                         ],
                     },
                 },
@@ -205,6 +355,8 @@ class PreparationService:
         lesson_id: UUID,
         platform_id: int,
         anchors: dict[int, int],
+        supplement=None,
+        omit_materials=False,
     ) -> _Outcome:
         base = {"lesson_id": str(lesson_id), "platform_id": platform_id}
 
@@ -261,6 +413,15 @@ class PreparationService:
             )
             return blocked(code, target_url)
 
+        scope = external_write_scope(account_id, snapshot.platform_id, lesson_id, target_url)
+        recovery_basis=None
+        if run_read(self._s.uow_factory, lambda uow: active_external_write_scope(uow, scope)):
+            if purpose is Purpose.DELETE and snapshot.homepage_url in {"https://hiphopplaya.com", "https://prompie.com"}:
+                recovery_basis=run_read(self._s.uow_factory,lambda uow: independent_delete_basis(
+                    uow,account_id,snapshot.platform_id,lesson_id,target_url,self._s.clock()))
+            if recovery_basis is None:
+                return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url)
+
         pins = {
             "lesson_id": str(lesson_id),
             "lesson_version": lesson.version,
@@ -269,54 +430,161 @@ class PreparationService:
             "reference_version": snapshot.version,
             "reference_digest": "sha256:" + snapshot.digest,
         }
+        if snapshot.locator_bindings:
+            pins["locator_bindings"] = [list(pair) for pair in snapshot.locator_bindings]
         if applied is not None:
             pins.update({"target_url": target_url, "applied_digest": _digest(applied)})
 
         if purpose is Purpose.DELETE:
+            if recovery_basis is not None:
+                pins["independent_delete_basis"]=recovery_basis
             return self._delete(base, lesson, target_url, pins, blocked)
         if lesson.latest is None:
             return blocked("CONV_NO_LATEST", target_url, lesson_path="/latest")
         pins["latest_digest"] = _digest(lesson.latest)
         pins["materials_digest"] = _digest(lesson.materials)
-        material_files = []
-        material_facts_by_url = {}
-        for file_id in self._files.internal_ids(lesson.materials):
-            facts = self._files._call(
-                self._files._storage().stat_final, account_id, file_id
-            )
-            if facts is None:
-                return blocked("FILE_UNAVAILABLE")
-            stable_url = self._files.stable_url(file_id)
-            material_facts_by_url[stable_url] = {
-                "media_type": facts.media_type,
-                "size_bytes": facts.size_bytes,
-            }
-            material_files.append(
-                {"file_id": str(file_id), "sha256": facts.sha256, "url": stable_url}
-            )
+        from app.services.lesson.materials import latest_materials
+        pins["latest_materials_digest"] = _digest(latest_materials(lesson.materials))
         try:
-            result = self._converter.convert(
+            materials, material_files = self._material_context(account_id, lesson, snapshot.homepage_url)
+        except ValueError:
+            return blocked("FILE_UNAVAILABLE", target_url)
+        from app.services.lesson.materials import partition_optional_materials
+        materials, omitted_materials = partition_optional_materials(materials, snapshot.homepage_url)
+        omitted_urls = {m["url"] for m in omitted_materials}
+        material_files = [f for f in material_files if f["url"] not in omitted_urls]
+        omitted_count = len(omitted_materials)
+        needs_material_exclusion = False
+        if omit_materials and snapshot.homepage_url != "https://prompie.com":
+            return blocked("MATERIAL_EXCLUSION_NOT_ALLOWED", target_url)
+        if snapshot.homepage_url == "https://prompie.com" and materials:
+            if omitted_materials:
+                return blocked("MATERIALS_NOT_SUPPORTED", target_url)
+            if purpose is not Purpose.CREATE:
+                return blocked("MATERIALS_NOT_SUPPORTED", target_url)
+            needs_material_exclusion = not omit_materials
+            omitted_count += len(materials) if omit_materials else 0
+            # Preview the text form independently, but block approval until
+            # the excluded materials have been explicitly accepted.
+            materials, material_files = [], []
+        if snapshot.homepage_url=="https://hiphopplaya.com":
+            # A text-only board plan may not silently discard an attached lesson
+            # asset, or overwrite a source whose markup could not be fully observed.
+            import json
+            summary=(lesson.latest or {}).get("lesson",{}).get("summary","")
+            fields={}
+            if isinstance(summary,str) and summary.startswith("Board fields: "):
+                try: fields=json.loads(summary[len("Board fields: "):])
+                except (ValueError, TypeError): return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+            if materials or (isinstance(fields,dict) and fields.get("format_partial")):
+                return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+        try:
+            convert = self._converter.convert
+            if snapshot.homepage_url == "https://kmong.com":
+                convert = getattr(self._converter, "prepare_entire_form", convert)
+            result = convert(
                 ConversionRequest(
                     account_id=account_id,
                     lesson_id=lesson_id,
                     purpose=purpose,
                     latest=lesson.latest,
-                    materials=[
-                        {**material, **material_facts_by_url.get(material["url"], {})}
-                        for material in lesson.materials
-                    ],
+                    materials=materials,
                     snapshot=snapshot,
                     support=support,
                     target_url=target_url,
                     applied=applied,
+                    supplement=supplement or {},
                 )
             )
         except Exception as exc:  # noqa: BLE001 - converter failures must become a target-level error, not a 500
             logger.warning("conversion failed: %s", type(exc).__name__)
             return blocked("CONVERSION_FAILED", target_url)
-        return self._project(
-            base, purpose, result, target_url, pins, blocked, material_files
-        )
+        # Source pointers are physical DB indexes, even if optional files were filtered.
+        source_indexes = {m["url"]: index for index, m in enumerate(lesson.materials or [])}
+        for row in result.items:
+            for source in row.get("sources", []):
+                pointer, quote = source.get("pointer"), source.get("quote")
+                if isinstance(pointer, str) and re.fullmatch(r"/materials/\d+/url", pointer) and quote in source_indexes:
+                    source["pointer"] = f"/materials/{source_indexes[quote]}/url"
+        if snapshot.homepage_url == "https://kmong.com" and purpose is Purpose.UPDATE and applied is not None:
+            previous=(applied.get("content") or {}).get("lesson",{})
+            current=(lesson.latest or {}).get("lesson",{})
+            old_title=previous.get("title")
+            from app.services.preparation.engine import _kmong_category_level, UnresolvedMapping
+            try:
+                old_categories = [_kmong_category_level(i)([previous.get("keywords")]) for i in range(3)]
+            except UnresolvedMapping:
+                old_categories = None
+            predicted = {row["field_id"]: row.get("value") for row in result.items
+                         if row.get("status") in _INPUT_STATUSES}
+            new_categories = [predicted.get(f"KMONG-P07-F{i:02d}") for i in (2,3,4)]
+            if old_categories is None or (all(new_categories) and old_categories != new_categories):
+                return blocked("KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED",target_url)
+            if isinstance(old_title,str) and old_title!=current.get("title") and snapshot.version<7:
+                return blocked("KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED",target_url)
+        if (snapshot.homepage_url == "https://kmong.com" and isinstance(self._converter, ConversionEngine)
+                and any(page.get("page_url") == "https://kmong.com/my-gigs/new" for page in snapshot.reference.get("pages", []))):
+            if preflight_error := self._kmong_execution_preflight(result, snapshot, account_id, lesson_id):
+                result = replace(result, error=preflight_error)
+        from app.adapters.browser.board import ROUTES, compile_board_plan
+        if snapshot.homepage_url in ROUTES and result.readiness=="READY_FOR_APPROVAL" and not result.error:
+            inputs=tuple({**row, **({"expected_previous":row["applied_value"]} if "applied_value" in row else {})}
+                         for row in result.items if row.get("value") is not None and row.get("status") in _INPUT_STATUSES)
+            target=CreateTarget(snapshot.platform_id,lesson_id) if purpose is Purpose.CREATE else LinkedDetail(snapshot.platform_id,lesson_id,target_url)
+            cmd=WriteCommand(0,0,account_id,target,purpose,snapshot.version,inputs=inputs,
+                             expected_effects=(f"EXTERNAL_{purpose.value}",), locator_bindings=snapshot.locator_bindings)
+            try:compile_board_plan(cmd,snapshot.reference,snapshot.homepage_url)
+            except WritePlanRejected:result=replace(result,error=_error("WRITE_PLAN_UNAVAILABLE"))
+        if snapshot.homepage_url == "https://prompie.com" and result.readiness == "READY_FOR_APPROVAL" and not result.error:
+            from app.adapters.browser.prompie_lesson import compile_prompie_plan
+            inputs=tuple({**r, **({"expected_previous":r["applied_value"]} if "applied_value" in r else {})}
+                         for r in result.items if r.get("value") is not None and r.get("status") in _INPUT_STATUSES)
+            target=CreateTarget(snapshot.platform_id,lesson_id) if purpose is Purpose.CREATE else LinkedDetail(snapshot.platform_id,lesson_id,target_url)
+            cmd=WriteCommand(0,0,account_id,target,purpose,snapshot.version,inputs=inputs,expected_effects=(f"EXTERNAL_{purpose.value}",), locator_bindings=snapshot.locator_bindings)
+            try: compile_prompie_plan(cmd,snapshot.reference,"validation")
+            except WritePlanRejected: result=replace(result,error=_error("WRITE_PLAN_UNAVAILABLE"))
+        if snapshot.homepage_url == "https://soomgo.com" and result.readiness == "READY_FOR_APPROVAL" and not result.error:
+            from app.adapters.browser.soomgo_services import compile_soomgo_update, SOOMGO_WRITE_ROUTES
+            inputs = tuple({**r, "expected_previous": r["applied_value"]} for r in result.items)
+            cmd = WriteCommand(0, 0, account_id, LinkedDetail(snapshot.platform_id, lesson_id, target_url),
+                               purpose, snapshot.version, inputs=inputs, expected_effects=("EXTERNAL_UPDATE",), locator_bindings=snapshot.locator_bindings)
+            try:
+                groups = compile_soomgo_update(cmd, snapshot.reference)
+                if set(groups) - set(SOOMGO_WRITE_ROUTES):
+                    raise WritePlanRejected("reference_plan_rejected")
+            except WritePlanRejected:
+                result = replace(result, error=_error("WRITE_PLAN_UNAVAILABLE"))
+        from app.services.lesson.materials import typed_material_route_matches
+        if purpose in (Purpose.CREATE, Purpose.UPDATE) and not result.error and result.readiness == "READY_FOR_APPROVAL" and any(
+            not typed_material_route_matches(m, [i for i in result.items if i.get("status") in _INPUT_STATUSES], snapshot.homepage_url)
+            for m in materials if m.get("purpose") is not None
+        ):
+            result = replace(result, error=_error("MATERIALS_NOT_SUPPORTED"))
+        if needs_material_exclusion:
+            result = replace(result, error=_error("MATERIALS_NOT_SUPPORTED"))
+        outcome = self._project(base, purpose, result, target_url, pins, blocked, material_files)
+        if needs_material_exclusion:
+            outcome.public["material_exclusion_available"] = True
+        if omitted_count:
+            outcome.public["omitted_material_count"] = omitted_count
+            if outcome.basis.get("executable"):
+                outcome.basis["omitted_material_count"] = omitted_count
+            if omitted_materials:
+                outcome.public["omitted_materials"] = omitted_materials
+                if outcome.basis.get("executable"):
+                    outcome.basis["omitted_materials"] = omitted_materials
+        if outcome.basis.get("executable") and isinstance(self._converter, ConversionEngine):
+            # W01 must compile the exact same projection and check material authority used at W03.
+            from app.services.write_projection import approved_text_plan, reference_text_mappings
+            from app.services.lesson.materials import approved_material_routes_match
+            if (approved_text_plan(outcome.basis, reference_text_mappings(snapshot, snapshot.platform_id)) is None
+                    or not approved_material_routes_match(lesson.materials or [], outcome.basis,
+                                                          purpose.value, snapshot.homepage_url)):
+                public = {**outcome.public, "executable": False, "effects": [],
+                          "errors": [*outcome.public["errors"], _error("WRITE_PLAN_UNAVAILABLE")]}
+                basis = {**base, "executable": False, "missing": public["missing"], "errors": public["errors"]}
+                return self._finish(public, basis, blocked, target_url)
+        return self._finish(outcome.public, outcome.basis, blocked, target_url)
 
     def _delete(
         self, base: Json, lesson: LessonRow, target_url: str, pins: Json, blocked
@@ -382,11 +650,12 @@ class PreparationService:
                     row["lesson_path"] = str(entry["lesson_path"])
                 missing.append(row)
             else:
-                errors.append(
-                    _error(
-                        str(entry.get("reason_code", "UNRESOLVED")), field_id=field_id
-                    )
-                )
+                code = str(entry.get("reason_code", "UNRESOLVED"))
+                message = str(entry.get("detail") or _MESSAGES.get(code, "이 항목의 준비 조건을 확인하지 못했습니다."))
+                error = _error(code, field_id=field_id, message=f"{label}: {message}")
+                if entry.get("lesson_path"):
+                    error["lesson_path"] = str(entry["lesson_path"])
+                errors.append(error)
         usable = [
             i
             for i in result.items
@@ -428,6 +697,22 @@ class PreparationService:
             "effects": effects,
             "changes": changes,
         }
+        routes = []
+        for i in usable:
+            if i.get("value_type") not in ("file", "file[]"):
+                continue
+            if i.get("row_bindings"):
+                routes.extend({"field_id":i["field_id"],"label":f"커리큘럼 {row['row_index']+1}번째 항목 이미지",
+                               "urls":[row["url"]]} for row in i["row_bindings"])
+            else:
+                routes.append({"field_id": i["field_id"], "label": i.get("field_name", i["field_id"]),
+                               "urls": i["value"] if isinstance(i["value"], list) else [i["value"]]})
+        if routes:
+            public["material_routes"] = routes
+        if purpose in (Purpose.CREATE, Purpose.UPDATE):
+            fields = [i["supplement_field"] for i in result.items if i.get("supplement_field")]
+            if fields:
+                public["supplement_fields"] = fields
         if target_url:
             public["target_url"] = target_url
         if not executable:
@@ -439,12 +724,16 @@ class PreparationService:
             {
                 "label": i.get("field_name", i["field_id"]),
                 **{k: i.get(k) for k in _PLAN_KEYS},
+                **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and str(i.get("field_id", "")).startswith("PROMPIE-P18-") and "applied_value" in i else {}),
+                **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and (i.get("field_id")=="KMONG-P07-F01" or str(i.get("field_id","")).startswith(("HIPHOPLE-","HIPHOPPLAYA-","SOOMGO-"))) and i.get("applied_diff")=="CHANGED" and isinstance(i.get("applied_value"),str) else {}),
             }
             for i in usable
         ]
         rules_blob = (result.pins or {}).get("rules_blob")
         if isinstance(rules_blob, str) and rules_blob:
             pins = {**pins, "rules_blob": rules_blob}
+        if type((result.pins or {}).get("selected_package_index")) is int:
+            pins = {**pins, "selected_package_index": result.pins["selected_package_index"]}
         basis = {
             **base,
             "executable": True,

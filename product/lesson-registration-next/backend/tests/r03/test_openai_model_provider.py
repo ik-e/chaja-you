@@ -112,7 +112,7 @@ def test_openai_provider_flows_through_ai_runtime_schema_and_usage_gates():
     )
     profile = AgentProfile("A2", frozenset({"preparation.D2"}), {"type": "object"}, SCHEMA,
                            "instructions", 1000, 120)
-    runtime = AIRuntime(provider, {"a2-v0": profile}, clock=lambda: now)
+    runtime = AIRuntime(provider, {"a2-v0": profile}, clock=lambda: now, transfer_authorized=lambda _: True)
     result = runtime.invoke(Invocation("i1", "preparation.D2", "A2", "a2-v0", 8,
                                        {"lesson": "piano"}, now.replace(second=10), True))
     assert (result.status, result.result, result.usage_input, result.usage_output) == ("ok", {"results": ["ok"]}, 19, 7)

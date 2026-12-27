@@ -12,9 +12,16 @@
 
 import base64
 import json
+import os
+import secrets
+import select
+import struct
+import subprocess
+import tempfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import BrowserContext, Playwright, sync_playwright
@@ -50,7 +57,7 @@ def network_lock_args(
     pac = (
         "function FindProxyForURL(url, host) {"
         f" var allowed = {json.dumps(allowed)};"
-        " if (allowed.indexOf(host.toLowerCase()) >= 0) { return "
+        " if (allowed.indexOf('*') >= 0 || allowed.indexOf(host.toLowerCase()) >= 0) { return "
         + json.dumps(route)
         + "; }"
         " return " + json.dumps(_DEAD_PROXY) + "; }"
@@ -69,7 +76,9 @@ class BrowserSettings:
     )
     executable_path: str | None = None
     headless: bool = True
-    navigation_timeout_ms: int = 15_000
+    virtual_display: bool = False  # isolated, authenticated Xvfb for local headed validation
+    block_service_workers: bool = False  # account browser routes must see all page traffic
+    navigation_timeout_ms: int = 60_000
     settle_timeout_ms: int = (
         8_000  # how long a page may take to draw what the profile looks for
     )
@@ -77,6 +86,53 @@ class BrowserSettings:
     upstream_proxy: str | None = (
         None  # host:port of the deployment's egress proxy, if any (R01)
     )
+
+
+@contextmanager
+def _display_environment(settings: BrowserSettings):
+    """One private display per context, no TCP listener, no global DISPLAY or shared X cookie."""
+    if not settings.virtual_display:
+        yield {}
+        return
+    if settings.headless or os.name != "posix":
+        raise RuntimeError("headed virtual display requires Linux")
+    with tempfile.TemporaryDirectory(prefix="chaja-display-") as tmp:
+        authority = Path(tmp) / "Xauthority"
+        def field(value: bytes) -> bytes:
+            return struct.pack(">H", len(value)) + value
+        # Xauthority FamilyWild, blank address/display: only this private server
+        # receives the unique cookie. File access is scoped to the worker user.
+        cookie = secrets.token_bytes(16)
+        authority.write_bytes(struct.pack(">H", 65535) + field(b"") + field(b"")
+                              + field(b"MIT-MAGIC-COOKIE-1") + field(cookie))
+        authority.chmod(0o600)
+        read_fd, write_fd = os.pipe()
+        proc = None
+        try:
+            proc = subprocess.Popen(
+                ["Xvfb", "-displayfd", str(write_fd), "-screen", "0", "1280x800x24",
+                 "-nolisten", "tcp", "-auth", str(authority)],
+                pass_fds=(write_fd,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            os.close(write_fd)
+            write_fd = -1
+            if not select.select([read_fd], [], [], 10)[0]:
+                raise RuntimeError("virtual display startup timeout")
+            display = os.read(read_fd, 32).decode("ascii").strip()
+            if not display.isdigit() or proc.poll() is not None:
+                raise RuntimeError("virtual display startup failed")
+            yield {"env": {**os.environ, "DISPLAY": ":" + display, "XAUTHORITY": str(authority)}}
+        finally:
+            os.close(read_fd)
+            if write_fd >= 0:
+                os.close(write_fd)
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
 
 
 def ephemeral_opener(
@@ -92,19 +148,38 @@ def ephemeral_opener(
         work_record_id: int | None,
         allowed_hosts: frozenset[str],
     ) -> BrowserContext:
-        browser = pw.chromium.launch(
-            channel=settings.channel,
-            executable_path=settings.executable_path,
-            headless=settings.headless,
-            args=[
-                *CHROME_ARGS,
-                *network_lock_args(allowed_hosts, settings.upstream_proxy),
-            ],
-        )
-        context = browser.new_context(locale=settings.locale, accept_downloads=False)
-        context.on("close", lambda _: browser.close())
-        if prepare is not None:
-            prepare(context, account_id, platform_anchor)
+        display = _display_environment(settings)
+        env = display.__enter__()
+        browser = None
+        try:
+            browser = pw.chromium.launch(
+                channel=settings.channel,
+                executable_path=settings.executable_path,
+                headless=settings.headless,
+                args=[
+                    *CHROME_ARGS,
+                    *network_lock_args(allowed_hosts, settings.upstream_proxy),
+                ],
+                **env,
+            )
+            context = browser.new_context(locale=settings.locale, accept_downloads=False,
+                                          service_workers="block" if settings.block_service_workers else "allow")
+            if prepare is not None:
+                prepare(context, account_id, platform_anchor)
+        except BaseException:
+            try:
+                if browser is not None:
+                    browser.close()
+            finally:
+                display.__exit__(None, None, None)
+            raise
+
+        def close(_):
+            try:
+                browser.close()
+            finally:
+                display.__exit__(None, None, None)
+        context.on("close", close)
         return context
 
     open_context.open_existing = open_context
@@ -127,7 +202,11 @@ def profile_opener(
     ) -> BrowserContext:
         lock = store.using(account_id, platform_anchor)
         lock.__enter__()
+        display = _display_environment(settings)
+        display_started = False
         try:
+            env = display.__enter__()
+            display_started = True
             directory = (
                 store.profile_dir_existing(account_id, platform_anchor)
                 if existing_only
@@ -146,11 +225,23 @@ def profile_opener(
                 ],
                 locale=settings.locale,
                 accept_downloads=False,
+                service_workers="block" if settings.block_service_workers else "allow",
+                **env,
             )
         except BaseException:
-            lock.__exit__(None, None, None)
+            try:
+                if display_started:
+                    display.__exit__(None, None, None)
+            finally:
+                lock.__exit__(None, None, None)
             raise
-        context.on("close", lambda _: lock.__exit__(None, None, None))
+
+        def close(_):
+            try:
+                display.__exit__(None, None, None)
+            finally:
+                lock.__exit__(None, None, None)
+        context.on("close", close)
         return context
 
     def open_context(
@@ -181,7 +272,7 @@ def profile_opener(
 
 def settings_from_env(environ) -> BrowserSettings:
     """Browser binary and timeout plus BROWSER_UPSTREAM_PROXY as host:port (no credentials or URL path)."""
-    timeout = environ.get("BROWSER_NAVIGATION_TIMEOUT_MS") or "15000"
+    timeout = environ.get("BROWSER_NAVIGATION_TIMEOUT_MS") or "60000"
     if not timeout.isdigit() or int(timeout) <= 0:
         raise ValueError("BROWSER_NAVIGATION_TIMEOUT_MS must be a positive integer")
     proxy = environ.get("BROWSER_UPSTREAM_PROXY") or None

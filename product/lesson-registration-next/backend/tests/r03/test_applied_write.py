@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from app.ports.external import AttemptEvidence, EffectState, FieldState, ObservedField
+from app.ports.external import AttemptEvidence, EffectState, FieldState, ObservedField, WriteFailureStage
 from app.ports.storage import ObjectFacts
 from app.ports.types import CreateTarget, LinkedDetail, OperationType, Purpose
 from app.services.write_projection import LessonTextMapping
@@ -35,6 +35,7 @@ def write_fixture(
     consent=True,
     details=False,
     internal_material=False,
+    kmong_categories=False,
 ):
     storage = FakeStorage() if internal_material else None
     harness = (
@@ -56,7 +57,18 @@ def write_fixture(
         )
     services = harness.app.state.services
     approved = {**item("title", TITLE), "binding": {"field": "fixture_title"}}
-    items = [approved, item("other", "not mapped")] if extra_inputs else [approved]
+    category_values = ["취미 레슨", "보컬·랩 레슨", "랩 레슨"]
+    items = [approved]
+    if kmong_categories:
+        items.extend(
+            {
+                **item(f"KMONG-P07-F0{index + 2}", value),
+                "binding": {"field": f"fixture_category_{index + 1}"},
+            }
+            for index, value in enumerate(category_values)
+        )
+    elif extra_inputs:
+        items.append(item("other", "not mapped"))
     if details:
         items.append(
             {
@@ -70,6 +82,13 @@ def write_fixture(
     if mapping:
         services.write_text_mappings = (
             LessonTextMapping(1, 1, "sha256:rules", "title"),
+        )
+    if kmong_categories:
+        services.write_text_mappings += tuple(
+            LessonTextMapping(
+                1, 1, "sha256:rules", f"KMONG-P07-F0{index + 2}", f"keywords[{index}]"
+            )
+            for index in range(3)
         )
     if details:
         services.write_text_mappings += (
@@ -134,6 +153,94 @@ def write_fixture(
 def test_w01_prepares_lesson_with_owned_materials_for_w03_review():
     _, _, _, _, _, _, body = write_fixture("CREATE", internal_material=True)
     assert "preparation_id" in body
+
+
+def test_w03_records_worker_failure_with_pinned_materials():
+    harness, client, csrf, account, browser, _lesson_id, body = write_fixture(
+        "CREATE", internal_material=True
+    )
+    calls = []
+
+    def execute(command, reference):
+        calls.append(command)
+        assert command.materials
+        return AttemptEvidence(
+            EffectState.NOT_REACHED,
+            command.claim_record_id,
+            reason_code="reference_result_readback_missing",
+            failure_stage=WriteFailureStage.BROWSER_CREATION,
+        )
+
+    browser.execute = execute
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202
+    result = client.get(response.headers["location"])
+    assert result.status_code == 200
+    conforms("W04", result)
+    (wire,) = result.json()["data"]["results"]
+    assert wire["external_effect"] == "not_reached"
+    assert wire["execution_diagnostic"] == {
+        "reason_code": "reference_result_readback_missing",
+        "stage": "browser_creation",
+    }
+    assert "materials" not in wire
+    assert len(calls) == 1
+
+
+def test_w03_without_text_projection_records_not_reached_even_with_materials():
+    harness, client, csrf, account, browser, _lesson_id, body = write_fixture(
+        "CREATE", mapping=False, internal_material=True
+    )
+    sent = []
+    browser.execute = lambda command, reference: sent.append(command)
+
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202
+    result = client.get(response.headers["location"])
+    assert result.status_code == 200
+    conforms("W04", result)
+    (wire,) = result.json()["data"]["results"]
+    assert wire["external_effect"] == "not_reached"
+    assert wire["error"]["code"] == "EXECUTION_EVIDENCE_UNAVAILABLE"
+    assert "materials" not in wire
+    assert sent == []
+
+
+def test_w03_projects_w01_title_and_ordered_categories_into_applied_lesson():
+    harness, client, csrf, account, browser, lesson_id, body = write_fixture(
+        "CREATE", kmong_categories=True
+    )
+    expected = ["취미 레슨", "보컬·랩 레슨", "랩 레슨"]
+    sent = []
+
+    def execute(command, reference):
+        sent.append(command)
+        assert [item["value"] for item in command.inputs] == [TITLE, *expected]
+        assert [item["destination"] for item in command.inputs] == [
+            "title", "keywords[0]", "keywords[1]", "keywords[2]"
+        ]
+        return AttemptEvidence(
+            EffectState.CONFIRMED,
+            command.claim_record_id,
+            URL,
+            command.expected_effects,
+            tuple(
+                ObservedField(item["field_id"], FieldState.PRESENT, item["value"], f"mock:{index}")
+                for index, item in enumerate(command.inputs)
+            ),
+        )
+
+    browser.execute = execute
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202
+    result = client.get(response.headers["location"])
+    assert result.status_code == 200
+    conforms("W04", result)
+    (wire,) = result.json()["data"]["results"]
+    assert wire["external_effect"] == wire["applied_update"] == "confirmed"
+    assert len(sent) == 1
+    (applied,) = harness.db.lessons.get(lesson_id, account).applied
+    assert applied["content"]["lesson"] == {"title": TITLE, "keywords": expected}
 
 
 @pytest.mark.parametrize("operation", ("CREATE", "UPDATE"))
@@ -265,12 +372,12 @@ def test_confirmed_create_with_missing_value_evidence_cannot_be_resent_by_new_ap
     assert first_result.json()["data"]["results"][0]["applied_update"] == "unknown"
     prep = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
     assert prep.status_code == 200
-    next_body = {**body, "preparation_id": prep.json()["data"]["preparation_id"]}
-    second = mutate(client, "POST", "/executions", csrf, json=next_body)
-    assert second.status_code == 202
-    result = client.get(second.headers["location"])
-    conforms("W04", result)
-    assert result.json()["data"]["results"][0]["external_effect"] == "not_reached"
+    # The stronger W01 admission rule blocks reconciliation-required scopes before
+    # a second approval can even be issued.
+    pd=prep.json()["data"]
+    assert "preparation_id" not in pd
+    assert not pd["targets"][0]["executable"]
+    assert pd["targets"][0]["errors"][0]["code"]=="EXTERNAL_SCOPE_UNRESOLVED"
     assert len(attempts) == 1
 
 
@@ -332,3 +439,53 @@ def test_multiple_fields_require_complete_matching_readback(operation, readback)
     else:
         assert wire["applied_update"] == ("failed" if readback else "unknown")
         assert row == before
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_composite_create_preserves_confirmed_draft_identity_without_false_applied(partial):
+    harness, client, csrf, account, browser = setup()
+    services = harness.app.state.services
+    services.write_admission = lambda uow, target, purpose: True
+    latest = {"lesson": {"title": "Fixture lesson title", "description": "Fixture description",
+                         "keywords": ["Category A", "Category B", "Category C", "Tag"]}}
+    lesson_id = seed_lesson(harness, account, latest=latest)
+    fields = [
+        ("KMONG-P07-F01", latest["lesson"]["title"], "title"),
+        ("KMONG-P07-F02", "Category A", "keywords[0]"),
+        ("KMONG-P07-F03", "Category B", "keywords[1]"),
+        ("KMONG-P07-F04", "Category C", "keywords[2]"),
+        ("KMONG-EDIT-TITLE", latest["lesson"]["title"], "kmong-edit:KMONG-EDIT-TITLE"),
+        ("KMONG-P08.2-F01", latest["lesson"]["description"], "kmong-edit:KMONG-P08.2-F01"),
+    ]
+    services.converter = FakeConverter(ready([{**item(k, v), "binding": {"field": k}} for k, v, _ in fields]))
+    services.write_text_mappings = tuple(LessonTextMapping(1, 1, "sha256:rules", k, d) for k, _, d in fields)
+    prep = prepare((client, csrf, account), "CREATE", (lesson_id, 1))
+    assert prep.status_code == 200
+    preparation_id = prep.json()["data"]["preparation_id"]
+    calls=[]
+    def execute(command, reference):
+        calls.append(command)
+        approved=command.inputs[:4] if partial else command.inputs
+        return AttemptEvidence(
+            EffectState.UNKNOWN if partial else EffectState.CONFIRMED, command.claim_record_id,
+            "https://kmong.com/gig/123", () if partial else command.expected_effects,
+            tuple(ObservedField(i["field_id"],FieldState.PRESENT,i["value"],"mock:confirmed")
+                  for i in approved),
+            reason_code="response_lost" if partial else None,
+        )
+    browser.execute=execute
+    response=mutate(client,"POST","/executions",csrf,json={"preparation_id":preparation_id,
+                      "targets":[{"lesson_id":str(lesson_id),"platform_id":1}]})
+    assert response.status_code==202
+    result=client.get(response.headers["location"])
+    conforms("W04",result)
+    wire=result.json()["data"]["results"][0]
+    assert len(calls)==1 and len(calls[0].inputs)==6
+    assert wire["url"]=="https://kmong.com/gig/123"
+    assert wire["external_effect"]==("unknown" if partial else "confirmed")
+    assert wire["applied_update"]==("not_required" if partial else "confirmed")
+    lesson=harness.db.state.lessons[lesson_id]
+    if partial:
+        assert not lesson.applied
+    else:
+        assert lesson.applied[0]["content"]["lesson"]["description"]==latest["lesson"]["description"]

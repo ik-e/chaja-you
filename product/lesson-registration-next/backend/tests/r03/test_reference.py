@@ -138,3 +138,18 @@ def test_p01_http_storage_failure_is_503():
     r = client.get("/platforms")
     assert (r.status_code, r.json()["code"]) == (503, "UNAVAILABLE")
     conforms("P01", r)
+
+
+def test_reviewed_purpose_requires_platform_flag_and_exact_reference():
+    from dataclasses import replace
+    from app.services.reference.service import ReviewedPurposeSupport
+    from tests.r03.fakes import InMemoryDatabase
+    d=InMemoryDatabase();d.platforms.seed("A",KMONG,ref(10))
+    row=ReferenceService(d).groups()[0].current
+    policy=ReviewedPurposeSupport({(KMONG,10,canonical_digest(ref(10))):frozenset({Purpose.READ})})
+    assert policy.facts(1,replace(row,is_supported=False),Purpose.READ).availability=="unverified"
+    enabled=replace(row,is_supported=True)
+    assert policy.facts(1,enabled,Purpose.READ).availability=="supported"
+    assert policy.facts(1,enabled,Purpose.CREATE).availability=="unverified"
+    assert policy.facts(1,replace(enabled,reference=ref(11)),Purpose.READ).availability=="unverified"
+    assert policy.facts(1,replace(enabled,reference={"version":10,"pages":[]}),Purpose.READ).availability=="unverified"

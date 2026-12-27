@@ -9,7 +9,7 @@
 from collections.abc import Callable, Iterator, Mapping
 
 from app.adapters.browser.profile import ReadProfile
-from app.adapters.browser.reference_profile import read_profiles
+from app.adapters.browser.reference_profile import ReferenceMismatch, read_profile, read_profiles
 from app.adapters.browser.session import ContextOpener
 from app.ports.types import JsonObject
 from app.ports.uow import UnitOfWork
@@ -23,6 +23,17 @@ class StoredReadProfiles(Mapping[int, ReadProfile]):
 
     def _current(self) -> dict[int, ReadProfile]:
         return run_read(self._factory, lambda uow: read_profiles(uow.platforms.list_all(), self._roles))
+
+    def for_reference(self, platform_id: int, reference: JsonObject) -> ReadProfile:
+        """One exact current generation, never a profile rebuilt from a different version."""
+        from app.services.reference.service import group_platforms
+        def load(uow):
+            group = next((g for g in group_platforms(uow.platforms.list_all()) if g.anchor_id == platform_id), None)
+            if (group is None or group.current is None or group.current.reference != reference
+                    or group.homepage_url not in self._roles):
+                raise ReferenceMismatch("pinned ReadProfile generation is no longer current")
+            return read_profile(platform_id, group.homepage_url, reference, self._roles[group.homepage_url])
+        return run_read(self._factory, load)
 
     def __getitem__(self, platform_id: int) -> ReadProfile:
         return self._current()[platform_id]

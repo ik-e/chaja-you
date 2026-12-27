@@ -8,3 +8,53 @@ node_modules/
 dist/
 cdk.out/
 .local/
+
+# Local runtime, browser and test output (never publish)
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+*.har
+*.trace
+.env.local
+*.local.json
+compose.*.local.*
+compose.local.*
+docker-compose.local.*
+runtime/
+browser-profiles/
+browser_profiles/
+user-data-dir/
+storage_state*.json
+storage-state*.json
+auth-state*.json
+*.cookies.json
+cookies.json
+test-results/
+playwright-report/
+playwright/.auth/
+coverage/
+.nyc_output/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+*.py[cod]
+*.tar
+*.zip
+# Manually operated account-specific probes are not reusable tests
+/backend/browser_worker_unlocked_test.py
+/backend/kmong_naver_probe.py
+/backend/devtools/soomgo_update_probe.py
+/frontend/kmong-lesson-fixture.json
+/frontend/nginx.local-integration.conf
+
+# Local Postman results may include cookie/CSRF headers
+/backend/tests/postman/*-report.json
+/backend/tests/postman/*-final-state.json
+/backend/tests/postman/logs/
+
+# Local-only migration helper and synthetic Compose probe
+/backend/app/services/apply-structured-mapping.py
+/frontend/tests/live/candidate-ui.mjs

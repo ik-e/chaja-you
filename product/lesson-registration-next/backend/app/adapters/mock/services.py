@@ -111,6 +111,13 @@ class MockObjectStorage:
         return UploadGrant(url="https://storage.invalid/upload", fields={"key": f"staging/{account_id}/{file_id}"},
                            expires_at=expires)
 
+    def stage_imported_image(self, account_id: int, file_id: UUID, data: bytes, media_type: str, sha256: str) -> None:
+        key = (account_id, file_id)
+        if key in self.staging or base64.b64encode(hashlib.sha256(data).digest()).decode() != sha256:
+            raise ValueError("invalid imported image staging")
+        facts = ObjectFacts(f"v{next(self._versions)}", len(data), sha256, media_type, datetime.now(UTC))
+        self.staging[key] = [_Obj(data, facts)]
+
     def stat_staging(self, account_id: int, file_id: UUID) -> ObjectFacts | None:
         versions = self.staging.get((account_id, file_id))
         return versions[-1].facts if versions else None
@@ -142,6 +149,12 @@ class MockObjectStorage:
     def stat_final(self, account_id: int, file_id: UUID) -> ObjectFacts | None:
         obj = self.final.get((account_id, file_id))
         return None if obj is None else obj.facts
+
+    def read_final_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes:
+        obj = self.final[(account_id, file_id)]
+        if obj.facts.version_id != version_id:
+            raise KeyError("pinned final version is gone")
+        return obj.data[:max_bytes + 1]
 
     def issue_read_url(self, account_id: int, file_id: UUID, ttl_seconds: int) -> str:
         return f"https://storage.invalid/final/{account_id}/{file_id}?expires={int(ttl_seconds)}"

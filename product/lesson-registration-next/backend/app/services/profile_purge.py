@@ -64,6 +64,17 @@ def _obligations(uow: UnitOfWork, account_id: int) -> list[OperationRow]:
         after = page[-1].id
 
 
+def retention_permitted(uow: UnitOfWork, account_id: int) -> bool:
+    account = uow.accounts.get(account_id)
+    if account is None or account.retired_at is not None or account.settings.get("background_access") is not True:
+        return False
+    # Reconsent cannot activate an old shared profile before the earlier
+    # withdrawal's cleanup has completed.
+    return not any(not work_rows(uow, obligation, OperationType.END)
+                   for obligation in _obligations(uow, account_id)
+                   if obligation.data["reason"] == "consent_withdrawn")
+
+
 def _applies(obligation: OperationRow, generation: int | None) -> bool:
     # A retired account can never authorize a newer generation, so retirement covers every profile.
     return obligation.data["reason"] == "account_retired" or generation is None or generation < obligation.id

@@ -26,7 +26,7 @@ from app.adapters.browser import (BrowserSettings, FileSystemProfileStore, Playw
 from app.adapters.browser.viewer import (InvalidInput, LoginSession, PlaywrightRemoteViewer, ViewerSettings, ViewerUnavailable,  # noqa: E402
                                          parse_input)
 from app.adapters.browser.viewer_http import PROTOCOL, viewer_routes  # noqa: E402
-from app.ports.external import RemoteViewer, Tri  # noqa: E402
+from app.ports.external import ObservationScope, RemoteViewer, Tri  # noqa: E402
 from app.ports.types import PlatformList, Purpose  # noqa: E402
 from tests.r05.login_site import PASSWORD, USER, LoginSite  # noqa: E402
 
@@ -122,6 +122,82 @@ def test_user_logs_in_through_the_screen_and_the_login_stays_in_their_profile(ri
     assert view.frames[-1] is None                                                    # told that it ended
     assert rig.access(work=501).login_required is Tri.NO                              # next work: no new login
     assert rig.access(BEN, 502).login_required is Tri.YES                             # other user: own profile
+
+
+def test_work_read_reuses_the_authenticated_viewer_context(rig):
+    """D1 must see cookies from the exact viewer context that accepted the user's login."""
+    target = PlatformList(PID)
+    assert rig.access().login_required is Tri.YES
+    _, session = rig.open()
+    view = Screen(session)
+    view.log_in()
+    assert wait(lambda: rig.access().login_required is Tri.NO)
+
+    # The viewer holds the persistent-profile lock. A new browser context cannot read this profile,
+    # so CONFIRMED proves D1 ran through the live viewer session instead of opening another browser.
+    evidence = rig.reader.observe(ANA, target, ObservationScope.LIST, reference={}, work_record_id=WORK)
+    assert evidence.status.value == "confirmed"
+    assert [item["url"] for item in evidence.items] == [
+        f"{rig.site.origin}/items/1",
+    ]
+    assert "GET /items" in rig.site.hits
+    assert session.alive and view.frames[-1] is not None
+
+    # A separate work must not borrow the interactive viewer. Consent is
+    # enforced by the worker before it parks and claims a context.
+    next_work = WORK + 1
+    assert rig.viewer.run_observation(ANA, PID, next_work, lambda page: pytest.fail("wrong work")) is None
+    assert rig.viewer.park(ANA, PID, WORK)
+    assert rig.viewer.claim_retained(ANA, PID, next_work)
+    assert rig.viewer.run_authorized_write(ANA, PID, next_work, lambda page: pytest.fail("missing fresh D8")) == (True, None)
+    assert rig.access(work=next_work).login_required is Tri.NO
+    next_evidence = rig.reader.observe_in_viewer(ANA, target, ObservationScope.LIST, reference={}, work_record_id=next_work)
+    assert next_evidence.status.value == "confirmed"
+    assert session.alive and len(rig.viewer._sessions) == 1
+    rig.viewer.revoke(ANA, next_work)
+
+
+def test_login_marker_finishes_viewer_when_login_control_stays_visible(rig, caplog):
+    # Some authenticated sites keep a visible login control in the shared header.
+    caplog.set_level(logging.INFO)
+    rig.profile = replace(rig.profile, login_form_selector="#viewer, #login-form")
+    rig.viewer._profiles[PID] = rig.profile
+    rig.reader.profiles = {PID: rig.profile}
+    grant, session = rig.open()
+    view = Screen(session)
+    assert wait(lambda: view.frames)
+    view.log_in()
+    assert wait(lambda: "GET /home" in rig.site.hits)
+    # D8's authenticated DOM marker is the readiness condition. A frame may
+    # already have arrived before the GET notification is observed, or input
+    # may close after D8 without emitting a further frame.
+    assert wait(lambda: rig.access().login_required is Tri.NO)
+    assert wait(lambda: not session._input_open.is_set())
+    assert session._last_seen is not None and session._last_seen.login_required is Tri.NO
+    assert "remote viewer login signals" in caplog.text
+    assert "marker_visible=True" in caplog.text
+    assert "remote viewer D8 result" in caplog.text
+    assert "login_required=no" in caplog.text
+
+
+def test_hidden_login_control_does_not_block_d8_probe():
+    class HiddenNode:
+        def is_visible(self):
+            return False
+
+        def query_selector(self, selector):
+            assert selector == ":visible"
+            return None
+
+    class Page:
+        def query_selector_all(self, selector):
+            assert selector == "#login-control"
+            return [HiddenNode()]
+
+    session = object.__new__(LoginSession)
+    session.profile = replace(ReadProfile(PID, "https://example.test", "/me", "#profile", "#login-control"))
+    session._pages = [Page()]
+    assert not session._has_visible_login_control()
 
 
 def test_waiting_does_not_hammer_the_platform_and_a_wrong_password_keeps_waiting(rig):
@@ -471,3 +547,195 @@ def test_real_client_browser_logs_in_on_the_page(tmp_path):
         finally:
             rig.viewer.revoke(ANA)
             server.should_exit = True
+
+
+def test_authorized_write_reuses_exact_session_only_login(tmp_path):
+    with LoginSite(session_only=True) as site:
+        rig = Rig(site, tmp_path)
+        _, session = rig.open()
+        try:
+            assert rig.viewer.run_authorized_write(ANA, PID, WORK, lambda page: pytest.fail("before login")) == (True, None)
+            screen = Screen(session)
+            screen.log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            assert not session._input_open.is_set()
+            def check_in_context(page):
+                assert threading.current_thread() is session._thread
+                response = page.goto(site.origin + "/items")
+                return response.status, page.locator("#viewer").count()
+            assert rig.viewer.run_authorized_write(ANA, PID, WORK+1, check_in_context) == (False, None)
+            assert rig.viewer.run_authorized_write(BEN, PID, WORK, check_in_context) == (False, None)
+            assert rig.viewer.run_authorized_write(ANA, PID+1, WORK, check_in_context) == (True, None)
+            assert rig.viewer.run_authorized_write(ANA, PID, WORK, check_in_context) == (True, (200, 1))
+        finally:
+            rig.viewer.revoke(ANA, WORK)
+
+def test_retained_session_only_login_reused_across_independent_works(tmp_path):
+    with LoginSite(session_only=True) as site:
+        rig=Rig(site,tmp_path,retained_idle_s=30,retained_max_s=60)
+        grant,session=rig.open()
+        try:
+            screen=Screen(session);screen.log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            old_id=session.session_id
+            assert rig.viewer.park(ANA,PID,WORK)
+            assert rig.viewer.find(ANA,old_id) is None
+            assert screen.frames[-1] is None
+            assert not rig.viewer.claim_retained(BEN,PID,WORK+1)
+            assert not rig.viewer.claim_retained(ANA,PID+1,WORK+1)
+            # Normal completion revokes only completed work, not the parked browser.
+            rig.viewer.revoke(ANA,WORK)
+            assert session.alive
+            assert rig.viewer.claim_retained(ANA,PID,WORK+1)
+            assert not rig.viewer.claim_retained(ANA,PID,WORK+2)
+            assert rig.viewer.find(ANA,old_id) is None
+            assert rig.access(work=WORK+1).login_required is Tri.NO
+            assert rig.access(work=WORK+1).account_matches is Tri.YES
+            def read(page):
+                assert threading.current_thread() is session._thread
+                return page.goto(site.origin+"/items").status
+            assert rig.viewer.run_authorized_write(ANA,PID,WORK+1,read)==(True,200)
+            assert rig.viewer.run_authorized_write(ANA,PID,WORK,read)==(False,None)
+            assert rig.viewer.park(ANA,PID,WORK+1)
+            assert len([hit for hit in site.hits if hit=="POST /login ok"])==1
+            rig.viewer.revoke(ANA)
+            assert not session.alive
+            assert not rig.viewer.claim_retained(ANA,PID,WORK+2)
+            assert rig.access(work=WORK+2).login_required is Tri.YES
+        finally:
+            rig.viewer.revoke(ANA)
+
+def test_retained_context_consent_withdrawal_closes_browser(tmp_path):
+    with LoginSite(session_only=True) as site:
+        rig=Rig(site,tmp_path,retained_idle_s=30,retained_max_s=60)
+        _,session=rig.open()
+        try:
+            Screen(session).log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            assert rig.viewer.park(ANA,PID,WORK)
+            rig.viewer.revoke_retained(BEN,PID)
+            assert session.alive
+            rig.viewer.revoke_retained(ANA,PID)
+            assert not session.alive
+            assert not rig.viewer.claim_retained(ANA,PID,WORK+1)
+        finally:rig.viewer.revoke(ANA)
+
+def test_reuse_rechecks_expired_platform_auth_before_work(tmp_path):
+    with LoginSite(session_only=True) as site:
+        rig=Rig(site,tmp_path,retained_idle_s=30,retained_max_s=60)
+        _,session=rig.open()
+        try:
+            Screen(session).log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            assert rig.viewer.park(ANA,PID,WORK)
+            site.session_valid=False
+            assert rig.viewer.claim_retained(ANA,PID,WORK+1)
+            assert rig.access(work=WORK+1).login_required is Tri.YES
+            assert not session.alive
+            assert rig.viewer.run_authorized_write(ANA,PID,WORK+1,lambda page:pytest.fail("expired"))==(False,None)
+        finally:rig.viewer.revoke(ANA)
+
+def test_retained_context_idle_expiry(tmp_path):
+    with LoginSite(session_only=True) as site:
+        rig=Rig(site,tmp_path,retained_idle_s=1,retained_max_s=60)
+        _,session=rig.open()
+        try:
+            Screen(session).log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            assert rig.viewer.park(ANA,PID,WORK)
+            assert wait(lambda: not session.alive,seconds=4)
+            assert not rig.viewer.claim_retained(ANA,PID,WORK+1)
+        finally:rig.viewer.revoke(ANA)
+
+
+def test_background_existing_read_reuses_only_claimed_context(tmp_path):
+    with LoginSite(session_only=True) as site:
+        rig = Rig(site, tmp_path, retained_idle_s=30, retained_max_s=60)
+        _, session = rig.open()
+        try:
+            Screen(session).log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            assert rig.viewer.park(ANA, PID, WORK)
+            assert rig.viewer.claim_retained(ANA, PID, WORK + 1)
+            target = PlatformList(PID)
+            assert rig.reader.observe_access_existing(ANA, target, Purpose.READ, WORK+1).login_required is Tri.NO
+            evidence = rig.reader.observe_existing(ANA, target, ObservationScope.LIST, {}, WORK+1)
+            assert evidence.status.value == "confirmed"
+            assert rig.viewer.park(ANA, PID, WORK+1)
+            rig.viewer.revoke_work(WORK+1)
+            assert session.alive
+            assert len([hit for hit in site.hits if hit == "POST /login ok"]) == 1
+        finally:
+            rig.viewer.revoke(ANA)
+
+
+def test_account_scoped_one_persistent_browser_across_platforms(tmp_path):
+    from dataclasses import replace
+    with LoginSite(session_only=True) as site:
+        rig = Rig(site, tmp_path, account_scoped=True, max_sessions=None,
+                  account_network_hosts=frozenset({"127.0.0.1", "localhost"}),
+                  retained_idle_s=float("inf"), retained_max_s=float("inf"))
+        a=replace(rig.profile,anchor_id=0)
+        b=replace(a,platform_id=2,origin=site.origin.replace("127.0.0.1", "localhost"))
+        rig.viewer._profiles.update({1:a,2:b}); rig.reader.profiles={1:a,2:b}
+        def access(owner, pid, work):
+            return rig.reader.observe_access(owner,PlatformList(pid),Purpose.READ,work)
+        def login(owner,pid,work,profile):
+            grant=rig.viewer.open(owner,work,pid,profile.origin+"/me",datetime.now(UTC)+timedelta(seconds=45))
+            session=rig.viewer.find(owner,grant.viewer_url.rsplit("/",1)[1])
+            Screen(session).log_in()
+            assert wait(lambda:access(owner,pid,work).login_required is Tri.NO)
+            return session
+        try:
+            assert rig.viewer.ensure_access(ANA,1,WORK,keep_profile=True)
+            assert access(ANA,1,WORK).login_required is Tri.YES
+            session=login(ANA,1,WORK,a); thread=session._thread
+            assert not rig.viewer.ensure_access(ANA,2,WORK+1,keep_profile=True)
+            assert rig.viewer.park(ANA,1,WORK)
+            # Interactive login on B expires; the consented browser and A's
+            # session-only credentials must survive. The expired viewer must not.
+            assert rig.viewer.ensure_access(ANA,2,WORK+10,keep_profile=True)
+            assert access(ANA,2,WORK+10).login_required is Tri.YES
+            grant=rig.viewer.open(ANA,WORK+10,2,b.origin+"/me",datetime.now(UTC)+timedelta(seconds=45))
+            token=session.issue_token()
+            expired_screen=Screen(session)
+            session._deadline=time.monotonic()+0.6
+            assert wait(lambda: not session.alive)
+            assert wait(lambda: expired_screen.frames and expired_screen.frames[-1] is None)
+            assert session.browser_alive and session._thread is thread
+            assert rig.viewer.find(ANA,grant.viewer_url.rsplit("/",1)[1]) is None
+            assert not session.connect(token,lambda _:None)
+            assert rig.viewer.run_observation(ANA,2,WORK+10,lambda page:pytest.fail("expired")) is None
+            rig.viewer.finish_work(ANA,WORK+10,True)
+            assert rig.viewer.ensure_access(ANA,1,WORK+11,keep_profile=True)
+            assert access(ANA,1,WORK+11).login_required is Tri.NO
+            assert session._thread is thread
+            assert rig.viewer.park(ANA,1,WORK+11)
+            assert rig.viewer.ensure_access(ANA,2,WORK+1,keep_profile=True)
+            assert access(ANA,2,WORK+1).login_required is Tri.YES
+            assert login(ANA,2,WORK+1,b) is session
+            from playwright.sync_api import Error as PlaywrightError
+            def unrelated(page):
+                with pytest.raises(PlaywrightError):
+                    page.goto(a.origin+"/items")
+                return True
+            assert rig.viewer.run_observation(ANA,2,WORK+1,unrelated) is True
+            assert rig.viewer.park(ANA,2,WORK+1)
+            assert rig.viewer.ensure_access(ANA,1,WORK+2,keep_profile=True)
+            assert access(ANA,1,WORK+2).login_required is Tri.NO
+            assert session._thread is thread and len([h for h in site.hits if h=="POST /login ok"])==2
+            assert rig.viewer.ensure_access(BEN,1,WORK+3,keep_profile=True)
+            assert access(BEN,1,WORK+3).login_required is Tri.YES
+            assert rig.store.exists(ANA,0) and rig.store.exists(BEN,0)
+            assert not rig.store.exists(ANA,1) and not rig.store.exists(ANA,2)
+            rig.viewer.finish_account_viewers(ANA)  # logout detaches work but consent keeps browser alive
+            assert session.alive and rig.viewer.account_busy(ANA)
+            assert rig.viewer.ensure_access(ANA,1,WORK+4,keep_profile=True)
+            assert access(ANA,1,WORK+4).login_required is Tri.NO
+            assert rig.viewer.park(ANA,1,WORK+4)
+            rig.viewer.revoke_idle_profiles(ANA,0)
+            assert not session.alive and rig.viewer.account_busy(BEN)
+            assert rig.store.purge(ANA,0,None) is Tri.YES and not rig.store.exists(ANA,0)
+            assert rig.store.exists(BEN,0)
+        finally:
+            rig.viewer.revoke(ANA); rig.viewer.revoke(BEN)

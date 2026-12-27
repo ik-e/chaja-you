@@ -190,3 +190,42 @@ def test_s03_retries_unfinished_durable_obligation_after_restart():
     assert (account_id, file_id) not in storage.final
     assert len(h.db.operations.find_requests(account_id, "S03", {"resource_id": str(file_id)})) == 1
     assert len(h.db.operations.find_by_first_ref(task, OperationType.END)) == 1
+
+
+@pytest.mark.parametrize("attached", [True, False])
+def test_staging_cleanup_is_independent_from_final_object(attached):
+    class ExpiredStaging(FakeStorage):
+        def list_expired_staging(self, older_than):
+            return list(self.staging)
+
+    storage = ExpiredStaging()
+    h = Harness(env={"MATERIALS_BASE_URL": BASE}, storage=storage)
+    _, _, account_id = h.sign_in()
+    file_id = uuid4()
+    key = (account_id, file_id)
+    facts = ObjectFacts("final-v1", 7, "sha256-fixture", "image/png", NOW - timedelta(hours=2))
+    storage.staging[key] = (b"fixture", facts)
+    storage.final[key] = (b"fixture", facts)
+    lesson_id = uuid4()
+    materials = [{"url": f"{BASE}/materials/{file_id}", "targets": ["/latest/lesson"]}]
+    if attached:
+        h.db.state.lessons[lesson_id] = LessonRow(
+            id=lesson_id, version=1, account_id=account_id, draft=None,
+            latest={"lesson": {"title": "before"}}, applied=None, materials=materials,
+            created_at=NOW - timedelta(days=1), updated_at=NOW - timedelta(days=1), retired_at=None,
+        )
+    result = sweep_file_objects(h.app.state.services, 3600)
+    assert key not in storage.staging
+    if attached:
+        assert result == (1, 1)
+        assert key in storage.final
+        lessons = LessonService(h.app.state.services, FileService(h.app.state.services, h.app.state.settings))
+        lessons.save(account_id, "edit-after-staging-cleanup", lesson_id, "latest",
+                     {"lesson": {"title": "after"}}, materials)
+        assert h.db.state.lessons[lesson_id].latest["lesson"]["title"] == "after"
+        assert h.db.state.lessons[lesson_id].materials == materials
+    else:
+        assert result == (2, 0)
+        assert key not in storage.final
+        with h.db() as uow:
+            assert file_cleanup.cleanup_fenced(uow, account_id, file_id)

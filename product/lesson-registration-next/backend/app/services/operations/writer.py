@@ -12,6 +12,7 @@ from app.ports.types import NewOperation, OperationRow, OperationType
 from app.services.operations.outcomes import Outcome, end_payload
 from app.services.operations.registry import API_ACTIONS, EFFECT_TASK_ACTIONS, REQUEST_POLICIES, TASK_ACTIONS, Policy
 from app.services.operations.safety import assert_safe_payload
+from app.services.operations.retry import valid_recorded_proof
 
 RECORD_VERSION = 3  # Operations sequence contract V03 record format (open: confirm with R01)
 _MAX_SAFE_INT = 9007199254740991
@@ -68,14 +69,19 @@ class OperationWriter:
         return self._append(task.account_id, OperationType.END, None, (task.id, *extra_refs), payload)
 
     # --- rules ---
-    @staticmethod
-    def _check_claim(account_id: int | None, action: str, refs: Sequence[int], data: dict[str, Any]) -> None:
+    def _check_claim(self, account_id: int | None, action: str, refs: Sequence[int], data: dict[str, Any]) -> None:
         if action not in EFFECT_TASK_ACTIONS or not isinstance(data["execution_claim"], bool):
             raise OperationContractError("execution_claim is only a boolean on CREATE/UPDATE/DELETE_EXTERNAL")
         if data["execution_claim"] is not True:
             return
         if account_id is None or not refs:
             raise OperationContractError("execution claim requires owner and accepted request ref")
+        # Legacy claims omit attempt_no; these are attempt 1.
+        attempt_no = data.get("attempt_no", 1)
+        if not _is_int(attempt_no) or attempt_no not in (1, 2):
+            raise OperationContractError("execution attempt must be 1 or 2")
+        if attempt_no == 2:
+            self._check_retry(account_id, action, refs, data)
         goal = data.get("goal_index")
         if not (_is_int(goal) and goal >= 0):
             raise OperationContractError("execution claim requires integer goal_index >= 0")
@@ -84,6 +90,24 @@ class OperationWriter:
         version = data.get("platforms_version")
         if not (_is_int(version) and version >= 1):
             raise OperationContractError("execution claim requires integer platforms_version >= 1")
+
+    def _check_retry(self, account_id: int, action: str, refs: Sequence[int], data: dict[str, Any]) -> None:
+        if len(refs) != 5:
+            raise OperationContractError("second attempt must reference request, goal, preparation, first claim and first END")
+        request, goal, preparation, first_id, end_id = refs
+        first = self._require(first_id, OperationType.TASK)
+        end = self._require(end_id, OperationType.END)
+        prior_ends = self._repo.find_by_first_ref(first_id, OperationType.END)
+        if (first.account_id != account_id or end.account_id != account_id or first.action != action
+                or first.record_refs != (request, goal, preparation) or first.data.get("attempt_no", 1) != 1
+                or first.data.get("execution_claim") is not True
+                or {k:v for k,v in first.data.items() if k != "attempt_no"} != {k:v for k,v in data.items() if k != "attempt_no"}
+                or len(prior_ends) != 1 or prior_ends[0].id != end_id or end.record_refs != (first_id,)
+                or self._repo.find_by_first_ref(goal, OperationType.END)
+                or end.data.get("outcome") != Outcome.FAILED.value
+                or end.data.get("result", {}).get("external_effect") != "not_reached"
+                or not valid_recorded_proof(end.data.get("result", {}).get("no_effect_proof"), first_id)):
+            raise OperationContractError("second attempt lacks exact verified first-attempt no-effect evidence")
 
     def _require(self, record_id: int, expected: OperationType) -> OperationRow:
         row = self._repo.get(record_id)

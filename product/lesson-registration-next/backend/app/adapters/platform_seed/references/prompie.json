@@ -2,7 +2,7 @@
   "name": "프람피",
   "homepage_url": "https://prompie.com",
   "reference": {
-    "version": 2,
+    "version": 3,
     "pages": [
       {
         "page_url": "https://prompie.com/",
@@ -156,7 +156,7 @@
         "items": [
           {
             "locator": {
-              "fixed": "css=select[id^=\"category_\"]"
+              "fixed": "css=select.service-select"
             },
             "actions": [
               {
@@ -312,6 +312,51 @@
                   "target": "레슨 분야 소개",
                   "scope": "선택한 레슨 분야 1개"
                 }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#serviceLessonDetail div[id^=\"lesson\"] a.modify-btn"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#serviceLessonDetail div[id^=\"lesson\"] h6.sub-title"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=li[data-code]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#serviceLessonDetail"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
               }
             ]
           }
@@ -851,6 +896,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
               }
             ]
           },
@@ -874,6 +923,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
               }
             ]
           },
@@ -927,6 +980,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
               }
             ]
           },
@@ -946,6 +1003,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
               }
             ]
           },
@@ -982,6 +1043,28 @@
                   "target": "커리큘럼",
                   "scope": "선택한 레슨 분야의 커리큘럼 1건"
                 }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.price-element"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.step-element"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
               }
             ]
           }
@@ -1147,6 +1230,159 @@
                   "target": "커리큘럼",
                   "scope": "lessonId 1건"
                 }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.price-element"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.step-element"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=select.price-time-input"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_choices",
+                    "value": {
+                      "values": [
+                        {
+                          "label": "15분"
+                        },
+                        {
+                          "label": "30분"
+                        },
+                        {
+                          "label": "45분"
+                        },
+                        {
+                          "label": "60분"
+                        },
+                        {
+                          "label": "90분"
+                        },
+                        {
+                          "label": "120분"
+                        },
+                        {
+                          "label": "150분"
+                        },
+                        {
+                          "label": "180분"
+                        },
+                        {
+                          "label": "240분"
+                        },
+                        {
+                          "label": "300분"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=input.price-price-input"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  },
+                  {
+                    "kind": "string_length",
+                    "value": {
+                      "max": 10
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=input.step-title-input"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  },
+                  {
+                    "kind": "string_length",
+                    "value": {
+                      "max": 50
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=textarea.step-text-input"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "string_length",
+                    "value": {
+                      "max": 1000
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "READ",
+                "property": "value"
               }
             ]
           }

@@ -1,29 +1,24 @@
-"""A2 conversion engine framework (R04 v0.8 §12.3 output, statuses and reason codes; AI-RUNTIME A2 gate).
+"""Deterministic lesson conversion using pinned Reference rules.
 
-Rules come from an R03 machine format (`r03-conversion-rules/v0`) keyed by platform homepage_url. No platform
-rules ship yet: the reviewed 199-rule set is REVIEW_ONLY_NO_EXTERNAL_WRITE against a superseded Reference format
-and must be reconciled with V12 and the adopted Reference first. Without rules the engine fails closed
-(CONV_RULES_MISSING). Rules without a binding are HOLD (system gap). AI tasks are batched into at most one A2
-call per platform; AI answers are candidates checked by code (options / index range / quoted span).
+Code-owned mappings produce values; unresolved fields remain user input.
+Historical AI rules can be read for compatibility but never execute a model.
 """
 
 import hashlib
+import json
 import re
 import unicodedata
-import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator
 
-from app.ai.runtime import Invocation
 from app.ports.types import Purpose
 from app.schemas.contract import CONTRACT, ContractViolation
 from app.services.operations.digest import canonical_digest
-from app.services.preparation.conversion import ConversionRequest, ConversionResult
+from app.services.preparation.conversion import ConversionRequest, ConversionResult, FormConversionInput
 
 Json = dict[str, Any]
 FORMAT = "r03-conversion-rules/v0"
@@ -138,6 +133,24 @@ def _join_lines(values: list[Any]) -> str:
     return "\n".join(value)
 
 
+def _kmong_preparation_lines(values: list[Any]) -> str:
+    entries = values[0] if values else None
+    if not entries and len(values)>1 and isinstance(values[1],str):
+        import json
+        label="공통 수업 준비: "
+        matches=[line[len(label):] for line in values[1].splitlines() if line.startswith(label)]
+        if len(matches)==1:
+            try: common=json.loads(matches[0])
+            except (TypeError,ValueError): common=None
+            if isinstance(common,str) and common.strip():return common
+    if not isinstance(entries, list) or not entries:
+        raise UnresolvedMapping("lesson preparation text is unavailable")
+    unique = list(dict.fromkeys(entry.strip() for entry in entries if isinstance(entry, str) and entry.strip()))
+    if not unique:
+        raise UnresolvedMapping("lesson preparation text is unavailable")
+    return "\n".join(unique)
+
+
 def _integer(values: list[Any]) -> int:
     value = values[0]
     if (
@@ -149,6 +162,228 @@ def _integer(values: list[Any]) -> int:
     return int(value)
 
 
+def _integer_list(values: list[Any]) -> list[int]:
+    """Keep aligned package integers numeric while preserving package order."""
+    value = values[0] if values else None
+    if not isinstance(value, list) or not value:
+        raise UnresolvedMapping("repeated package numbers are unavailable")
+    if any(isinstance(entry, bool) or not isinstance(entry, int) or entry < 0 for entry in value):
+        raise TransformError("package values must be non-negative integers")
+    return value
+
+
+def _kmong_package_prices(values: list[Any]) -> list[int]:
+    """Kmong package price is the total VAT-included offer, never a raw hourly/class amount."""
+    prices = values[0] if values else None
+    if not isinstance(prices, list) or not prices:
+        raise UnresolvedMapping("Kmong package pricing is unavailable")
+    result = []
+    for price in prices:
+        if not isinstance(price, dict) or price.get("tax_included") is not True:
+            raise UnresolvedMapping("VAT-included price must be confirmed")
+        amount = price.get("amount")
+        if type(amount) is not int or amount < 0:
+            raise TransformError("package amounts must remain aligned non-negative integers")
+        unit = price.get("price_time_unit")
+        if unit == "TOTAL":
+            total = amount
+        elif unit in {"PER_CLASS", "PER_HOUR"}:
+            count = price.get("class_count")
+            if type(count) is not int or count < 1:
+                raise UnresolvedMapping("class count is required to calculate package total")
+            total = amount * count
+            if unit == "PER_HOUR":
+                minutes = price.get("minutes_per_class")
+                if type(minutes) is not int or minutes < 1:
+                    raise UnresolvedMapping("class duration is required to calculate package total")
+                numerator = total * minutes
+                if numerator % 60:
+                    raise UnresolvedMapping("fractional KRW requires a confirmed rounded total")
+                total = numerator // 60
+        else:
+            raise UnresolvedMapping("price time unit is unavailable")
+        if total > 9007199254740991:
+            raise TransformError("package total exceeds integer boundary")
+        result.append(total)
+    return result
+
+
+def _kmong_package_note_number(values: list[Any], label: str) -> list[int]:
+    notes = values[0] if values else None
+    packages = values[1] if len(values) > 1 else None
+    key, lo, hi, unit = ("work_days", 1, 90, "일") if label == "작업 기간" else ("revision_count", 0, 15, "회")
+    if isinstance(packages, list):
+        size = len(packages)
+    elif isinstance(notes, list):
+        size = len(notes)
+    else:
+        raise UnresolvedMapping("Kmong package period/revision notes are unavailable")
+    if not size:
+        raise UnresolvedMapping("Kmong package period/revision notes are unavailable")
+    rendered: list[int] = []
+    pattern = re.compile(rf"(?:^|\s|·){re.escape(label)}\s*(\d+)\s*{unit}")
+    for index in range(size):
+        package = packages[index] if isinstance(packages, list) else {}
+        options = (package.get("platform_options") or {}).get("kmong", {})
+        if key in options:
+            value = options[key]
+            if type(value) is not int or not lo <= value <= hi:
+                raise TransformError("invalid typed Kmong option")
+        else:
+            note = notes[index] if isinstance(notes, list) and index < len(notes) else None
+            matches = pattern.findall(note) if isinstance(note, str) else []
+            if len(set(matches)) != 1:
+                raise UnresolvedMapping("Kmong package note lacks an unambiguous labeled value")
+            value = int(matches[0])
+            if not lo <= value <= hi:
+                raise UnresolvedMapping("Kmong legacy value is outside the observed range")
+        rendered.append(value)
+    return rendered
+
+
+def _kmong_work_days(values: list[Any]) -> list[int]:
+    return _kmong_package_note_number(values, "작업 기간")
+
+
+def _kmong_revision_counts(values: list[Any]) -> list[int]:
+    return _kmong_package_note_number(values, "수정")
+
+
+def _kmong_summary_scalar(values: list[Any], label: str) -> str:
+    summary = values[0] if values else None
+    if not isinstance(summary, str):
+        raise UnresolvedMapping("Kmong summary is absent")
+    prefix = f"{label}: "
+    matches = [
+        line[len(prefix) :].strip()
+        for line in summary.splitlines()
+        if line.startswith(prefix)
+    ]
+    if len(matches) != 1 or not matches[0]:
+        raise UnresolvedMapping(f"Kmong summary must contain one {label} line")
+    return matches[0]
+
+
+def _kmong_summary_items(values: list[Any], label: str) -> list[str]:
+    items = [part.strip() for part in _kmong_summary_scalar(values, label).split(" | ")]
+    if not items or any(not item for item in items) or len(set(items)) != len(items):
+        raise UnresolvedMapping(f"Kmong {label} items must be explicit and unique")
+    return items
+
+
+def _kmong_summary_type(values: list[Any]) -> str:
+    # Prefer structured participant facts, not platform-specific summary syntax.
+    groups = values[1] if len(values) > 1 else None
+    if isinstance(groups, list) and groups:
+        if all(isinstance(g, dict) and g.get("min") == g.get("max") == 1 for g in groups):
+            return "개인레슨"
+        if all(isinstance(g, dict) and type(g.get("min")) is int and g["min"] >= 2 for g in groups):
+            return "그룹교육"
+        if any(isinstance(g, dict) and (g.get("min") is not None or g.get("max") is not None) for g in groups):
+            raise UnresolvedMapping("mixed or unconfirmed participant scope")
+    return _kmong_summary_scalar(values, "제공 방식")
+
+
+def _kmong_service_process(values: list[Any]) -> str:
+    # Describe only the actual curriculum sequence, not a fabricated booking process
+    # or a notice (which is semantically unrelated).
+    packages = values[0] if values else None
+    if not isinstance(packages, list):
+        raise UnresolvedMapping("lesson sequence unavailable")
+    sections = []
+    for package in packages:
+        if not isinstance(package, dict):
+            continue
+        items = (package.get("curriculum") or {}).get("items", [])
+        lines = []
+        for index, item in enumerate(items, 1):
+            if isinstance(item, dict) and isinstance(item.get("title"), str) and item["title"].strip():
+                description = item.get("description")
+                lines.append(f"{index}. {item['title']}" + (f": {description}" if isinstance(description, str) and description.strip() else ""))
+        if lines:
+            name = package.get("title")
+            sections.append((f"{name} 수업 진행 순서:\n" if isinstance(name, str) and name else "수업 진행 순서:\n") + "\n".join(lines))
+    result = "\n\n".join(sections)
+    if not result:
+        raise UnresolvedMapping("verified teaching sequence unavailable")
+    return result
+
+
+def _profile_summary(values: list[Any]) -> str:
+    for value in values:
+        if isinstance(value, str) and value.strip():
+            return value
+    raise UnresolvedMapping("profile summary unavailable")
+
+
+def _kmong_audience(values: list[Any]) -> list[str]:
+    try:
+        return _kmong_summary_items(values, "대상자")
+    except UnresolvedMapping:
+        # Prefer structured common lesson facts when no explicit platform text exists.
+        facts = values[1] if len(values) > 1 else None
+        if not isinstance(facts, list) or not facts or not all(isinstance(v, str) and v.strip() for v in facts):
+            raise
+        return list(dict.fromkeys(v.strip() for v in facts))
+
+
+def _kmong_services(values: list[Any]) -> list[str]:
+    try:
+        return _kmong_summary_items(values, "서비스 내용")
+    except UnresolvedMapping:
+        # Prefer structured common lesson facts when no explicit platform text exists.
+        facts = values[1] if len(values) > 1 else None
+        if not isinstance(facts, list) or not facts or not all(isinstance(v, str) and v.strip() for v in facts):
+            raise
+        return list(dict.fromkeys(v.strip() for v in facts))
+
+
+def _kmong_ready_items(values: list[Any]) -> list[str]:
+    try:
+        return _kmong_summary_items(values, "준비물")
+    except UnresolvedMapping:
+        facts = values[1] if len(values) > 1 else None
+        if not facts:
+            return []
+        if not isinstance(facts, list) or not all(isinstance(v, str) and v.strip() for v in facts):
+            raise TransformError("invalid preparations")
+        return list(dict.fromkeys(v.strip() for v in facts))
+
+
+def _kmong_classroom_included(values: list[Any]) -> list[bool]:
+    notes = values[0] if values else None
+    packages = values[1] if len(values) > 1 else None
+    if not isinstance(notes, list) or not notes:
+        notes = [None] * len(packages) if isinstance(packages, list) else []
+    if not notes:
+        raise UnresolvedMapping("package pricing notes are absent")
+    flags = []
+    for index, note in enumerate(notes):
+        package = packages[index] if isinstance(packages, list) and index < len(packages) else {}
+        typed = package.get("pricing", {}).get("classroom_included", _MISSING)
+        if typed is not _MISSING and type(typed) is not bool:
+            raise TransformError("invalid typed classroom included")
+        modes = [s["location"].get("mode") for s in package.get("schedule", [])
+                 if isinstance(s, dict) and isinstance(s.get("location"), dict)]
+        if modes and all(mode == "ONLINE" for mode in modes):
+            if typed is True or (typed is _MISSING and isinstance(note, str) and "강의실 제공 포함" in note):
+                raise UnresolvedMapping("online schedule conflicts with classroom inclusion")
+            flags.append(False)
+            continue
+        if typed is not _MISSING:
+            flags.append(typed)
+            continue
+        if not isinstance(note, str):
+            raise UnresolvedMapping("classroom inclusion must be explicit in pricing note")
+        if "강의실 제공 포함" in note:
+            flags.append(True)
+        elif any(marker in note for marker in ("강의실 제공 미포함", "강의실 제공 제외", "강의실 미제공")):
+            flags.append(False)
+        else:
+            raise UnresolvedMapping("pricing note does not state classroom inclusion")
+    return flags
+
+
 def _package_curriculum(values: list[Any]) -> list[str]:
     packages = values[0]
     if not isinstance(packages, list) or not all(
@@ -156,6 +391,7 @@ def _package_curriculum(values: list[Any]) -> list[str]:
     ):
         raise TransformError("package_curriculum needs a package list")
     result = []
+    seen: set[str] = set()
     for package in packages:
         curriculum = package.get("curriculum", {})
         if not isinstance(curriculum, dict):
@@ -177,20 +413,35 @@ def _package_curriculum(values: list[Any]) -> list[str]:
                     group.get("title"), str
                 ):
                     group_titles.append(group["title"])
-            parts = [*group_titles, item.get("title"), item.get("description")]
+            item_title = item.get("title")
+            if isinstance(item_title, str) and re.fullmatch(r"\d+회차", item_title):
+                item_title = f"{item_title} 수업 내용"
+            parts = [*group_titles, item_title, item.get("description")]
             text = " · ".join(
                 part.strip() for part in parts if isinstance(part, str) and part.strip()
             )
-            if text:
+            if text and text not in seen:
                 result.append(text)
+                seen.add(text)
         if not items:
-            result.extend(
-                group["title"].strip()
-                for group in groups
-                if isinstance(group, dict)
-                and isinstance(group.get("title"), str)
-                and group["title"].strip()
-            )
+            for group in groups:
+                if (
+                    isinstance(group, dict)
+                    and isinstance(group.get("title"), str)
+                    and group["title"].strip()
+                    and group["title"].strip() not in seen
+                ):
+                    result.append(group["title"].strip())
+                    seen.add(group["title"].strip())
+    if not result and len(values)>1 and isinstance(values[1],str):
+        import json
+        matches=[line[len("공통 커리큘럼: "):] for line in values[1].splitlines() if line.startswith("공통 커리큘럼: ")]
+        if len(matches)==1:
+            try:common=json.loads(matches[0])
+            except (ValueError,TypeError):raise UnresolvedMapping("common curriculum encoding invalid") from None
+            if isinstance(common,list) and common and all(isinstance(x,str) and x.strip() for x in common):
+                return common
+            raise UnresolvedMapping("common curriculum unavailable")
     return result
 
 
@@ -225,6 +476,9 @@ def _public_phone(values: list[Any]) -> str:
 
 
 def _hiphopplaya_category(values: list[Any]) -> str:
+    explicit={v for v in (values[0] if values and isinstance(values[0],list) else []) if isinstance(v,str) and v in {"음악홍보","구인","홍보"}}
+    if len(explicit)==1:return next(iter(explicit))
+    if len(explicit)>1:raise UnresolvedMapping("explicit category conflict")
     return _unique_keyword_match(
         values,
         {
@@ -257,6 +511,56 @@ def _public_visibility(values: list[Any]) -> str:
     if not any(isinstance(entry, str) and entry.strip() for entry in values):
         raise UnresolvedMapping("lesson input is unavailable")
     return "PUBLIC"
+
+
+def _kmong_category_chain(raw: Any) -> list[str]:
+    """Explicit positional convention: three hierarchy labels, then search keywords."""
+    if not isinstance(raw, list) or len(raw) < 3:
+        raise UnresolvedMapping("ordered Kmong category keywords are unavailable")
+    categories = raw[:3]
+    if any(not isinstance(v, str) or not v.strip().endswith(" 레슨") for v in categories):
+        raise UnresolvedMapping("first three keywords must be explicit category labels")
+    chain = [v.strip() for v in categories]
+    if len(set(chain)) != 3:
+        raise UnresolvedMapping("category levels must be distinct")
+    return chain
+
+
+# R01-KMONG-PLATFORM-REFERENCE-20261214.json transitions 61–67.
+# Only previously observed hierarchy labels; never fabricate category IDs.
+_KMONG_OBSERVED_MUSIC_CHAINS = {
+    "랩": ("취미 레슨", "보컬·랩 레슨", "랩 레슨"),
+    "보컬": ("취미 레슨", "보컬·랩 레슨", "보컬 레슨"),
+}
+
+def _kmong_category_level(level: int) -> Callable[[list[Any]], str]:
+    def transform(values: list[Any]) -> str:
+        raw = values[0] if values else None
+        try:
+            return _kmong_category_chain(raw)[level]
+        except UnresolvedMapping:
+            if not isinstance(raw, list):
+                raise
+            # Treat only explicit keywords as evidence, not incidental description words.
+            words = {word for label in raw if isinstance(label, str) for word in re.findall(r"[가-힣]+", label)}
+            matches = [chain for key, chain in _KMONG_OBSERVED_MUSIC_CHAINS.items() if key in words]
+            if len(matches) != 1:
+                raise UnresolvedMapping("category ambiguous or not observed")
+            return matches[0][level]
+    return transform
+
+
+def _kmong_search_keywords(values: list[Any]) -> list[str]:
+    raw = values[0] if values else None
+    if not isinstance(raw, list):
+        raise UnresolvedMapping("search keywords unavailable")
+    try:
+        _kmong_category_chain(raw)
+    except UnresolvedMapping:
+        # Existing linked lessons may have ordinary tags only. The independent
+        # full form separately blocks unresolved category fields.
+        return raw
+    return raw[3:]
 
 
 def _normalized_text(values: list[Any]) -> str:
@@ -312,7 +616,7 @@ def _prompie_category(values: list[Any]) -> str:
         {
             "외국어": ("외국어", "영어", "중국어", "일본어", "한국어", "회화"),
             "스포츠·댄스": ("스포츠", "운동", "댄스", "춤", "요가", "필라테스"),
-            "음악": ("음악", "피아노", "보컬", "기타", "드럼", "작곡", "악기"),
+            "음악": ("음악", "피아노", "보컬", "기타", "드럼", "작곡", "악기", "랩", "베이스", "타악", "편곡", "화성학", "건반", "음향", "믹싱", "미디", "레코딩", "노래", "발성"),
             "예술·요리": ("미술", "그림", "공예", "요리", "베이킹", "사진"),
             "실무교육": ("프로그래밍", "코딩", "개발", "엑셀", "실무", "디자인툴"),
             "교과목": ("수학", "국어", "과학", "사회", "물리", "화학", "교과"),
@@ -320,23 +624,30 @@ def _prompie_category(values: list[Any]) -> str:
     )
 
 
+_PROMPIE_PURPOSE_PHRASES = (
+    "취미",
+    "입시",
+    "자격증",
+    "취업",
+    "이직",
+    "실력 향상",
+    "실력향상",
+    "대회",
+    "공연",
+)
+
+
 def _prompie_purpose(values: list[Any]) -> str:
     packages, *source_values = values
     if not isinstance(packages, list) or len(packages) != 1:
         raise UnresolvedMapping("purpose requires one selected package")
+    explicit = (packages[0].get("participants") or {}).get("purposes")
+    if explicit is not None:
+        if not isinstance(explicit, list) or len(explicit) != 1 or explicit[0] not in _PROMPIE_PURPOSE_PHRASES:
+            raise UnresolvedMapping("one supported explicit learner purpose is required")
+        return explicit[0]
     text = _normalized_text(source_values)
-    phrases = (
-        "취미",
-        "입시",
-        "자격증",
-        "취업",
-        "이직",
-        "실력 향상",
-        "실력향상",
-        "대회",
-        "공연",
-    )
-    matches = [phrase for phrase in phrases if phrase in text]
+    matches = [phrase for phrase in _PROMPIE_PURPOSE_PHRASES if phrase in text]
     if len(matches) != 1:
         raise UnresolvedMapping("purpose must be explicit and singular")
     return matches[0]
@@ -346,6 +657,11 @@ def _prompie_level(values: list[Any]) -> str:
     packages, *source_values = values
     if not isinstance(packages, list) or len(packages) != 1:
         raise UnresolvedMapping("level requires one selected package")
+    explicit = (packages[0].get("participants") or {}).get("levels")
+    if explicit is not None:
+        if not isinstance(explicit, list) or len(explicit) != 1 or explicit[0] not in ("초급", "중급", "고급"):
+            raise UnresolvedMapping("one supported explicit learner level is required")
+        return explicit[0]
     text = _normalized_text(source_values)
     groups = {
         "초급": ("초급", "입문", "초보", "기초"),
@@ -402,6 +718,19 @@ def _hiphople_price(values: list[Any]) -> str:
     return " · ".join(parts)
 
 
+def _hiphople_price_field(values: list[Any]) -> str:
+    packages=values[0]
+    if isinstance(packages,list) and len(packages)>1:
+        names=[p.get("title") for p in packages if isinstance(p,dict)]
+        if len(names)!=len(packages) or any(not isinstance(n,str) or not n.strip() for n in names) or len(set(names))!=len(names):
+            raise UnresolvedMapping("distinct priced packages must be explicit")
+        for package in packages:_hiphople_price([[package]])
+        # The board uses a free-text price field; actual displayed examples
+        # include "see body". All exact amounts are rendered in the body.
+        return "본문"
+    return _hiphople_price(values)
+
+
 def _prompie_composition(values: list[Any], *, details: bool) -> str:
     packages, lesson_description = values
     if (
@@ -447,14 +776,14 @@ def _prompie_composition(values: list[Any], *, details: bool) -> str:
             for row in schedules:
                 if not isinstance(row, dict):
                     continue
-                parts = [
-                    row.get(key) for key in ("day_of_week", "start_time", "end_time")
+                days = dict(zip(("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"), "월화수목금토일", strict=True))
+                lines = [
+                    f"{days[slot['day']]} {slot['start']}~{slot['end']}"
+                    for slot in row.get("available_times", [])
+                    if isinstance(slot, dict) and slot.get("day") in days
+                    and isinstance(slot.get("start"), str) and isinstance(slot.get("end"), str)
                 ]
-                line = " ".join(
-                    str(part).strip()
-                    for part in parts
-                    if isinstance(part, str) and part.strip()
-                )
+                line = " / ".join(lines)
                 location = row.get("location")
                 if isinstance(location, dict):
                     mode = location.get("mode")
@@ -501,21 +830,211 @@ def _prompie_composition(values: list[Any], *, details: bool) -> str:
     return result
 
 
+def _board_lesson_sections(values: list[Any]) -> list[str]:
+    """Render only known public lesson facts in reader-oriented order."""
+    description, packages = values[:2]
+    summary=values[2] if len(values)>2 else None
+    faq=values[3] if len(values)>3 else None
+    notice=values[4] if len(values)>4 else None
+    if not isinstance(description,str) or not description.strip():
+        raise UnresolvedMapping("lesson description is absent")
+    sections=[description.strip()]
+    subject=values[5] if len(values)>5 else None
+    if isinstance(subject,str) and subject.strip():
+        sections.append("레슨 분야: "+subject.strip())
+    if isinstance(summary,str) and summary.strip() and not summary.startswith(("Board fields: ","Prompie fields: ")) and summary.strip()!=description.strip():
+        sections.append(summary.strip())
+    for index,package in enumerate(packages or [],1):
+        if not isinstance(package,dict):raise TransformError("invalid package")
+        lines=[]
+        name=package.get("title")
+        if isinstance(name,str) and name.strip():lines.append(f"[{index}] {name.strip()}")
+        elif len(packages or [])>1:raise UnresolvedMapping("multiple packages need distinct titles")
+        intro=package.get("description")
+        if isinstance(intro,str) and intro.strip() and intro.strip()!=description.strip():lines.append(intro.strip())
+        people=package.get("participants") or {}
+        if isinstance(people.get("description"),str) and people["description"].strip():lines.append("수강 대상: "+people["description"].strip())
+        for key,label in (("purposes","수강 목적"),("levels","수강 수준")):
+            v=people.get(key)
+            if isinstance(v,list) and v and all(isinstance(x,str) for x in v):
+                lines.append(label+": "+", ".join(v))
+        lo,hi=people.get("min"),people.get("max")
+        if type(lo) is int and type(hi) is int:
+            lines.append("인원: "+(f"{lo}명" if lo==hi else f"{lo}~{hi}명"))
+        curriculum=package.get("curriculum") or {}
+        items=curriculum.get("items") or []
+        if items:
+            entries=[]
+            for row in items:
+                if isinstance(row,dict):
+                    text=" - ".join(v.strip() for v in (row.get("title"),row.get("description")) if isinstance(v,str) and v.strip())
+                    if text:entries.append(text)
+            if entries:lines.append("커리큘럼:\n"+"\n".join(f"{i}. {v}" for i,v in enumerate(entries,1)))
+        for schedule in package.get("schedule") or []:
+            if not isinstance(schedule,dict):continue
+            loc=schedule.get("location") or {}
+            location=[]
+            if loc.get("mode")=="ONLINE":
+                location=["온라인"]
+                if isinstance(loc.get("online_meeting_place"),str) and "http" not in loc["online_meeting_place"].lower():
+                    location.append(loc["online_meeting_place"])
+            elif loc.get("mode")=="IN_PERSON":
+                location=["대면"]
+                if loc.get("address_visibility") in ("REGION_ONLY","FULL_ADDRESS") and isinstance(loc.get("region"),str):
+                    location.append(loc["region"])  # never reveal an exact address
+            times=[" ".join(str(slot.get(k,"")) for k in ("day","start","end")) for slot in schedule.get("available_times",[]) if isinstance(slot,dict)]
+            if location or times:lines.append("일정/장소: "+" / ".join(location+times))
+        if isinstance(package.get("pricing"),dict) and "amount" in package["pricing"]:
+            lines.append("요금: "+_hiphople_price([[package]]))
+        for key,label in (("classroom_included","강의실 제공"),("materials_included","준비물 제공")):
+            flag=(package.get("pricing") or {}).get(key)
+            if type(flag) is bool:
+                lines.append(label+": "+("포함" if flag else "미포함"))
+        prep=package.get("preparations") or []
+        if prep and all(isinstance(v,str) for v in prep):
+            lines.append("준비물: "+" / ".join(prep))
+        if lines:sections.append("\n".join(lines))
+    if isinstance(faq,list) and faq:
+        entries=[f"Q. {v['question']}\nA. {v['answer']}" for v in faq if isinstance(v,dict) and isinstance(v.get("question"),str) and isinstance(v.get("answer"),str)]
+        if entries:sections.append("자주 묻는 질문\n"+"\n".join(entries))
+    if isinstance(notice,str) and notice.strip():sections.append("안내: "+notice.strip())
+    return sections
+
+
+def _hiphopplaya_body(values: list[Any]) -> str:
+    description, packages=values[:2]
+    summary=values[2] if len(values)>2 else None
+    if isinstance(summary,str) and summary.startswith("Board fields: ") and not packages and not any(values[3:]):
+        import hashlib
+        from app.services.lesson.playa_html import safe_playa_html
+        try: fields=json.loads(summary.removeprefix("Board fields: "))
+        except (ValueError,TypeError): fields={}
+        if isinstance(description,str) and isinstance(fields,dict) and fields.get("description_sha256")==hashlib.sha256(description.encode("utf-8")).hexdigest():
+            rich=fields.get("HIPHOPPLAYA-P05-F03")
+            if isinstance(rich,str) and safe_playa_html(rich):return rich
+    from html import escape
+    return "".join("<p>"+escape(section).replace("\n","<br>")+"</p>" for section in _board_lesson_sections(values))
+
+
+def _hiphople_body(values: list[Any]) -> str:
+    description,packages=values[:2]
+    summary=values[2] if len(values)>2 else None
+    if isinstance(description,str) and isinstance(summary,str) and summary.startswith("Board fields: ") and not any(values[3:]):
+        import hashlib
+        try: facts=json.loads(summary.removeprefix("Board fields: "))
+        except (ValueError,TypeError): facts={}
+        if isinstance(facts,dict) and facts.get("description_sha256")==hashlib.sha256(description.encode("utf-8")).hexdigest():
+            if not packages:return description
+            if len(packages)==1 and isinstance(packages[0],dict) and set(packages[0])=={"pricing"}:
+                if _hiphople_price([packages])==facts.get("HIPHOPLE-P05.2-F02"):return description
+                raise UnresolvedMapping("review imported body before changing price")
+    return "\n\n".join(_board_lesson_sections(values))
+
+
+def _prompie_single_duration(values: list[Any]) -> str:
+    package = _one_package(values)
+    duration = (package.get("pricing") or {}).get("minutes_per_class")
+    if type(duration) is not int or duration not in {15,30,45,60,90,120,150,180,240,300}:
+        raise UnresolvedMapping("duration must match a verified option")
+    return f"{duration}분"
+
+
+def _prompie_single_price(values: list[Any]) -> str:
+    package = _one_package(values)
+    price = package.get("pricing") or {}
+    people = package.get("participants") or {}
+    amount, unit = price.get("amount"), price.get("price_time_unit")
+    if (type(amount) is not int or amount < 0
+            or people.get("min") != 1 or people.get("max") != 1
+            or price.get("price_group_scope") not in ("PER_PERSON", "PER_GROUP")
+            or type(price.get("tax_included")) is not bool):
+        raise UnresolvedMapping("explicit one-to-one pricing required")
+    if unit == "TOTAL":
+        count = price.get("class_count")
+        if type(count) is not int or count < 1 or amount % count:
+            raise UnresolvedMapping("total cannot be divided into exact per-class price")
+        amount //= count
+    elif unit == "PER_HOUR":
+        minutes = price.get("minutes_per_class")
+        if type(minutes) is not int or minutes < 1 or amount * minutes % 60:
+            raise UnresolvedMapping("hourly price cannot be converted exactly")
+        amount = amount * minutes // 60
+    elif unit != "PER_CLASS":
+        raise UnresolvedMapping("price unit unavailable")
+    if len(str(amount)) > 10:
+        raise UnresolvedMapping("per-class price exceeds validated field size")
+    return str(amount)
+
+
+def _prompie_stage_rows(values: list[Any], *, title: bool) -> list[str]:
+    package=_one_package(values)
+    curriculum=package.get("curriculum") or {}; groups=curriculum.get("stages");items=curriculum.get("items")
+    # The editor permits a flat ordered curriculum. Each explicit item can
+    # become one stage without inventing a title, content or membership.
+    if not groups and not curriculum.get("classes") and isinstance(items, list):
+        groups = [{"title": item.get("title"), "item_indices": [i]}
+                  for i, item in enumerate(items) if isinstance(item, dict)]
+        if len(groups) != len(items):
+            raise UnresolvedMapping("curriculum item invalid")
+    if not isinstance(groups,list) or not 1<=len(groups)<=10 or not isinstance(items,list):
+        raise UnresolvedMapping("explicit curriculum stages required")
+    rows=[]
+    for group in groups:
+        inds=group.get("item_indices") if isinstance(group,dict) else None
+        if not isinstance(inds,list) or not inds or any(type(i) is not int or not 0<=i<len(items) for i in inds):
+            raise UnresolvedMapping("stage membership unverified")
+        if title:
+            value=group.get("title")
+            if not isinstance(value,str) or not value.strip() or len(value)>50:raise UnresolvedMapping("stage title unavailable")
+        else:
+            descriptions=[items[i].get("description") if isinstance(items[i],dict) else None for i in inds]
+            if any(not isinstance(d,str) or not d.strip() for d in descriptions):raise UnresolvedMapping("stage description missing")
+            value="\n".join(descriptions)
+            if len(value)>1000:raise UnresolvedMapping("stage description too long")
+        rows.append(value)
+    return rows
+
+
 def _prompie_intro(values: list[Any]) -> str:
     return _prompie_composition(values, details=False)
 
 
 def _prompie_details(values: list[Any]) -> str:
-    return _prompie_composition(values, details=True)
+    packages, description = values[:2]
+    summary = values[2] if len(values)>2 else None
+    observed = values[3] if len(values)>3 else None
+    if isinstance(observed,dict) or (isinstance(summary,str) and summary.startswith("Prompie fields: ")):
+        from app.services.import_projection import project_prompie_form
+        try:
+            raw=observed if isinstance(observed,dict) else json.loads(summary.removeprefix("Prompie fields: "))
+            source=project_prompie_form(raw)
+        except (ValueError,TypeError):
+            source=None
+        if source is not None and isinstance(packages,list) and len(packages)==1:
+            previous=source.content["lesson"]["packages"][0]
+            current=packages[0]
+            if isinstance(current,dict) and current.get("description")==previous.get("description"):
+                # A source body already contains the rendered lesson sections.
+                # Reuse it only while the body-relevant facts remain unchanged.
+                def body_facts(pkg):
+                    # Purpose and level have their own independently approved inputs;
+                    # changing those must not rewrite the original imported lesson body.
+                    result={k:v for k,v in pkg.items() if k not in ("title","platform_options")}
+                    participants={k:v for k,v in (result.get("participants") or {}).items() if k not in ("purposes","levels")}
+                    if participants: result["participants"]=participants
+                    else: result.pop("participants",None)
+                    return result
+                if body_facts(current)==body_facts(previous):
+                    return previous["description"]
+                raise UnresolvedMapping("imported description must be reviewed after changing package facts")
+    return _prompie_composition([packages,description], details=True)
 
 
 def _kmong_package_setting(values: list[Any]) -> bool:
     packages = values[0]
-    if not isinstance(packages, list) or len(packages) != 1:
-        raise UnresolvedMapping(
-            "only the observed one-package setting has a confirmed action"
-        )
-    return False
+    if not isinstance(packages, list) or len(packages) not in {1, 3}:
+        raise UnresolvedMapping("Kmong requires one or three packages")
+    return len(packages) == 3
 
 
 def _request_material_assignment(values: list[Any]) -> Any:
@@ -576,7 +1095,12 @@ def _public_location_text(values: list[Any]) -> str:
         for row in schedules
         if isinstance(row, dict) and isinstance(row.get("location"), dict)
     ]
-    if len(locations) != len(schedules):
+    # Schedule permits independent time-only rows. They supply no location
+    # evidence, but do not invalidate the explicitly entered location rows.
+    if not locations:
+        raise UnresolvedMapping("schedule location is absent")
+    if any(not isinstance(row, dict) or ("location" in row and not isinstance(row["location"], dict))
+           for row in schedules):
         raise UnresolvedMapping("schedule location is incomplete")
     mode_values = {location.get("mode") for location in locations}
     if len(mode_values) != 1:
@@ -617,6 +1141,21 @@ def _extract_public_link(role: str) -> Callable[[list[Any]], str]:
     url_pattern = re.compile(r"https://[^\s<>\"']+")
 
     def transform(values: list[Any]) -> str:
+        # Typed public links take precedence over legacy profile description.
+        from app.services.operations.safety import is_safe_business_url
+        if len(values) > 1 and values[1] is not None:
+            rows=values[1]
+            if not isinstance(rows,list):
+                raise TransformError("invalid public links")
+            links=[row.get("url") for row in rows if isinstance(row,dict) and row.get("kind")==role.upper()]
+            if not links:
+                return _MISSING
+            if len(links)!=1 or not isinstance(links[0],str) or not links[0].startswith("https://") or not is_safe_business_url(links[0]):
+                raise UnresolvedMapping("unsafe or ambiguous typed public link")
+            host=(urlsplit(links[0]).hostname or "").lower()
+            if role!="homepage" and not any(host==domain or host.endswith("."+domain) for domain in accepted_hosts[role]):
+                raise UnresolvedMapping("public link host does not match its type")
+            return links[0]
         texts = [value for value in values if isinstance(value, str)]
         matches: set[str] = set()
         for text in texts:
@@ -639,30 +1178,246 @@ def _extract_public_link(role: str) -> Callable[[list[Any]], str]:
                     )
                 if accepted:
                     matches.add(url)
+        if not matches:
+            return _MISSING
         if len(matches) != 1:
             raise UnresolvedMapping(
                 "exactly one explicit public link for the role is required"
             )
-        return next(iter(matches))
+        url = next(iter(matches))
+        from app.services.operations.safety import is_safe_business_url
+        if not is_safe_business_url(url):
+            raise UnresolvedMapping("unsafe public link")
+        return url
 
     return transform
 
 
+def _soomgo_faq(index: int):
+    from app.services.lesson.soomgo_fields import FAQ_QUESTIONS
+    def transform(values):
+        rows = values[0]
+        if not isinstance(rows, list):
+            return _MISSING
+        matches = [row.get("answer") for row in rows if isinstance(row, dict)
+                   and row.get("question") == FAQ_QUESTIONS[index-1]]
+        if len(matches)>1:
+            raise UnresolvedMapping("duplicate FAQ question")
+        return matches[0] if matches else _MISSING
+    return transform
+
+
+def _soomgo_education(part: str):
+    """Only an explicitly labeled single education record can be projected."""
+    def transform(values):
+        records = values[0]
+        if not isinstance(records, list):
+            return _MISSING
+        rows = [r for r in records if isinstance(r, dict) and r.get("type") == "학력"]
+        if not rows:
+            return _MISSING
+        if len(rows) != 1:
+            raise UnresolvedMapping("multiple education records require selection")
+        desc = rows[0].get("description", "")
+        if not isinstance(desc, str):
+            raise TransformError("invalid education description")
+        prefix = {"school": "학교: ", "major": "전공: "}[part]
+        matches = [line[len(prefix):].strip() for line in desc.splitlines()
+                   if line.startswith(prefix) and line[len(prefix):].strip()]
+        if len(matches) > 1:
+            raise UnresolvedMapping("ambiguous education field")
+        return matches[0] if matches else _MISSING
+    return transform
+
+
+def _kmong_questions(values: list[Any]) -> Any:
+    summary = values[0]
+    if not isinstance(summary, str) or not any(
+        line.startswith("작업 전 질문: ") for line in summary.splitlines()
+    ):
+        return _MISSING
+    return _kmong_summary_items(values, "작업 전 질문")
+
+
+def _kmong_question_types(values: list[Any]) -> Any:
+    questions = _kmong_questions(values)
+    if questions is _MISSING:
+        return _MISSING
+    return [_kmong_summary_scalar(values, "작업 전 질문 답변 유형")] * len(questions)
+
+
+def _kmong_unused_input(locator: str, request: ConversionRequest | FormConversionInput) -> bool:
+    """Skip known inactive Kmong edit controls. Unknown Reference inputs still HOLD."""
+    latest = request.latest or {}
+    lesson = latest.get("lesson", {})
+    if locator == 'css=#CURRICULUM input[type="file"]':
+        return not any(
+            re.fullmatch(r"/latest/lesson/packages/\d+/curriculum(?:/.*)?", target)
+            for material in request.materials
+            for target in material.get("targets", [])
+        )
+    if '//*[@id="TIMETABLE"]' in locator:
+        return not _resolve_path_values(latest, "/lesson/packages[]/schedule[]/available_times[]")
+    if locator == "css=#mandatory-field-{index}":
+        return True  # Leave question requiredness at the platform default.
+    if 'starts-with(normalize-space(.),"준비물 제공 포함")' in locator:
+        return not any(
+            "materials_included" in package.get("pricing", {}) or "준비물 제공" in package.get("pricing", {}).get("note", "")
+            for package in lesson.get("packages", [])
+        )
+    return locator.startswith('xpath=(//section[@id="price"]') and any(
+        f'starts-with(normalize-space(.),"{label}")' in locator
+        and not any(label in package.get("pricing", {}).get("note", "")
+                    for package in lesson.get("packages", []))
+        for label in (
+            "빠른 작업", "추가 수정", "레슨 시간 추가", "레슨 횟수 추가",
+            "준비물 제공 비용 추가", "강의실 제공 추가",
+        )
+    )
+
+
+def _kmong_location_value(values: list[Any], field: str) -> Any:
+    locations = values[0] if values else []
+    if not locations and len(values)>1 and isinstance(values[1],str):
+        # The owner editor provides common location fields, not a package schedule.
+        import json
+        prefix="공통 장소 정보: "
+        common=[line[len(prefix):] for line in values[1].splitlines() if line.startswith(prefix)]
+        if len(common)==1:
+            try: facts=json.loads(common[0])
+            except (ValueError,TypeError):facts={}
+            if isinstance(facts,dict):
+                if field in {"offline","online"} and type(facts.get(field)) is bool:
+                    return True if facts[field] else _MISSING
+                if field=="address" and facts.get("negotiable") is True:return _MISSING
+                if field=="negotiable" and type(facts.get(field)) is bool:return facts[field]
+                if field in {"region","detail","address"} and isinstance(facts.get(field),str) and facts[field].strip():return facts[field]
+        # The public listing exposes one common location, not a schedule per package.
+        lines=[line[len("장소 공개 정보: "):] for line in values[1].splitlines() if line.startswith("장소 공개 정보: ")]
+        if len(lines)==1:
+            facts=lines[0].split(" | ")
+            if facts and facts[0]=="오프라인":
+                if field=="offline":return True
+                if field=="online":return _MISSING
+                if field=="negotiable" and "상세한 진행 장소는 협의를 통해 정해요" in facts:return True
+                if field=="address" and "상세한 진행 장소는 협의를 통해 정해요" in facts:return _MISSING
+                if "서울대" in facts:
+                    if field=="detail":return "서울대"
+                    # Pinned Kmong district choice observed on the existing verified rap form.
+                    if field=="region":return "관악/동작"
+            if facts and facts[0]=="온라인":
+                if field=="online":return True
+                if field=="offline":return _MISSING
+        raise UnresolvedMapping("public location fields are insufficient")
+    if not locations or any(
+        not isinstance(location, dict) or location != locations[0]
+        for location in locations
+    ):
+        raise UnresolvedMapping("Kmong location must be consistent across packages")
+    location = locations[0]
+    if field == "online":
+        return True if location.get("mode") == "ONLINE" else _MISSING
+    if location.get("mode") != "IN_PERSON":
+        raise UnresolvedMapping("Kmong offline location is unavailable")
+    if field == "offline":
+        return True
+    if field == "negotiable":
+        if not isinstance(location.get("negotiable"), bool):
+            raise UnresolvedMapping("Kmong address negotiation is unspecified")
+        return location["negotiable"]
+    if field == "address":
+        if location.get("negotiable") is True:
+            return _MISSING
+        address = location.get("address")
+        if location.get("address_visibility") != "FULL_ADDRESS" or not address:
+            raise UnresolvedMapping("Kmong needs a shareable street address")
+        return address
+    region = location.get("region", "")
+    tokens = set(re.findall(r"[가-힣]+", region))
+    if field == "region":
+        if tokens & {"관악구", "동작구", "관악", "동작"}:
+            return "관악/동작"
+        return region
+    if tokens & {"서울대입구", "서울대입구역", "서울대"}:
+        return "서울대"
+    raise UnresolvedMapping("Kmong district option is unconfirmed")
+
+
+def _kmong_timetable(values: list[Any], field: str) -> list[str]:
+    packages = values[0] if values else None
+    if not isinstance(packages, list):
+        raise UnresolvedMapping("schedule packages missing")
+    weekdays = dict(zip(("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"), "월화수목금토일", strict=True))
+    schedules = []
+    for package in packages:
+        rows = []
+        for schedule in package.get("schedule", []):
+            for row in schedule.get("available_times", []):
+                day, start, end = row.get("day"), row.get("start"), row.get("end")
+                if day not in weekdays or not all(isinstance(x, str) and re.fullmatch(r"(?:[01][0-9]|2[0-3]):(?:00|30)", x) for x in (start, end)) or start >= end:
+                    raise UnresolvedMapping("time must exactly match observed half-hour options")
+                rows.append((weekdays[day], start, end))
+        schedules.append(tuple(dict.fromkeys(rows)))
+    if not schedules or not any(schedules):
+        return []
+    if len(set(schedules)) != 1:
+        raise UnresolvedMapping("shared timetable cannot represent differing package schedules")
+    index = {"day": 0, "start": 1, "end": 2}[field]
+    return [row[index] for row in schedules[0]]
+
+
 DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
+    "kmong_offline": lambda values: _kmong_location_value(values, "offline"),
+    "kmong_negotiable": lambda values: _kmong_location_value(values, "negotiable"),
+    "kmong_region": lambda values: _kmong_location_value(values, "region"),
+    "kmong_region_detail": lambda values: _kmong_location_value(values, "detail"),
+    "kmong_address": lambda values: _kmong_location_value(values, "address"),
+    "kmong_cover_images": _request_material_assignment,
+    "kmong_detail_images": _request_material_assignment,
+    "kmong_videos": _request_material_assignment,
+    "kmong_online": lambda values: _kmong_location_value(values, "online"),
+    "kmong_questions": _kmong_questions,
+    "kmong_question_types": _kmong_question_types,
     "copy": _copy,
     "join_lines": _join_lines,
+    "kmong_preparation_lines": _kmong_preparation_lines,
+    "kmong_timetable_day": lambda values: _kmong_timetable(values, "day"),
+    "kmong_timetable_start": lambda values: _kmong_timetable(values, "start"),
+    "kmong_timetable_end": lambda values: _kmong_timetable(values, "end"),
+    "kmong_summary_type": _kmong_summary_type,
+    "kmong_service_process": _kmong_service_process,
+    "profile_summary": _profile_summary,
+    "kmong_audience": _kmong_audience,
+    "kmong_services": _kmong_services,
+    "kmong_ready_items": _kmong_ready_items,
+    "kmong_classroom_included": _kmong_classroom_included,
     "integer": _integer,
+    "integer_list": _integer_list,
+    "kmong_package_prices": _kmong_package_prices,
+    "kmong_search_keywords": _kmong_search_keywords,
+    "kmong_work_days": _kmong_work_days,
+    "kmong_revision_counts": _kmong_revision_counts,
     "package_curriculum": _package_curriculum,
     "join_csv": _join_csv,
     "public_phone": _public_phone,
     "hiphopplaya_category": _hiphopplaya_category,
+    "hiphopplaya_body": _hiphopplaya_body,
+    "hiphople_body": _hiphople_body,
+    "prompie_single_duration": _prompie_single_duration,
+    "prompie_single_price": _prompie_single_price,
+    "prompie_stage_titles": lambda values: _prompie_stage_rows(values,title=True),
+    "prompie_stage_descriptions": lambda values: _prompie_stage_rows(values,title=False),
     "hiphople_lesson_category": _hiphople_lesson_category,
     "public_visibility": _public_visibility,
+    "kmong_category_1": _kmong_category_level(0),
+    "kmong_category_2": _kmong_category_level(1),
+    "kmong_category_3": _kmong_category_level(2),
     "mule_category": _mule_category,
     "prompie_category": _prompie_category,
     "prompie_purpose": _prompie_purpose,
     "prompie_level": _prompie_level,
     "hiphople_price": _hiphople_price,
+    "hiphople_price_field": _hiphople_price_field,
     "prompie_intro": _prompie_intro,
     "prompie_details": _prompie_details,
     "kmong_package_setting": _kmong_package_setting,
@@ -672,6 +1427,11 @@ DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
     "class_count_text": _class_count_text,
     "participant_category": _participant_category,
     "public_location_text": _public_location_text,
+    **{f"soomgo_faq_{i}": _soomgo_faq(i) for i in range(1,6)},
+    "soomgo_profile_photos": _request_material_assignment,
+    "soomgo_youtube_urls": _request_material_assignment,
+    "soomgo_school": _soomgo_education("school"),
+    "soomgo_major": _soomgo_education("major"),
     "soomgo_homepage_url": _extract_public_link("homepage"),
     "soomgo_facebook_url": _extract_public_link("facebook"),
     "soomgo_x_url": _extract_public_link("x"),
@@ -791,19 +1551,23 @@ def _resolve_path_values(content: Json | None, pointer: str) -> list[tuple[str, 
     return matches
 
 
-def _resolve_ai_texts(content: Json | None, pointer: str) -> list[tuple[str, str]]:
-    """Resolve simple and `array[]` lesson paths to exact scalar source pointers for A2 evidence."""
-    texts = []
-    for path, value in _resolve_path_values(content, pointer):
-        values = value if isinstance(value, list) else [value]
-        for index, entry in enumerate(values):
-            if isinstance(entry, str) and entry.strip():
-                source_path = f"{path}/{index}" if isinstance(value, list) else path
-                texts.append((source_path, entry))
-            elif isinstance(entry, (int, float)) and not isinstance(entry, bool):
-                source_path = f"{path}/{index}" if isinstance(value, list) else path
-                texts.append((source_path, str(entry)))
-    return texts
+def _aligned_package_values(content: Json | None, pointer: str) -> list[Any] | None:
+    """Resolve one scalar field from every package without shifting around absent rows."""
+    if not pointer.startswith("/lesson/packages[]/") or pointer.count("[]") != 1:
+        return None
+    lesson = content.get("lesson") if isinstance(content, dict) else None
+    packages = lesson.get("packages") if isinstance(lesson, dict) else None
+    if not isinstance(packages, list):
+        return None
+    tail = pointer.removeprefix("/lesson/packages[]/").split("/")
+    values: list[Any] = []
+    for package in packages:
+        node: Any = package
+        for raw in tail:
+            token = raw.replace("~1", "/").replace("~0", "~")
+            node = node.get(token) if isinstance(node, dict) else None
+        values.append(node)
+    return values
 
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
@@ -829,8 +1593,9 @@ class _Item:
         self.applied_value: Any = _MISSING
         self.requires: list[Json] = []
         self.reference_value: Any = _MISSING
+        self.form_page = rule.binding.get("page_url") if isinstance(rule.binding, dict) else None
 
-    def block(self, status: str, code: str, owner: str = "USER") -> None:
+    def block(self, status: str, code: str, owner: str = "USER", *, constraint: Json | None = None) -> None:
         self.status = status
         entry = {
             "target": self.rule.field_id,
@@ -841,6 +1606,24 @@ class _Item:
         }
         if code == "MISSING_FACT" and self.rule.lesson_paths:
             entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
+        if code in ("LENGTH_TOO_SHORT", "LENGTH_EXCEEDED") and constraint and constraint.get("kind") == "string_length":
+            spec = constraint.get("value", {})
+            which = "min" if code == "LENGTH_TOO_SHORT" else "max"
+            bound = spec.get(which)
+            if type(bound) is int:
+                entry["detail"] = f"{'최소' if which == 'min' else '최대'} {bound}자 조건에 맞춰 입력해 주세요."
+            if len(self.rule.lesson_paths) == 1:
+                entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
+            elif self.rule.field_id == "KMONG-P08.5-F03":
+                entry["lesson_path"] = "/latest/lesson/packages[]/preparations"
+        elif code == "NUMBER_OUT_OF_RANGE" and constraint and constraint.get("kind") == "number_limits":
+            spec = constraint.get("value", {})
+            bounds = [f"최소 {spec['min']}" for _ in [0] if type(spec.get("min")) in (int, float)] + [f"최대 {spec['max']}" for _ in [0] if type(spec.get("max")) in (int, float)]
+            if bounds: entry["detail"] = " · ".join(bounds) + " 조건에 맞춰 입력해 주세요."
+        elif code == "COUNT_EXCEEDED" and constraint and constraint.get("kind") == "array_count":
+            spec = constraint.get("value", {})
+            bounds = [f"{name} {spec[k]}개" for k,name in (("min","최소"),("max","최대")) if type(spec.get(k)) is int]
+            if bounds: entry["detail"] = " · ".join(bounds) + " 조건에 맞춰 입력해 주세요."
         self.unresolved.append(entry)
 
     def to_json(self) -> Json:
@@ -870,49 +1653,371 @@ class _Item:
         return data
 
 
+_KMONG_SUPPLEMENT_FIELDS = frozenset({
+    "KMONG-P07-F02", "KMONG-P07-F03", "KMONG-P07-F04",
+    "KMONG-P08.2-F02", "KMONG-P08.2-F06", "KMONG-P08.2-F07",
+    "KMONG-P08.3.1-F05", "KMONG-P08.3.1-F06", "KMONG-P08.3.1-F10",
+    "KMONG-P08.5-F01", "KMONG-P08.5-F02", "KMONG-P08.5-F03",
+    "KMONG-P08.2.1-F02", "KMONG-P08.2.1-F03", "KMONG-P08.2.1-F04",
+    "KMONG-P08.2.1-F05",
+})
+
+
+def _supplement_type(rule, value, latest):
+    # Unlike implicit conversion, a submitted value must have exact type.
+    kind = rule.value_type.removesuffix("[]")
+    def scalar(v):
+        return (type(v) is bool if kind == "boolean" else
+                type(v) is int if kind == "integer" else
+                isinstance(v, str) and bool(v.strip()) if kind == "string" else False)
+    if rule.repeated or rule.value_type.endswith("[]"):
+        if not isinstance(value, list) or not value or not all(scalar(x) for x in value):
+            return False
+        if rule.field_id.startswith("KMONG-P08.3.1-"):
+            return len(value) == len(latest.get("lesson", {}).get("packages", []))
+        return True
+    return scalar(value)
+
+
 class ConversionEngine:
     def __init__(
         self,
         rules,
-        ai_runtime=None,
         transforms: dict[str, Callable] = DEFAULT_TRANSFORMS,
-        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
-        ai_deadline_seconds: int = 30,
     ):
         self._rules = rules
-        self._ai = ai_runtime
         self._transforms = transforms
-        self._clock = clock
-        self._ai_deadline = ai_deadline_seconds
+
+    def convert_form(self, latest: Json, platform_id: int, *, snapshot, materials=(), supplement=None) -> ConversionResult:
+        """Build the selected platform input form without operation, target URL or applied state.
+
+        The caller resolves the authoritative Reference and material facts for the platform ID;
+        they are pinned context rather than additional user decisions.
+        """
+        if (
+            snapshot.platform_id != platform_id
+            or self._rules.get(snapshot.homepage_url) is None
+        ):
+            return ConversionResult("FAILED", None, [], [], None,
+                                    error={"code": "CONV_RULES_MISSING", "retryable": False})
+        form = self._convert(FormConversionInput(latest, platform_id, snapshot, list(materials), supplement=supplement or {}))
+        if snapshot.homepage_url == "https://kmong.com":
+            from app.services.preparation.curriculum_images import curriculum_image_preview
+            form = curriculum_image_preview(form, latest, materials, snapshot.reference)
+        return form
+
+    def convert_prompie_profile_form(self, latest: Json, platform_id: int, *, snapshot) -> ConversionResult:
+        """Independent read-only diagnostic for shared profile/category fields.
+        Never drives a curriculum write or selects/creates an offered service.
+        """
+        if snapshot.homepage_url != "https://prompie.com" or snapshot.platform_id != platform_id:
+            return ConversionResult("FAILED", None, [], [], None,
+                                    error={"code": "CONV_RULES_MISSING", "retryable": False})
+        return self._convert(FormConversionInput(latest, platform_id, snapshot, profile_only=True))
+
+    @staticmethod
+    def _operation_pages(reference: Json, purpose: Purpose) -> set[str]:
+        return {
+            page.get("page_url")
+            for page in reference.get("pages", [])
+            if isinstance(page, dict) and isinstance(page.get("page_url"), str)
+            and any(
+                isinstance(action, dict) and action.get("type") == "CLICK"
+                and isinstance(action.get("effect"), dict)
+                and action["effect"].get("operation") == purpose.value
+                for item in page.get("items", []) if isinstance(item, dict)
+                for action in item.get("actions", [])
+            )
+        }
 
     def convert(self, request: ConversionRequest) -> ConversionResult:
+        """Compatibility preparation for existing stage-specific callers."""
+        return self._form_for_work(request, entire=False)
+
+    def prepare_entire_form(self, request: ConversionRequest) -> ConversionResult:
+        """Approve the entire independently converted form for Kmong CREATE/UPDATE."""
+        return self._form_for_work(request, entire=True)
+
+    def _form_for_work(self, request: ConversionRequest, *, entire: bool) -> ConversionResult:
+        if (
+            getattr(request.snapshot, "homepage_url", None) == "https://kmong.com"
+            and request.purpose in (Purpose.CREATE, Purpose.UPDATE)
+        ):
+            form = self.convert_form(request.latest, request.snapshot.platform_id,
+                                     snapshot=request.snapshot, materials=request.materials, supplement=request.supplement)
+            if form.error:
+                return form
+            pages = set() if entire else self._operation_pages(request.snapshot.reference, request.purpose)
+            items = [
+                {k: v for k, v in row.items() if k != "form_page"}
+                for row in form.items if not pages or row.get("form_page") in pages
+            ]
+            ids = {row["field_id"] for row in items}
+            unresolved = [row for row in form.unresolved if row.get("target") in ids]
+            if not items:
+                return ConversionResult("FAILED", None, [], [], None,
+                                        error={"code": "CONV_RULES_MISSING", "retryable": False})
+            if request.purpose is Purpose.UPDATE:
+                rules = {rule.field_id: rule for rule in self._rules.get(request.snapshot.homepage_url).rules}
+                for row in items:
+                    rule = rules.get(row["field_id"])
+                    if rule is None or row.get("value") is None or row.get("status") not in ("READY", "NEEDS_CONFIRM"):
+                        continue
+                    try:
+                        applied = self._code_value(rule, (request.applied or {}).get("content"))
+                    except TransformError:
+                        applied = _MISSING
+                    row["applied_diff"] = (
+                        "UNKNOWN" if applied is _MISSING else "SAME" if applied == row["value"] else "CHANGED"
+                    )
+                    if row["applied_diff"] == "CHANGED":
+                        row["applied_value"] = applied
+            run_status, readiness = self._form_readiness(unresolved)
+            return ConversionResult(run_status, readiness, items, unresolved, form.pins,
+                                    resolved_target_url=request.target_url if request.purpose is Purpose.UPDATE else None)
+        if getattr(request.snapshot, "homepage_url", None) == "https://soomgo.com" and request.purpose is Purpose.UPDATE:
+            from app.adapters.browser.soomgo_services import UPDATE_FIELDS, PUBLIC_PROFILE_PATTERN
+            import re
+            form = self.convert_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot, materials=request.materials)
+            if form.error:
+                return form
+            previous_content = (request.applied or {}).get("content", {})
+            old = self.convert_form(previous_content, request.snapshot.platform_id, snapshot=request.snapshot)
+            before = {r["field_id"]: r for r in old.items}
+            items, unresolved = [], []
+            def block(field, label=None):
+                unresolved.append({"target": field, "field_name": label or field, "reason_code": "HOLD_RULE",
+                                   "owner": "R03", "impact": "Independent profile update evidence required"})
+            if not request.target_url or not re.fullmatch(PUBLIC_PROFILE_PATTERN, request.target_url):
+                block("SOOMGO_PROFILE_TARGET")
+            for row in form.items:
+                field = row["field_id"]
+                prior = before.get(field, {})
+                value = row.get("value")
+                former = prior.get("value")
+                if row.get("status") not in ("READY", "NEEDS_CONFIRM") or value is None:
+                    # Missing optional facts preserve the previous profile; invalid explicit values are not silently dropped.
+                    if row.get("status") == "HOLD" or any(u.get("target") == field for u in form.unresolved if u.get("reason_code") not in ("INPUT_REQUIRED", "MISSING_INPUT")) and row.get("status") == "NEEDS_INPUT" and former is not None:
+                        block(field, row.get("field_name"))
+                    continue
+                if value == former:
+                    continue
+                if field not in UPDATE_FIELDS or not isinstance(former, str) or not former.strip():
+                    block(field, row.get("field_name")); continue
+                items.append({**{k:v for k,v in row.items() if k != "form_page"},
+                              "applied_value": former, "applied_diff": "CHANGED"})
+            if request.materials:
+                block("SOOMGO_MEDIA_NOT_VERIFIED")
+            current_categories = (request.latest or {}).get("lesson", {}).get("keywords")
+            prior_categories = previous_content.get("lesson", {}).get("keywords")
+            if current_categories is not None and current_categories != prior_categories:
+                block("SOOMGO_OFFERED_SERVICES")
+            if not items:
+                block("SOOMGO_NO_CHANGES")
+            status, readiness = self._form_readiness(unresolved)
+            return ConversionResult(status, readiness, items, unresolved, form.pins, resolved_target_url=request.target_url)
+        if getattr(request.snapshot, "homepage_url", None) == "https://prompie.com" and request.purpose is Purpose.UPDATE:
+            from app.adapters.browser.prompie_lesson import ADD, EDIT, PROMPIE_PREFIX, PROMPIE_IDS, _has
+            form = self.convert_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot,
+                                     materials=request.materials, supplement=request.supplement)
+            if form.error or form.readiness != "READY_FOR_APPROVAL": return form
+            prior_lesson = (request.applied or {}).get("content",{}).get("lesson",{})
+            prior = prior_lesson.get("summary", "")
+            previous = (prior_lesson.get("platform_source") or {}).get("prompie", {})
+            if not previous and isinstance(prior,str) and prior.startswith("Prompie fields: "):
+                try: previous=json.loads(prior.removeprefix("Prompie fields: "))
+                except ValueError: pass
+            expected_ids = {PROMPIE_PREFIX + f for f in PROMPIE_IDS.values()}
+            rows = [r for r in form.items if r.get("form_page") == ADD]
+            relevant = {r["field_id"] for r in rows}
+            unresolved = [u for u in form.unresolved if u.get("target") in relevant]
+            items = []
+            def blocked(field):
+                unresolved.append({"target":field,"field_name":field,"reason_code":"HOLD_RULE","owner":"R03","impact":"verified previous form required"})
+            if not isinstance(previous,dict) or set(previous)!=expected_ids or relevant!=expected_ids:
+                blocked("PROMPIE_PREVIOUS_FORM")
+            else:
+                for row in rows:
+                    field=row["field_id"]
+                    if row.get("status") not in ("READY","NEEDS_CONFIRM") or row.get("value") is None:
+                        blocked(field);continue
+                    value=row["value"]; old=previous[field]; binding=row["binding"]
+                    if field==PROMPIE_PREFIX+"F06":
+                        if old not in ("private","small_group","big_group"):
+                            blocked(field);continue
+                        for i,choice in enumerate(("private","small_group","big_group")):
+                            selector=f"css=#id_type_{i}"
+                            if not _has(request.snapshot.reference,EDIT,selector,"INPUT"):
+                                blocked(field);continue
+                            items.append({**{k:v for k,v in row.items() if k!="form_page"},"field_id":field+f"-{i}",
+                                        "binding":{**binding,"page_url":EDIT,"locator":selector},"value":value==choice,"value_type":"boolean",
+                                        "applied_value":old==choice,"applied_diff":"SAME" if (old==choice)==(value==choice) else "CHANGED"})
+                    else:
+                        selector=binding["locator"]
+                        if field == PROMPIE_PREFIX+"F01":
+                            selector="css=#id_title"  # separate verified edit role, not the CREATE location
+                        elif selector.startswith('css=input[name=') or selector.startswith('css=textarea[name='):
+                            name=selector.split('"')[1]; selector=f"css=#id_{name}"
+                        if not _has(request.snapshot.reference,EDIT,selector,"INPUT"):
+                            blocked(field);continue
+                        items.append({**{k:v for k,v in row.items() if k!="form_page"}, "binding":{**binding,"page_url":EDIT,"locator":selector},
+                                      "applied_value":old,"applied_diff":"SAME" if old==value else "CHANGED"})
+            if not any(i.get("applied_diff")=="CHANGED" for i in items): blocked("PROMPIE_NO_CHANGES")
+            status, readiness = self._form_readiness(unresolved)
+            return ConversionResult(status,readiness,items,unresolved,form.pins,resolved_target_url=request.target_url)
+        if (getattr(request.snapshot,"homepage_url",None) in
+                ("https://hiphople.com","https://hiphopplaya.com") and request.purpose is Purpose.UPDATE):
+            from app.adapters.browser.board import ROUTES, _actions
+            route=ROUTES[request.snapshot.homepage_url]
+            form=self.convert_form(request.latest,request.snapshot.platform_id,
+                                   snapshot=request.snapshot,materials=request.materials)
+            if form.error:return form
+            prior=(request.applied or {}).get("content",{}).get("lesson",{})
+            summary=prior.get("summary","")
+            previous={}
+            if isinstance(summary,str) and summary.startswith("Board fields: "):
+                try:previous=json.loads(summary.removeprefix("Board fields: "))
+                except ValueError:previous={}
+            if not isinstance(previous,dict):previous={}
+            items=[]; unresolved=list(form.unresolved)
+            for row in form.items:
+                field=row["field_id"]; binding=row.get("binding") or {}; selector=binding.get("locator")
+                value=row.get("value")
+                title_selector=request.snapshot.resolve_locator(route.create,route.title)
+                is_title=selector==title_selector
+                old=prior.get("title") if is_title else (previous.get(field,prior.get("description")) if selector==route.body else previous.get(field))
+                if route.origin=="https://hiphopplaya.com" and selector==route.body:
+                    from app.adapters.browser.board import _safe_playa_html
+                    if not isinstance(old,str) or not _safe_playa_html(old):
+                        unresolved.append({"target":field,"field_name":row["field_name"],"reason_code":"HOLD_RULE","owner":"R03","impact":"외부 HTML 원본 미확인"})
+                        continue
+                if row.get("status") not in ("READY","NEEDS_CONFIRM") or value is None:
+                    if old is not None:
+                        unresolved.append({"target":field,"field_name":row["field_name"],"reason_code":"HOLD_RULE","owner":"R03","impact":"미확인 제거 금지"})
+                    continue
+                if old==value:continue
+                if route.origin=="https://hiphopplaya.com" and selector==route.body and isinstance(old,str) and isinstance(value,str):
+                    from app.services.lesson.playa_html import comparable_playa_html
+                    if comparable_playa_html(old)==comparable_playa_html(value):continue
+                edit_selector=request.snapshot.resolve_locator(route.edit,route.title) if is_title else selector
+                if not isinstance(old,str) or not _actions(request.snapshot.reference,route.edit,edit_selector,"INPUT"):
+                    unresolved.append({"target":field,"field_name":row["field_name"],"reason_code":"HOLD_RULE","owner":"R03","impact":"수정 대상 또는 기존값 미확인"})
+                    continue
+                new={k:v for k,v in row.items() if k!="form_page"}
+                new["binding"]={**binding,"page_url":route.edit,"locator":edit_selector}
+                new["applied_diff"]="CHANGED";new["applied_value"]=old
+                items.append(new)
+            if not items:
+                unresolved.append({"target":"BOARD_UPDATE","field_name":"변경 사항","reason_code":"HOLD_RULE","owner":"R03","impact":"검증 가능한 변경 없음"})
+            run_status,readiness=self._form_readiness(unresolved)
+            return ConversionResult(run_status,readiness,items,unresolved,form.pins,resolved_target_url=request.target_url)
+        return self._convert(request)
+
+    @staticmethod
+    def _form_readiness(unresolved):
+        user_block = any(u["owner"] == "USER" for u in unresolved)
+        system_block = any(u["owner"] != "USER" for u in unresolved)
+        return ("NEEDS_USER" if user_block else "COMPLETED",
+                "NOT_READY" if user_block else "PREVIEW_ONLY" if system_block else "READY_FOR_APPROVAL")
+
+    def _convert(self, request: ConversionRequest | FormConversionInput) -> ConversionResult:
+        full_form = isinstance(request, FormConversionInput)
+        purpose = getattr(request, "purpose", None)
+
         def failed(code: str) -> ConversionResult:
             return ConversionResult(
                 "FAILED", None, [], [], None, error={"code": code, "retryable": False}
             )
 
-        if request.purpose not in (Purpose.CREATE, Purpose.UPDATE):
+        if not full_form and purpose not in (Purpose.CREATE, Purpose.UPDATE):
             return failed("CONV_OPERATION_NOT_SUPPORTED")
         rule_set = self._rules.get(getattr(request.snapshot, "homepage_url", None))
         if rule_set is None:
+            return failed("CONV_RULES_MISSING")
+
+        if rule_set.platform_key == "https://prompie.com" and not getattr(request, "profile_only", False):
+            # A curriculum is one package. Never silently select the first of several.
+            packages = (request.latest or {}).get("lesson", {}).get("packages", [])
+            key = "PROMPIE-PACKAGE-INDEX"
+            supplement = dict(getattr(request, "supplement", {}))
+            if len(packages) > 1:
+                index = supplement.get(key)
+                if type(index) is not int or not 0 <= index < len(packages):
+                    choices = [{"value": str(i), "label": f"{i+1}. {p.get('title') or '상품'}"} for i,p in enumerate(packages)]
+                    label = "프람피 커리큘럼으로 등록할 레슨 상품"
+                    item = {"field_id": "PROMPIE-P18-F01", "field_name": label, "status": "NEEDS_INPUT",
+                            "value": None, "supplement_field": {"field_id": key, "label": label,
+                            "value_type": "integer", "repeated": False,
+                            "constraints": [{"kind": "value_choices", "value": {"values": choices}}]}}
+                    return ConversionResult("NEEDS_USER", "NOT_READY", [item],
+                            [{"target": "PROMPIE-P18-F01", "field_name": label, "reason_code": "MAPPING_UNCONFIRMED",
+                              "owner": "USER", "impact": "업무"}], {"rules_blob": rule_set.digest})
+                selected = {**request.latest, "lesson": {**request.latest["lesson"], "packages": [packages[index]]}}
+                supplement.pop(key)
+                result = self._convert(replace(request, latest=selected, supplement=supplement))
+                # Evidence pointers refer to the original persisted package, not the narrowed view.
+                for item in result.items:
+                    for source in item.get("sources", []):
+                        pointer = source.get("pointer")
+                        if isinstance(pointer, str):
+                            source["pointer"] = re.sub(r"^/latest/lesson/packages/0(?=/|$)", f"/latest/lesson/packages/{index}", pointer)
+                return replace(result, pins={**(result.pins or {}), "selected_package_index": index})
+            if key in supplement:
+                return failed("SUPPLEMENT_NOT_ALLOWED")
+
+        reference = (
+            request.snapshot.reference
+            if isinstance(request.snapshot.reference, dict)
+            else {}
+        )
+        operation_pages = set() if full_form else self._operation_pages(reference, purpose)
+        if full_form and rule_set.platform_key == "https://prompie.com":
+            from app.adapters.browser.prompie_lesson import ADD
+            # The requested object is one curriculum; shared expert profile and
+            # offered-category configuration are distinct effects. Parent
+            # service ownership is resolved by the browser writer, not by changing
+            # its settings to manufacture a valid curriculum form.
+            operation_pages = (
+                {"https://prompie.com/partners/profile/me/description/",
+                 "https://prompie.com/partners/profile/me/services/",
+                 "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}"}
+                if request.profile_only else {ADD}
+            )
+        active_rules = tuple(
+            rule
+            for rule in rule_set.rules
+            if not operation_pages
+            or (
+                isinstance(rule.binding, dict)
+                and rule.binding.get("page_url") in operation_pages
+            )
+        )
+        if not active_rules:
             return failed("CONV_RULES_MISSING")
 
         items: list[_Item] = []
         mapped: set[tuple[str, str]] = set()
         form_pages = {
             rule.binding.get("page_url")
-            for rule in rule_set.rules
+            for rule in active_rules
             if isinstance(rule.binding, dict)
             and isinstance(rule.binding.get("page_url"), str)
         }
-        for rule in rule_set.rules:
+        for rule in active_rules:
+            resolve = getattr(request.snapshot, "resolve_binding", None)
+            if callable(resolve) and isinstance(rule.binding, dict):
+                rule = replace(rule, binding=resolve(rule.binding))
             is_reference_candidate = (
                 isinstance(rule.binding, dict)
                 and rule.binding.get("review_status")
                 == "candidate_requires_reference_validation"
             )
             action = (
-                _reference_input_action(request.snapshot.reference, rule.binding)
+                _reference_input_action(
+                    request.snapshot.reference,
+                    rule.binding,
+                    package_setting=rule.transform == "kmong_package_setting",
+                )
                 if is_reference_candidate
                 else {
                     "value_type": rule.value_type,
@@ -957,45 +2062,7 @@ class ConversionEngine:
                 except (ContractViolation, TypeError):
                     item.block("HOLD", "REFERENCE_CONTRACT_MISMATCH", owner="R03")
                 else:
-                    ai_task = (
-                        dict(rule.ai_task) if isinstance(rule.ai_task, dict) else None
-                    )
-                    if (
-                        is_reference_candidate
-                        and ai_task is not None
-                        and ai_task.get("type") == "CHOICE_SELECT"
-                    ):
-                        # Choice labels are part of the pinned Reference generation, not static rule text.
-                        values = next(
-                            (
-                                c.get("value", {}).get("values")
-                                for c in constraints
-                                if c.get("kind") == "value_choices"
-                                and isinstance(c.get("value"), dict)
-                            ),
-                            None,
-                        )
-                        options = []
-                        option_values = {}
-                        if isinstance(values, list):
-                            for entry in values:
-                                if not isinstance(entry, dict) or not isinstance(
-                                    entry.get("label"), str
-                                ):
-                                    continue
-                                label = entry["label"]
-                                if "value" in entry and entry["value"] in (None, ""):
-                                    continue  # placeholder choices do not satisfy value_required
-                                if label not in options:
-                                    options.append(label)
-                                if isinstance(entry.get("value"), str):
-                                    option_values[label] = entry["value"]
-                        if option_values:
-                            ai_task["option_values"] = option_values
-                        ai_task["options"] = options
-                    rule = replace(
-                        rule, constraints=tuple(constraints), ai_task=ai_task
-                    )
+                    rule = replace(rule, constraints=tuple(constraints))
                     item = _Item(rule)
                     if is_reference_candidate:
                         item.requires = list(action.get("requires", []))
@@ -1016,11 +2083,6 @@ class ConversionEngine:
 
         # Every INPUT action on a candidate form must have an explicit mapping. Otherwise a title-only
         # or partial rule set could incorrectly become READY_FOR_APPROVAL for a real write.
-        reference = (
-            request.snapshot.reference
-            if isinstance(request.snapshot.reference, dict)
-            else {}
-        )
         unmapped_seen: set[tuple[str, str]] = set()
         for page in reference.get("pages", []):
             if not isinstance(page, dict):
@@ -1049,22 +2111,29 @@ class ConversionEngine:
                         key = (page_url, locator_kind, locator)
                         if key in mapped or key in unmapped_seen:
                             continue
+                        if (
+                            rule_set.platform_key == "https://kmong.com"
+                            and (full_form or purpose is Purpose.UPDATE)
+                            and _kmong_unused_input(locator, request)
+                        ):
+                            continue
                         fingerprint = hashlib.sha256(
                             f"{page_url}\0{locator_kind}\0{locator}".encode()
                         ).hexdigest()[:12]
+                        materials_inclusion = rule_set.platform_key == "https://kmong.com" and 'starts-with(normalize-space(.),"준비물 제공 포함")' in locator
                         missing = _Item(
                             Rule(
                                 field_id=f"UNMAPPED_INPUT:{fingerprint}",
-                                field_name="플랫폼 입력 필드",
+                                field_name="준비물 제공 포함" if materials_inclusion else "플랫폼 입력 필드",
                                 executor="CODE",
                                 lesson_paths=(),
                                 binding=None,
                             )
                         )
-                        missing.block("HOLD", "HOLD_RULE", owner="R03")
+                        missing.form_page = page_url
+                        missing.block("HOLD", "KMONG_MATERIALS_INCLUDED_WRITE_UNVERIFIED" if materials_inclusion else "HOLD_RULE", owner="R03")
                         items.append(missing)
                         unmapped_seen.add(key)
-        ai_items = []
         for item in items:
             if item.status != "READY":
                 continue
@@ -1076,56 +2145,109 @@ class ConversionEngine:
                 else:
                     item.status = "NOT_CONVERTED"
             elif item.rule.executor == "CODE":
-                self._run_code(item, request)
+                locations = _resolve_path_values(request.latest, "/lesson/packages[]/schedule[]/location")
+                online_only = bool(locations) and all(isinstance(v, dict) and v.get("mode") == "ONLINE" for _, v in locations)
+                if online_only and item.rule.field_id in {"KMONG-P08.2.1-F01", "KMONG-P08.2.1-F02", "KMONG-P08.2.1-F03", "KMONG-P08.2.1-F04", "KMONG-P08.2.1-F05"}:
+                    item.status = "NOT_CONVERTED"
+                else:
+                    self._run_code(item, request)
             else:
-                ai_items.append(item)
-        if ai_items:
-            self._run_ai(ai_items, request)
+                # A legacy AI rule has no executable authority. Preserve the
+                # input field but require a human-provided value.
+                item.produced_by = "USER"
+                item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
+
         for item in items:
             if item.value is not None and item.status in ("READY", "NEEDS_CONFIRM"):
                 self._check_value(item)
 
+        supplement = getattr(request, "supplement", {})
+        eligible = {}
+        allowed_supplements = (_KMONG_SUPPLEMENT_FIELDS if rule_set.platform_key == "https://kmong.com" else
+                               {"PROMPIE-P18-F02", "PROMPIE-P18-F03"} if rule_set.platform_key == "https://prompie.com" else set())
+        if allowed_supplements:
+            for item in items:
+                if item.rule.field_id not in allowed_supplements or not item.unresolved:
+                    continue
+                if any(u.get("owner") != "USER" or u.get("reason_code") in {"PRIVATE_INFO_BLOCKED", "CONSTRAINT_UNKNOWN", "INSTRUCTION_LIKE_TEXT"} for u in item.unresolved):
+                    continue
+                eligible[item.rule.field_id] = item
+            # Reject unrequested overrides, including any valid auto-converted field.
+            if set(supplement) - set(eligible):
+                return failed("SUPPLEMENT_NOT_ALLOWED")
+            for field_id, value in supplement.items():
+                item = eligible[field_id]
+                if not _supplement_type(item.rule, value, request.latest):
+                    continue
+                if field_id == "PROMPIE-P18-F03" and value not in ("초급","중급","고급"):
+                    continue
+                if field_id == "PROMPIE-P18-F02" and value not in _PROMPIE_PURPOSE_PHRASES:
+                    continue
+                item.status, item.value, item.produced_by = "NEEDS_CONFIRM", value, "USER"
+                item.unresolved.clear()
+                item.constraint_results.clear()
+                item.reason_codes.clear()
+                item.sources = [{"pointer": "/preparation/supplement/" + field_id}]
+                self._check_value(item)
+            # The existing category chain contract requires distinct hierarchy labels.
+            categories = [next((i.value for i in items if i.rule.field_id == f"KMONG-P07-F{n:02d}" and i.status in ("READY", "NEEDS_CONFIRM")), None) for n in (2, 3, 4)]
+            if all(c is not None for c in categories):
+                try:
+                    _kmong_category_chain(categories)
+                except UnresolvedMapping:
+                    for item in items:
+                        if item.rule.field_id in ("KMONG-P07-F02","KMONG-P07-F03","KMONG-P07-F04"):
+                            item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
+        elif supplement:
+            return failed("SUPPLEMENT_NOT_ALLOWED")
         unresolved = [u for i in items for u in i.unresolved]
-        user_block = any(u["owner"] == "USER" for u in unresolved)
-        system_block = any(u["owner"] != "USER" for u in unresolved)
-        run_status = "NEEDS_USER" if user_block else "COMPLETED"
-        readiness = (
-            "NOT_READY"
-            if user_block
-            else "PREVIEW_ONLY"
-            if system_block
-            else "READY_FOR_APPROVAL"
-        )
+        run_status, readiness = self._form_readiness(unresolved)
+        if full_form and rule_set.platform_key == "https://soomgo.com" and readiness == "READY_FOR_APPROVAL":
+            readiness = "PREVIEW_ONLY"  # shared-profile write scope is not adopted
         return ConversionResult(
             run_status,
             readiness,
-            [i.to_json() for i in items],
+            [
+                {**i.to_json(), **({"form_page": i.form_page} if full_form else {}),
+                 **({"supplement_field": {"field_id": i.rule.field_id, "label": i.rule.field_name,
+                     "value_type": i.rule.value_type, "repeated": i.rule.repeated,
+                     "constraints": list(i.rule.constraints) + ([{"kind": "value_choices", "value": {"values": [{"label": v} for v in _PROMPIE_PURPOSE_PHRASES]}}] if i.rule.field_id == "PROMPIE-P18-F02" else [{"kind":"value_choices","value":{"values":[{"label":v} for v in ("초급","중급","고급")]}}] if i.rule.field_id == "PROMPIE-P18-F03" else [])}} if i.rule.field_id in eligible and i.unresolved else {})}
+                for i in items
+            ],
             unresolved,
             {"rules_blob": rule_set.digest},
-            resolved_target_url=request.target_url
-            if request.purpose is Purpose.UPDATE
-            else None,
+            resolved_target_url=request.target_url if purpose is Purpose.UPDATE else None,
         )
 
     # ---------- executors ----------
     def _code_value(self, rule: Rule, content: Json | None) -> Any:
+        # Prefer the explicitly selected teaching subject for platform category
+        # mappings, not unrelated search tags or incidental title words.
+        subject=(content or {}).get("lesson",{}).get("subject")
+        if rule.transform in {"mule_category","prompie_category"} and isinstance(subject,str) and subject.strip():
+            return self._transforms[rule.transform]([[subject]])
         values = []
         for pointer in rule.lesson_paths:
             matches = _resolve_path_values(content, pointer)
-            values.append(
-                [value for _, value in matches]
-                if "[]" in pointer
-                else matches[0][1]
-                if matches
-                else None
-            )
+            aligned = _aligned_package_values(content, pointer)
+            if aligned is not None:
+                values.append(aligned)
+            else:
+                values.append(
+                    [value for _, value in matches]
+                    if "[]" in pointer
+                    else matches[0][1]
+                    if matches
+                    else None
+                )
         if all(v is None for v in values):
             return _MISSING
         return self._transforms[rule.transform](values)
 
-    def _run_code(self, item: _Item, request: ConversionRequest) -> None:
+    def _run_code(self, item: _Item, request: ConversionRequest | FormConversionInput) -> None:
         rule = item.rule
         choice_transforms = {
+            "kmong_region",
             "mule_category",
             "prompie_category",
             "hiphopplaya_category",
@@ -1147,7 +2269,186 @@ class ConversionEngine:
                 return
         material_sources: list[Json] = []
         try:
-            if rule.transform in {"first_lesson_image", "ordered_lesson_files"}:
+            if rule.transform in {"kmong_cover_images", "kmong_detail_images", "kmong_videos"}:
+                def targets_slot(material: Json) -> bool:
+                    targets = material.get("targets", [])
+                    if rule.transform == "kmong_detail_images":
+                        return (
+                            "/latest/lesson" not in targets
+                            and any(re.fullmatch(r"/latest/lesson/packages/\d+", t) for t in targets)
+                        )
+                    return "/latest/lesson" in targets
+
+                # External references are useful for preview and inverse persistence,
+                # but a public player/CDN URL is not an approved local upload file.
+                # Never silently discard a referenced asset, download it, or mark it ready.
+                from app.services.lesson.materials import media_reference
+                media_kind = "video" if rule.transform == "kmong_videos" else "image"
+                import json
+                labels={"kmong_cover_images":"크몽 대표 이미지 참조","kmong_detail_images":"크몽 상세 이미지 참조","kmong_videos":"크몽 동영상 참조"}
+                summary=(request.latest or {}).get("lesson",{}).get("summary","")
+                explicit={}
+                if isinstance(summary,str):
+                    for transform,label in labels.items():
+                        matches=[line[len(label)+2:] for line in summary.splitlines() if line.startswith(label+": ")]
+                        if len(matches)==1:
+                            try:urls=json.loads(matches[0])
+                            except (TypeError,ValueError):urls=None
+                            if isinstance(urls,list) and all(isinstance(u,str) for u in urls):
+                                explicit[transform]=urls
+                claimed=set().union(*explicit.values()) if explicit else set()
+                def reference_slot(material):
+                    url=material.get("url")
+                    if not isinstance(url,str):return False
+                    if "purpose" in material:
+                        role = {"kmong_cover_images": "cover_image", "kmong_detail_images": "detail_image", "kmong_videos": "intro_video"}[rule.transform]
+                        return material["purpose"] == role and "/latest/lesson" in material.get("targets", [])
+                    if url in claimed:
+                        return url in explicit.get(rule.transform,set()) and any(t.startswith("/latest/") for t in material.get("targets",[]))
+                    return targets_slot(material)
+                external_refs = [
+                    (index, material["url"]) for index,material in enumerate(request.materials)
+                    if reference_slot(material) and isinstance(material.get("url"),str)
+                    and (media_reference(material["url"],media_kind) or (material.get("purpose") == "intro_video" and not material.get("media_type")))
+                    and not material.get("media_type")
+                ]
+                if external_refs and rule.transform != "kmong_videos":
+                    item.value=[url for _,url in external_refs]
+                    item.sources=[{"pointer":f"/materials/{index}/url","quote":url} for index,url in external_refs]
+                    item.constraint_results.append({"kind":"file_formats","result":"UNKNOWN"})
+                    item.block("NEEDS_INPUT","EXTERNAL_MEDIA_SOURCE_REQUIRED")
+                    return
+
+                allowed_formats = next(
+                    (c["value"] for c in rule.constraints if c["kind"] == "file_formats"),
+                    None,
+                )
+                bounds = next(
+                    (c["value"] for c in rule.constraints if c["kind"] == "array_count"),
+                    None,
+                )
+                if allowed_formats is None or bounds is None:
+                    item.block("HOLD", "CONSTRAINT_UNKNOWN")
+                    return
+                eligible = [
+                    (index, material["url"])
+                    for index, material in enumerate(request.materials)
+                    if reference_slot(material)
+                    and material.get("media_type") in allowed_formats
+                    and isinstance(material.get("url"), str)
+                ]
+                # Preserve the observed gallery order, including when material rows were merged.
+                ordered = explicit.get(rule.transform, [])
+                if ordered:
+                    ranks = {url: index for index, url in enumerate(ordered)}
+                    eligible.sort(key=lambda entry: ranks.get(entry[1], len(ranks) + entry[0]))
+                if rule.transform == "kmong_videos" and any(request.materials[i].get("purpose") == "intro_video" for i, _ in external_refs):
+                    item.block("NEEDS_INPUT", "EXTERNAL_VIDEO_LINK_NOT_MP4_FILE")
+                    item.sources = [{"pointer": f"/materials/{i}/url", "quote": u} for i,u in external_refs]
+                    return
+                if rule.transform == "kmong_videos" and external_refs and not eligible:
+                    item.status = "NOT_CONVERTED"
+                    item.reason_codes.append("EXTERNAL_VIDEO_LINK_NOT_MP4_FILE")
+                    item.sources = [{"pointer": f"/materials/{index}/url", "quote": url} for index, url in external_refs]
+                    return
+                # Images intended for a gallery must not silently disappear if the format is unsupported.
+                if rule.transform != "kmong_videos" and any(
+                    reference_slot(material)
+                    and str(material.get("media_type", "")).startswith("image/")
+                    and material.get("media_type") not in allowed_formats
+                    for material in request.materials
+                ):
+                    item.constraint_results.append({"kind": "file_formats", "result": "FAIL"})
+                    item.block("CONFLICT", "FILE_FORMAT_NOT_ALLOWED")
+                    return
+                if any(request.materials[index].get("integrity_valid") is False for index, _ in eligible):
+                    item.constraint_results.append({"kind": "file_formats", "result": "FAIL"})
+                    item.block("CONFLICT", "FILE_FORMAT_INVALID")
+                    return
+                for constraint in rule.constraints:
+                    kind, spec = constraint["kind"], constraint["value"]
+                    if not eligible:
+                        continue
+                    if kind == "file_size":
+                        sizes = [request.materials[index].get("size_bytes") for index, _ in eligible]
+                        unit = {"B": 1, "KB": 1024, "MB": 1024**2}.get(spec["unit"])
+                        if unit is None or any(not isinstance(size, int) or size <= 0 for size in sizes):
+                            item.constraint_results.append({"kind": kind, "result": "UNKNOWN"})
+                            item.block("NEEDS_INPUT", "CONSTRAINT_UNKNOWN")
+                            return
+                        if ("each_max" in spec and any(size > spec["each_max"] * unit for size in sizes)) or ("total_max" in spec and sum(sizes) > spec["total_max"] * unit):
+                            item.constraint_results.append({"kind": kind, "result": "FAIL"})
+                            item.block("CONFLICT", "FILE_SIZE_EXCEEDED")
+                            return
+                        item.constraint_results.append({"kind": kind, "result": "PASS"})
+                    if kind == "file_dimensions":
+                        for index, _ in eligible:
+                            for axis in ("width", "height"):
+                                limits = spec.get(axis, {})
+                                pixels = request.materials[index].get(axis)
+                                if limits and not isinstance(pixels, int):
+                                    item.constraint_results.append({"kind": kind, "result": "UNKNOWN"})
+                                    item.block("NEEDS_INPUT", "CONSTRAINT_UNKNOWN")
+                                    return
+                                if limits and not limits.get("min", 0) <= pixels <= limits.get("max", pixels):
+                                    item.constraint_results.append({"kind": kind, "result": "FAIL"})
+                                    item.block("CONFLICT", "FILE_DIMENSIONS_INVALID")
+                                    return
+                        item.constraint_results.append({"kind": kind, "result": "PASS"})
+                    if kind == "file_formats":
+                        item.constraint_results.append({"kind": kind, "result": "PASS"})
+                value = [url for _, url in eligible]
+                if len(value) > bounds.get("max", len(value)):
+                    item.constraint_results.append({"kind": "array_count", "result": "FAIL"})
+                    item.block("CONFLICT", "COUNT_EXCEEDED")
+                    return
+                if len(value) < bounds.get("min", 1):
+                    item.constraint_results.append({"kind": "array_count", "result": "FAIL"})
+                    item.block("NEEDS_INPUT", "MISSING_FACT")
+                    return
+                item.constraint_results.append({"kind": "array_count", "result": "PASS"})
+                if not value:
+                    value = _MISSING
+                material_sources = [
+                    {"pointer": f"/materials/{index}/url", "quote": url}
+                    for index, url in eligible
+                ]
+            elif rule.transform in {"hiphople_body","hiphopplaya_body"}:
+                from app.services.lesson.materials import youtube_reference,media_reference
+                from html import escape
+                value=self._code_value(rule, request.latest)
+                if value is not _MISSING:
+                    extra=[]
+                    for index,material in enumerate(request.materials):
+                        if not isinstance(material,dict) or not any(t=="/latest/lesson" or t.startswith("/latest/lesson/") for t in material.get("targets",[]) if isinstance(t,str)):continue
+                        raw=material.get("url")
+                        if not isinstance(raw,str):continue
+                        url=youtube_reference(raw) or media_reference(raw,"video")
+                        if url and url not in value and url not in extra:
+                            extra.append(url)
+                            material_sources.append({"pointer":f"/materials/{index}/url","quote":raw})
+                    if extra:
+                        if rule.transform=="hiphopplaya_body":
+                            value+="<p>영상 참고:<br>"+"<br>".join(f'<a href="{escape(u,quote=True)}">{escape(u)}</a>' for u in extra)+"</p>"
+                        else:value+="\n\n영상 참고:\n"+"\n".join(extra)
+            elif rule.transform in {"soomgo_profile_photos","soomgo_youtube_urls"}:
+                from app.services.lesson.materials import youtube_reference
+                eligible=[]
+                for i,material in enumerate(request.materials):
+                    if not isinstance(material,dict) or not any(t=="/latest" or t.startswith("/latest/") for t in material.get("targets",[]) if isinstance(t,str)):
+                        continue
+                    url=material.get("url")
+                    if rule.transform=="soomgo_youtube_urls":
+                        url=youtube_reference(url)
+                        if url:eligible.append((i,url))
+                    elif isinstance(material.get("media_type"),str) and material["media_type"].startswith("image/"):
+                        if isinstance(url,str):eligible.append((i,url))
+                if rule.transform=="soomgo_profile_photos" and eligible:
+                    item.block("HOLD","CONSTRAINT_UNKNOWN",owner="R03")
+                    return
+                value=list(dict.fromkeys(v for i,v in eligible)) if eligible else _MISSING
+                material_sources=[{"pointer":f"/materials/{i}/url","quote":v} for i,v in eligible]
+            elif rule.transform in {"first_lesson_image", "ordered_lesson_files"}:
                 allowed_formats = None
                 max_size_bytes = None
                 if rule.transform == "first_lesson_image":
@@ -1188,6 +2489,8 @@ class ConversionEngine:
                         material.get("media_type"), str
                     ):
                         continue
+                    if material.get("purpose") == "intro_video":
+                        continue  # typed video links are body references; MP4 is not an observed board attachment route
                     if rule.transform == "first_lesson_image":
                         if material["media_type"] not in allowed_formats:
                             continue
@@ -1195,6 +2498,10 @@ class ConversionEngine:
                         if not isinstance(size, int) or size > max_size_bytes:
                             continue
                     eligible.append((index, url))
+                if rule.transform == "ordered_lesson_files":
+                    rank = {"cover_image": 0, "detail_image": 1, "curriculum_image": 2}
+                    ordered_typed = iter(sorted((e for e in eligible if request.materials[e[0]].get("purpose") in rank), key=lambda e: rank[request.materials[e[0]]["purpose"]]))
+                    eligible = [next(ordered_typed) if request.materials[e[0]].get("purpose") in rank else e for e in eligible]
                 if rule.transform == "first_lesson_image":
                     eligible = eligible[:1]
                 value = (
@@ -1216,7 +2523,7 @@ class ConversionEngine:
         except TransformError:
             item.block("CONFLICT", "FORMAT_INVALID")
             return
-        if value is _MISSING:
+        if value is _MISSING or (rule.repeated and value == [] and not rule.required):
             if rule.required:
                 item.block("NEEDS_INPUT", "MISSING_FACT")
             else:
@@ -1242,20 +2549,21 @@ class ConversionEngine:
             if selected is not None and isinstance(selected.get("value"), str):
                 value = selected["value"]
         item.value = value
-        if rule.transform == "kmong_package_setting" and (
-            item.reference_value is not False
-            or not item.requires
-            or not any(
-                isinstance(requirement, dict)
-                and requirement.get("expected") is True
-                and requirement.get("target", {}).get("property") == "checked"
-                for requirement in item.requires
+        if rule.transform == "kmong_package_setting":
+            action = next(
+                (action for action in item.reference_value if action.get("value") is value),
+                None,
             )
-        ):
-            item.value = None
-            item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
-            return
-        item.sources = material_sources or [
+            expected = {
+                "target": {"locator": rule.binding["locator"], "property": "checked"},
+                "expected": not value,
+            }
+            if action is None or action.get("requires") != [expected]:
+                item.value = None
+                item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
+                return
+            item.requires = action["requires"]
+        item.sources = material_sources + [
             {
                 "pointer": "/latest" + pointer,
                 **({"quote": value} if isinstance(value, str) else {}),
@@ -1264,7 +2572,7 @@ class ConversionEngine:
             for pointer, value in _resolve_path_values(request.latest, path)
             if value is not None
         ]
-        if request.purpose is Purpose.UPDATE:
+        if getattr(request, "purpose", None) is Purpose.UPDATE:
             try:
                 applied = self._code_value(rule, (request.applied or {}).get("content"))
             except TransformError:
@@ -1276,165 +2584,6 @@ class ConversionEngine:
                 if item.applied_diff == "CHANGED":
                     item.applied_value = applied
 
-    def _run_ai(self, items: list[_Item], request: ConversionRequest) -> None:
-        sources, tasks, pending = [], [], []
-        for item in items:
-            task_type = item.rule.ai_task["type"]
-            # INDEX_CLASSIFY indices identify credential rows, not option positions.
-            # The v0 rule input has no credential-row mapping; do not infer one.
-            if task_type == "INDEX_CLASSIFY":
-                item.block("HOLD", "HOLD_RULE", owner="R03")
-                continue
-            if task_type == "CHOICE_SELECT" and not item.rule.ai_task.get("options"):
-                item.block("NEEDS_INPUT", "CONSTRAINT_UNKNOWN", owner="R03")
-                continue
-            texts = []
-            for pointer in item.rule.lesson_paths:
-                texts.extend(_resolve_ai_texts(request.latest, pointer))
-            if not texts:
-                item.block("NEEDS_INPUT", "MISSING_FACT")
-                continue
-            refs = []
-            for pointer, text in texts:
-                sources.append(
-                    {
-                        "id": f"s{len(sources)}",
-                        "pointer": "/latest" + pointer,
-                        "text": text,
-                    }
-                )
-                refs.append(sources[-1]["id"])
-            task = {
-                "task_id": item.rule.field_id,
-                "type": item.rule.ai_task["type"],
-                "source_refs": refs,
-            }
-            if "options" in item.rule.ai_task:
-                task["options"] = list(item.rule.ai_task["options"])
-            tasks.append(task)
-            pending.append(item)
-        if not pending:
-            return
-        result = None
-        if self._ai is not None:
-            result = self._ai.invoke(
-                Invocation(
-                    invocation_id=uuid.uuid4().hex,
-                    caller="preparation.D2",
-                    agent="A2",
-                    profile_ref="a2-v0",
-                    account_id=request.account_id,
-                    payload={
-                        "meta": {"purpose": request.purpose.value},
-                        "untrusted_sources": sources,
-                        "tasks": tasks,
-                    },
-                    deadline=self._clock() + timedelta(seconds=self._ai_deadline),
-                    prerequisite_ok=True,
-                )
-            )
-        answers = (
-            self._validated_answers(tasks, result.result)
-            if result is not None and result.status == "ok"
-            else None
-        )
-        if answers is None:
-            for item in pending:
-                item.block("NEEDS_INPUT", "AI_UNAVAILABLE")
-            return
-        texts = {s["id"]: s for s in sources}
-        for item, task in zip(pending, tasks, strict=True):
-            grounded = self._grounded(task, answers[task["task_id"]], texts)
-            if grounded is None:
-                item.block("NEEDS_INPUT", "UNGROUNDED_VALUE")
-                continue
-            value, evidence = grounded
-            if task["type"] == "CHOICE_SELECT":
-                value = item.rule.ai_task.get("option_values", {}).get(value, value)
-            if item.rule.value_type != "string":
-                item.block("CONFLICT", "FORMAT_INVALID")
-                continue
-            # Evidence itself must not carry private values or instruction-like text.
-            if any(
-                _EMAIL.search(s["quote"]) or _PHONE.search(s["quote"]) for s in evidence
-            ):
-                item.block("NEEDS_INPUT", "PRIVATE_INFO_BLOCKED")
-                continue
-            if any(_INSTRUCTION.search(s["quote"]) for s in evidence):
-                item.block("NEEDS_INPUT", "INSTRUCTION_LIKE_TEXT")
-                continue
-            item.value, item.produced_by = value, "AI"
-            item.status = "NEEDS_CONFIRM"
-            item.sources = evidence
-            if request.purpose is Purpose.UPDATE:
-                item.applied_diff = "UNKNOWN"
-
-    @staticmethod
-    def _validated_answers(tasks: list[Json], payload: Any) -> dict[str, Json] | None:
-        """E25: accept exactly one closed-shape response per requested task."""
-        if (
-            not isinstance(payload, dict)
-            or set(payload) != {"results"}
-            or not isinstance(payload["results"], list)
-        ):
-            return None
-        expected = {t["task_id"]: t["type"] for t in tasks}
-        fields = {
-            "CHOICE_SELECT": {"selected_label", "evidence_quote"},
-            "SPAN_QUOTE": {"source_pointer", "quote_span"},
-        }
-        answers = {}
-        for answer in payload["results"]:
-            if not isinstance(answer, dict):
-                return None
-            task_id = answer.get("task_id")
-            if (
-                not isinstance(task_id, str)
-                or task_id not in expected
-                or task_id in answers
-            ):
-                return None
-            required = fields.get(expected[task_id])
-            if required is None or set(answer) != required | {"task_id"}:
-                return None
-            if any(
-                answer[key] is not None and not isinstance(answer[key], str)
-                for key in required
-            ):
-                return None
-            answers[task_id] = answer
-        return answers if set(answers) == set(expected) else None
-
-    @staticmethod
-    def _grounded(
-        task: Json, answer: Json, texts: dict[str, Json]
-    ) -> tuple[str, list[Json]] | None:
-        """V-01/V-07: verify the exact quote against only this task's supplied sources."""
-        allowed = [texts[ref] for ref in task["source_refs"]]
-        if task["type"] == "CHOICE_SELECT":
-            label, quote = answer["selected_label"], answer["evidence_quote"]
-            if (
-                not isinstance(label, str)
-                or not label.strip()
-                or label not in task.get("options", [])
-            ):
-                return None
-            value = label
-        elif task["type"] == "SPAN_QUOTE":
-            quote, pointer = answer["quote_span"], answer["source_pointer"]
-            allowed = [source for source in allowed if source["pointer"] == pointer]
-            value = quote
-        else:
-            return None
-        if not isinstance(quote, str) or not quote.strip():
-            return None
-        evidence = [
-            {"pointer": source["pointer"], "quote": quote}
-            for source in allowed
-            if quote in source["text"]
-        ]
-        return (value, evidence) if evidence else None
-
     # ---------- value checks (V-09 private info, V-10 HTML, E22 instruction-like, constraints) ----------
     def _check_value(self, item: _Item) -> None:
         value = item.value
@@ -1443,6 +2592,53 @@ class ConversionEngine:
         if item.rule.repeated:
             if not isinstance(value, list) or not value:
                 item.block("NEEDS_INPUT", "MISSING_FACT")
+                return
+            if item.rule.value_type in {"integer", "number"}:
+                expected_type = int if item.rule.value_type == "integer" else (int, float)
+                if any(
+                    isinstance(entry, bool)
+                    or not isinstance(entry, expected_type)
+                    for entry in value
+                ):
+                    item.block("CONFLICT", "FORMAT_INVALID")
+                    return
+                for constraint in item.rule.constraints:
+                    if constraint["kind"] == "array_count":
+                        checks = [self._constraint(constraint, value)]
+                    else:
+                        checks = [
+                            self._constraint(constraint, entry) for entry in value
+                        ]
+                    result = (
+                        "FAIL"
+                        if any(outcome == "FAIL" for outcome, _ in checks)
+                        else "UNKNOWN"
+                        if any(outcome == "UNKNOWN" for outcome, _ in checks)
+                        else "PASS"
+                    )
+                    code = next(
+                        (code for outcome, code in checks if outcome == "FAIL" and code),
+                        None,
+                    )
+                    item.constraint_results.append(
+                        {"kind": constraint["kind"], "result": result}
+                    )
+                    if result == "FAIL":
+                        item.block("CONFLICT", code or "FORMAT_INVALID", constraint=constraint)
+                    elif result == "UNKNOWN":
+                        item.unresolved.append(
+                            {
+                                "target": item.rule.field_id,
+                                "field_name": item.rule.field_name,
+                                "reason_code": "CONSTRAINT_UNKNOWN",
+                                "owner": "R03",
+                                "impact": "업무",
+                            }
+                        )
+                return
+            if item.rule.value_type == "boolean":
+                if any(not isinstance(entry, bool) for entry in value):
+                    item.block("CONFLICT", "FORMAT_INVALID")
                 return
             checked = []
             for entry in value:
@@ -1469,7 +2665,11 @@ class ConversionEngine:
                 normalized.append(entry)
             item.value = normalized
             for constraint in item.rule.constraints:
-                checks = [self._constraint(constraint, entry) for entry in normalized]
+                checks = (
+                    [self._constraint(constraint, normalized)]
+                    if constraint["kind"] == "array_count"
+                    else [self._constraint(constraint, entry) for entry in normalized]
+                )
                 result = (
                     "FAIL"
                     if any(outcome == "FAIL" for outcome, _ in checks)
@@ -1485,7 +2685,7 @@ class ConversionEngine:
                     {"kind": constraint["kind"], "result": result}
                 )
                 if result == "FAIL":
-                    item.block("CONFLICT", code or "FORMAT_INVALID")
+                    item.block("CONFLICT", code or "FORMAT_INVALID", constraint=constraint)
                 elif result == "UNKNOWN":
                     item.unresolved.append(
                         {
@@ -1504,7 +2704,12 @@ class ConversionEngine:
                 item.value = None
                 item.block("NEEDS_INPUT", "PRIVATE_INFO_BLOCKED")
                 return
-            if _TAG.search(value):
+            # Preserve only the deterministic, escaped HTML generated by this one code rule.
+            generated_playa_html=False
+            if item.rule.transform=="hiphopplaya_body" and item.produced_by=="CODE":
+                from app.adapters.browser.board import _safe_playa_html
+                generated_playa_html=_safe_playa_html(value)
+            if _TAG.search(value) and not generated_playa_html:
                 value = re.sub(r"\s+", " ", _TAG.sub("", value)).strip()
                 item.value = value
                 item.status = "NEEDS_CONFIRM"
@@ -1521,7 +2726,7 @@ class ConversionEngine:
                 {"kind": constraint["kind"], "result": result}
             )
             if result == "FAIL":
-                item.block("CONFLICT", code)
+                item.block("CONFLICT", code, constraint=constraint)
             elif result == "UNKNOWN":
                 item.unresolved.append(
                     {
@@ -1602,7 +2807,9 @@ class ConversionEngine:
         return "UNKNOWN", None
 
 
-def _reference_input_action(reference: Any, binding: Json | None) -> Json | None:
+def _reference_input_action(
+    reference: Any, binding: Json | None, *, package_setting: bool = False
+) -> Json | None:
     """Resolve a fixed or repeated-pattern candidate binding to one INPUT action."""
     if not isinstance(reference, dict) or not isinstance(binding, dict):
         return None
@@ -1628,4 +2835,11 @@ def _reference_input_action(reference: Any, binding: Json | None) -> Json | None
                 if isinstance(item.get("requires"), list) and "requires" not in match:
                     match["requires"] = item["requires"]
                 matches.append(match)
+    if package_setting and matches and all(
+        action.get("value_type") == "boolean"
+        and isinstance(action.get("value"), bool)
+        and action.get("constraints") is None
+        for action in matches
+    ) and len({action["value"] for action in matches}) == len(matches):
+        return {"value_type": "boolean", "value": matches}
     return matches[0] if len(matches) == 1 else None

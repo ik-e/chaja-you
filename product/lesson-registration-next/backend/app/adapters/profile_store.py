@@ -1,4 +1,8 @@
-"""File-system ProfileStore: one browser profile per user and platform (ports v0.2).
+"""File-system ProfileStore: private profiles keyed by user and storage anchor (ports v0.2).
+
+Account-scoped browser workers use reserved anchor 0 for a user's shared native
+profile; positive anchors are legacy per-platform profiles and remain purgeable.
+No authentication values are copied between those directories.
 
 R01 decision 2026-12-21: authentication is kept in the user's per-platform browser profile. The cookies the user
 provides (by logging in through the remote viewer) are used and refreshed by the browser itself; there is no
@@ -179,6 +183,8 @@ class FileSystemProfileStore:
             if creation_task_id is not None and self._generation(account, anchor) != int(creation_task_id):
                 continue                                         # another generation (N07): keep it
             with self.using(account, anchor):                    # never delete under a running browser
+                if creation_task_id is not None and self._generation(account, anchor) != int(creation_task_id):
+                    continue                                     # recheck after waiting for the lock
                 path = self._profiles / self._name(account, anchor)
                 outcome = self._remove(path if path.is_symlink() else self._inside(path))
                 if outcome is Tri.YES:

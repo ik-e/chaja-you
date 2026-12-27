@@ -236,9 +236,15 @@ def test_preparation_passes_owned_material_facts_to_converter():
         {"version": 1, "pages": [{"page_url": f"{KMONG}/new", "items": []}]},
     )
     file_id = uuid4()
+    import base64, hashlib
+    from io import BytesIO
+    from PIL import Image
+    stream = BytesIO()
+    Image.new("RGB", (652, 488)).save(stream, format="PNG")
+    data = stream.getvalue()
     storage.final[(account, file_id)] = (
-        b"owned-file",
-        ObjectFacts("final-v1", 10, "sha256-file", "image/png", NOW),
+        data,
+        ObjectFacts("final-v1", len(data), base64.b64encode(hashlib.sha256(data).digest()).decode(), "image/png", NOW),
     )
     lesson_id = seed_lesson(h, account)
     row = h.db.lessons.get(lesson_id, account)
@@ -280,7 +286,7 @@ def test_lesson_with_materials_on_latest_reaches_converter(
     h, user, converter, operation
 ):
     """W01 must pass ordered material references to conversion instead of blanket-blocking them."""
-    applied = [linked()] if operation == "UPDATE" else None
+    applied = [linked(content={"lesson": {**LATEST["lesson"], "keywords": ["랩"]}})] if operation == "UPDATE" else None
     lid = seed_lesson(h, user[2], applied=applied)
     row = h.db.state.lessons[lid]
     h.db.state.lessons[lid] = replace(
@@ -331,7 +337,7 @@ def test_update_uses_exact_applied_url_and_projects_changes(h, user, converter):
             item("category", "IT", "NOT_APPLICABLE"),
         ]
     )
-    lid = seed_lesson(h, user[2], applied=[linked()])
+    lid = seed_lesson(h, user[2], applied=[linked(content={"lesson": {**LATEST["lesson"], "keywords": ["랩"]}})])
     r = prepare(user, "UPDATE", (lid, 1))
     conforms("W01", r)
     target = r.json()["data"]["targets"][0]
@@ -509,7 +515,9 @@ def test_engine_with_synthetic_rules_is_wired_by_homepage_url():
     target = prepare(user, "CREATE", (seed_lesson(h, user[2]), 1)).json()["data"][
         "targets"
     ][0]
-    assert target["executable"] is True and target["inputs"] == [
+    assert target["executable"] is False
+    assert target["errors"][0]["code"] == "WRITE_PLAN_UNAVAILABLE"
+    assert target["inputs"] == [
         {"field_id": "T", "label": "제목", "value": "파이썬 기초"}
     ]
 
@@ -577,3 +585,60 @@ def test_requires_csrf(h, user):
         },
     )
     assert r.status_code == 403
+
+
+@pytest.mark.parametrize("case,expected", [("valid", None), ("small", "FILE_DIMENSIONS_INVALID"), ("oversize", "FILE_SIZE_EXCEEDED"), ("malformed", "FILE_FORMAT_INVALID"), ("video", "FILE_FORMAT_INVALID")])
+def test_kmong_w01_real_converter_blocks_invalid_upload_before_approval(case, expected):
+    import base64, hashlib, json
+    from io import BytesIO
+    from pathlib import Path
+    from PIL import Image
+    from app.ports.storage import ObjectFacts
+    from app.services.preparation.engine import ConversionEngine, StaticRules
+    from app.services.preparation.platform_rules import candidate_rule_sets
+    from tests.r03.fakes import FakeStorage
+    from tests.test_backend_candidate_conversion import _seed
+    storage=FakeStorage()
+    h=Harness(env={"MATERIALS_BASE_URL":"https://materials.test"}, storage=storage,
+              converter=ConversionEngine(StaticRules(list(candidate_rule_sets()))), support_policy=Supported())
+    h.db.platforms.seed("Kmong", KMONG, _seed("kmong")["reference"])
+    user=h.sign_in(); account=user[2]
+    latest=json.loads((Path(__file__).resolve().parents[1] / "fixtures/kmong-lesson-fixture.json").read_text(encoding="utf-8"))
+    lid=seed_lesson(h,account,latest=latest)
+    def attach(data, media):
+        file_id=uuid4(); storage.final[(account,file_id)]=(data,ObjectFacts("v1",len(data),base64.b64encode(hashlib.sha256(data).digest()).decode(),media,NOW))
+        return {"url":f"https://materials.test/materials/{file_id}","targets":["/latest/lesson"]}
+    stream=BytesIO();Image.new("RGB",(651,488) if case=="small" else (652,488)).save(stream,format="PNG")
+    data=stream.getvalue()
+    if case=="malformed": data=b"not an image"
+    if case=="oversize": data+=b"0"*(5*1024**2)
+    files=[attach(data,"image/png")]
+    if case=="video": files.append(attach(b"synthetic-video", "video/mp4"))
+    row=h.db.lessons.get(lid,account);h.db.lessons.update(replace(row,materials=files,version=2),1)
+    response=prepare(user,"CREATE",(lid,1)); assert response.status_code==200,response.text
+    result=response.json()["data"];target=result["targets"][0]
+    if expected is None:
+        assert target["executable"] is True,target
+        assert result.get("preparation_id")
+    else:
+        assert target["executable"] is False,target
+        assert not result.get("preparation_id")
+        assert expected in [error["code"] for error in target["errors"]],target
+
+
+def test_kmong_title_update_pins_old_title_but_category_change_is_blocked():
+    import copy,base64,hashlib,json
+    from pathlib import Path
+    from io import BytesIO
+    from PIL import Image
+    from app.ports.storage import ObjectFacts
+    from app.services.preparation.engine import ConversionEngine,StaticRules
+    from app.services.preparation.platform_rules import candidate_rule_sets
+    from tests.r03.fakes import FakeStorage
+    from tests.test_backend_candidate_conversion import _seed
+    storage=FakeStorage();h=Harness(env={"MATERIALS_BASE_URL":"https://materials.test"},storage=storage,converter=ConversionEngine(StaticRules(list(candidate_rule_sets()))),support_policy=Supported());h.db.platforms.seed("Kmong",KMONG,_seed("kmong")["reference"]);user=h.sign_in();account=user[2]
+    prior=json.loads((Path(__file__).resolve().parents[1] / "fixtures/kmong-lesson-fixture.json").read_text(encoding="utf-8"));latest=copy.deepcopy(prior);latest["lesson"]["title"]="서울대입구 취미 랩레슨 수정 테스트"
+    lid=seed_lesson(h,account,latest=latest,applied=[linked(content=prior)]);image=BytesIO();Image.new("RGB",(652,488)).save(image,format="PNG");data=image.getvalue();fid=uuid4();storage.final[(account,fid)]=(data,ObjectFacts("v1",len(data),base64.b64encode(hashlib.sha256(data).digest()).decode(),"image/png",NOW));row=h.db.lessons.get(lid,account);h.db.lessons.update(replace(row,materials=[{"url":f"https://materials.test/materials/{fid}","targets":["/latest/lesson"]}],version=2),1)
+    result=prepare(user,"UPDATE",(lid,1)).json()["data"];assert result["targets"][0]["executable"],result
+    basis=h.db.operations.get(result["preparation_id"]).data["result"]["targets"][0];title=next(r for r in basis["plan_items"] if r["field_id"]=="KMONG-P07-F01");assert title["expected_previous"]==prior["lesson"]["title"]
+    latest["lesson"]["keywords"][0]="다른 분류 레슨";row=h.db.lessons.get(lid,account);h.db.lessons.update(replace(row,latest=latest,version=3),2);blocked=prepare(user,"UPDATE",(lid,1)).json()["data"]["targets"][0];assert not blocked["executable"] and blocked["errors"][0]["code"]=="KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED"

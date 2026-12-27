@@ -81,6 +81,32 @@ class EffectState(Enum):
     UNKNOWN = "unknown"
 
 
+class WriteFailureStage(Enum):
+    """Safe execution boundary at which the worker stopped before confirming a write."""
+
+    BROWSER_CREATION = "browser_creation"
+    PAGE_ACCESS = "page_access"
+    INPUT_ELEMENT_CHECK = "input_element_check"
+    INPUT = "input"
+    SAVE = "save"
+    UNKNOWN = "unknown"
+
+
+SAFE_WRITE_FAILURE_CODES = frozenset({
+    "approved_effect_mismatch", "approved_file_loader_unavailable", "approved_input_binding_unresolved",
+    "approved_input_invalid", "approved_input_reference_mismatch", "approved_inputs_not_on_effect_page",
+    "auth_required", "browser_write_disabled", "input_unavailable", "page_unavailable",
+    "platform_not_supported", "platform_unreachable", "purpose_not_writable", "reference_dialog_path_unresolved",
+    "reference_locator_invalid", "reference_locator_unresolved", "reference_operation_ambiguous",
+    "reference_operation_missing", "reference_page_url_invalid", "reference_page_url_parameter_unresolved",
+    "reference_pages_missing", "reference_plan_rejected", "reference_result_check_missing",
+    "reference_result_readback_missing", "reference_result_url_invalid", "reference_url_outside_platform",
+    "reference_version_mismatch", "required_create_input_missing", "response_lost", "save_unconfirmed",
+    "structure_changed", "worker_failure", "worker_unavailable", "access_unknown", "access_unavailable",
+    "precondition_failed",
+})
+
+
 @dataclass(frozen=True)
 class AttemptEvidence:
     """D4/D5/D6 result. R03 D7 judges it; adapters never retry an uncertain effect."""
@@ -90,6 +116,7 @@ class AttemptEvidence:
     effects: Sequence[str] = ()
     observed: Sequence[ObservedField] = ()
     reason_code: str | None = None
+    failure_stage: WriteFailureStage | None = None
 
 
 @dataclass(frozen=True)
@@ -104,6 +131,7 @@ class WriteCommand:
     inputs: Sequence[JsonObject] = ()                 # approved executable inputs
     materials: Sequence[JsonObject] = ()              # pinned {file_id, sha256} identities
     expected_effects: Sequence[str] = field(default_factory=tuple)
+    locator_bindings: tuple[tuple[str,str,str], ...] = ()  # verified runtime-only old→new Reference locations
 
 
 @runtime_checkable

@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 from app.services.errors import Conflict, MutationUnknown, ServiceError, Unprocessable
 from app.services.operations.digest import canonical_digest
 from app.services.operations.safety import UnsafePayload, assert_safe_payload, is_safe_business_url
+from app.services.reference.rebinding import LocatorRebinding, validate_rebindings
 from app.services.reference.service import ReferenceSnapshot, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
 
@@ -28,6 +29,7 @@ class Observation:
     status: str  # complete | partial | unknown | failed
     pages: list[Json]
     evidence: dict[str, tuple[str, ...]]  # exact page URL -> opaque, scoped evidence refs
+    rebindings: tuple[LocatorRebinding, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -88,6 +90,8 @@ class ReferenceChangeService:
             proposed["version"] = base.version + 1
             if not self._valid(proposed):
                 return ChangeResult("HOLD")
+        if observation.rebindings and (not changed or not validate_rebindings(base.reference, proposed, observation.rebindings, observation.evidence)):
+            return ChangeResult("HOLD")
         # Structural shape alone is not proof of semantics or observation coverage.
         # A trusted independent verifier must confirm exact scope/coverage and every changed item.
         try:

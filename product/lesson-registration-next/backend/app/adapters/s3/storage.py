@@ -13,7 +13,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from botocore.exceptions import BotoCoreError, ClientError, ConnectionClosedError, EndpointConnectionError, ReadTimeoutError
+from botocore.exceptions import (
+    BotoCoreError,
+    ClientError,
+    ConnectionClosedError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
 
 from app.ports.outcome import WriteResult
 from app.ports.storage import ObjectFacts, UploadGrant
@@ -49,8 +55,9 @@ def _status(exc: ClientError) -> int:
 
 
 class S3ObjectStorage:
-    def __init__(self, client, settings: S3Settings) -> None:
+    def __init__(self, client, settings: S3Settings, presign_client=None) -> None:
         self._s3 = client          # boto3 S3 client; credentials come from the runtime IAM role, not from code
+        self._presign = presign_client or client
         self._cfg = settings
 
     # ------------------------------------------------------------ keys
@@ -104,21 +111,36 @@ class S3ObjectStorage:
                       ["content-length-range", size_bytes, size_bytes]]
         expires_at = datetime.now(UTC) + timedelta(seconds=ttl_seconds)
         try:
-            post = self._s3.generate_presigned_post(Bucket=self._cfg.bucket, Key=key, Fields=fields,
-                                                    Conditions=conditions, ExpiresIn=ttl_seconds)
+            post = self._presign.generate_presigned_post(Bucket=self._cfg.bucket, Key=key, Fields=fields,
+                                                         Conditions=conditions, ExpiresIn=ttl_seconds)
         except (BotoCoreError, ClientError) as exc:
             raise StorageUnavailable(f"cannot sign upload grant ({type(exc).__name__})") from None
         return UploadGrant(url=post["url"], fields=dict(post["fields"]), expires_at=expires_at)
 
     # ------------------------------------------------------------ staging
+    def stage_imported_image(self, account_id: int, file_id: UUID, data: bytes, media_type: str, sha256: str) -> None:
+        """Server-owned import uses the same staging/final verification as F01."""
+        try:
+            self._s3.put_object(Bucket=self._cfg.bucket, Key=self._staging_key(account_id, file_id),
+                                Body=data, ContentType=media_type, Metadata={"sha256": sha256},
+                                ChecksumSHA256=sha256, IfNoneMatch="*")
+        except (BotoCoreError, ClientError) as exc:
+            raise StorageUnavailable(f"import staging failed ({type(exc).__name__})") from None
+
     def stat_staging(self, account_id: int, file_id: UUID) -> ObjectFacts | None:
         return self._facts(self._read(self._s3.head_object, Key=self._staging_key(account_id, file_id), ChecksumMode="ENABLED"))
 
     def read_staging_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes:
-        got = self._read(self._s3.get_object, Key=self._staging_key(account_id, file_id), VersionId=version_id,
+        return self._read_version_bytes(self._staging_key(account_id, file_id), version_id, max_bytes)
+
+    def read_final_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes:
+        return self._read_version_bytes(self._final_key(account_id, file_id), version_id, max_bytes)
+
+    def _read_version_bytes(self, key: str, version_id: str, max_bytes: int) -> bytes:
+        got = self._read(self._s3.get_object, Key=key, VersionId=version_id,
                          Range=f"bytes=0-{int(max_bytes)}")  # max_bytes + 1 bytes: lets the caller detect oversize
         if got is None:
-            raise StorageUnavailable("pinned staging version is gone")
+            raise StorageUnavailable("pinned object version is gone")
         try:
             return got["Body"].read(int(max_bytes) + 1)
         except BotoCoreError as exc:
@@ -169,8 +191,8 @@ class S3ObjectStorage:
 
     def issue_read_url(self, account_id: int, file_id: UUID, ttl_seconds: int) -> str:
         try:
-            return self._s3.generate_presigned_url("get_object", ExpiresIn=int(ttl_seconds),
-                                                   Params={"Bucket": self._cfg.bucket, "Key": self._final_key(account_id, file_id)})
+            return self._presign.generate_presigned_url("get_object", ExpiresIn=int(ttl_seconds),
+                                                        Params={"Bucket": self._cfg.bucket, "Key": self._final_key(account_id, file_id)})
         except (BotoCoreError, ClientError) as exc:
             raise StorageUnavailable(f"cannot sign read URL ({type(exc).__name__})") from None
 

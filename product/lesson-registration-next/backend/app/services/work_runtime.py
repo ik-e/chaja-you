@@ -7,7 +7,7 @@ from threading import Event, Lock
 from app.ports.external import ViewerGrant
 from app.services.errors import ServiceUnavailable
 
-WORK_DEADLINE = timedelta(minutes=2)
+WORK_DEADLINE = timedelta(minutes=10)
 
 
 class WorkAlreadyStarted(ServiceUnavailable):
@@ -53,6 +53,20 @@ class LiveWork:
             if lease is None or (grant is not None and lease.cancelled.is_set()):
                 return False
             lease.interaction = grant
+            return True
+
+    def cancel_login(self, account_id: int, work_id: int, now: datetime) -> bool:
+        """Cancel only this owned interactive wait, never the retained profile."""
+        with self._guard:
+            lease = self._leases.get(work_id)
+            if lease is None or lease.account_id != account_id or lease.deadline <= now:
+                return False
+            if lease.cancelled.is_set():
+                return True
+            if lease.interaction is None:
+                return False
+            lease.cancelled.set()
+            lease.interaction = None
             return True
 
     def cancel_interactions(self, account_id: int) -> None:

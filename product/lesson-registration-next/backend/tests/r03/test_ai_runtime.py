@@ -42,6 +42,7 @@ def profile(**kw):
 
 
 def runtime(provider, clock, **kw):
+    kw.setdefault("transfer_authorized", lambda _: True)  # isolated fake provider
     return AIRuntime(provider, {"a2-v0": profile()}, clock, **kw)
 
 
@@ -284,3 +285,30 @@ def test_g08_reconciliation_is_idempotent_and_scoped(clock, caplog):
     assert rt.invoke(inv(clock, invocation_id="inv-4")).status == "capacity_exceeded"
     rt.reconcile("inv-2", used_tokens=10)
     assert rt.retained == {"inv-3": 3600}
+
+
+def test_duplicate_invocation_never_resends_provider_or_replaces_unknown_reservation(clock):
+    provider=FakeProvider(RuntimeError("lost"))
+    rt=runtime(provider,clock)
+    assert rt.invoke(inv(clock)).status=="unknown"
+    assert rt.invoke(inv(clock)).reason_code=="duplicate_invocation"
+    assert len(provider.calls)==1 and rt.retained=={"inv-1":3600}
+    rt.reconcile("inv-1",100)
+    assert rt.invoke(inv(clock)).reason_code=="duplicate_invocation"
+    assert rt.retained=={} and len(provider.calls)==1
+
+
+def test_consent_changed_after_admission_stops_before_dispatch(clock):
+    provider=FakeProvider()
+    checks=iter([True,False])
+    rt=runtime(provider,clock,transfer_authorized=lambda _:next(checks))
+    assert rt.invoke(inv(clock)).reason_code=="transfer_not_authorized"
+    assert not provider.calls and rt.retained=={}
+
+
+@pytest.mark.parametrize("text_value",[
+    "token=fixture_secret_value", "Authorization: Bearer fixture-secret1234", "-----BEGIN PRIVATE KEY-----",
+    "sk-proj-ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890", "https://example.test/view?token=secret",])
+def test_embedded_secret_string_is_not_transferred(clock,text_value):
+    p=FakeProvider();r=runtime(p,clock).invoke(inv(clock,payload={"tasks":[{"text":text_value}]}))
+    assert r.status=="policy_denied" and not p.calls

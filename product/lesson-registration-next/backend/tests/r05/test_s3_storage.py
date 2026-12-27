@@ -7,13 +7,12 @@ from datetime import UTC, datetime, timedelta
 
 import boto3
 import pytest
-from botocore.exceptions import EndpointConnectionError, ReadTimeoutError
-from botocore.response import StreamingBody
-from botocore.stub import Stubber
-
 from app.adapters.s3 import S3ObjectStorage, S3Settings, StorageUnavailable
 from app.ports.outcome import CommitOutcome
 from app.ports.storage import ObjectStorage
+from botocore.exceptions import EndpointConnectionError, ReadTimeoutError
+from botocore.response import StreamingBody
+from botocore.stub import Stubber
 
 BUCKET = "chajayou-materials-test"
 ACC = 7
@@ -74,6 +73,24 @@ def test_upload_grant_binds_exact_key_size_type_and_checksum(storage):
 def test_read_url_targets_final_key_only(storage):
     url = storage.issue_read_url(ACC, FID, ttl_seconds=60)
     assert f"/{FINAL}" in url and "X-Amz-Expires=60" in url and "staging" not in url
+
+
+def test_presigned_urls_can_use_host_accessible_minio_endpoint():
+    from botocore.config import Config
+
+    internal = boto3.client("s3", region_name="us-east-1", endpoint_url="http://minio:9000",
+                            aws_access_key_id="testing", aws_secret_access_key="testing",
+                            config=Config(signature_version="s3v4", s3={"addressing_style": "path"}))
+    public = boto3.client("s3", region_name="us-east-1", endpoint_url="http://127.0.0.1:19000",
+                          aws_access_key_id="testing", aws_secret_access_key="testing",
+                          config=Config(signature_version="s3v4", s3={"addressing_style": "path"}))
+    adapter = S3ObjectStorage(internal, S3Settings(bucket=BUCKET), public)
+
+    upload = adapter.issue_upload_grant(ACC, FID, 12, "image/png", SHA, ttl_seconds=300)
+    read = adapter.issue_read_url(ACC, FID, ttl_seconds=60)
+
+    assert upload.url.startswith(f"http://127.0.0.1:19000/{BUCKET}")
+    assert read.startswith(f"http://127.0.0.1:19000/{BUCKET}/{FINAL}")
 
 
 # ---------------------------------------------------------------- staging

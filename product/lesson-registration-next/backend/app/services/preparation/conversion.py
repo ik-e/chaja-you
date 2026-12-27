@@ -26,6 +26,18 @@ class ConversionRequest:
     support: Any                  # SupportFacts for the same generation and purpose
     target_url: str | None = None  # UPDATE: exact applied URL
     applied: Json | None = None    # UPDATE: the single applied entry of the platform group
+    supplement: Json = field(default_factory=dict)  # Explicit W01-only values; not part of lesson latest
+
+
+@dataclass(frozen=True)
+class FormConversionInput:
+    """Business inputs are latest and platform_id; resolved evidence is context, not a work operation."""
+    latest: Json
+    platform_id: int
+    snapshot: Any
+    materials: list[Json] = field(default_factory=list)
+    profile_only: bool = False  # internal diagnostic scope; not a business input
+    supplement: Json = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

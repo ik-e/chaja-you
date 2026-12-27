@@ -34,6 +34,10 @@ class ObjectStorage(Protocol):
                            sha256: str, ttl_seconds: int) -> UploadGrant:
         """Presigned POST for the exact staging key, checksum, type and size."""
 
+    def stage_imported_image(self, account_id: int, file_id: UUID, data: bytes, media_type: str, sha256: str) -> None:
+        """Stage validated server-imported image bytes without a client upload grant."""
+        ...
+
     def stat_staging(self, account_id: int, file_id: UUID) -> ObjectFacts | None: ...
     def read_staging_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes:
         """Pinned version only, bounded; for size/checksum/decoded-type validation."""
@@ -45,6 +49,7 @@ class ObjectStorage(Protocol):
         connection lost during copy -> UNKNOWN (retry is safe, it can never overwrite)."""
 
     def stat_final(self, account_id: int, file_id: UUID) -> ObjectFacts | None: ...
+    def read_final_bytes(self, account_id: int, file_id: UUID, version_id: str, max_bytes: int) -> bytes: ...
     def issue_read_url(self, account_id: int, file_id: UUID, ttl_seconds: int) -> str: ...
 
     # S03 cleanup inventory

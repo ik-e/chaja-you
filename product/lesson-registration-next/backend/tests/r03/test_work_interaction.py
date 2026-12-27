@@ -6,7 +6,7 @@ import pytest
 from app.ports.external import AttemptEvidence, EffectState, ViewerGrant
 from app.ports.types import OperationType, Purpose
 from tests.r03.support import NOW, conforms, mutate
-from tests.r03.test_external_read import accept, database_clock, setup
+from tests.r03.test_external_read import accept, database_clock, records, setup
 from tests.r03.test_work_admission import prepped
 
 
@@ -49,12 +49,54 @@ def test_login_wait_exposes_only_owned_viewer_and_reobserves_before_d1():
     assert "viewer.invalid" not in str(harness.db.operations.rows)
 
 
+def test_local_diagnostic_hold_keeps_remote_viewer_open_after_login(monkeypatch):
+    harness, client, csrf, account, browser = setup()
+    browser.login_required = True
+    services = harness.app.state.services
+    services.viewer_diagnostic_hold_seconds = 120
+    revoked, timers = [], []
+
+    class Viewer:
+        def open(self, owner, work, platform, target_url, expires_at):
+            return ViewerGrant("https://viewer.invalid/session", platform, target_url,
+                               NOW + timedelta(seconds=10))
+
+        def revoke(self, owner, work_record_id=None):
+            revoked.append((owner, work_record_id))
+
+    class DeferredTimer:
+        def __init__(self, seconds, callback):
+            self.seconds, self.callback = seconds, callback
+
+        def start(self):
+            timers.append(self)
+
+    monkeypatch.setattr("app.services.external.Timer", DeferredTimer)
+    services.external_viewer = Viewer()
+    original = browser.observe_access
+
+    def observe_access(owner, target, purpose, work):
+        if browser.probes:
+            browser.login_required = False
+        return original(owner, target, purpose, work)
+
+    browser.observe_access = observe_access
+    response = accept(client, csrf)
+    work_id = response.json()["data"]["work_id"]
+    end, _ = records(harness, account, work_id)
+    assert end.data["result"]["read_status"] == "confirmed"
+    assert revoked == [] and len(timers) == 1 and timers[0].seconds == 120
+    timers[0].callback()
+    assert revoked == [(account, work_id)]
+
+
 @pytest.mark.parametrize("while_waiting", ("login", "logout", "basis_changed", "expired", "corrupt_start"))
 def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login(while_waiting):
     harness, client, csrf, account, browser = setup()
     another, _, _ = harness.sign_in(harness.new_client(), "foreign")
     services = harness.app.state.services
     services.write_admission = lambda uow, target, purpose: True
+    services.viewer_diagnostic_hold_seconds = 600
     lesson_id, body = prepped(harness, client, csrf, account)
     browser.login_required = True
     viewers, revoked, sent = [], [], []
@@ -101,6 +143,7 @@ def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login
         return original(owner, target, purpose, work)
 
     def execute(command, reference):
+        assert (account, command.work_record_id) not in revoked  # authenticated work keeps its viewer until completion
         assert harness.db.operations.get(command.claim_record_id).data["execution_claim"] is True
         sent.append(command)
         return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,

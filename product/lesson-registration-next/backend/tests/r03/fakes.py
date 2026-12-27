@@ -48,6 +48,13 @@ class FakeStorage:
         return UploadGrant(url="https://uploads.example/bucket", fields={"key": f"staging/{account_id}/{file_id}"},
                            expires_at=_now() + timedelta(seconds=ttl_seconds))
 
+    def stage_imported_image(self, account_id, file_id, data, media_type, sha256):
+        self._check()
+        key = (account_id, file_id)
+        if key in self.staging:
+            raise ValueError("staging already exists")
+        self.staging[key] = (data, ObjectFacts("import-v1", len(data), sha256, media_type, _now()))
+
     def stat_staging(self, account_id, file_id):
         self._check()
         item = self.staging.get((account_id, file_id))
@@ -77,6 +84,13 @@ class FakeStorage:
         self._check()
         item = self.final.get((account_id, file_id))
         return None if item is None else item[1]
+
+    def read_final_bytes(self, account_id, file_id, version_id, max_bytes):
+        self._check()
+        data, facts = self.final[(account_id, file_id)]
+        if facts.version_id != version_id or len(data) > max_bytes:
+            raise ValueError("invalid final object version or size")
+        return data
 
     def issue_read_url(self, account_id, file_id, ttl_seconds):
         self._check()

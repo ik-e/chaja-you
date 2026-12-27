@@ -197,3 +197,19 @@ def test_obligation_lookup_failure_does_not_block_other_accounts(monkeypatch):
     monkeypatch.undo()
     purge_obsolete_profiles(h.app.state.services)
     assert not profiles.retained
+
+
+def test_shared_profile_consent_withdrawal_and_reconsent_wait_for_purge():
+    from app.services.profile_purge import retention_permitted
+    from app.services.transaction import run_read
+    profiles=Profiles()
+    harness,client,csrf,account,_=signed_in(profiles)
+    profiles.retained[(account,0)]=1
+    profiles.results=[Tri.UNKNOWN]
+    withdraw(client,csrf)
+    assert (account,0) in profiles.retained
+    assert mutate(client,"PATCH","/account/settings",csrf,json={"background_access":True}).status_code==200
+    permitted=lambda:run_read(harness.app.state.services.uow_factory,lambda uow:retention_permitted(uow,account))
+    assert not permitted()
+    purge_obsolete_profiles(harness.app.state.services)
+    assert (account,0) not in profiles.retained and permitted()

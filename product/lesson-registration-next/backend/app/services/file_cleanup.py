@@ -18,9 +18,9 @@ logger = logging.getLogger(__name__)
 _UNCONFIRMED = {"code": "FILE_CLEANUP_UNCONFIRMED", "message": "자료 정리 결과를 확인하지 못했습니다."}
 
 
-def cleanup_fenced(uow: UnitOfWork, account_id: int, file_id: UUID) -> bool:
-    """True after a successful, unknown, or unfinished S03 delete; false after confirmed no-effect only."""
-    requests = uow.operations.find_requests(account_id, "S03", {"resource_id": str(file_id)})
+def cleanup_fenced(uow: UnitOfWork, account_id: int, file_id: UUID, resource: str = "final") -> bool:
+    """Fence only the named storage object; staging cleanup cannot invalidate the final object."""
+    requests = uow.operations.find_requests(account_id, "S03", {"resource_id": str(file_id), "resource": resource})
     fenced = False
     for request in requests:
         tasks = uow.operations.find_by_first_ref(request.id, OperationType.TASK, "CLEANUP_RESOURCES")
@@ -33,9 +33,9 @@ def cleanup_fenced(uow: UnitOfWork, account_id: int, file_id: UUID) -> bool:
     return fenced
 
 
-def _cleanup_may_retry(uow: UnitOfWork, account_id: int, file_id: UUID) -> bool:
+def _cleanup_may_retry(uow: UnitOfWork, account_id: int, file_id: UUID, resource: str) -> bool:
     """Unknown deletion is held from users but may be retried idempotently by the S03 sweeper."""
-    requests = uow.operations.find_requests(account_id, "S03", {"resource_id": str(file_id)})
+    requests = uow.operations.find_requests(account_id, "S03", {"resource_id": str(file_id), "resource": resource})
     saw_unknown = False
     for request in requests:
         tasks = uow.operations.find_by_first_ref(request.id, OperationType.TASK, "CLEANUP_RESOURCES")
@@ -97,7 +97,7 @@ def _admit(services: Services, account_id: int, file_id: UUID, resource: str, re
     def store(uow: UnitOfWork) -> int | None:
         if resource == "final" and _held(uow, account_id, file_id, url, services.clock()):
             return None
-        requests = uow.operations.find_requests(account_id, "S03", {"resource_id": str(file_id)})
+        requests = uow.operations.find_requests(account_id, "S03", {"resource_id": str(file_id), "resource": resource})
         for prior in requests:
             tasks = uow.operations.find_by_first_ref(prior.id, OperationType.TASK, "CLEANUP_RESOURCES")
             for task in tasks:
@@ -108,7 +108,7 @@ def _admit(services: Services, account_id: int, file_id: UUID, resource: str, re
                     return None
                 if ends[0].data.get("outcome") == Outcome.SUCCESS.value:
                     return None
-        if cleanup_fenced(uow, account_id, file_id) and not _cleanup_may_retry(uow, account_id, file_id):
+        if cleanup_fenced(uow, account_id, file_id, resource) and not _cleanup_may_retry(uow, account_id, file_id, resource):
             return None
         writer = OperationWriter(uow.operations)
         request = writer.request(account_id, "S03", {

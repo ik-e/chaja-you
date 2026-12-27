@@ -188,7 +188,9 @@ def _close_goal(writer: OperationWriter, request: OperationRow, index: int, targ
                 task: OperationRow | None, claim: OperationRow | None) -> int:
     operation = request.data["operation"]
     data = {"goal_index": index}
-    result = dict(target)
+    # Frozen request targets may also contain internal material pins. W04 and
+    # recovery END carry only outcome identity, never execution input metadata.
+    result = {key: target[key] for key in ("platform_id", "lesson_id", "url") if key in target}
     error = _INTERRUPTED
     outcome = Outcome.FAILED
     if operation == "READ":

@@ -5,6 +5,7 @@ observation fed through R03 verify_read, the in-browser read-only guard, and dis
 """
 import os
 import uuid
+from dataclasses import replace
 
 import pytest
 
@@ -100,6 +101,15 @@ def test_access_logged_in_and_matching(adapter):
     assert obs.observed_at.utcoffset() is not None and obs.reason_code is None
 
 
+def test_logged_in_marker_overrides_a_login_link_that_remains_visible(adapter, profile):
+    # Kmong's authenticated page still exposes a visible login control alongside the profile link.
+    current = replace(profile, login_form_selector="#viewer, .signup")
+    read = PlaywrightReadAdapter({PID: current}, adapter.opener, adapter.settings)
+    obs = read.observe_access(ALICE, PlatformList(PID), Purpose.READ)
+    assert obs.login_required is Tri.NO
+    assert obs.account_matches is Tri.YES
+
+
 def test_confirmed_login_in_isolated_profile_matches_owner_without_storing_platform_handle(adapter):
     isolated = PlaywrightReadAdapter(adapter.profiles, adapter.opener, adapter.settings)
     obs = isolated.observe_access(ALICE, PlatformList(PID), Purpose.READ)
@@ -131,6 +141,21 @@ def test_list_reads_only_own_listings_with_observation(adapter, site):
     assert evidence.items[0]["observation"]["student_requests"]["state"] == "unsupported"
     read = verify_read(target, ObservationScope.LIST, evidence, links={})
     assert read.status is ObservationStatus.CONFIRMED and len(read.items) == 2
+
+
+def test_post_login_read_does_not_fall_back_to_a_new_browser_context(adapter):
+    class EndedViewer:
+        def run_observation(self, account_id, platform_id, work_record_id, read):
+            return None
+
+    read = PlaywrightReadAdapter(
+        adapter.profiles, adapter.opener, adapter.settings, live=EndedViewer()
+    )
+    evidence = read.observe_in_viewer(
+        ALICE, PlatformList(PID), ObservationScope.LIST, reference={}, work_record_id=99
+    )
+    assert evidence.status is ObservationStatus.UNKNOWN
+    assert evidence.reason_code == "viewer_session_unavailable"
 
 
 def test_list_without_login_is_auth_required(adapter):
@@ -333,3 +358,15 @@ def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
     loaded, arrived = visit()                                                     # control: without the lock it arrives
     assert loaded and arrived >= 1
     del site.unsafe_hits[-arrived:]
+
+
+def test_access_http_denial_is_not_login_or_structure_change(adapter, profile):
+    from unittest.mock import Mock
+    read = PlaywrightReadAdapter({PID: profile}, adapter.opener, adapter.settings)
+    read._goto = Mock(return_value=403)
+    read._settle = Mock(side_effect=AssertionError('denied page must not wait for login DOM'))
+    result = read._read_access(Mock(), profile, ALICE)
+    assert result.login_reachable is Tri.NO
+    assert result.login_required is Tri.UNKNOWN
+    assert result.reason_code == 'platform_unreachable'
+    read._settle.assert_not_called()

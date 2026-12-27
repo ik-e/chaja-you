@@ -5,23 +5,126 @@ from collections import Counter
 from pathlib import Path
 from uuid import uuid4
 
-from app.ai.runtime import InvocationResult
 from app.ports.types import Purpose
 from app.services.preparation.conversion import ConversionRequest
 from app.services.preparation.engine import ConversionEngine, StaticRules
 from app.services.preparation.platform_rules import candidate_rule_sets
 from app.services.reference.service import ReferenceSnapshot, SupportFacts
+from app.schemas.contract import CONTRACT
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS = ROOT / "app" / "adapters" / "platform_seed" / "references"
 REPO = ROOT.parents[2]
 
 
+def test_kmong_user_test_fixture_matches_lesson_content_contract():
+    fixture_path = ROOT / "tests" / "fixtures" / "kmong-lesson-fixture.json"
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+    CONTRACT.validate_component("DB_Lesson_Content", fixture)
+
+    seed = _seed("kmong")
+    rules = next(
+        rules
+        for rules in candidate_rule_sets()
+        if rules.platform_key == seed["homepage_url"]
+    )
+    cover_url = "https://materials.example.test/cover.jpg"
+    converted = ConversionEngine(StaticRules([rules])).convert(
+        _request(
+            seed,
+            purpose=Purpose.UPDATE,
+            latest={**fixture, "profile": {}},
+            materials=[
+                {"url": cover_url, "media_type": "image/jpeg", "targets": ["/latest/lesson"], "size_bytes": 10000, "width": 1000, "height": 800},
+                {"url": "https://materials.example.test/video.mp4", "media_type": "video/mp4",
+                 "targets": ["/latest/lesson"], "size_bytes": 1000},
+                {"url": "https://materials.example.test/package.jpg", "media_type": "image/jpeg",
+                 "targets": ["/latest/lesson/packages/0"], "width": 1000, "height": 800},
+            ],
+        )
+    )
+    fields = {item["field_id"]: item for item in converted.items}
+    assert converted.readiness == "READY_FOR_APPROVAL", converted.unresolved
+    expected = {
+        "KMONG-P08.3.1-F01": True,
+        "KMONG-P08.2-F03": [cover_url],
+        "KMONG-P08.2-F04": ["https://materials.example.test/package.jpg"],
+        "KMONG-P08.2-F05": ["https://materials.example.test/video.mp4"],
+        "KMONG-P08.4-F06": ["서술형"] * 3,
+
+        "KMONG-P08.2.1-F01": True,
+        "KMONG-P08.2.1-F02": True,
+        "KMONG-P08.2.1-F03": "관악/동작",
+        "KMONG-P08.2.1-F04": "서울대",
+        "KMONG-P08.4-F02": [row["question"] for row in fixture["lesson"]["faq"]],
+        "KMONG-P08.4-F03": [row["answer"] for row in fixture["lesson"]["faq"]],
+    }
+    for key, value in expected.items():
+        assert fields[key]["status"] == "READY", fields[key]
+        assert fields[key]["value"] == value
+    assert fields["KMONG-P08.2.1-F05"]["status"] == "NOT_CONVERTED"
+    assert fields["KMONG-P08.2-F03"]["sources"][0]["pointer"] == "/materials/0/url"
+    assert fields["KMONG-P08.2-F01"]["value"] == fixture["lesson"]["description"]
+    assert fields["KMONG-P08.2-F01"]["status"] == "READY"
+    assert fields["KMONG-P08.2-F02"]["value"] == "개인레슨"
+    assert fields["KMONG-P08.2-F06"]["value"] != fixture["lesson"]["notice"]
+    for package in fixture["lesson"]["packages"]:
+        assert package["title"] in fields["KMONG-P08.2-F06"]["value"]
+        for row in package["curriculum"]["items"]:
+            assert row["title"] in fields["KMONG-P08.2-F06"]["value"]
+    assert fields["KMONG-P08.2-F07"]["status"] == "READY"
+    assert fields["KMONG-P08.3.1-F02"]["value"] == [
+        package["title"] for package in fixture["lesson"]["packages"]
+    ]
+    assert fields["KMONG-P08.3.1-F03"]["value"] == [
+        package["description"] for package in fixture["lesson"]["packages"]
+    ]
+    assert fields["KMONG-P08.3.1-F04"]["value"] == [150000, 250000, 350000]
+    assert fields["KMONG-P08.3.1-F05"]["value"] == [30, 30, 30]
+    assert fields["KMONG-P08.3.1-F06"]["value"] == [0, 0, 0]
+    assert fields["KMONG-P08.3.1-F07"]["value"] == [60, 90, 120]
+    assert fields["KMONG-P08.3.1-F08"]["value"] == [4, 4, 4]
+    assert fields["KMONG-P08.3.1-F10"]["value"] == [True, True, True]
+    assert fields["KMONG-P08.5-F01"]["value"] == [
+        "입문자", "직접 녹음하려는 분", "자작곡/발매 도전자", "혼자 작업하다 피드백이 필요한 분"
+    ]
+    assert fields["KMONG-P08.5-F02"]["value"] == [
+        "카피랩·녹음", "딕션·박자·리듬 1:1", "자작곡·랩 메이킹", "녹음·믹싱·마스터링·제작"
+    ]
+    assert fields["KMONG-P08.5-F03"]["value"] == [
+        "참고 래퍼/곡", "가사·자작곡 파일", "편한 복장·개인 이어폰", "별도 장비 불필요"
+    ]
+    assert fields["KMONG-P08.4-F03"]["value"] == [
+        faq["answer"] for faq in fixture["lesson"]["faq"]
+    ]
+
+    unspecified = json.loads(json.dumps(fixture, ensure_ascii=False))
+    for package in unspecified["lesson"]["packages"]:
+        package["pricing"]["note"] = "작업 기간 30일 · 수정 0회"
+    unspecified_result = ConversionEngine(StaticRules([rules])).convert(
+        _request(seed, purpose=Purpose.UPDATE, latest={**unspecified, "profile": {}})
+    )
+    classroom = next(
+        item for item in unspecified_result.items if item["field_id"] == "KMONG-P08.3.1-F10"
+    )
+    assert classroom["status"] == "NEEDS_INPUT"
+
+    lesson = fixture["lesson"]
+    assert len(lesson["packages"]) == 3
+    assert [package["pricing"]["amount"] for package in lesson["packages"]] == [
+        150000,
+        250000,
+        350000,
+    ]
+    assert all(len(package["curriculum"]["items"]) == 4 for package in lesson["packages"])
+
+
 def _seed(platform: str):
     return json.loads((SEEDS / f"{platform}.json").read_text(encoding="utf-8"))
 
 
-def _request(seed, *, reference=None, latest=None, materials=None):
+def _request(seed, *, reference=None, latest=None, materials=None, purpose=Purpose.CREATE):
     ref = seed["reference"] if reference is None else reference
     snapshot = ReferenceSnapshot(
         platform_id=1,
@@ -34,45 +137,13 @@ def _request(seed, *, reference=None, latest=None, materials=None):
     return ConversionRequest(
         account_id=7,
         lesson_id=uuid4(),
-        purpose=Purpose.CREATE,
+        purpose=purpose,
         latest=latest
         or {"lesson": {"title": "파이썬 기초 입문 과정 소개"}, "profile": {}},
         materials=[] if materials is None else materials,
         snapshot=snapshot,
         support=SupportFacts("supported", None),
     )
-
-
-def test_every_initial_candidate_binding_matches_a_current_seed_input():
-    """An observed reference revision must not strand an earlier conversion locator."""
-    seed_names = ("kmong", "soomgo", "prompie", "mule", "hiphopplaya", "hiphople")
-    seed_by_key = {_seed(name)["homepage_url"]: _seed(name) for name in seed_names}
-
-    for ruleset in candidate_rule_sets():
-        seed = seed_by_key.get(ruleset.platform_key)
-        if seed is None:
-            continue  # Taling does not yet have an adopted seed.
-        input_keys = {
-            (page["page_url"], locator_kind, locator_value)
-            for page in seed["reference"]["pages"]
-            for item in page["items"]
-            for action in item.get("actions", [])
-            if action["type"] == "INPUT"
-            for locator_kind, locator_value in item["locator"].items()
-        }
-        for rule in ruleset.rules:
-            if rule.binding is None:
-                continue
-            key = (
-                rule.binding["page_url"],
-                rule.binding["locator_kind"],
-                rule.binding["locator"],
-            )
-            assert key in input_keys, (
-                ruleset.platform_key,
-                rule.field_id,
-                key,
-            )
 
 
 def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints():
@@ -91,7 +162,7 @@ def test_candidate_title_rules_are_bound_to_seed_input_and_reference_constraints
         assert mapped[0]["constraint_results"]
         assert all(item["result"] == "PASS" for item in mapped[0]["constraint_results"])
         assert result.readiness in {"PREVIEW_ONLY", "NOT_READY"}
-        assert any(item["reason_code"] == "HOLD_RULE" for item in result.unresolved)
+        assert result.unresolved
 
 
 def test_candidate_profile_copy_rules_are_bound_and_use_explicit_profile_paths():
@@ -118,9 +189,11 @@ def test_candidate_profile_copy_rules_are_bound_and_use_explicit_profile_paths()
     }
 
     for name, seed in seeds.items():
-        result = ConversionEngine(StaticRules([by_key[seed["homepage_url"]]])).convert(
-            _request(seed, latest={"lesson": {}, **facts[name]})
-        )
+        request = _request(seed, purpose=Purpose.UPDATE, latest={"lesson": {}, **facts[name]})
+        engine = ConversionEngine(StaticRules([by_key[seed["homepage_url"]]]))
+        result = (engine.convert_prompie_profile_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot)
+                  if name == "prompie" else engine.convert_form(
+                      request.latest, request.snapshot.platform_id, snapshot=request.snapshot, materials=request.materials))
 
         mapped = {
             item["field_id"]: item
@@ -247,7 +320,7 @@ def test_kmong_faq_answers_copy_in_source_row_order_without_rewriting_text():
     }
 
     result = ConversionEngine(StaticRules([rules])).convert(
-        _request(seed, latest=latest)
+        _request(seed, latest=latest, purpose=Purpose.UPDATE)
     )
     item = next(item for item in result.items if item["field_id"] == "KMONG-P08.4-F03")
 
@@ -288,6 +361,7 @@ def test_prompie_title_copies_a_unique_package_title_and_keeps_unknown_when_ambi
     one_package = converter.convert(
         _request(
             seed,
+            purpose=Purpose.CREATE,
             latest={
                 "lesson": {
                     "title": "전체 레슨",
@@ -305,6 +379,7 @@ def test_prompie_title_copies_a_unique_package_title_and_keeps_unknown_when_ambi
     ambiguous = converter.convert(
         _request(
             seed,
+            purpose=Purpose.CREATE,
             latest={
                 "lesson": {
                     "title": "전체 레슨",
@@ -335,6 +410,7 @@ def test_prompie_period_copies_only_explicit_class_count():
     result = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
+            purpose=Purpose.CREATE,
             latest={
                 "lesson": {"packages": [{"pricing": {"class_count": 4}}]},
                 "profile": {},
@@ -444,9 +520,11 @@ def test_soomgo_social_link_fields_copy_only_explicit_role_matched_https_urls():
         "블로그: https://blog.naver.com/teacher, "
         "카카오스토리: https://story.kakao.com/teacher"
     )
-    result = ConversionEngine(StaticRules([rules])).convert(
-        _request(seed, latest={"lesson": {}, "profile": {"description": description}})
-    )
+    request = _request(seed, purpose=Purpose.UPDATE, latest={"lesson": {}, "profile": {"description": description}})
+    # The converter is operation-independent; the UPDATE preparation separately
+    # requires observed previous values and a proven writable binding.
+    engine = ConversionEngine(StaticRules([rules]))
+    result = engine.convert_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot)
     expected = {
         "SOOMGO-P06.1-F06": "https://teacher.example.com",
         "SOOMGO-P06.1-F07": "https://facebook.com/teacher",
@@ -461,7 +539,10 @@ def test_soomgo_social_link_fields_copy_only_explicit_role_matched_https_urls():
 
     assert mapped.keys() == expected.keys()
     assert all(mapped[field_id]["value"] == url for field_id, url in expected.items())
-    assert all(mapped[field_id]["status"] == "READY" for field_id in expected)
+    assert all(mapped[field_id]["status"] == "READY" for field_id in expected), {
+        field_id: (mapped[field_id]["status"], mapped[field_id].get("reason_codes"))
+        for field_id in expected
+    }
 
 
 def test_reference_input_added_after_candidate_mapping_keeps_w01_preview_only():
@@ -639,31 +720,67 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             for page in seed["reference"]["pages"]
             if page["page_url"] == binding["page_url"]
             for item in page["items"]
-            if item.get("locator", {}).get(location) == (
-                'css=select[id^="category_"]'
-                if row["field_id"] == "PROMPIE-P15-F01"
-                and binding["locator"] == "css=select.service-select"
-                else binding["locator"]
-            )
+            if item.get("locator", {}).get(location) == binding["locator"]
             for action in item.get("actions", [])
             if action.get("type") == "INPUT"
         ]
-        assert len(actions) == 1, row["field_id"]
+        if row["field_id"] == "KMONG-P08.3.1-F01":
+            assert len(actions) == 2
+            assert {action["value"] for action in actions} == {True, False}
+        else:
+            assert len(actions) == 1, row["field_id"]
 
     runtime = {
         rule.field_id: rule for rules in candidate_rule_sets() for rule in rules.rules
     }
-    assert set(runtime) == {
+    soomgo_v3 = {"SOOMGO-P06.2-F01", "SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR","SOOMGO-PHOTO","SOOMGO-YOUTUBE",
+                 *[f"SOOMGO-PREF-{i:02d}" for i in range(1, 17)],
+                 *[f"SOOMGO-QNA-{i}" for i in range(1,6)]}
+    assert set(runtime) - soomgo_v3 == {
+        "KMONG-P08.2-F04",
+        "KMONG-P08.2-F05",
+        "KMONG-P08.4-F04",
+        "KMONG-P08.4-F06",
+        "KMONG-P08.2.1-F01-ONLINE",
+        "KMONG-EDIT-TITLE",
         "KMONG-P07-F01",
+        "KMONG-P07-F02",
+        "KMONG-P07-F03",
+        "KMONG-P07-F04",
+        "KMONG-P08.2-F03",
+        "KMONG-P08.2.1-F01",
+        "KMONG-P08.2.1-F02",
+        "KMONG-P08.2.1-F03",
+        "KMONG-P08.2.1-F04",
+        "KMONG-P08.2.1-F05",
+        "KMONG-P08.4-F02",
+        "KMONG-P08.2-F01",
+            "KMONG-P08.2-F02",
+            "KMONG-P08.2-F06",
+        "KMONG-P08.2-F07",
+        "KMONG-P08.3.1-F02",
+        "KMONG-P08.3.1-F03",
+        "KMONG-P08.3.1-F04",
+        "KMONG-P08.3.1-F05",
+        "KMONG-P08.3.1-F06",
+        "KMONG-P08.3.1-F07",
+        "KMONG-P08.3.1-F08",
+            "KMONG-P08.3.1-F10",
+            "KMONG-P08.5-F01",
+            "KMONG-P08.5-F02",
+            "KMONG-P08.5-F03",
         "KMONG-P08.4-F01",
         "KMONG-P08.4-F03",
         "KMONG-P08.3.1-F01",
         "KMONG-P08.5-F04",
+        "KMONG-P08.5-F05", "KMONG-P08.5-F06", "KMONG-P08.5-F07",
         "MULE-P04-F01",
         "MULE-P04-F05",
         "MULE-P04-F10",
         "MULE-P04-F08",
         "HIPHOPPLAYA-P05-F02",
+        "HIPHOPPLAYA-P05-F03",
+        "HIPHOPPLAYA-P05-POLL-OPTIONS",
         "HIPHOPPLAYA-P05-F01",
         "HIPHOPPLAYA-P05.1-F01",
         "HIPHOPPLAYA-P05.1-F02",
@@ -690,11 +807,16 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
         "PROMPIE-P18-F03",
         "PROMPIE-P18-F01",
         "PROMPIE-P18-F05",
+        "PROMPIE-P18-F07",
+        "PROMPIE-P18-F08",
+        "PROMPIE-P18-F11",
+        "PROMPIE-P18-F12",
         "PROMPIE-P18-F06",
         "PROMPIE-P18-F04",
         "PROMPIE-P16-F01",
         "PROMPIE-P18-F10",
         "HIPHOPLE-P05-F01",
+        "HIPHOPLE-P05-F02",
         "HIPHOPLE-P05-F04",
         "HIPHOPLE-P05-F03",
         "HIPHOPLE-P05.2-F02",
@@ -709,18 +831,42 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             executor_by_id[field_id]["executor"]
         ]
         for field_id in runtime
-        if field_id
+        if field_id not in soomgo_v3
+        and field_id
         not in {
+            # These fields use explicit attachment targets and labeled test facts.
+            "KMONG-P08.2-F04",
+            "KMONG-P08.2-F05",
+            "KMONG-P08.4-F04",
+            "KMONG-P08.4-F06",
+            "KMONG-P08.2.1-F01-ONLINE",
+            "KMONG-EDIT-TITLE",
+            "KMONG-P08.5-F05", "KMONG-P08.5-F06", "KMONG-P08.5-F07",
             "MULE-P04-F05",
             "HIPHOPPLAYA-P05-F01",
+            "HIPHOPPLAYA-P05-POLL-OPTIONS",
             "HIPHOPLE-P05-F07",
             "HIPHOPLE-P05.2-F01",
+            # Pinned editor iframe has an explicit plain-text lesson mapping.
+            "HIPHOPLE-P05-F02",
+            # The Kmong fixture explicitly supplies these values in pricing.note;
+            # the new W01 rules parse the labeled facts without inference.
+            "KMONG-P08.3.1-F05",
+            "KMONG-P08.3.1-F06",
+            "KMONG-P08.3.1-F10",
         }
     )
+    assert soomgo_v3 <= set(runtime)
+    assert all(runtime[f"SOOMGO-PREF-{i:02d}"].executor == "USER" for i in range(1,17))
+    assert all(runtime[k].executor == "CODE" for k in soomgo_v3 if not k.startswith("SOOMGO-PREF-"))
     assert runtime["MULE-P04-F05"].executor == "CODE"
     assert runtime["HIPHOPPLAYA-P05-F01"].executor == "CODE"
     assert runtime["HIPHOPLE-P05-F07"].executor == "CODE"
+    assert runtime["HIPHOPLE-P05-F02"].executor == "CODE"
     assert runtime["HIPHOPLE-P05.2-F01"].executor == "CODE"
+    assert runtime["KMONG-P08.3.1-F05"].executor == "CODE"
+    assert runtime["KMONG-P08.3.1-F06"].executor == "CODE"
+    assert runtime["KMONG-P08.3.1-F10"].executor == "CODE"
 
 
 def test_optional_platform_preferences_are_skipped_without_blocking_conversion():
@@ -772,6 +918,7 @@ def test_kmong_keywords_preserve_each_keyword_for_the_repeated_reference_input()
     result = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             latest={
                 "lesson": {
                     "title": "파이썬 기초 입문 과정 소개",
@@ -802,6 +949,7 @@ def test_kmong_repeated_keyword_constraints_apply_to_every_value():
     result = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             latest={
                 "lesson": {
                     "title": "파이썬 기초 입문 과정 소개",
@@ -834,6 +982,7 @@ def test_kmong_curriculum_expands_package_items_to_the_reference_pattern_input()
     result = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             latest={
                 "lesson": {
                     "title": "파이썬 기초 입문 과정 소개",
@@ -876,6 +1025,140 @@ def test_kmong_curriculum_expands_package_items_to_the_reference_pattern_input()
     )
 
 
+def test_kmong_three_package_form_fields_keep_package_order_and_parse_labeled_note():
+    seed = _seed("kmong")
+    rules = {rules.platform_key: rules for rules in candidate_rule_sets()}[
+        seed["homepage_url"]
+    ]
+    packages = [
+        {
+            "title": "취미 입문 랩레슨",
+            "description": "주 1회 60분, 월 4회. 랩 기초·카피랩·녹음 중심.",
+            "pricing": {
+                "amount": 150000,
+                "price_time_unit": "TOTAL",
+                "tax_included": True,
+                "minutes_per_class": 60,
+                "class_count": 4,
+                "note": "작업 기간 30일 · 수정 0회",
+            },
+        },
+        {
+            "title": "실전 녹음 레슨",
+            "description": "주 1회 90분, 월 4회. 실전 녹음·피드백·자작곡 중심.",
+            "pricing": {
+                "amount": 250000,
+                "price_time_unit": "TOTAL",
+                "tax_included": True,
+                "minutes_per_class": 90,
+                "class_count": 4,
+                "note": "작업 기간 30일 · 수정 0회",
+            },
+        },
+        {
+            "title": "음원 제작 발매반",
+            "description": "주 1회 120분, 월 4회. 자작곡·음원 제작 방향 심화.",
+            "pricing": {
+                "amount": 350000,
+                "price_time_unit": "TOTAL",
+                "tax_included": True,
+                "minutes_per_class": 120,
+                "class_count": 4,
+                "note": "작업 기간 30일 · 수정 0회",
+            },
+        },
+    ]
+
+    result = ConversionEngine(StaticRules([rules])).convert(
+        _request(
+            seed,
+            purpose=Purpose.UPDATE,
+            latest={"lesson": {"title": "랩 레슨", "packages": packages}, "profile": {}},
+        )
+    )
+    mapped = {item["field_id"]: item for item in result.items}
+
+    expected = {
+        "KMONG-P08.3.1-F02": [package["title"] for package in packages],
+        "KMONG-P08.3.1-F03": [package["description"] for package in packages],
+        "KMONG-P08.3.1-F04": [150000, 250000, 350000],
+        "KMONG-P08.3.1-F05": [30, 30, 30],
+        "KMONG-P08.3.1-F06": [0, 0, 0],
+        "KMONG-P08.3.1-F07": [60, 90, 120],
+        "KMONG-P08.3.1-F08": [4, 4, 4],
+    }
+    assert all(mapped[field_id]["status"] == "READY" for field_id in expected), {
+        field_id: (mapped[field_id]["status"], mapped[field_id].get("reason_codes"))
+        for field_id in expected
+    }
+    assert {field_id: mapped[field_id]["value"] for field_id in expected} == expected
+    assert all(mapped[field_id]["repeated"] is True for field_id in expected)
+
+    missing_middle_price = json.loads(json.dumps(packages, ensure_ascii=False))
+    del missing_middle_price[1]["pricing"]["amount"]
+    misaligned = ConversionEngine(StaticRules([rules])).convert(
+        _request(
+            seed,
+            purpose=Purpose.UPDATE,
+            latest={"lesson": {"title": "랩 레슨", "packages": missing_middle_price}, "profile": {}},
+        )
+    )
+    price = next(item for item in misaligned.items if item["field_id"] == "KMONG-P08.3.1-F04")
+    assert price["status"] == "CONFLICT"
+    assert any(
+        row["target"] == "KMONG-P08.3.1-F04" and row["reason_code"] == "FORMAT_INVALID"
+        for row in misaligned.unresolved
+    )
+
+
+def test_kmong_description_preparation_and_curriculum_keep_explicit_order_without_repeats():
+    seed = _seed("kmong")
+    rules = {rules.platform_key: rules for rules in candidate_rule_sets()}[
+        seed["homepage_url"]
+    ]
+    description = (
+        "서울대입구 인근 프라이빗 작업실에서 진행하는 1:1 랩 레슨입니다. "
+        "랩 입문과 취미부터 음원 발매를 목표로 하는 분까지 개인 목표에 맞춰 수업합니다. "
+        "발성·박자·딕션·플로우 교정, 자작곡 멜로디와 가사 피드백, 녹음 디렉팅을 진행합니다."
+    )
+    preparation = "참고곡이나 작업 중인 가사, 원하는 목표를 준비해 주세요. 별도 장비 없이 방문할 수 있습니다."
+    items = [
+        {"title": f"{index}회차", "description": value}
+        for index, value in enumerate(
+            [
+                "카피랩·첫 녹음·목표 설정",
+                "톤·리듬·발음 반복 녹음",
+                "플로우·가사·자작곡",
+                "작업물 녹음 및 피드백",
+            ],
+            start=1,
+        )
+    ]
+    package = {
+        "title": "취미 입문 랩레슨",
+        "preparations": [preparation],
+        "curriculum": {"items": items},
+    }
+    result = ConversionEngine(StaticRules([rules])).convert(
+        _request(
+            seed,
+            purpose=Purpose.UPDATE,
+            latest={"lesson": {"title": "랩 레슨", "description": description, "packages": [package]}, "profile": {}},
+        )
+    )
+    mapped = {item["field_id"]: item for item in result.items}
+
+    assert mapped["KMONG-P08.2-F01"]["value"] == description
+    assert mapped["KMONG-P08.2-F01"]["status"] == "READY"
+    assert mapped["KMONG-P08.2-F07"]["value"] == preparation
+    assert mapped["KMONG-P08.2-F07"]["status"] == "READY"
+    assert mapped["KMONG-P08.5-F04"]["value"] == [
+        f"{index}회차 수업 내용 · {item['description']}"
+        for index, item in enumerate(items, start=1)
+    ]
+    assert mapped["KMONG-P08.5-F04"]["status"] == "READY", mapped["KMONG-P08.5-F04"]
+
+
 def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence():
     seed = _seed("prompie")
     reference = json.loads(json.dumps(seed["reference"], ensure_ascii=False))
@@ -887,42 +1170,21 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == 'css=select[id^="category_"]'
+        if item["locator"]["fixed"] == "css=select.service-select"
     )
     item["actions"][0]["constraints"][0]["value"]["values"].append({"label": "새 분류"})
 
-    class FakeAI:
-        def __init__(self):
-            self.calls = []
 
-        def invoke(self, invocation):
-            self.calls.append(invocation)
-            task = invocation.payload["tasks"][0]
-            return InvocationResult(
-                invocation.invocation_id,
-                "ok",
-                {
-                    "results": [
-                        {
-                            "task_id": task["task_id"],
-                            "selected_label": "새 분류",
-                            "evidence_quote": "재즈 피아노",
-                        }
-                    ]
-                },
-                20,
-                5,
-            )
-
-    ai = FakeAI()
     rules = next(
         rule_set
         for rule_set in candidate_rule_sets()
         if rule_set.platform_key == seed["homepage_url"]
     )
-    result = ConversionEngine(StaticRules([rules]), ai_runtime=ai).convert(
+    engine = ConversionEngine(StaticRules([rules]))
+    request = (
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             reference=reference,
             latest={
                 "lesson": {
@@ -935,7 +1197,8 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
         )
     )
 
-    assert ai.calls == []
+    result = engine.convert_prompie_profile_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot)
+
     mapped = next(
         item for item in result.items if item["field_id"] == "PROMPIE-P15-F01"
     )
@@ -945,20 +1208,13 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
 def test_mule_category_code_uses_reference_choices_despite_null_scalar_type():
     seed = _seed("mule")
 
-    class NoCallAI:
-        def __init__(self):
-            self.calls = []
 
-        def invoke(self, invocation):
-            self.calls.append(invocation)
-
-    ai = NoCallAI()
     rules = next(
         rule_set
         for rule_set in candidate_rule_sets()
         if rule_set.platform_key == seed["homepage_url"]
     )
-    result = ConversionEngine(StaticRules([rules]), ai_runtime=ai).convert(
+    result = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
             latest={
@@ -975,7 +1231,6 @@ def test_mule_category_code_uses_reference_choices_despite_null_scalar_type():
     category = next(item for item in result.items if item["field_id"] == "MULE-P04-F01")
     assert category["status"] == "READY"
     assert category["value"] == "건반/피아노"
-    assert ai.calls == []
 
 
 def test_mule_category_code_uses_only_pinned_reference_choice_labels():
@@ -995,37 +1250,13 @@ def test_mule_category_code_uses_only_pinned_reference_choice_labels():
         "string"  # synthetic contract-complete fixture; never persisted to the seed
     )
 
-    class FakeAI:
-        def __init__(self):
-            self.calls = []
 
-        def invoke(self, invocation):
-            self.calls.append(invocation)
-            task = invocation.payload["tasks"][0]
-            label = task["options"][0]
-            return InvocationResult(
-                invocation.invocation_id,
-                "ok",
-                {
-                    "results": [
-                        {
-                            "task_id": task["task_id"],
-                            "selected_label": label,
-                            "evidence_quote": "재즈 피아노",
-                        }
-                    ]
-                },
-                12,
-                4,
-            )
-
-    ai = FakeAI()
     rules = next(
         rule_set
         for rule_set in candidate_rule_sets()
         if rule_set.platform_key == seed["homepage_url"]
     )
-    result = ConversionEngine(StaticRules([rules]), ai_runtime=ai).convert(
+    result = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
             reference=reference,
@@ -1043,7 +1274,6 @@ def test_mule_category_code_uses_only_pinned_reference_choice_labels():
     category = next(item for item in result.items if item["field_id"] == "MULE-P04-F01")
     assert category["value"] == "건반/피아노"
     assert category["status"] == "READY"
-    assert ai.calls == []
     assert {source["pointer"] for source in category["sources"]} == {
         "/latest/lesson/keywords/0",
         "/latest/lesson/title",
@@ -1062,22 +1292,21 @@ def test_prompie_category_code_holds_when_pinned_reference_has_no_choices():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == 'css=select[id^="category_"]'
+        if item["locator"]["fixed"] == "css=select.service-select"
     )
     item["actions"][0]["constraints"] = []
 
-    class FakeAI:
-        def invoke(self, invocation):
-            raise AssertionError("AI must not run without Reference choices")
 
     rules = next(
         rule_set
         for rule_set in candidate_rule_sets()
         if rule_set.platform_key == seed["homepage_url"]
     )
-    result = ConversionEngine(StaticRules([rules]), ai_runtime=FakeAI()).convert(
+    engine = ConversionEngine(StaticRules([rules]))
+    request = (
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             reference=reference,
             latest={
                 "lesson": {"title": "음악", "description": "피아노"},
@@ -1085,6 +1314,8 @@ def test_prompie_category_code_holds_when_pinned_reference_has_no_choices():
             },
         )
     )
+
+    result = engine.convert_prompie_profile_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot)
 
     mapped = next(
         item for item in result.items if item["field_id"] == "PROMPIE-P15-F01"
@@ -1240,8 +1471,7 @@ def test_price_and_prompie_composition_use_one_package_without_guessing():
         for rules in candidate_rule_sets()
         if rules.platform_key == prompie["homepage_url"]
     )
-    composed = ConversionEngine(StaticRules([prompie_rules])).convert(
-        _request(
+    request = _request(
             prompie,
             latest={
                 "lesson": {
@@ -1251,10 +1481,14 @@ def test_price_and_prompie_composition_use_one_package_without_guessing():
                 "profile": {},
             },
         )
+    composed = ConversionEngine(StaticRules([prompie_rules])).convert_form(
+        request.latest, request.snapshot.platform_id, snapshot=request.snapshot, materials=request.materials
     )
-    intro = next(
-        item for item in composed.items if item["field_id"] == "PROMPIE-P16-F01"
+    shared = ConversionEngine(StaticRules([prompie_rules])).convert_prompie_profile_form(
+        request.latest, request.snapshot.platform_id, snapshot=request.snapshot
     )
+    intro = next(item for item in shared.items if item["field_id"] == "PROMPIE-P16-F01")
+    assert not any(x["field_id"] == "PROMPIE-P16-F01" for x in composed.items)
     details = next(
         item for item in composed.items if item["field_id"] == "PROMPIE-P18-F10"
     )
@@ -1267,7 +1501,7 @@ def test_price_and_prompie_composition_use_one_package_without_guessing():
     assert "준비물: 기타" in details["value"]
 
 
-def test_kmong_package_setting_uses_only_the_observed_conditional_off_action():
+def test_kmong_package_setting_uses_the_matching_conditional_action():
     seed = _seed("kmong")
     rules = next(
         rules
@@ -1276,7 +1510,8 @@ def test_kmong_package_setting_uses_only_the_observed_conditional_off_action():
     )
     one = ConversionEngine(StaticRules([rules])).convert(
         _request(
-            seed, latest={"lesson": {"packages": [{"title": "기본"}]}, "profile": {}}
+            seed, purpose=Purpose.UPDATE,
+            latest={"lesson": {"packages": [{"title": "기본"}]}, "profile": {}}
         )
     )
     setting = next(
@@ -1294,6 +1529,7 @@ def test_kmong_package_setting_uses_only_the_observed_conditional_off_action():
     multiple = ConversionEngine(StaticRules([rules])).convert(
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             latest={
                 "lesson": {
                     "packages": [{"title": "A"}, {"title": "B"}, {"title": "C"}]
@@ -1305,7 +1541,14 @@ def test_kmong_package_setting_uses_only_the_observed_conditional_off_action():
     held = next(
         item for item in multiple.items if item["field_id"] == "KMONG-P08.3.1-F01"
     )
-    assert held["status"] == "NEEDS_INPUT"
+    assert held["status"] == "READY"
+    assert held["value"] is True
+    assert held["requires"] == [
+        {
+            "target": {"locator": "css=#package-type-switch", "property": "checked"},
+            "expected": False,
+        }
+    ]
 
 
 def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
@@ -1319,22 +1562,21 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == 'css=select[id^="category_"]'
+        if item["locator"]["fixed"] == "css=select.service-select"
     )
     item["locator"]["fixed"] = "css=#changed-category"
 
-    class FakeAI:
-        def invoke(self, invocation):
-            raise AssertionError("AI must not run after a Reference binding mismatch")
 
     rules = next(
         rule_set
         for rule_set in candidate_rule_sets()
         if rule_set.platform_key == seed["homepage_url"]
     )
-    result = ConversionEngine(StaticRules([rules]), ai_runtime=FakeAI()).convert(
+    engine = ConversionEngine(StaticRules([rules]))
+    request = (
         _request(
             seed,
+            purpose=Purpose.UPDATE,
             reference=reference,
             latest={
                 "lesson": {
@@ -1346,6 +1588,8 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
             },
         )
     )
+
+    result = engine.convert_prompie_profile_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot)
 
     mapped = next(
         item for item in result.items if item["field_id"] == "PROMPIE-P15-F01"

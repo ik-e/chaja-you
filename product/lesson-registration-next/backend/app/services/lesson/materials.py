@@ -9,10 +9,111 @@ import re
 from dataclasses import replace
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 from app.ports.types import LessonRow
 
+MATERIAL_PURPOSES = frozenset({"cover_image", "detail_image", "intro_video", "curriculum_image"})
+
+
+def purpose_target_matches(purpose, target):
+    if purpose not in MATERIAL_PURPOSES:
+        return False
+    if target.startswith("/applied/"):
+        return True  # observational association; not a source assignment
+    if purpose == "curriculum_image":
+        return bool(re.fullmatch(r"/(?:draft|latest)/lesson/packages/(?:0|[1-9][0-9]*)/curriculum(?:/items/(?:0|[1-9][0-9]*))?", target))
+    return target in ("/draft/lesson", "/latest/lesson")
+
+
 _INDEX = re.compile(r"^(0|[1-9][0-9]*)$")
+
+
+def latest_materials(materials):
+    """Only source references relevant to the approval, not earlier goals' applied pointers."""
+    result = []
+    for material in materials:
+        targets = [t for t in material["targets"] if t == "/latest" or t.startswith("/latest/")]
+        if targets:
+            result.append({**material, "targets": targets})
+    return result
+
+
+def typed_material_route_matches(material, items, homepage):
+    """Never treat merely pinned bytes as proof of a typed media destination."""
+    role, url = material.get("purpose"), material["url"]
+    if role is None:
+        return True
+    if homepage == "https://kmong.com":
+        slots = {"cover_image": ("KMONG-P08.2-F03", "MAIN_GALLERY"),
+                 "detail_image": ("KMONG-P08.2-F04", "IMAGE_GALLERY"),
+                 "intro_video": ("KMONG-P08.2-F05", "VIDEO_GALLERY")}
+        if role not in slots:
+            return False
+        field, gallery = slots[role]
+        return any(i.get("field_id") == field
+                   and (i.get("binding") or {}).get("locator") == f'css=#{gallery} input[type="file"]'
+                   and isinstance(i.get("value"), list) and url in i["value"] for i in items)
+    if homepage == "https://hiphople.com":
+        if role == "intro_video":
+            link = youtube_reference(url)
+            return bool(link and any(i.get("field_id") == "HIPHOPLE-P05-F02"
+                                     and link in str(i.get("value", ""))
+                                     and any(src.get("quote") == url for src in i.get("sources", [])) for i in items))
+        return any(i.get("field_id") == "HIPHOPLE-P05-F03"
+                   and isinstance(i.get("value"), list) and url in i["value"] for i in items)
+    # No new write route is asserted for other platforms.
+    return False
+
+
+def partition_optional_materials(materials, homepage):
+    """Deterministic per-purpose omission, never delete the source.
+    Unknown legacy roles and supported fields remain subject to strict preflight.
+    Only the separately observed optional media paths may be withheld.
+    """
+    selected, omitted = [], []
+    for material in materials:
+        role, url = material.get("purpose"), material["url"]
+        reason = None
+        if role in MATERIAL_PURPOSES:
+            if homepage == "https://prompie.com":
+                reason = "NO_CURRICULUM_MEDIA_FIELD"
+            elif homepage == "https://hiphopplaya.com":
+                reason = "OPTIONAL_ROUTE_UNVERIFIED"
+            elif homepage == "https://soomgo.com":
+                reason = "OPTIONAL_ROUTE_UNVERIFIED"
+            elif homepage == "https://hiphople.com" and role == "intro_video" and not youtube_reference(url):
+                reason = "OPTIONAL_ROUTE_UNVERIFIED"
+        if reason is None:
+            selected.append(material)
+        else:
+            omitted.append({"url": url, "purpose": role, "reason": reason})
+    return selected, omitted
+
+
+def approved_material_routes_match(materials, basis, purpose, homepage):
+    source = latest_materials(materials)
+    files = basis.get("material_files", [])
+    planned_omissions = basis.get("omitted_materials")
+    if planned_omissions is not None:
+        selected, omitted = partition_optional_materials(source, homepage)
+        if (purpose not in ("CREATE", "UPDATE") or planned_omissions != omitted
+                or basis.get("omitted_material_count") != len(omitted)):
+            return False
+        # No omitted asset may be staged for external upload.
+        if {m["url"] for m in omitted} & {f.get("url") for f in files}:
+            return False
+        source = selected
+    elif basis.get("omitted_material_count") is not None:
+        # Read old approved preparations without silently widening their authority.
+        omitted = basis["omitted_material_count"]
+        return (purpose == "CREATE" and homepage == "https://prompie.com"
+                and type(omitted) is int and omitted > 0 and omitted == len(source)
+                and not files)
+    urls = {f.get("url") for f in files}
+    return all((m["url"] in urls or (m.get("purpose") == "intro_video" and youtube_reference(m["url"])))
+               and typed_material_route_matches(m, basis.get("plan_items", []), homepage)
+               for m in source)
 
 
 class MaterialError(ValueError):
@@ -49,7 +150,7 @@ def _prefix(snapshot: str) -> str:
 
 def remove_snapshot_pointers(materials: list[dict[str, Any]], snapshot: str) -> list[dict[str, Any]]:
     prefix = _prefix(snapshot)
-    return [{"url": m["url"], "targets": [t for t in m["targets"] if not t.startswith(prefix)]} for m in materials]
+    return [{**m, "targets": [t for t in m["targets"] if not t.startswith(prefix)]} for m in materials]
 
 
 def merge_snapshot_materials(existing: list[dict[str, Any]], requested: list[dict[str, Any]],
@@ -60,6 +161,8 @@ def merge_snapshot_materials(existing: list[dict[str, Any]], requested: list[dic
         if material["url"] in seen:
             raise MaterialError("duplicate material url")
         seen.add(material["url"])
+        if "purpose" in material and (material["purpose"] not in MATERIAL_PURPOSES or any(not purpose_target_matches(material["purpose"], t) for t in material["targets"])):
+            raise MaterialError("material purpose or target mismatch")
         if any(not t.startswith(prefix) for t in material["targets"]):
             raise MaterialError("material pointer outside the saved snapshot")
     merged = remove_snapshot_pointers(existing, snapshot)
@@ -67,15 +170,19 @@ def merge_snapshot_materials(existing: list[dict[str, Any]], requested: list[dic
     for material in requested:
         entry = by_url.get(material["url"])
         if entry is None:
-            entry = {"url": material["url"], "targets": []}
+            entry = {**material, "targets": []}
             merged.append(entry)
             by_url[entry["url"]] = entry
+        elif entry.get("purpose") != material.get("purpose"):
+            raise MaterialError("material purpose is immutable; upload a new file")
         entry["targets"].extend(t for t in material["targets"] if t not in entry["targets"])
     return merged
 
 
 def validate_material_targets(materials: list[dict[str, Any]], row: dict[str, Any]) -> None:
     for material in materials:
+        if "purpose" in material and (material["purpose"] not in MATERIAL_PURPOSES or any(not purpose_target_matches(material["purpose"], t) for t in material["targets"])):
+            raise MaterialError("material purpose or target mismatch")
         for target in material["targets"]:
             if not pointer_resolves(row, target):
                 raise MaterialError("material pointer does not resolve to an object")
@@ -97,9 +204,61 @@ def remove_applied_link(row: LessonRow, index: int, now: datetime) -> LessonRow:
             position = int(match[1])
             if position != index:
                 targets.append(f"/applied/{position - 1}{match[2]}" if position > index else target)
-        materials.append({"url": material["url"], "targets": targets})
+        materials.append({**material, "targets": targets})
     updated = replace(row, applied=remaining or None, materials=materials)
     if updated.draft is None and updated.latest is None and updated.applied is None:
         updated = replace(updated, retired_at=now)
     validate_material_targets(materials, {"applied": updated.applied, "latest": updated.latest, "draft": updated.draft})
     return updated
+
+
+def media_reference(url: str, kind: str) -> str | None:
+    """Only stable observed media identities; no player query credentials or media bytes."""
+    try:
+        u = urlsplit(url)
+        if u.scheme != "https" or u.username or u.password or u.port not in (None,443):
+            return None
+        if kind == "video" and u.hostname == "player.vimeo.com" and re.fullmatch(r"/video/[0-9]+", u.path):
+            return urlunsplit(("https", "player.vimeo.com", u.path, "", ""))
+        if kind == "image" and u.hostname == "static.cdn.kmong.com" and re.fullmatch(r"/gigs/[^/]+\.(?:png|jpe?g|gif|webp)", u.path, re.I):
+            # Preserve the observed origin path, not a resize/cache rendition query.
+            return urlunsplit(("https", u.hostname, u.path, "", ""))
+    except (ValueError, TypeError):
+        pass
+    return None
+
+def youtube_reference(url):
+    """Only stable public YouTube watch links, never Shorts or arbitrary URLs."""
+    import re
+    from urllib.parse import urlsplit,parse_qsl
+    from app.services.operations.safety import is_safe_business_url
+    if not isinstance(url,str) or not is_safe_business_url(url):
+        return None
+    p=urlsplit(url)
+    if p.scheme!="https" or p.port not in (None,443):
+        return None
+    if p.hostname in ("youtube.com","www.youtube.com") and p.path=="/watch":
+        params=parse_qsl(p.query,keep_blank_values=True)
+        if len(params)!=1 or params[0][0]!="v":
+            return None
+        video=params[0][1]
+    elif p.hostname=="youtu.be" and not p.query:
+        video=p.path.removeprefix("/")
+    else:
+        return None
+    if re.fullmatch(r"[A-Za-z0-9_-]{11}",video):
+        return "https://www.youtube.com/watch?v="+video
+    return None
+
+def youtube_embed_reference(url):
+    import re
+    from urllib.parse import urlsplit
+    if not isinstance(url,str):return None
+    try:
+        p=urlsplit(url)
+        if p.scheme!="https" or p.hostname not in ("youtube.com","www.youtube.com","www.youtube-nocookie.com") or p.username or p.password:
+            return None
+        match=re.fullmatch(r"/embed/([A-Za-z0-9_-]{11})",p.path)
+        return "https://www.youtube.com/watch?v="+match[1] if match else None
+    except ValueError:
+        return None

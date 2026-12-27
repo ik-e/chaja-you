@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse, Response
 
 from app.api.contract_body import contract_body
 from app.api.envelope import success
+from app.api.errors import ApiError
 from app.schemas.requests import A05Request
 from app.services.errors import CsrfInvalid, ServiceUnavailable
 from app.services.identity.service import AuthContext, IdentityService, LoginError, LoginRejected
@@ -111,8 +112,8 @@ async def a01_login(request: Request):
 
 # ---------- A02 ----------
 @router.get("/account")
-def a02_account(ctx: AuthContext = Depends(current_auth)):
-    return success({"settings": {"background_access": bool(ctx.account.settings.get("background_access"))}},
+def a02_account(ctx: AuthContext = Depends(current_auth), svc: IdentityService = Depends(identity)):
+    return success({"settings": svc.settings_view(ctx)},
                    "인증되었습니다.")
 
 
@@ -121,8 +122,16 @@ def a02_account(ctx: AuthContext = Depends(current_auth)):
 def a05_settings(request: Request, ctx: AuthContext = Depends(csrf_guard),
                  body: A05Request = Depends(contract_body("A05", A05Request)),
                  svc: IdentityService = Depends(identity)):
-    value = svc.update_settings(ctx, request.state.request_id, body.background_access)
-    return success({"settings": {"background_access": value}}, "설정이 변경되었습니다.")
+    consent = body.ai_data_transfer
+    if consent is not None and consent.allowed:
+        current = request.app.state.settings.ai_transfer_policy_version
+        if current is None:
+            raise ServiceUnavailable()
+        if current != consent.policy_version:
+            raise ApiError(400, "BAD_REQUEST", "현재 AI 데이터 전달 안내를 다시 확인해 주세요.")
+    value = svc.update_settings(ctx, request.state.request_id, body.background_access,
+                                consent.model_dump() if consent is not None else None)
+    return success({"settings": value}, "설정이 변경되었습니다.")
 
 
 # ---------- A04 ----------

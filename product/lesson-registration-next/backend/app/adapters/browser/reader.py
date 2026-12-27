@@ -3,7 +3,7 @@
 Safety (enforced in the browser, not by convention):
 - every request that is not GET/HEAD is aborted before it leaves the browser;
 - every request to a host outside the platform profile is aborted;
-- the adapter never clicks, types or submits; it only navigates to profile URLs or the exact target URL.
+- the adapter never types or submits; pinned non-effect navigation/section expansion may be clicked under the read-only guard.
 `execute` (D4-D6) is deliberately disabled here and returns NOT_REACHED until real external writes are approved.
 Only observed facts cross the port: no cookies, credentials, HTML or screenshots.
 """
@@ -57,20 +57,26 @@ class GuardLog:
     blocked_hosts: int = 0
 
 
-def install_read_only_guard(context: BrowserContext, allowed_hosts: frozenset[str], log: GuardLog) -> None:
+def install_read_only_guard(context: BrowserContext, allowed_hosts: frozenset[str], log: GuardLog):
     def guard(route: Route) -> None:
         request = route.request
         if request.method.upper() not in READ_METHODS:
             log.blocked_methods += 1
             route.abort("blockedbyclient")
             return
-        host = urlsplit(request.url).hostname
+        parts = urlsplit(request.url)
+        host = parts.hostname
+        if (request.resource_type == "media"
+                or re.search(r"\.(?:mp4|webm|m3u8|mp3|aac|wav|m4a|ts)(?:$|/)", parts.path, re.I)):
+            route.abort("blockedbyclient")
+            return
         if request.url.startswith(("data:", "blob:")) or host in allowed_hosts:
             route.continue_()
             return
         log.blocked_hosts += 1
         route.abort("blockedbyclient")
     context.route("**/*", guard)
+    return guard
 
 
 def _now() -> datetime:
@@ -99,6 +105,7 @@ class PlaywrightReadAdapter:
     expected_handle: Callable[[int, int], str | None] = lambda account_id, platform_id: None
     last_guard: GuardLog = field(default_factory=GuardLog)
     live: "PlaywrightRemoteViewer | None" = None      # open login sessions, if the remote viewer is composed
+    require_live_for_work: bool = False
 
     # ------------------------------------------------------------ plumbing
     def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None, *, existing_only: bool = False):
@@ -138,23 +145,33 @@ class PlaywrightReadAdapter:
     def _needs_login(page: Page, profile: ReadProfile) -> bool:
         # Some platforms keep their sign-up/login link in the DOM on public pages but hide it
         # after authentication (or outside the active responsive layout). Presence alone is not
-        # evidence that the current page requires authentication.
+        # evidence that the current page requires authentication. A visible authenticated marker
+        # takes precedence when the shared header also keeps a visible login link (Kmong).
+        if profile.logged_in_selector:
+            marker = page.query_selector(profile.logged_in_selector)
+            if marker is not None and PlaywrightReadAdapter._visible_signal(marker):
+                return False
         return any(PlaywrightReadAdapter._visible_signal(node)
                    for node in page.query_selector_all(profile.login_form_selector))
 
     # ------------------------------------------------------------ D8
     def _read_access(self, page: Page, profile: ReadProfile, account_id: int) -> AccessObservation:
-        self._goto(page, profile.url(profile.account_path))
+        status = self._goto(page, profile.url(profile.account_path))
+        # Access denial is not a login form or a selector change. Do not wait
+        # for selectors or request a login when the platform rejects navigation.
+        if status in (403, 429) or (status is not None and status >= 500):
+            return AccessObservation(Tri.UNKNOWN, Tri.NO, Tri.UNKNOWN, Tri.UNKNOWN, _now(),
+                                     "platform_unreachable")
         self._settle(page, profile.login_form_selector, profile.logged_in_selector)
         observed_at = _now()
+        marker = page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
         if self._needs_login(page, profile):
             return AccessObservation(Tri.YES, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_required")
-        marker = page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
         if marker is None:
             return AccessObservation(Tri.UNKNOWN, Tri.YES, Tri.UNKNOWN, Tri.UNKNOWN, observed_at, "login_state_unclear")
         expected = self.expected_handle(account_id, profile.platform_id)
-        # A profile is isolated by our service account and platform. If this user has just confirmed
-        # a login there, that is the account match under the adopted policy; no external handle is stored.
+        # The profile belongs to this service account. D8 observes the active
+        # platform's own login marker; no external handle is stored by default.
         # When a handle is explicitly available, still compare it to catch a known mismatch.
         matches = Tri.YES if expected is None else Tri.UNKNOWN
         if expected is not None and profile.account_handle_attr:
@@ -179,11 +196,25 @@ class PlaywrightReadAdapter:
         profile = self.profiles.get(target.platform_id)
         if profile is None:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_not_supported")
-        if self.live is not None and not existing_only:  # interactive login may already own the profile
-            seen = self.live.observe_login(account_id, target.platform_id, work_record_id,
-                                           lambda page: self._read_access(page, profile, account_id))
+        # Background observation may use only an explicitly claimed retained
+        # session, never a different work's interactive login.
+        retained_claim = getattr(self.live, "is_retained_claim", None)
+        claimed = callable(retained_claim) and retained_claim(
+            account_id, target.platform_id, work_record_id)
+        if self.live is not None and (not existing_only or claimed):
+            def check(page):
+                if not claimed:
+                    return self._read_access(page, profile, account_id)
+                guard = install_read_only_guard(page.context, profile.allowed_hosts, self.last_guard)
+                try:
+                    return self._read_access(page, profile, account_id)
+                finally:
+                    page.context.unroute("**/*", guard)
+            seen = self.live.observe_login(account_id, target.platform_id, work_record_id, check)
             if seen is not None:
                 return seen
+        if self.require_live_for_work and work_record_id is not None:
+            return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "viewer_session_unavailable")
         try:
             manager, context = self._open(account_id, profile, work_record_id, existing_only=existing_only)
         except ProfileMissing:
@@ -200,31 +231,111 @@ class PlaywrightReadAdapter:
     # ------------------------------------------------------------ D1
     def observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
                 work_record_id: int | None = None) -> ObservationEvidence:
-        return self._observe(account_id, target, scope, reference, work_record_id, existing_only=False)
+        return self._observe(account_id, target, scope, reference, work_record_id,
+                             existing_only=False, require_live_session=False)
+
+    def observe_in_viewer(self, account_id: int, target: Target, scope: ObservationScope,
+                          reference: JsonObject, work_record_id: int) -> ObservationEvidence:
+        """Observe through the just-authenticated viewer; never silently open another context."""
+        return self._observe(account_id, target, scope, reference, work_record_id,
+                             existing_only=False, require_live_session=True)
 
     def observe_existing(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
                          work_record_id: int | None = None) -> ObservationEvidence:
         """S06 listing/detail observation using a retained profile without automatic profile creation."""
-        return self._observe(account_id, target, scope, reference, work_record_id, existing_only=True)
+        return self._observe(account_id, target, scope, reference, work_record_id,
+                             existing_only=True, require_live_session=False)
 
     def _observe(self, account_id: int, target: Target, scope: ObservationScope, reference: JsonObject,
-                 work_record_id: int | None, *, existing_only: bool) -> ObservationEvidence:
-        def result(status: ObservationStatus, observed_at: datetime | None = None, reason: str | None = None, **kw):
-            return ObservationEvidence(target, scope, status, observed_at=observed_at or _now(), reason_code=reason, **kw)
-
+                 work_record_id: int | None, *, existing_only: bool,
+                 require_live_session: bool) -> ObservationEvidence:
         profile = self.profiles.get(target.platform_id)
         if profile is None:
-            return result(ObservationStatus.UNKNOWN, reason="platform_not_supported")
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                       reason_code="platform_not_supported")
         if isinstance(target, (LinkedDetail, ExternalDetail)) and not profile.owns_url(target.url):
-            return result(ObservationStatus.UNKNOWN, reason="url_outside_platform")
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                       reason_code="url_outside_platform")
+
+        require_live_session = require_live_session or (self.require_live_for_work and work_record_id is not None)
+        # Interactive W02/I01 reads must use the exact browser context where the user just logged in.
+        # Reopening a separate context here loses cookies whenever persistent-profile consent is off.
+        if require_live_session and self.live is None:
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                       reason_code="viewer_session_unavailable")
+        retained_claim = getattr(self.live, "is_retained_claim", None)
+        claimed = callable(retained_claim) and retained_claim(
+            account_id, target.platform_id, work_record_id)
+        if self.live is not None and (not existing_only or claimed):
+            run_observation = getattr(self.live, "run_observation", None)
+            if callable(run_observation):
+                def guarded_observation(page):
+                    context = page.context
+                    guard = install_read_only_guard(context, profile.allowed_hosts, self.last_guard)
+                    before = set(context.pages)
+                    try:
+                        return self._observe_page(page, account_id, target, scope, profile, reference)
+                    finally:
+                        for tab in set(context.pages)-before:
+                            try:tab.close()
+                            except PlaywrightError:pass
+                        context.unroute("**/*", guard)
+                seen = run_observation(account_id, target.platform_id, work_record_id, guarded_observation)
+                if isinstance(seen, ObservationEvidence):
+                    return seen
+            if require_live_session:
+                return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                           reason_code="viewer_session_unavailable")
+        elif require_live_session:
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                       reason_code="viewer_session_unavailable")
         try:
             manager, context = self._open(account_id, profile, work_record_id, existing_only=existing_only)
         except ProfileMissing:
-            return result(ObservationStatus.UNKNOWN, reason="profile_missing")
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                       reason_code="profile_missing")
         except ProfileStoreError:
-            return result(ObservationStatus.UNKNOWN, reason="profile_busy")
+            return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
+                                       reason_code="profile_busy")
         try:
-            page = context.new_page()
+            return self._observe_page(context.new_page(), account_id, target, scope, profile, reference)
+        finally:
+            manager.__exit__(None, None, None)
+
+    def _observe_page(self, page: Page, account_id: int, target: Target, scope: ObservationScope,
+                      profile: ReadProfile, reference: JsonObject | None = None) -> ObservationEvidence:
+        def result(status: ObservationStatus, observed_at: datetime | None = None, reason: str | None = None, **kw):
+            return ObservationEvidence(target, scope, status, observed_at=observed_at or _now(), reason_code=reason, **kw)
+
+        try:
+            if (isinstance(target,PlatformList) and scope is ObservationScope.LIST and
+                    profile.origin=="https://soomgo.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
+                from app.adapters.browser.soomgo_services import open_own_soomgo_profile, read_soomgo_public_form
+                url=open_own_soomgo_profile(page,reference)
+                if url is None:
+                    return result(ObservationStatus.UNKNOWN,reason="structure_changed")
+                form=read_soomgo_public_form(page,reference,url)
+                if not form:
+                    return result(ObservationStatus.UNKNOWN,reason="structure_changed")
+                at=_now()
+                return result(ObservationStatus.CONFIRMED,at,items=[{"url":url,"title":form["SOOMGO-P06.1-F01"],
+                    "observation":{"registration_status":{"state":"present","value":"registered","observed_at":at.isoformat()},
+                        "exposure_status":{"state":"unsupported"},"review":{"state":"unsupported"},"student_requests":{"state":"unsupported"}}}])
+            if (isinstance(target, PlatformList) and scope is ObservationScope.LIST
+                    and profile.origin == "https://prompie.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
+                from app.adapters.browser.prompie_lesson import read_prompie_own
+                status, items = read_prompie_own(page, reference)
+                return result(status, items=items, reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
+            if (isinstance(target,PlatformList) and scope is ObservationScope.LIST
+                    and profile.origin=="https://hiphople.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
+                from app.adapters.browser.board_read import read_le_own
+                status,items=read_le_own(page,reference)
+                return result(status,items=items,reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
+            if (isinstance(target,PlatformList) and scope is ObservationScope.LIST
+                    and profile.origin=="https://hiphopplaya.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
+                from app.adapters.browser.board_read import read_playa_own
+                status,items=read_playa_own(page,reference)
+                return result(status,items=items,reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
             if isinstance(target, PlatformList) and scope is ObservationScope.LIST and profile.list_path is not None:
                 self._goto(page, profile.url(profile.list_path))
 
@@ -243,6 +354,37 @@ class PlaywrightReadAdapter:
                     return result(ObservationStatus.PARTIAL, observed_at, items=items)
                 return result(ObservationStatus.CONFIRMED, observed_at, items=items)
             if isinstance(target, (LinkedDetail, ExternalDetail)) and scope is ObservationScope.DETAIL:
+                if profile.origin == "https://soomgo.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
+                    from app.adapters.browser.soomgo_services import read_own_soomgo_profile_form
+                    form=read_own_soomgo_profile_form(page,reference,target.url)
+                    if not form:
+                        return result(ObservationStatus.UNKNOWN, reason="structure_changed")
+                    at=_now()
+                    field=ObservedField("soomgo_form",FieldState.PRESENT,form,
+                                  _evidence_ref(profile.platform_id,target.url,"soomgo_form",form,at))
+                    return result(ObservationStatus.CONFIRMED,at,items=[{"url":target.url,"title":form["SOOMGO-P06.1-F01"]}],fields=(field,))
+                if profile.origin == "https://prompie.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
+                    from app.adapters.browser.prompie_lesson import read_prompie_form
+                    status, form = read_prompie_form(page, reference, target.url)
+                    at = _now()
+                    if status is not ObservationStatus.CONFIRMED or form is None:
+                        return result(status, at)
+                    title = form["PROMPIE-P18-F01"]
+                    fields = (ObservedField("prompie_form", FieldState.PRESENT, form,
+                                _evidence_ref(profile.platform_id,target.url,"prompie_form",form,at)),
+                              ObservedField("registration_status", FieldState.PRESENT, "\ub4f1\ub85d\ub428", _evidence_ref(profile.platform_id,target.url,"registration_status","\ub4f1\ub85d\ub428",at)),
+                              *(ObservedField(k,FieldState.UNSUPPORTED,None,None) for k in ("exposure_status","review","student_requests")))
+                    return result(status, at, items=[{"url":target.url,"title":title}], fields=fields)
+                # An unpublished Kmong TEMP has an own-list identity but no
+                # reliable public gig detail. Only observed fields are imported;
+                # never fabricate a description or a full applied snapshot.
+                if profile.origin == "https://kmong.com":
+                    try:
+                        draft = self._kmong_temp_detail(page, target, profile, reference)
+                    except PlaywrightError:
+                        draft = None
+                    if draft is not None:
+                        return draft
                 status = self._goto(page, target.url)
                 title_at = profile.detail_fields.get("title")
 
@@ -266,13 +408,168 @@ class PlaywrightReadAdapter:
                 if status is None:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
                 title = _text(page, profile.detail_fields["title"]) if "title" in profile.detail_fields else None
-                return result(ObservationStatus.CONFIRMED, observed_at, items=[{"url": target.url, "title": title}],
-                              fields=self._detail_fields(page, profile, target.url, observed_at))
+                fields = self._detail_fields(page, profile, target.url, observed_at)
+                if profile.origin == "https://hiphople.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
+                    from app.adapters.browser.board import LE, _id, _validate_owner_link, WritePlanRejected
+                    from app.ports.types import Purpose
+                    ident = _id(LE.detail, target.url)
+                    if ident is None or _id(LE.detail, page.url) != ident:
+                        return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
+                    try:
+                        _validate_owner_link(page, LE, reference, target.url, Purpose.UPDATE)
+                    except WritePlanRejected:
+                        return result(ObservationStatus.UNKNOWN, observed_at, reason="ownership_unconfirmed")
+                    category = next((f.value for f in fields if f.field_id == "category" and f.state is FieldState.PRESENT), None)
+                    if category != "\ub808\uc2a8":
+                        return result(ObservationStatus.NOT_FOUND, observed_at)
+                    body = page.locator("#flagArticle .rhymix_content")
+                    if body.count() != 1 or not title:
+                        return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
+                    price = next((f.value for f in fields if f.field_id == "price" and f.state is FieldState.PRESENT), None)
+                    from app.adapters.browser.board_read import le_attachment_reference
+                    from app.services.lesson.materials import youtube_embed_reference
+                    observed_media=body.evaluate("n=>({images:[...n.querySelectorAll('img')].map(x=>x.src),frames:[...n.querySelectorAll('iframe')].map(x=>x.src)})")
+                    images=list(dict.fromkeys(v for x in observed_media["images"] if (v:=le_attachment_reference(x))))
+                    videos=list(dict.fromkeys(v for x in observed_media["frames"] if (v:=youtube_embed_reference(x))))
+                    facts = {"title": title, "description": body.inner_text().strip(),
+                             "category": "27718911", "price": price,
+                             "image_count": body.locator("img").count(),"image_urls":images,"video_urls":videos}
+                    fields = (*fields, ObservedField("le_form", FieldState.PRESENT, facts,
+                                _evidence_ref(profile.platform_id, target.url, "le_form", facts, observed_at)))
+                if profile.origin=="https://hiphopplaya.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
+                    from app.adapters.browser.board import PLAYA,_id
+                    from app.services.lesson.playa_html import sanitize_playa_markup,playa_image_reference
+                    cat=next((f.value for f in fields if f.field_id=="category" and f.state is FieldState.PRESENT),None)
+                    body=page.locator("#resContents")
+                    if _id(PLAYA.detail,target.url) is not None and _id(PLAYA.detail,page.url)==_id(PLAYA.detail,target.url) and title and cat and body.count()==1:
+                        # The platform expands image/preview markup after DOMContentLoaded.
+                        # Do not mistake the early text-only DOM for the final observed body.
+                        page.wait_for_load_state("load",timeout=8_000)
+                        facts=body.evaluate("""n=>({description:n.innerText.trim(),body_html:n.innerHTML.trim(),
+                          image_urls:[...n.querySelectorAll('img')].map(i=>i.src),
+                          link_urls:[...n.querySelectorAll('a[href]')].map(a=>a.href)})""")
+                        safe=sanitize_playa_markup(facts["body_html"])
+                        facts["body_html"]=safe.html if safe else None
+                        facts["format_partial"]=safe is None or safe.omitted
+                        from app.services.operations.safety import is_safe_business_url
+                        facts["image_urls"]=list(dict.fromkeys(v for v in facts["image_urls"] if playa_image_reference(v)))
+                        facts["link_urls"]=[v for v in facts["link_urls"] if is_safe_business_url(v)]
+                        facts.update(title=title,category=cat)
+                        fields=(*fields,ObservedField("playa_form",FieldState.PRESENT,facts,
+                                    _evidence_ref(profile.platform_id,target.url,"playa_form",facts,observed_at)))
+                if profile.origin == "https://kmong.com" and isinstance(reference, dict) and reference.get("version", 0) >= 8:
+                    from app.adapters.browser.kmong_public import read_kmong_public_form
+                    description_selector = profile.detail_fields.get("description")
+                    desc = page.locator(description_selector) if description_selector else None
+                    description = desc.inner_text().strip() if desc is not None and desc.count() == 1 else None
+                    form = read_kmong_public_form(page, reference, title, description)
+                    fields = (*fields, ObservedField("kmong_form", FieldState.PRESENT if form else FieldState.UNKNOWN,
+                        form, _evidence_ref(profile.platform_id, target.url, "kmong_form", form, observed_at)))
+                return result(ObservationStatus.CONFIRMED, observed_at, items=[{"url": target.url, "title": title}], fields=fields)
             return result(ObservationStatus.UNKNOWN, reason="unsupported_target")
         except PlaywrightError:
             return result(ObservationStatus.UNKNOWN, reason="platform_unreachable")
-        finally:
-            manager.__exit__(None, None, None)
+
+    def _kmong_temp_detail(self, page: Page, target, profile: ReadProfile, reference=None) -> ObservationEvidence | None:
+        """Read a specific pre-submission draft from its owner list, without input or clicks."""
+        if not re.fullmatch(r"https://kmong\.com/gig/[0-9]+", target.url) or not (
+            profile.list_path == "https://kmong.com/my-gigs" and profile.item_number_selector
+            and profile.logged_in_selector and profile.list_status_selectors
+        ):
+            return None
+        if self._goto(page, profile.list_path) != 200 or page.url != profile.list_path:
+            return None
+        self._settle(page,
+                     until=lambda: page.locator(profile.logged_in_selector).is_visible() and
+                     self._list_total(page, profile) is not None and
+                     self._list_total(page, profile) == page.locator(profile.list_item_selector).count())
+        if (page.url != profile.list_path or self._needs_login(page, profile)
+                or not page.locator(profile.logged_in_selector).is_visible()
+                or self._list_total(page,profile) != page.locator(profile.list_item_selector).count()):
+            return None
+        gid = target.url.rsplit("/", 1)[1]
+        rows = [row for row in page.locator(profile.list_item_selector).all()
+                if row.locator(profile.item_number_selector).count() == 1 and
+                row.locator(profile.item_number_selector).inner_text().strip() == "#"+gid]
+        if len(rows) != 1:
+            return None
+        row = rows[0]
+        mark = profile.list_status_selectors.get("registration_status")
+        if not mark or row.locator(mark).count() != 1:
+            return None
+        registration_status = row.locator(mark).inner_text().strip()
+        is_draft = registration_status == "승인 전"
+        # Published items can have private fields missing from the public page.
+        # Read the owner editor only through the existing strict GET/HEAD guard;
+        # never create an editing copy or bypass a blocked write request.
+        if not is_draft and (registration_status != "판매중" or not isinstance(reference, dict) or reference.get("version",0)<8):
+            return None
+        for name in (("편집하기", "등록하기") if is_draft else ("편집하기",)):
+            button = row.get_by_role("button", name=name, exact=True)
+            try:
+                button.wait_for(state="visible", timeout=self.settings.settle_timeout_ms)
+            except PlaywrightError:
+                return None
+            if button.count() != 1 or not button.is_enabled():
+                return None
+        title_node = row.locator(profile.item_title_selector)
+        if title_node.count() != 1 or not title_node.is_visible():
+            return None
+        title = title_node.inner_text().strip()
+        if not title:
+            return None
+        at = _now()
+        def fact(key, state, value=None):
+            return ObservedField(key, state, value, _evidence_ref(profile.platform_id,target.url,key,value,at))
+        form = None
+        if isinstance(reference, dict) and reference.get("version", 0) >= 5:
+            from app.adapters.browser.kmong_detail import read_kmong_form
+            from app.adapters.browser.write_plan import resolve_kmong_read_edit_url, WritePlanRejected
+            try:
+                nav = row.locator('css=nav[aria-label="카테고리"]')
+                categories = nav.evaluate("node=>[...node.querySelectorAll('*')].filter(e=>!e.children.length&&e.textContent.trim()).map(e=>e.textContent.trim())") if nav.count()==1 else []
+                links = row.locator('css=a[href*="/my-gigs/edit/"]').evaluate_all("nodes=>nodes.map(n=>n.href)")
+                if not links:
+                    binding=profile.list_item_selector+' button:text-is("편집하기")'
+                    pinned=any(i.get("locator",{}).get("fixed")==binding and any(a.get("type")=="CLICK" and not a.get("effect") for a in i.get("actions",[])) for p in reference.get("pages",[]) if p.get("page_url")==profile.list_path for i in p.get("items",[]))
+                    if not pinned:raise WritePlanRejected("reference_page_url_parameter_unresolved")
+                    # Viewer observations already install a method guard; ensure this exact non-effect click is guarded too.
+                    previous_tabs = set(page.context.pages)
+                    row.get_by_role("button",name="편집하기",exact=True).click()
+                    deadline=time.monotonic()+self.settings.navigation_timeout_ms/1000
+                    edit = None
+                    while time.monotonic()<deadline:
+                        tabs = [tab for tab in page.context.pages if tab is page or tab not in previous_tabs]
+                        for tab in tabs:
+                            try:
+                                url=resolve_kmong_read_edit_url(target.url,[tab.url])
+                            except WritePlanRejected:
+                                continue
+                            # The route may first be plain and then acquire category
+                            # parameters during hydration. Wait for the real editor.
+                            if tab.locator('#DESCRIPTION .tiptap[contenteditable="true"]').count()==1 and tab.locator('#DESCRIPTION .tiptap[contenteditable="true"]').is_visible():
+                                edit=tab
+                                break
+                        if edit is not None:break
+                        page.wait_for_timeout(100)
+                    if edit is None:raise WritePlanRejected("reference_page_url_parameter_unresolved")
+                else:
+                    url=resolve_kmong_read_edit_url(target.url,links)
+                    edit=next((tab for tab in page.context.pages if tab.url==url),page)
+                    if edit.url!=url:edit.goto(url,wait_until="domcontentloaded")
+                form=read_kmong_form(edit,reference,title,categories,self.settings.settle_timeout_ms)
+                resolve_kmong_read_edit_url(target.url,[edit.url])
+            except (PlaywrightError,ValueError,TypeError):form=None
+        if not is_draft and (not form or form.get("KMONG-P08.2-F01",{}).get("state")!="present"):
+            return None  # guarded public detail fallback
+        description = (form or {}).get("KMONG-P08.2-F01",{})
+        fields = [fact("title", FieldState.PRESENT, title), fact("description", FieldState.PRESENT, description["value"]) if description.get("state")=="present" else fact("description", FieldState.UNSUPPORTED),
+                  fact("registration_status", FieldState.PRESENT, registration_status)]
+        if isinstance(reference, dict) and reference.get("version",0)>=5:
+            fields.append(fact("kmong_form",FieldState.PRESENT,form) if form is not None else fact("kmong_form",FieldState.UNKNOWN))
+        fields.extend(fact(k,FieldState.UNSUPPORTED) for k in STATUS_FIELDS if k != "registration_status")
+        return ObservationEvidence(target, ObservationScope.DETAIL, ObservationStatus.CONFIRMED,
+                                   items=[{"url":target.url,"title":title}], fields=tuple(fields), observed_at=at)
 
     def _owned_by_viewer(self, page: Page, profile: ReadProfile, account_id: int) -> bool:
         if profile.owner_selector is None:

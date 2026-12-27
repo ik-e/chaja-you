@@ -103,3 +103,16 @@ def test_s06_daily_runner_holds_when_reference_automation_permission_is_unknown(
     assert run_scheduled_day(harness.app.state.services, True, "2026-12-23") == []
     assert not harness.db.operations.find_requests(account, "S06", {"local_date": "2026-12-23", "platform": platform})
     assert not browser.reads
+
+
+def test_s06_shared_profile_dispatches_linked_platform_not_storage_anchor():
+    harness, _, _, account, browser = setup()
+    platform = eligible(harness, account)
+    services = harness.app.state.services
+    generation=services.external_profiles.retained[0][2]
+    class Shared(Profiles):
+        def exists(self, account_id, platform_anchor):
+            return any(a==account_id and p==0 for a,p,_ in self.retained)
+    services.external_profiles=Shared([(account,0,generation),(account,platform,generation)])
+    assert run_scheduled_day(services,True,"2026-12-23")==[{"account_id":account,"platform_id":platform,"status":"ended"}]
+    assert len(browser.reads)==1

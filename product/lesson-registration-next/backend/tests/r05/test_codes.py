@@ -31,10 +31,18 @@ def _emitted_reason_literals() -> set[str]:
                 continue
             for kw in node.keywords:
                 if kw.arg in ("reason", "reason_code"):
-                    assert isinstance(kw.value, ast.Constant) or (isinstance(kw.value, ast.Name)) or \
-                        isinstance(kw.value, ast.Attribute), f"dynamic reason in {path.name}:{node.lineno}"
-                    if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
-                        found.add(kw.value.value)
+                    def check_reason(value):
+                        if isinstance(value, ast.IfExp):
+                            check_reason(value.body)
+                            check_reason(value.orelse)
+                        elif isinstance(value, ast.BoolOp) and isinstance(value.op, ast.Or):
+                            for branch in value.values:
+                                check_reason(branch)
+                        else:
+                            assert isinstance(value, (ast.Constant, ast.Name, ast.Attribute)), f"dynamic reason in {path.name}:{node.lineno}"
+                            if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                                found.add(value.value)
+                    check_reason(kw.value)
             name = getattr(node.func, "id", None)
             if name == "stop" and node.args and isinstance(node.args[0], ast.Constant):
                 found.add(node.args[0].value)
@@ -55,3 +63,12 @@ def test_attempt_reason_groups_are_disjoint_and_listed():
     groups = list(ATTEMPT_REASONS.values())
     assert all(not (a & b) for i, a in enumerate(groups) for b in groups[i + 1:])
     assert ReasonCode.STRUCTURE_CHANGED in ATTEMPT_REASONS["not_reached"]
+
+
+def test_public_write_diagnostics_match_port_and_closed_vocabulary():
+    from app.ports.external import SAFE_WRITE_FAILURE_CODES, WriteFailureStage
+    schema = json.loads(OPENAPI.read_text(encoding="utf-8"))["components"]["schemas"]["WriteResult"]
+    diagnostic = schema["properties"]["execution_diagnostic"]["properties"]
+    assert set(diagnostic["reason_code"]["enum"]) == SAFE_WRITE_FAILURE_CODES
+    assert SAFE_WRITE_FAILURE_CODES <= {code.value for code in ReasonCode}
+    assert set(diagnostic["stage"]["enum"]) == {stage.value for stage in WriteFailureStage}

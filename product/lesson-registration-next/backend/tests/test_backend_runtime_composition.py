@@ -1,11 +1,10 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from app.adapters.platform_seed import load_seeds
 from app.config import load_settings
-from app.main import compose_browser_services, compose_model_provider, create_app
+from app.main import compose_browser_services, compose_model_provider
 from app.services.container import Services
 from tests.r03.fakes import InMemoryDatabase
 from tests.r03.support import FakeGoogle, ORIGIN
@@ -83,9 +82,10 @@ def test_openai_provider_is_attached_only_when_secret_and_model_are_configured()
     assert "test-secret" not in repr(services.model_provider)
 
 
-def test_a2_runtime_requires_explicit_profile_limits_and_composes_converter():
+def test_retired_a2_settings_cannot_enable_model_conversion():
     services = _services_with_seeded_references()
-    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model"})
+    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model",
+                              "A2_MAX_INPUT_TOKENS": "4096", "A2_MAX_OUTPUT_TOKENS": "1024"})
     compose_model_provider(services, settings)
     assert services.ai_runtime is None
     assert services.converter is not None
@@ -93,19 +93,17 @@ def test_a2_runtime_requires_explicit_profile_limits_and_composes_converter():
         "https://kmong.com", "https://www.mule.co.kr", "https://hiphopplaya.com",
         "https://soomgo.com", "https://prompie.com", "https://hiphople.com",
     }
+    assert all(r.ai_task is None and r.executor != "AI"
+               for rules in services.converter._rules._by_key.values() for r in rules.rules)
 
-    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "candidate-model",
-                              "A2_MAX_INPUT_TOKENS": "4096", "A2_MAX_OUTPUT_TOKENS": "1024"})
-    compose_model_provider(services, settings)
-    assert services.ai_runtime is not None
-    assert services.converter is not None
-    assert services.converter.convert
-    assert set(services.converter._rules._by_key) == {
-        "https://kmong.com", "https://www.mule.co.kr", "https://hiphopplaya.com",
-        "https://soomgo.com", "https://prompie.com", "https://hiphople.com",
-    }
-    profile = services.ai_runtime._profiles["a2-v0"]
-    assert (profile.agent, profile.callers, profile.max_input_tokens, profile.max_output_tokens) == (
-        "A2", frozenset({"preparation.D2"}), 4096, 1024)
-    assert profile.input_schema["properties"]["tasks"]["items"]["properties"]["type"]["enum"] == [
-        "CHOICE_SELECT", "SPAN_QUOTE"]
+
+def test_w03_and_ma_profiles_compose_independently_without_activating_callers():
+    services=_services_with_seeded_references()
+    settings=load_settings({"OPENAI_API_KEY":"test-secret","OPENAI_MODEL":"candidate-model",
+                            "W03_MAX_INPUT_TOKENS":"32768","W03_MAX_OUTPUT_TOKENS":"2048",
+                            "MA_MAX_INPUT_TOKENS":"16384","MA_MAX_OUTPUT_TOKENS":"1024"})
+    compose_model_provider(services,settings)
+    assert set(services.ai_runtime._profiles)=={"w03-recovery-v1","ma-v1"}
+    assert services.ai_runtime._profiles["w03-recovery-v1"].agent=="W03"
+    assert services.ai_runtime._profiles["ma-v1"].agent=="MA"
+    assert services.write_retry_executor is services.write_retry_proof is None

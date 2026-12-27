@@ -6,28 +6,68 @@ services:
       - '127.0.0.1:18000:8000'
     environment:
       DB_DSN: postgresql://next_bootstrap:${BOOTSTRAP_DB_PASSWORD:?set disposable local password}@database:5432/next_bootstrap
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set local Google OAuth client ID}
+      SESSION_SECRET: ${SESSION_SECRET:?set local session secret}
+      CONSENT_POLICY_VERSION: ${CONSENT_POLICY_VERSION:-local-session-retention-v1}
+      AI_TRANSFER_POLICY_VERSION: ${AI_TRANSFER_POLICY_VERSION:-}
+      OPENAI_API_KEY:
+      OPENAI_MODEL:
+      W03_MAX_INPUT_TOKENS: ${W03_MAX_INPUT_TOKENS:-}
+      W03_MAX_OUTPUT_TOKENS: ${W03_MAX_OUTPUT_TOKENS:-}
+      MA_MAX_INPUT_TOKENS: ${MA_MAX_INPUT_TOKENS:-}
+      MA_MAX_OUTPUT_TOKENS: ${MA_MAX_OUTPUT_TOKENS:-}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-http://127.0.0.1:15173}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       EXTERNAL_EXECUTION_ENABLED: ${EXTERNAL_EXECUTION_ENABLED:-false}
+      REFERENCE_OBSERVATION_ENABLED: ${REFERENCE_OBSERVATION_ENABLED:-false}
+      BROWSER_REFERENCE_PUBLIC_PAGES: ${BROWSER_REFERENCE_PUBLIC_PAGES:-}
       BROWSER_WORKER_URL: http://browser-worker:8100
       BROWSER_WORKER_TOKEN: ${BROWSER_WORKER_TOKEN:?set a random 32+ byte worker token}
+      CHAJAYOU_TEST_PREVIEW_ENABLED: ${CHAJAYOU_TEST_PREVIEW_ENABLED:-false}
+      CHAJAYOU_TEST_PLAYA_WORKBENCH_ENABLED: ${CHAJAYOU_TEST_PLAYA_WORKBENCH_ENABLED:-false}
+      CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED: ${CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED:-false}
+      CHAJAYOU_TEST_SOOMGO_WORKBENCH_ENABLED: ${CHAJAYOU_TEST_SOOMGO_WORKBENCH_ENABLED:-false}
+      CHAJAYOU_TEST_LE_WORKBENCH_ENABLED: ${CHAJAYOU_TEST_LE_WORKBENCH_ENABLED:-false}
+      CHAJAYOU_TEST_PROMPIE_WORKBENCH_ENABLED: ${CHAJAYOU_TEST_PROMPIE_WORKBENCH_ENABLED:-false}
+      CHAJAYOU_TEST_PROMPIE_WRITE_ENABLED: ${CHAJAYOU_TEST_PROMPIE_WRITE_ENABLED:-false}
       REMOTE_VIEWER_BASE_URL: ${REMOTE_VIEWER_BASE_URL:-}
+      REMOTE_VIEWER_DIAGNOSTIC_HOLD_SECONDS: ${REMOTE_VIEWER_DIAGNOSTIC_HOLD_SECONDS:-0}
+      ALLOW_LOCAL_HTTP_VIEWER: ${ALLOW_LOCAL_HTTP_VIEWER:-false}
+      S3_BUCKET: ${S3_BUCKET:-chajayou-materials-local}
+      S3_ENDPOINT_URL: http://local-s3:4566
+      S3_PUBLIC_ENDPOINT_URL: http://127.0.0.1:19000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      MATERIALS_BASE_URL: ${MATERIALS_BASE_URL:-https://materials.chaja-you.local}
+      UPLOAD_GRANT_BUDGET_BYTES: ${UPLOAD_GRANT_BUDGET_BYTES:-629145600}
     networks: [default, browser-rpc]
     depends_on:
       database:
         condition: service_healthy
       browser-worker:
         condition: service_healthy
+      file-store-init:
+        condition: service_completed_successfully
   browser-worker:
     build:
       context: ./backend
       dockerfile: Dockerfile.browser
     environment:
+      BROWSER_REFERENCE_PUBLIC_PAGES: ${BROWSER_REFERENCE_PUBLIC_PAGES:-}
+      BROWSER_RECOVERY_SCOPES_JSON: ${BROWSER_RECOVERY_SCOPES_JSON:-}
+      BROWSER_REFERENCE_PUBLIC_ASSETS: ${BROWSER_REFERENCE_PUBLIC_ASSETS:-}
       BROWSER_WORKER_TOKEN: ${BROWSER_WORKER_TOKEN:?set a random 32+ byte worker token}
+      CHAJAYOU_TEST_PREVIEW_ENABLED: ${CHAJAYOU_TEST_PREVIEW_ENABLED:-false}
+      CHAJAYOU_TEST_PLAYA_WORKBENCH_ENABLED: ${CHAJAYOU_TEST_PLAYA_WORKBENCH_ENABLED:-false}
+      BROWSER_MATERIAL_API_ORIGIN: http://backend:8000
       BROWSER_PROFILE_ROOT: /var/lib/chajayou/browser-profiles
       BROWSER_EXTERNAL_WRITES_ENABLED: ${BROWSER_EXTERNAL_WRITES_ENABLED:-false}
       BROWSER_EXTERNAL_WRITE_HOSTS: ${BROWSER_EXTERNAL_WRITE_HOSTS:-}
+      BROWSER_NAVIGATION_TIMEOUT_MS: ${BROWSER_NAVIGATION_TIMEOUT_MS:-60000}
       BROWSER_UPSTREAM_PROXY: ${BROWSER_UPSTREAM_PROXY:-}
+      BROWSER_LOGIN_ALLOW_ANY_HOSTS: ${BROWSER_LOGIN_ALLOW_ANY_HOSTS:-false}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
-      REMOTE_VIEWER_MAX_SESSIONS: ${REMOTE_VIEWER_MAX_SESSIONS:-1}
     volumes:
       - browser-profiles:/var/lib/chajayou/browser-profiles
     networks: [browser-rpc, browser-egress]
@@ -40,6 +80,9 @@ services:
     build: ./frontend
     ports:
       - '127.0.0.1:15173:80'
+    depends_on:
+      backend:
+        condition: service_started
   database:
     image: postgres:17
     ports:
@@ -55,6 +98,35 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+  local-s3:
+    image: localstack/localstack:4.3.0
+    environment:
+      SERVICES: s3
+      AWS_DEFAULT_REGION: us-east-1
+      PERSISTENCE: '1'
+    ports:
+      - '127.0.0.1:19000:4566'
+    volumes:
+      - local-s3-data:/var/lib/localstack
+    healthcheck:
+      test: ['CMD','python','-c','import urllib.request; urllib.request.urlopen("http://127.0.0.1:4566/_localstack/health", timeout=2)']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  file-store-init:
+    image: chajayou-next-backend
+    depends_on:
+      local-s3:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-chajayou-materials-local}
+      S3_ENDPOINT_URL: http://local-s3:4566
+    volumes:
+      - ./storage/init_s3.py:/tmp/init_s3.py:ro
+    entrypoint: ['uv','run','--locked','--no-dev','python','/tmp/init_s3.py']
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:
@@ -69,6 +141,7 @@ services:
       - '127.0.0.1:13000:3000'
 volumes:
   browser-profiles:
+  local-s3-data:
 networks:
   browser-rpc:
     internal: true

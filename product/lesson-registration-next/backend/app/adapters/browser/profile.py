@@ -35,6 +35,8 @@ class ReadProfile:
     gone_url: str | None = None                   # a removed listing sends the browser here (with HTTP 200)
     anchor_id: int | None = None                  # stable platform anchor for profiles; defaults to platform_id
 
+    update_readback: dict[str, list[str]] = field(default_factory=dict)
+
     def __post_init__(self) -> None:
         parts = urlsplit(self.origin)
         if parts.scheme not in ("http", "https") or not parts.hostname or parts.path not in ("", "/"):
