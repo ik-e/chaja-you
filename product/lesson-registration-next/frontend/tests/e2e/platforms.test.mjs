@@ -14,7 +14,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('연결된 등록물: 플랫폼별로 묶고 네 상태와 확인 시각, 연결된 레슨을 함께 보인다', async () => {
     const lessons = [lesson(1, { latest: short('힙합 기초 1:1 레슨'), applied: [applied(1, short('힙합 크몽판'))], observations: [watch(1, { registration_status: PRESENT('등록됨'), exposure_status: PRESENT('비공개'), review: PRESENT('심사중', { changed: true }), student_requests: { state: 'unsupported' } })] }),
       lesson(5, { applied: [applied(1, short('보컬 코칭'), 5)], observations: [{ ...watch(1, { registration_status: PRESENT('등록됨'), student_requests: PRESENT(3) }), url: urlAt(1, 5), error: { code: 'OBSERVATION_UNKNOWN', message: 'x' }, attempted_at: '2026-12-21T05:10:00Z' }] })];
-    await open('#/platforms/1', { lessons }); assert.equal(await count('.listing'), 2); assert.match(await text('.panel--left'), /확인 필요 1곳\s*아직 확인 전 2곳[\s\S]*크몽\s*확인 필요\s*등록물 2건 가운데 1건을 확인하지 못했어요[\s\S]*다시 확인[\s\S]*탈잉\s*아직 확인 전\s*확인한 기록이 없어요\.\s*확인하기/);
+    await open('#/platforms/1', { lessons }); assert.equal(await count('.listing'), 2); assert.doesNotMatch(await text('.panel--left'), /확인하기|아직 확인 전|확인 필요|등록 확인됨/); assert.equal(await count('.platform-item'), 3);
     const [first, second] = await page.run(() => [...document.querySelectorAll('.listing')].map((e) => e.innerText));
     assert.match(first, /힙합 크몽판[\s\S]*연결됨[\s\S]*힙합 기초 1:1 레슨[\s\S]*등록됨[\s\S]*비공개[\s\S]*심사중[\s\S]*직전 확인과 달라짐[\s\S]*확인할 수 없는 항목/); assert.doesNotMatch(first, /실패/);
     assert.match(second, /최근 조회 실패 12\/21 \d\d:\d\d\. 아래는 12\/20 \d\d:\d\d에 확인한 값입니다/); assert.match(second, /3건/); assert.match(second, /레슨을 먼저 저장해 주세요/);
@@ -28,15 +28,15 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('등록물 조회: 플랫폼 목록과 연결된 등록물을 한 번에 묻고, 가져올 수 있는 것만 고르게 한다 (S32)', async () => {
     await open(); await press('등록물 조회'); await main(/방금 조회한 결과입니다\. (\d+\/\d+ )?\d\d:\d\d/); assert.deepEqual(sent('W02'), [{ targets: [{ platform_id: 1 }, { platform_id: 1, lesson_id: uuid(1) }, { platform_id: 1, lesson_id: uuid(5) }] }]);
     const rows = await page.run(() => [...document.querySelectorAll('.pick tbody tr')].map((r) => [r.innerText, r.querySelector('input').disabled])); assert.deepEqual(rows.map(([, off]) => off), [false, false, true, true]);
-    assert.match(rows[2][0], /연결됨[\s\S]*이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*연결 확인 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.panel--left'), /크몽\s*확인 필요\s*등록물 4건을 찾았지만 일부를 확인하지 못했어요/);
+    assert.match(rows[2][0], /연결됨[\s\S]*이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*연결 확인 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.app-main'), /일부를 확인하지 못했습니다/); assert.equal(await count('.platform-item__state'), 0);
     assert.equal(await page.run(() => document.querySelector('.app-foot .ui-btn--primary').disabled), true); await press('가져올 수 있는 항목 모두 선택'); assert.match(await foot(), /선택한 2건 불러오기/); assert.match(await text('.app-main'), /2건 선택/);
     await press('미연결 2'); assert.equal(await count('.pick tbody tr'), 2); await press('전체 4'); assert.equal(await count('.pick tbody tr'), 4); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []); clean();
   });
-  test('플랫폼 목록: 상태마다 나누고 센 수가 목록과 같으며, 목록에서 바로 확인한다', async () => {
-    await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.match(await text('.platform-sum'), /등록 확인됨 2곳\s*아직 확인 전 1곳/);
-    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고 확인하기'); await main(/숨고 로그인이 필요합니다/); assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['숨고:check', '크몽:ok', '탈잉:ok']); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|등록물 없음/); assert.deepEqual(await lowContrast(), []);
-    await page.run(() => { location.hash = '#/platforms/1'; }); await seen('.listing'); assert.equal((await groups())[0], '숨고:check', '다른 플랫폼을 봐도 실패를 잊지 않는다');
-    works().readErrors = {}; works().listings[3] = []; await press('숨고 다시 확인'); await main(/등록물을 찾지 못했습니다/); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); clean();
+  test('플랫폼 목록: 이름을 누르면 조회하며 로그인 필요만 표시한다', async () => {
+    await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.equal(await count('.platform-item__state'), 0); assert.equal(await count('.platform-item button'), 0);
+    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고', '.panel--left'); await main(/숨고 로그인이 필요합니다/); assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:check']); assert.match(await text('.platform-item[data-auth-required=true]'), /숨고\s*로그인 필요/); assert.equal(await count('.platform-item__state'), 1); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|등록물 없음|아직 확인 전|확인하기/); assert.deepEqual(await lowContrast(), []);
+    await page.run(() => { location.hash = '#/platforms/1'; }); await seen('.listing'); assert.equal((await groups())[2], '숨고:check', '다른 플랫폼을 봐도 실패를 잊지 않는다');
+    works().readErrors = {}; works().listings[3] = []; await press('숨고', '.panel--left'); await main(/등록물을 찾지 못했습니다/); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); assert.equal(await count('.platform-item__state'), 0); clean();
   });
   test('등록물이 없다는 결과가 나오면 레슨을 다시 읽지 못해도 목록이 본문과 같은 상태를 보인다', async () => {
     await open('#/platforms/3'); works().listings[3] = []; t.server.fail('L02', 'before', 'UNAVAILABLE'); await press('등록물 조회', '.app-foot'); await main(/등록물을 찾지 못했습니다/); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); await until('다시 읽기', async () => called('L02') >= 2); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); page.errors.length = 0; clean();
@@ -81,7 +81,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('사용자가 로그인 취소하면 대기 종료 후 해당 플랫폼 로그인 필요 표시 및 다른 조회 가능', async () => {
     await open('#/platforms/1',{lessons:[]}); works().hold='login'; await press('등록물 조회'); await seen('.modal--login iframe');
     await press('로그인 취소','.modal__foot'); await main(/사용자가 로그인을 취소했습니다/); await until('로그인 뷰어 닫힘',async()=>await count('.modal--login')===0);
-    assert.equal(called('W02_CANCEL'),1); assert.equal(called('W02'),1); assert.match(await text('.panel--left'),/마지막 조회: 로그인 필요/);
+    assert.equal(called('W02_CANCEL'),1); assert.equal(called('W02'),1); assert.match(await text('.panel--left'),/로그인 필요/);
     await page.go(t.server.origin+'/?cancel#/platforms/1'); await main(/마지막 조회에서 로그인이 필요했습니다/);
     await page.run(()=>location.hash='#/platforms/2'); await main(/아직 이 플랫폼을 조회하지 않았습니다/);
     await press('등록물 조회'); await main(/방금 조회한 결과/); assert.equal(called('W02'),2); clean();
@@ -111,8 +111,8 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('모바일: 목록과 내용이 한 화면씩 바뀌고 표는 카드가 되며 가로로 넘치지 않는다', async () => {
     const fits = async () => { assert.equal(await page.run(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepEqual(await page.run(() => [...document.querySelectorAll('#root button, #root a, #root select')].filter((e) => e.checkVisibility() && !e.closest('p, .skip-link, .guide-box') && !e.matches('.skip-link, .logo, .facts a') && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim())), []); assert.deepEqual(await lowContrast(), []); };
-    await open('#/platforms', { size: [360, 740] }); assert.equal(await count('.app-main'), 0); assert.equal(await count('.app-foot'), 0); assert.equal(await count('.panel--left .list-item'), 3); await fits(); await page.click('.panel--left .list-item'); await seen('.listing'); assert.ok((await at()).endsWith('#/platforms/1')); await fits();
-    works().hold = 'login'; await press('등록물 조회'); await main(/로그인이 필요/); await fits(); works().hold = null; await press('지금 상태 확인', '.modal--login'); await seen('.pick'); await press('가져올 수 있는 항목 모두 선택'); await fits(); await press('플랫폼 목록으로'); await until('목록', async () => (await count('.app-main')) === 0); clean();
+    await open('#/platforms', { size: [360, 740] }); assert.equal(await count('.app-main'), 0); assert.equal(await count('.app-foot'), 0); assert.equal(await count('.panel--left .list-item'), 3); await fits(); works().hold = 'login'; await press('크몽', '.panel--left'); await main(/로그인이 필요/); assert.ok((await at()).endsWith('#/platforms/1')); await fits();
+    await fits(); works().hold = null; await press('지금 상태 확인', '.modal--login'); await seen('.pick'); await press('가져올 수 있는 항목 모두 선택'); await fits(); await press('플랫폼 목록으로'); await until('목록', async () => (await count('.app-main')) === 0); clean();
   });
   test('외부에서 온 제목은 글자로만 보인다', async () => {
     await open(); works().listings[1] = [{ url: urlAt(1, 11), title: '<img src=x onerror=alert(1)>', observation: observed() }]; await press('등록물 조회'); await main(/<img src=x onerror=alert\(1\)>/); assert.equal(await count('.pick img'), 0); clean();

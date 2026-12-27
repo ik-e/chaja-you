@@ -2,7 +2,7 @@ import { destinationsFor, needsConfirm, readView } from '../../core/import-valid
 import { titleOf } from '../../core/lesson-list.js';
 import { forgetLookup, keepLookup, readLookups } from '../../core/lookups.js';
 import { clock } from '../../core/observation.js';
-import { PLATFORM_KINDS, groupListings, lastChecked, platformState } from '../../core/platform-list.js';
+import { groupListings, lastChecked, platformState } from '../../core/platform-list.js';
 import { watchWork } from '../../core/work-state.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
@@ -26,6 +26,7 @@ const targetKind = (platform) => TARGET_KIND[platform.name] ?? '등록물';
 const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
 /** 등록물이 연결되지 않은 플랫폼의 조회 실패. 서버가 기억하지 않아 이 문서에만 둔다(로그아웃하면 문서와 함께 사라진다). */
 const failures = new Map();
+const startingLookups = new WeakMap();
 const pageTitle = (name) => `${name} · 차자유 레슨`;
 const header = (name) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'platform'), name);
 
@@ -45,16 +46,23 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
 
   let looked = null; const rows = el('div', { class: 'platform-list' });
   const listingsOf = (id) => data.groups.get(id) ?? [];
-  /** 상태마다 나눠 보인다. 등록물이 없는 것과 확인하지 못한 것을 섞지 않는다. */
+  /** 목록은 플랫폼 탐색용이다. 실제 로그인 요구만 표시한다. */
   function drawList() {
-    const busy = readLookups(store); const states = platforms.map((p) => ({ p, ...platformState(listingsOf(p.platform_id), { looked: p === platform ? looked : null, failedAt: failures.get(p.platform_id) }), ...(store.getItem('cju.lookup-auth.'+p.platform_id)==='required' ? {kind:'check'} : {}) }));
-    const row = ({ p, kind, line }) => {
-      const mine = p === platform; const waiting = busy.has(p.platform_id) && !(mine && looked); const label = kind === 'check' ? '다시 확인' : '확인하기';
-      const lookNowButton = ['check', 'before'].includes(kind) && !busy.has(p.platform_id) && !readLocked(p) && button(label, { grade: 'secondary', onClick: () => (mine && platformId !== null ? look(lookNowButton) : lookAt(p.platform_id)) }); if (lookNowButton) lookNowButton.setAttribute('aria-label', `${p.name} ${label}`);
-      return el('div', { class: 'list-item platform-item', 'data-kind': kind }, el('a', { href: `#/platforms/${p.platform_id}`, 'aria-current': mine ? 'page' : null }, p.name), el('b', { class: 'platform-item__state' }, PLATFORM_KINDS.find(([k]) => k === kind)[1]), el('span', { class: 'platform-item__line' }, waiting ? (store.getItem('cju.lookup-auth.'+p.platform_id)==='required' ? '로그인 필요 · 조회 대기 중' : '조회하고 있거나 볼 결과가 있어요.') : (store.getItem('cju.lookup-auth.'+p.platform_id)==='required' ? '마지막 조회: 로그인 필요' : line)), lookNowButton);
-    };
-    const groups = PLATFORM_KINDS.map(([kind, name]) => ({ kind, name, items: states.filter((x) => x.kind === kind) })).filter((g) => g.items.length > 0);
-    rows.replaceChildren(el('p', { class: 'platform-sum' }, groups.map((g) => el('span', { 'data-kind': g.kind }, `${g.name} `, el('b', {}, `${g.items.length}곳`)))), ...groups.flatMap((g) => [el('h3', {}, g.name), ...g.items.map(row)]));
+    const states = platforms.map((p) => ({ p, ...platformState(listingsOf(p.platform_id), { looked: p === platform ? looked : null, failedAt: failures.get(p.platform_id) }), ...(store.getItem('cju.lookup-auth.'+p.platform_id)==='required' ? {kind:'check'} : {}) }));
+    rows.replaceChildren(...states.map(({ p, kind }) => {
+      const mine = p === platform; const needsLogin = store.getItem('cju.lookup-auth.'+p.platform_id)==='required';
+      const activate = (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || readLocked(p)) return;
+        event.preventDefault();
+        if (!mine || platformId === null) { lookAt(p.platform_id); return; }
+        if (watch) { watch.check(); return; }
+        if (looked && !needsLogin) return;
+        look(event.currentTarget);
+      };
+      return el('div', { class: 'list-item platform-item', 'data-kind': kind, 'data-auth-required': needsLogin ? 'true' : null },
+        el('a', { href: `#/platforms/${p.platform_id}`, 'aria-current': mine ? 'page' : null, on: { click: activate } }, p.name),
+        needsLogin && el('b', { class: 'platform-item__state' }, '로그인 필요'));
+    }));
   }
   const left = createPanel({ side: 'left', title: '플랫폼 목록', count: platforms.length, content: rows }); const back = { href: '#/platforms', label: '플랫폼 목록으로' };
   if (!platform) { drawList(); return trouble(platforms.length > 0 ? '이 플랫폼을 찾을 수 없습니다. 목록에서 다른 플랫폼을 골라 주세요.' : '아직 쓸 수 있는 플랫폼이 없습니다.', { left, back, retry: false }); }
@@ -99,31 +107,36 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   /** 플랫폼 목록과 연결된 등록물을 한 업무로 묻는다. 목록만으로는 등록물이 없어진 것을 확인할 수 없다. */
   async function look(by) {
     if (!by || by.disabled || gone || locked) return;
-    setButtonBusy(by, true);
-    // One account browser can service one interactive work at a time. W04
-    // is a status read only. Never issue another W02 while a known work is live.
-    for (const [other, kept] of readLookups(store)) {
-      if (kept.op === 'IMPORT' && kept.id === null) {
-        if (other !== id) { if (!gone) showBusy(other, '접수 여부를 확인해야 하는 불러오기'); return; }
-        continue;
+    const starting = startingLookups.get(store);
+    if (starting !== undefined) { if (starting !== id) showBusy(starting,'접수 확인 중인 조회'); return; }
+    startingLookups.set(store, id); setButtonBusy(by, true);
+    try {
+      // One account browser can service one interactive work at a time. W04
+      // is a status read only. Never issue another W02 while a known work is live.
+      for (const [other, kept] of readLookups(store)) {
+        if (kept.op === 'IMPORT' && kept.id === null) {
+          if (other !== id) { if (!gone) showBusy(other, '접수 여부를 확인해야 하는 불러오기'); }
+          else if (!gone) showUnknown(kept, { ask: false });
+          return;
+        }
+        const got = await api.call('W04', { params: { work_id: kept.id } });
+        if (gone) return;
+        if (got.ok && ['accepted','running','interaction_required'].includes(got.data.status)) {
+          if (other === id) follow(kept);
+          else showBusy(other, got.data.status === 'interaction_required' ? '로그인 대기 중인 조회' : '진행 중인 조회');
+          return;
+        }
+        if (!got.ok && got.code !== 'NOT_FOUND' && other !== id) {
+          showBusy(other,'상태 확인이 필요한 조회'); return;
+        }
       }
-      const got = await api.call('W04', { params: { work_id: kept.id } });
-      if (gone) return;
-      if (got.ok && ['accepted','running','interaction_required'].includes(got.data.status)) {
-        if (other === id) follow(kept);
-        else showBusy(other, got.data.status === 'interaction_required' ? '로그인 대기 중인 조회' : '진행 중인 조회');
-        return;
-      }
-      if (!got.ok && got.code !== 'NOT_FOUND' && other !== id) {
-        showBusy(other,'상태 확인이 필요한 조회'); return;
-      }
-    }
-    const count = new Map(); for (const x of listingsOf(id)) count.set(x.lessonId, (count.get(x.lessonId) ?? 0) + 1);
-    const targets = [{ platform_id: id }, ...[...count].filter(([, n]) => n === 1).map(([lesson]) => ({ platform_id: id, lesson_id: lesson }))]; // 연결이 둘인 레슨이 섞이면 서버가 요청 전체를 거절한다.
-    const r = await api.call('W02', { body: { targets } });
-    if (r.ok) { keepLookup(store, id, { op: 'READ', id: r.data.work_id }); if (!gone) follow({ op: 'READ', id: r.data.work_id }); return; }
-    if (REFUSED.includes(r.code)) await refresh(); // 다른 곳에서 지운 레슨이 섞여 있으면 새로 읽어야 다음 조회가 받아들여진다.
-    if (!gone) showFailure(r.effect === 'unknown' ? '조회가 시작됐는지 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.' : '조회를 시작하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', REFUSED.includes(r.code) || r.code === 'CSRF_INVALID' ? r.message : null);
+      const count = new Map(); for (const x of listingsOf(id)) count.set(x.lessonId, (count.get(x.lessonId) ?? 0) + 1);
+      const targets = [{ platform_id: id }, ...[...count].filter(([, n]) => n === 1).map(([lesson]) => ({ platform_id: id, lesson_id: lesson }))]; // 연결이 둘인 레슨이 섞이면 서버가 요청 전체를 거절한다.
+      const r = await api.call('W02', { body: { targets } });
+      if (r.ok) { keepLookup(store, id, { op: 'READ', id: r.data.work_id }); if (!gone) follow({ op: 'READ', id: r.data.work_id }); return; }
+      if (REFUSED.includes(r.code)) await refresh(); // 다른 곳에서 지운 레슨이 섞여 있으면 새로 읽어야 다음 조회가 받아들여진다.
+      if (!gone) showFailure(r.effect === 'unknown' ? '조회가 시작됐는지 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.' : '조회를 시작하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', REFUSED.includes(r.code) || r.code === 'CSRF_INVALID' ? r.message : null);
+    } finally { startingLookups.delete(store); if (!gone && by.isConnected) setButtonBusy(by, false); }
   }
   function showBusy(other, reason) {
     const otherName = platforms.find((p) => p.platform_id === other)?.name ?? '다른 플랫폼';
@@ -224,6 +237,11 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
 
   const shell = createShell({ current: 'platforms', left, right, main: [header([heading, el('p',{class:'ui-sub'}, '조회 대상: '+targetKind(platform)), lead]), stage, cards], footStart: [footNote], footEnd: [footEnd], view: platformId === null ? 'list' : 'main', back: platformId === null ? null : back });
-  drawCards(); const kept = lookups.get(id); if (!kept) { showSaved(); if (lookNow && !locked) look(footEnd.querySelector('.ui-btn--primary')); } else if (kept.op === 'IMPORT' && kept.id === null) showUnknown(kept, { ask: false }); else follow(kept);
+  drawCards(); const kept = lookups.get(id);
+  if (kept?.op === 'IMPORT' && kept.id === null) showUnknown(kept, { ask: false });
+  else if (kept?.op === 'IMPORT') follow(kept);
+  else if (lookNow && !locked) { showSaved(); look(footEnd.querySelector('.ui-btn--primary')); }
+  else if (kept) follow(kept);
+  else showSaved();
   return { element: shell.element, title: pageTitle(name), dispose() { gone = true; watch?.stop(); } };
 }
