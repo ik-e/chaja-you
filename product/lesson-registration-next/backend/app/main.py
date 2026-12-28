@@ -430,6 +430,8 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     })
     dev_qa_policy = env.get("DEV_QA_REFERENCE_POLICY_ENABLED", "false") == "true"
     if dev_qa_policy:
+        from urllib.parse import urlsplit
+
         origin = env.get("PUBLIC_ORIGIN", "")
         parts = urlsplit(origin)
         from app.services.reference.service import development_qa_enabled

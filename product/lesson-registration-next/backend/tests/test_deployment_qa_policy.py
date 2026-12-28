@@ -38,3 +38,32 @@ def test_reference_mismatch_never_inherits_development_qa_write_support():
     row = platform_row(seed)
     row.reference["pages"][0]["page_url"] += "?changed=1"
     assert support.facts(row.id, row, Purpose.CREATE).availability == "unverified"
+
+
+
+def test_create_runtime_app_accepts_exact_dev_https_origin_and_keeps_platform_gates(monkeypatch):
+    from app.adapters.browser.worker_client import BrowserWorkerClient
+    from app.main import create_runtime_app
+
+    origin = "https://d111111abcdef8.cloudfront.net"
+    monkeypatch.setattr(BrowserWorkerClient, "check_ready", lambda self, **kwargs: True)
+    env = {
+        "DB_DSN": "postgresql://app:synthetic@127.0.0.1:5432/postgres",
+        "GOOGLE_CLIENT_ID": "synthetic.apps.googleusercontent.com",
+        "SESSION_SECRET": "s" * 48,
+        "PUBLIC_ORIGIN": origin,
+        "TRUSTED_ORIGINS": origin,
+        "REMOTE_VIEWER_BASE_URL": origin,
+        "DEV_QA_REFERENCE_POLICY_ENABLED": "true",
+        "DEV_QA_CELL_NAME": "DevCell01",
+        "EXTERNAL_EXECUTION_ENABLED": "true",
+        "BROWSER_EXTERNAL_WRITES_ENABLED": "true",
+        "CHAJAYOU_DEPLOYMENT_ENV": "development",
+        "CHAJAYOU_DEV_QA_ENABLED": "true",
+        "CHAJAYOU_DEV_QA_ORIGIN": origin,
+        "BROWSER_WORKER_URL": "http://browser-worker:8100",
+        "BROWSER_WORKER_TOKEN": "s" * 48,
+    }
+    app = create_runtime_app(env)
+    assert app.state.services.browser_isolated
+    assert app.state.services.support_policy.qa_candidate(platform_row(load_seeds()[0]))
