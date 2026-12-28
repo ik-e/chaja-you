@@ -66,3 +66,21 @@ def test_rds_redeployment_rejects_existing_elevated_or_inheriting_role(monkeypat
     with pytest.raises(RuntimeError, match="elevated or inherited"):
         migrate._ensure_app_role(settings, "postgresql://chajayou_app:synthetic@db/postgres")
     assert conn.execute.call_count == 2
+
+
+def test_purpose_migration_is_pinned_and_preserves_baseline():
+    ddl = migrate._material_purpose_ddl()
+    assert migrate.MATERIAL_PURPOSE_VERSION == 13
+    assert "CREATE OR REPLACE FUNCTION valid_material_targets" in ddl
+    assert "material purpose migration did not preserve existing lessons" in ddl
+    assert "cover_image" in ddl and "curriculum_image" in ddl
+    assert "CREATE TABLE" not in ddl
+    assert migrate.SCHEMA_VERSION == 12
+
+
+def test_purpose_migration_rejects_modified_bytes(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(migrate, "MATERIAL_PURPOSE_SHA256", "0" * 64)
+    with pytest.raises(RuntimeError, match="digest"):
+        migrate._material_purpose_ddl()
