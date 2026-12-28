@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP 5 ① 대화형 AI 웹 애플리케이션 — 작성 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --navy:#14213D;
+  --ink:#1F2A44;
+  --body:#4A5568;
+  --light:#F7F8F5;
+  --paper:#FDFDFB;
+  --line:#D9DEE5;
+  --teal:#17736A;
+  --teal-lt:#5CC2B5;
+  --teal-soft:#E3F1EE;
+  --amber:#A4541A;
+  --amber-soft:#FBEFE3;
+  --codebg:#0F1A30;
+  --codefg:#CFE8E4;
+  --on-dark:#F2F4EF;
+  --on-dark-body:#BFD8D5;
+}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--navy);color:var(--on-dark)}
+.eyebrow{font-size:24px;font-weight:700;color:var(--teal);letter-spacing:0.04em;margin:0 0 16px}
+.dark .eyebrow{color:var(--teal-lt)}
+h1{font-size:80px;font-weight:900;line-height:1.2;margin:0;color:var(--navy)}
+.dark h1{color:var(--on-dark)}
+h2{font-size:56px;font-weight:700;line-height:1.25;margin:0 0 48px;color:var(--navy)}
+.dark h2{color:var(--on-dark)}
+.lead{font-size:32px;line-height:1.5;color:var(--body);margin:0}
+.dark .lead{color:var(--on-dark-body)}
+.small{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.dark .small{color:var(--on-dark-body)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+
+/* cover */
+.cover-bar{width:120px;height:10px;background:var(--teal-lt);margin:0 0 40px}
+.cover-body{display:flex;flex-direction:column;justify-content:center;flex:1;gap:32px}
+
+/* statement cards on dark */
+.trio{display:flex;gap:32px;margin-top:24px}
+.trio-c{flex:1;background:#1C2B4D;border-top:6px solid var(--teal-lt);border-radius:12px;padding:40px 40px 48px}
+.trio-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 16px}
+.trio-p{font-size:28px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio-c{display:flex;flex-direction:column}
+.trio-s{font-size:24px;line-height:1.5;font-weight:700;color:var(--teal-lt);margin:auto 0 8px;padding-top:28px;border-top:1px solid #34456B}
+.trio-l{font-size:24px;line-height:1.7;font-weight:500;color:var(--on-dark);margin:0}
+.trio{flex:1;margin-bottom:24px}
+
+/* three-stage flow */
+.stages{display:flex;gap:24px;align-items:stretch}
+.stage{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:32px}
+.stage-n{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 8px}
+.stage-t{font-size:32px;font-weight:700;color:var(--navy);margin:0 0 16px}
+.stage-p{font-size:24px;line-height:1.55;color:var(--body);margin:0}
+.stage-arrow{font-size:32px;color:var(--teal);align-self:center;margin:0}
+.callout{margin-top:40px;background:var(--teal-soft);border-left:6px solid var(--teal);padding:24px 32px;border-radius:8px}
+.callout-p{font-size:28px;line-height:1.5;color:var(--ink);margin:0}
+
+/* 12-tile map */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+.tile-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0}
+.tile-t{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 6px}
+.tile-q{font-size:24px;line-height:1.4;color:var(--body);margin:0}
+
+/* how-to template: two columns */
+.cols{display:flex;gap:64px;flex:1}
+.col-l{width:860px;display:flex;flex-direction:column;gap:28px}
+.col-r{width:740px;display:flex;flex-direction:column;gap:16px}
+.label{font-size:24px;font-weight:700;color:var(--teal);margin:0}
+.must{font-size:26px;line-height:1.5;color:var(--ink);margin:0;padding-left:36px}
+.must li{margin-bottom:12px}
+.warn{background:var(--amber-soft);border-left:6px solid var(--amber);padding:24px 32px;border-radius:8px}
+.warn-t{font-size:24px;font-weight:700;color:var(--amber);margin:0 0 8px}
+.warn-p{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+.mock{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mock-t{font-size:24px;font-weight:700;color:var(--navy);margin:0}
+
+/* tables */
+table.tbl{border-collapse:collapse;width:100%;font-size:24px}
+.tbl th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.4}
+
+.tbl .nw{white-space:nowrap}
+
+/* code */
+.code{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;background:var(--codebg);color:var(--codefg);padding:24px 28px;border-radius:12px;margin:0}
+
+/* mini diagram */
+.node{background:var(--teal-soft);border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:24px;font-weight:700;color:var(--navy);text-align:center}
+.node.sup{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+.node.ext{background:var(--paper);border:2px dashed #8A94A6;font-weight:500}
+.arrow{font-size:24px;color:var(--body);text-align:center;margin:0}
+.row{display:flex;gap:12px}
+.row .node{flex:1}
+
+/* numbered steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:center}
+.step-n{width:44px;height:44px;border-radius:22px;background:var(--navy);color:var(--on-dark);font-size:24px;font-weight:700;text-align:center;line-height:44px;margin:0}
+.step-p{font-size:24px;line-height:1.4;color:var(--ink);margin:0}
+.step-p .mono{color:var(--teal);font-size:24px}
+
+/* principle cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px 32px}
+.card-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0 0 6px}
+.card-t{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 10px;line-height:1.35}
+.card-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+
+/* before / after */
+.ba{display:flex;gap:48px;flex:1}
+.ba-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.ba-tag{font-size:24px;font-weight:700;margin:0}
+.ba-tag.bad{color:var(--amber)}
+.ba-tag.good{color:var(--teal)}
+.slide-mock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.slide-mock.bad{border-color:var(--amber)}
+.slide-mock.good{border-color:var(--teal)}
+.sm-title{font-size:32px;font-weight:700;color:var(--navy);margin:0;line-height:1.35}
+.sm-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.why{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+
+/* checklist */
+.checks{display:flex;gap:64px}
+.check-col{flex:1;font-size:28px;line-height:1.5;color:var(--ink);margin:0;padding-left:48px}
+.check-col li{margin-bottom:20px}
+
+/* end */
+.next{display:flex;gap:32px;margin-top:48px}
+.next-c{flex:1;border:2px solid var(--teal-lt);border-radius:16px;padding:32px}
+.next-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 12px}
+.next-p{font-size:24px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio.four .trio-c{padding:36px 32px 40px}
+.trio.four .trio-p{font-size:26px}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#2B3348}
+section{width:1920px;height:1080px;overflow:hidden;position:relative}
+section, section *{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.mono, .code, .tile-n, .card-n, .mono *{font-family:'JetBrains Mono','Noto Sans Mono','Courier New','Noto Sans CJK KR',monospace !important}
+ul,ol{margin-top:0}
+.stage{position:relative}
+.slide-wrap{margin:0 auto 24px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.slide-wrap > .scaler{transform-origin:0 0;width:1920px;height:1080px}
+.bar{color:#F2F4EF;font:500 15px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;padding:16px 24px;text-align:center}
+.num{color:#BFD8D5;font:13px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;text-align:center;margin:-16px 0 24px}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{background:none}
+  .bar,.num{display:none}
+  .slide-wrap{margin:0;box-shadow:none;width:1920px!important;height:1080px!important;page-break-after:always;break-after:page}
+  .slide-wrap > .scaler{transform:none!important}
+}
+</style>
+</head><body>
+<div class="bar">STEP 5 ① 대화형 AI 웹 애플리케이션 — 작성 가이드 · 인쇄(Ctrl/Cmd+P) 시 한 장에 슬라이드 하나로 출력됩니다</div>
+<div class="slide-wrap"><div class="scaler"><section id="cover" class="dark">
+<div class="cover-body">
+<div class="cover-bar"></div>
+<p class="eyebrow">최종 프로젝트 · STEP 5 산출물 ①</p>
+<h1>대화형 AI 웹 애플리케이션<br>기능 설명서 잘 작성하는 법</h1>
+<p class="lead">예시 목차 8개 절별 작성법 · 필수 요소 · 흔한 실수 · 제출 전 체크리스트</p>
+<p class="small">목차와 예시는 매니저 제공 「최종프로젝트 주요 산출물」 10번(1팀 InfraCare AI, 교육용 가상 샘플)을 따릅니다. 예시의 수치·주소는 모두 가상이며, 제출본에는 직접 배포하고 측정한 값만 씁니다.</p>
+</div>
+</section></div></div><p class="num">1 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="why" class="dark">
+<p class="eyebrow">이 산출물이 증명해야 하는 것</p>
+<h2>“웹 화면이 있다”가 아니라, 배포된 주소에서 사용자가<br>에이전트의 진행을 보며 대화하고, 그 서비스가 버틴다는 것</h2>
+<div class="trio">
+<div class="trio-c"><p class="trio-t">쓰기 편한가</p><p class="trio-p">답이 바로 흘러나오고, 화면 배치가 사용자 업무 순서를 따르나</p><p class="trio-s">답하는 절</p><p class="trio-l">1 UI/UX 명세<br>2 스트리밍 구현 결과<br>6 사용자 화면 명세</p></div>
+<div class="trio-c"><p class="trio-t">무엇을 하는지 보이나</p><p class="trio-p">어떤 에이전트가 어떤 도구를 써서 어디까지 왔는지 사용자가 이해하나</p><p class="trio-s">답하는 절</p><p class="trio-l">3 가시화 구현 기록<br>7 시연 시나리오</p></div>
+<div class="trio-c"><p class="trio-t">서비스로 버티나</p><p class="trio-p">AWS · Docker에 올라가 있고, 배포 중 끊기지 않으며 부하를 견디나</p><p class="trio-s">답하는 절</p><p class="trio-l">4 배포 · 무중단 · 확장<br>5 배포 · 성능 결과<br>8 화면 캡처</p></div>
+</div>
+</section></div></div><p class="num">2 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="eval">
+<p class="eyebrow">평가 관점 · STEP 5 산출물 평가서</p>
+<h2>평가 요소 세 가지가 그대로 이 문서의 뼈대입니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">요소 1 · 사용자 경험</p><p class="stage-t">스트리밍 · UI/UX</p><p class="stage-p">실시간 스트리밍 응답으로 기다림을 줄였는가, 레이아웃이 직관적인가</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">요소 2 · 정보 전달</p><p class="stage-t">사고 과정 가시화</p><p class="stage-p">에이전트의 진행 단계를 실시간으로 보여 주는 화면이 있고, 복잡한 추론을 쉽게 읽을 수 있는가</p></div>
+<p class="stage-arrow">→</p>
+<div class="stage"><p class="stage-n">요소 3 · 운영 안정성</p><p class="stage-t">AWS · Docker 배포</p><p class="stage-p">배포가 안정적이고, 무중단 배포와 부하에 따른 확장이 적절히 적용되었는가</p></div>
+</div>
+<div class="callout"><p class="callout-p">제출물은 두 가지입니다. <b>① 대시보드에 적는 배포 URL</b>과 <b>② 이 기능 설명서</b>. 평가자는 문서를 읽고 URL에 들어가 같은 장면을 직접 확인합니다.</p></div>
+</section></div></div><p class="num">3 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="structure">
+<p class="eyebrow">장표 구성 · 예시 문서 10번 목차</p>
+<h2>머리말 다음에 목차 8개 절을 순서 그대로</h2>
+<div class="grid4">
+<div class="tile"><p class="tile-n">1</p><p class="tile-t">UI/UX 명세</p><p class="tile-q">어떤 화면에 무엇이 있나?</p></div>
+<div class="tile"><p class="tile-n">2</p><p class="tile-t">스트리밍 구현 결과</p><p class="tile-q">답이 어떻게 흘러나오나?</p></div>
+<div class="tile"><p class="tile-n">3</p><p class="tile-t">가시화 구현 기록</p><p class="tile-q">진행을 어떻게 보여 주나?</p></div>
+<div class="tile"><p class="tile-n">4</p><p class="tile-t">배포 · 무중단 · 확장</p><p class="tile-q">어떻게 올리고 늘리나?</p></div>
+<div class="tile"><p class="tile-n">5</p><p class="tile-t">배포 · 성능 결과</p><p class="tile-q">몇 명이 써도 몇 초인가?</p></div>
+<div class="tile"><p class="tile-n">6</p><p class="tile-t">사용자 화면 명세</p><p class="tile-q">화면 ID별로 무엇을 하나?</p></div>
+<div class="tile"><p class="tile-n">7</p><p class="tile-t">시연 시나리오</p><p class="tile-q">어떤 순서로 보여 주나?</p></div>
+<div class="tile"><p class="tile-n">8</p><p class="tile-t">화면 캡처</p><p class="tile-q">무엇이 찍혀 있어야 하나?</p></div>
+</div>
+<p class="small" style="margin-top:28px">문서명은 「대화형 AI 웹 애플리케이션 기능 설명서」입니다. 내용이 많은 절은 두 장까지 나눠도 되지만 절 번호와 이름은 바꾸지 않습니다. 예시 목차에 없는 내용은 8절 뒤에 덧붙입니다.</p>
+</section></div></div><p class="num">4 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="header">
+<p class="eyebrow">머리말 · 문서 간 공통 식별자</p>
+<h2>첫 장에서 어떤 서비스의 몇 번째 버전인지 밝힙니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">머리말에 넣을 것</p>
+<ul class="must">
+<li>문서명 · 프로젝트(팀 / 서비스) · 문서 버전 · 작성 상태</li>
+<li>배포 URL과 문서를 쓴 시점의 <b>기준 커밋 · 이미지 태그</b></li>
+<li>시험 계정 안내 (비밀번호는 문서가 아닌 별도 전달)</li>
+<li>다른 산출물과 같은 ID · 같은 상태 이름</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">STEP 4 문서는 <span class="mono">job_id</span>, 화면은 <span class="mono">taskId</span>, 테스트는 “요청 1번” — 같은 건을 서로 다른 이름으로 부름</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>항목</th><th>값</th></tr>
+<tr><td class="nw">프로젝트</td><td>1팀 / InfraCare AI</td></tr>
+<tr><td class="nw">버전 · 상태</td><td>v1.0 · 예시</td></tr>
+<tr><td class="nw">공통 ID</td><td class="mono">incident_id=inc-001<br>request_id=req-001<br>approval_id=apr-001</td></tr>
+<tr><td class="nw">상태 흐름</td><td>detected → diagnosing → awaiting_approval → recovering → verifying → resolved / handed_off</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">5 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s1">
+<p class="eyebrow">1절 · UI/UX 명세</p>
+<h2>화면마다 요소와 동작을 한 줄로, 사용자 업무 순서대로</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>핵심 화면 4개 안팎: 목록 · 대화 · 진행 현황 · 승인(또는 결과)</li>
+<li>요소는 화면에 실제로 보이는 것만</li>
+<li>동작은 “누르면 무엇이 일어나나”까지</li>
+<li>기다리는 동안 · 실패했을 때 화면이 어떻게 보이나</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“깔끔하고 직관적인 UI” 같은 형용사만 있음 · 정상 화면만 있고 로딩 · 오류 · 빈 목록 상태가 없음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>화면</th><th>요소</th><th>동작</th></tr>
+<tr><td>장애 대시보드</td><td>상태 카드 · 발생 시각 · 위험도</td><td>장애 선택 시 상세 열기</td></tr>
+<tr><td>대화형 분석</td><td>채팅 · 스트리밍 텍스트</td><td>질의 · 진단 결과 표시</td></tr>
+<tr><td>에이전트 실행 현황</td><td>노드별 상태 · Tool 호출 · 근거</td><td>현재 단계 / 성공 / 실패 가시화</td></tr>
+<tr><td>복구 승인</td><td>대상 · 행위 · 위험 안내 · 승인 버튼</td><td>승인 후 실행 요청</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">6 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s2">
+<p class="eyebrow">2절 · 스트리밍 구현 결과</p>
+<h2>통로 · 이벤트 종류 · 첫 응답 시간 · 끊겼을 때를 적습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>엔드포인트와 방식 (SSE · WebSocket · 폴링 중 무엇)</li>
+<li>이벤트 유형 목록과 각 이벤트의 필드</li>
+<li><b>첫 응답 시간</b>: 요청 후 첫 이벤트가 화면에 뜰 때까지, 몇 번 재서 어떤 값</li>
+<li>연결이 끊기거나 <span class="mono">error</span>가 오면 화면이 어떻게 되나</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">LLM 토큰만 흘려보내고 에이전트 단계는 안 보냄 · 완료 이벤트가 없어 로딩이 끝나지 않음</p></div>
+</div>
+<div class="col-r">
+<p class="small"><b>1팀 예시 (가상)</b> — <span class="mono">POST /api/v1/chat/stream</span> → <span class="mono">text/event-stream</span></p>
+<p class="code">event: agent_started<br>data: {"incident_id":"inc-001",<br>&nbsp;&nbsp;"agent":"DiagnosisAgent"}<br><br>event: tool_called<br>data: {"tool":"get_metrics","ms":412}<br><br>event: token<br>data: {"text":"CPU 사용률이 "}<br><br>event: completed<br>data: {"status":"awaiting_approval"}</p>
+<p class="small">예시 기록: 첫 응답 1.2초(가상), 연결 중단 시 재연결 안내</p>
+</div>
+</div>
+</section></div></div><p class="num">7 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s2b">
+<p class="eyebrow">2절 보충 · API 서버 · 워커 구조와 연결</p>
+<h2>에이전트는 워커에서 돌고, 화면은 진행 이벤트를 받아 봅니다</h2>
+<div class="cols">
+<div class="col-l" style="gap:18px">
+<div class="node ext">브라우저 · 웹 앱</div>
+<p class="arrow">① POST 요청 → 202 + job_id &nbsp;&nbsp; ④ SSE로 진행 이벤트 수신 ↑</p>
+<div class="node sup">FastAPI API 서버</div>
+<p class="arrow">② 작업 큐에 등록 ↓ &nbsp;&nbsp; ③ 진행 이벤트 구독 ↑</p>
+<div class="row"><div class="node">작업 큐 (Redis 등)</div><div class="node">이벤트 채널 · DB 진행 기록</div></div>
+<p class="arrow">↓ 꺼내 실행 &nbsp;&nbsp; ↑ 단계마다 이벤트 발행</p>
+<div class="node">워커 (Celery 등) · 멀티 에이전트 실행</div>
+</div>
+<div class="col-r">
+<p class="label">설명서에 적을 것</p>
+<ul class="must">
+<li>API 요청 안에서 LLM을 기다리지 않는다는 것</li>
+<li>워커가 어떤 시점에 어떤 이벤트를 발행하나</li>
+<li>화면을 새로고침해도 진행 상태를 다시 볼 수 있나 (DB 기록 · 조회 API)</li>
+</ul>
+<div class="callout" style="margin-top:8px"><p class="callout-p">구조와 진행 표시 방식은 「API 서버 · 백그라운드 워커 구조」 8~9쪽과 같은 이름을 씁니다. 팀 구조가 다르면 그림을 팀 것으로 바꿉니다.</p></div>
+</div>
+</div>
+</section></div></div><p class="num">8 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s3">
+<p class="eyebrow">3절 · 가시화 구현 기록</p>
+<h2>사고 과정은 속마음이 아니라 상태 · 도구 · 근거 · 시간으로</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>한 건(같은 ID)의 에이전트별 상태 흐름</li>
+<li>단계마다: 호출한 도구 · 근거 ID · 걸린 시간 · 결과</li>
+<li>실패 · 재시도 · 사람 이관이 화면에서 어떻게 보이나</li>
+<li>사용자에게 숨기는 것과 그 이유 (내부 프롬프트, 개인정보)</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">LLM 내부 추론 문장을 그대로 노출 · 로그 화면을 그대로 붙여 사용자가 읽을 수 없음 · 성공한 경우만 캡처</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상) · inc-001 진행 현황</p>
+<div class="steps">
+<div class="step"><p class="step-n">✓</p><p class="step-p">PredictionAgent · 완료 · <span class="mono">get_metrics</span> 0.4초</p></div>
+<div class="step"><p class="step-n">✓</p><p class="step-p">DiagnosisAgent · 완료 · 근거 <span class="mono">ev-031</span> · 2.1초</p></div>
+<div class="step"><p class="step-n">…</p><p class="step-p">RecoveryAgent · <b>승인 대기</b> · <span class="mono">apr-001</span></p></div>
+<div class="step"><p class="step-n">○</p><p class="step-p">VerificationAgent · 대기</p></div>
+</div>
+<p class="small">내부 비공개 추론 문장 대신 상태 · Tool 호출 · 근거 ID · 지연 시간을 표시합니다.</p>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">9 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s4">
+<p class="eyebrow">4절 · 배포 · 무중단 · 확장</p>
+<h2>무엇을 실제로 했고 무엇은 설계만 했는지 나눠 적습니다</h2>
+<table class="tbl">
+<tr><th style="width:18%">항목</th><th style="width:30%">적을 내용</th><th style="width:26%">EC2 + Docker Compose 팀의 예</th><th>표시</th></tr>
+<tr><td>배포 구성</td><td>진입(도메인 · HTTPS) → 웹 → API → 워커 → DB · 캐시</td><td>EC2 1대, compose로 fe · be · worker · redis</td><td><b>구현</b> — 구성도 · <span class="mono">docker ps</span> 캡처</td></tr>
+<tr><td>무중단 배포</td><td>새 버전이 정상임을 확인한 뒤에 트래픽을 넘기는 방법</td><td>헬스체크 통과 후 교체, 실패 시 이전 이미지 태그로 복귀</td><td><b>구현</b> 또는 <b>설계</b> — 배포 로그로 구분</td></tr>
+<tr><td>확장</td><td>무엇을 기준으로 몇 개까지 늘리고 줄이나</td><td>워커 수 늘리기(수동 · 스크립트), 오토스케일링은 정책 설계</td><td>실제로 늘려 본 것만 <b>구현</b></td></tr>
+<tr><td>복귀</td><td>새 버전이 이상할 때 이전 버전으로 돌아가는 절차와 시간</td><td>이전 태그로 재기동, 걸린 시간 기록</td><td><b>구현</b> — 실제로 한 번 해 본 기록</td></tr>
+</table>
+<div class="callout"><p class="callout-p">1팀 예시의 ALB · 오토스케일링(CPU 70% 5분 → 2→3개)은 <b>개념 예시</b>입니다. 해 보지 않은 것은 “설계”로 적고, 해 본 것은 증빙을 붙입니다. 복귀 절차는 「CI/CD 따라가기」 15쪽을 참고합니다.</p></div>
+</section></div></div><p class="num">10 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s5">
+<p class="eyebrow">5절 · 배포 · 성능 결과</p>
+<h2>예시의 “(가상)”을 지우고, 조건을 정해 직접 잰 값을 씁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>배포 URL과 확인 시각 · 기준 버전</li>
+<li>시험 조건: 동시 사용자 수 · 시간 · 시나리오 · 도구</li>
+<li>p95 응답(또는 첫 응답) · 오류율 · 완료율</li>
+<li>LLM 호출이 실제인지 모의인지, 한 번 시험의 비용</li>
+<li>원본 결과 파일 경로</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">로컬에서 잰 값을 배포 결과로 씀 · 평균만 있고 p95 · 오류가 없음 · 오류 난 요청을 분모에서 뺌</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>항목</th><th>기록</th></tr>
+<tr><td>배포 URL</td><td class="mono">https://example.invalid</td></tr>
+<tr><td>테스트</td><td>동시 사용자 20명, 10분</td></tr>
+<tr><td>p95 응답</td><td>2.8초</td></tr>
+<tr><td>오류율</td><td>0.5%</td></tr>
+<tr><td>증빙</td><td>배포 URL, 실행 화면, 로그, 부하 테스트 보고서</td></tr>
+</table>
+</div>
+<p class="small">부하 도구는 Locust · k6 등 팀이 고릅니다. LLM 비용이 걱정되면 모의 응답 시험과 실제 호출 소량 시험을 나눠 적습니다.</p>
+</div>
+</div>
+</section></div></div><p class="num">11 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s6">
+<p class="eyebrow">6절 · 사용자 화면 명세</p>
+<h2>화면에 ID를 붙여 요구사항 · API · 테스트와 연결합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>화면 ID (<span class="mono">UI-01</span> …) · 화면명 · 구성 요소 · 주요 동작</li>
+<li>화면마다 부르는 API와 연결된 요구사항 ID</li>
+<li>누가 볼 수 있는 화면인지 (로그인 · 역할)</li>
+</ul>
+<div class="callout" style="margin-top:0"><p class="callout-p">1절은 “어떤 경험인가”, 6절은 “화면 하나하나의 명세”입니다. 6절의 화면 ID가 7절 시나리오와 8절 캡처 파일 이름에 그대로 쓰입니다.</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>ID</th><th>화면명</th><th>구성 요소</th><th>주요 동작</th></tr>
+<tr><td class="mono nw">UI-01</td><td>로그인</td><td>이메일 · 비밀번호</td><td>JWT 발급 · 세션 생성</td></tr>
+<tr><td class="mono nw">UI-02</td><td>장애 대시보드</td><td>장애 카드 · 상태 필터</td><td>장애 상세로 이동</td></tr>
+<tr><td class="mono nw">UI-03</td><td>AI 진단 채팅</td><td>메시지 · 단계별 진행</td><td>스트리밍 수신</td></tr>
+<tr><td class="mono nw">UI-04</td><td>복구 승인</td><td>작업 내용 · 위험 안내</td><td>승인 후 실행 요청</td></tr>
+<tr><td class="mono nw">UI-05</td><td>작업 이력</td><td>상태 · 작업자 · 실행 시간</td><td>복구 로그 확인</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">12 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s7">
+<p class="eyebrow">7절 · 시연 시나리오</p>
+<h2>정상 흐름 하나와 실패 장면 하나를 같은 ID로 이어 씁니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">1팀 예시 (가상)</p>
+<div class="steps">
+<div class="step"><p class="step-n">1</p><p class="step-p">운영자 로그인 <span class="mono">UI-01</span></p></div>
+<div class="step"><p class="step-n">2</p><p class="step-p">INC-104 장애 선택 <span class="mono">UI-02</span></p></div>
+<div class="step"><p class="step-n">3</p><p class="step-p">AI 진단 실행 <span class="mono">UI-03</span></p></div>
+<div class="step"><p class="step-n">4</p><p class="step-p">진단 근거 확인</p></div>
+<div class="step"><p class="step-n">5</p><p class="step-p">복구 승인 <span class="mono">UI-04</span></p></div>
+<div class="step"><p class="step-n">6</p><p class="step-p">작업 상태 확인</p></div>
+<div class="step"><p class="step-n">7</p><p class="step-p">정상화 결과 · 감사 로그 확인 <span class="mono">UI-05</span></p></div>
+</div>
+</div>
+<div class="col-r">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>단계마다 화면 ID와 “무엇이 보이면 성공인지”</li>
+<li>실패 장면 1개: 도구 오류 · 재시도 · 사람 이관이 화면에 보이는 장면</li>
+<li>시연에 쓸 계정 · 데이터 · 장애 주입 방법</li>
+<li>시연이 막힐 때 대신 보여 줄 녹화 · 캡처</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">시연 당일 처음 해 보는 순서 · 매번 다른 데이터라 결과가 달라짐</p></div>
+</div>
+</div>
+</section></div></div><p class="num">13 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s8">
+<p class="eyebrow">8절 · 화면 캡처</p>
+<h2>캡처 한 장이 “언제 · 어디서 · 어떤 건”인지 스스로 말해야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>첨부명</th><th>화면에 반드시 보일 정보</th></tr>
+<tr><td class="mono">01_dashboard.png</td><td>장애 ID, 발생 시간, 현재 상태</td></tr>
+<tr><td class="mono">02_diagnosis.png</td><td>진단 요약, 사용 도구, 근거</td></tr>
+<tr><td class="mono">03_recovery.png</td><td>승인자, 실행 상태, 최종 결과</td></tr>
+</table>
+</div>
+</div>
+<div class="col-r">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>파일 이름에 순서와 화면 ID (<span class="mono">03_UI-04_approval.png</span>)</li>
+<li>주소창의 배포 URL과 촬영 시각이 보이게</li>
+<li>7절 시나리오의 같은 건(같은 ID)으로 촬영</li>
+<li>실패 · 이관 장면 캡처 1장 이상</li>
+<li>개인정보 · 키 · 토큰은 가리고 촬영</li>
+</ul>
+</div>
+</div>
+</section></div></div><p class="num">14 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="trace">
+<p class="eyebrow">문서를 하나로 묶는 연결표</p>
+<h2>화면 한 줄이 요구사항부터 테스트까지 같은 ID로 이어져야 합니다</h2>
+<table class="tbl">
+<tr><th>화면 ID</th><th>요구사항</th><th>API</th><th>에이전트 · Tool</th><th>STEP 4 증빙</th><th>통합 테스트</th></tr>
+<tr><td class="mono nw">UI-03</td><td class="mono">FR-03 진단</td><td class="mono">POST /chat/stream</td><td>DiagnosisAgent · <span class="mono">get_metrics</span></td><td>협업 설계서 인계 예시</td><td class="mono">E2E-02</td></tr>
+<tr><td class="mono nw">UI-04</td><td class="mono">FR-05 승인</td><td class="mono">POST /incidents/{id}/recovery</td><td>RecoveryAgent · <span class="mono">restart_service</span></td><td>가드레일 승인 관문</td><td class="mono">E2E-03</td></tr>
+<tr><td class="mono nw">UI-05</td><td class="mono">FR-07 이력</td><td class="mono">GET /incidents/{id}/logs</td><td>VerificationAgent</td><td class="mono">Auto-Healing AH-01</td><td class="mono">E2E-04</td></tr>
+</table>
+<div class="callout"><p class="callout-p">이 표는 예시 문서의 목차에 없으므로 8절 뒤에 덧붙입니다. 이름이 같은지 한눈에 확인하는 방법은 「설계서 한 줄을 실제 동작으로 연결하기」 2쪽 연결표와 같습니다. (표의 ID는 설명용 가상 값)</p></div>
+</section></div></div><p class="num">15 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="adapt">
+<p class="eyebrow">우리 팀 주제로 바꿔 쓰기</p>
+<h2>1팀 예시는 뼈대만 가져오고, 화면과 장면은 우리 것으로 바꿉니다</h2>
+<table class="tbl">
+<tr><th>1팀 예시</th><th>우리 팀에서 정할 것</th><th>바꾸는 예</th></tr>
+<tr><td>장애 대시보드</td><td>사용자가 처음 보는 목록 화면</td><td>상담 예약 목록, 리서치 작업 목록, 학습 기록</td></tr>
+<tr><td>AI 진단 채팅</td><td>사용자가 에이전트와 대화하는 화면</td><td>상담 챗봇, 리서치 요청 창, 안내 비서</td></tr>
+<tr><td>에이전트 실행 현황</td><td>우리 에이전트들의 단계 이름</td><td>수집 → 분석 → 작성 → 검토</td></tr>
+<tr><td>복구 승인</td><td>사람이 확인해야 하는 순간</td><td>교사 확인, 보호자 승인, 게시 전 검토</td></tr>
+<tr><td>INC-104 장애 선택</td><td>시연에서 쓸 대표 건 하나</td><td>예약 한 건, 리서치 요청 한 건</td></tr>
+</table>
+<div class="callout"><p class="callout-p"><b>유지할 공통 흐름:</b> 감지 → 자동 조치 → 재검증 → 종료, 재시도 초과 시 사람 이관. 사용자 화면이 웹이 아니라 모바일 앱 중심인 팀은 제출 형태(URL · 설치 경로 · 관리용 웹)를 강사 · 매니저와 먼저 확인합니다.</p></div>
+</section></div></div><p class="num">16 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="ba">
+<p class="eyebrow">같은 절, 다른 품질</p>
+<h2>“구현했다”는 문장보다 확인할 수 있는 값 하나가 낫습니다</h2>
+<div class="ba">
+<div class="ba-col">
+<p class="ba-tag bad">고칠 것</p>
+<div class="slide-mock bad">
+<p class="sm-title">2절 스트리밍 구현 결과</p>
+<p class="sm-p">SSE 스트리밍을 적용하여 사용자 경험을 크게 향상시켰다. 응답 속도가 빨라졌다.</p>
+</div>
+<p class="why">방식만 있고 이벤트 종류 · 측정값 · 측정 조건 · 실패 처리가 없어 평가자가 확인할 수 없습니다.</p>
+</div>
+<div class="ba-col">
+<p class="ba-tag good">좋은 예</p>
+<div class="slide-mock good">
+<p class="sm-title">2절 스트리밍 구현 결과</p>
+<p class="sm-p"><span class="mono">POST /api/v1/chat/stream</span> (SSE). 이벤트 6종: agent_started · tool_called · status_updated · token · completed · error.<br>첫 이벤트까지 배포 환경 20회 측정 중앙값 ○.○초, 최대 ○.○초 (기준 커밋 ○○○). 연결 끊김 시 3초 뒤 재연결 · 진행 상태는 조회 API로 복원.</p>
+</div>
+<p class="why">숫자는 팀이 잰 값으로 채웁니다. 조건과 기준 버전이 있어 다시 재 볼 수 있습니다.</p>
+</div>
+</div>
+</section></div></div><p class="num">17 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="checklist">
+<p class="eyebrow">제출 전 체크리스트</p>
+<h2>목차 8개 절과 전체 점검 다섯 가지를 확인합니다</h2>
+<div class="checks">
+<ol class="check-col">
+<li>배포 URL이 평가 기간 동안 열린다</li>
+<li>화면마다 로딩 · 오류 상태가 있다</li>
+<li>스트리밍 이벤트와 첫 응답 측정값이 있다</li>
+<li>진행 화면에 상태 · 도구 · 근거 · 시간이 보인다</li>
+<li>구현과 설계(예정)가 구분되어 있다</li>
+</ol>
+<ol class="check-col" start="6">
+<li>성능 값이 배포 환경 실측이고 조건이 있다</li>
+<li>화면 ID가 6 · 7 · 8절에서 같다</li>
+<li>시나리오에 실패 · 이관 장면이 있다</li>
+<li>ID · 상태 이름이 STEP 4 문서와 같다</li>
+<li>캡처에 키 · 개인정보가 보이지 않는다</li>
+</ol>
+</div>
+</section></div></div><p class="num">18 / 19</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="end" class="dark">
+<p class="eyebrow">앞뒤 산출물과의 연결</p>
+<h2>STEP 5 세 문서는 같은 서비스를 세 방향에서 보여 줍니다</h2>
+<div class="next">
+<div class="next-c"><p class="next-t">← STEP 4 결과서</p><p class="next-p">Auto-Healing에서 측정한 복구 장면이 3절 진행 화면과 7절 실패 장면으로 사용자에게 보입니다.</p></div>
+<div class="next-c"><p class="next-t">통합 테스트 결과서 →</p><p class="next-p">6절의 화면 ID와 7절 시나리오가 E2E 테스트 케이스가 되고, 같은 ID로 결과를 남깁니다.</p></div>
+<div class="next-c"><p class="next-t">배포 아키텍처 설계도 →</p><p class="next-p">4 · 5절의 구성 · 무중단 · 확장 · 성능 값이 설계도의 구성도와 배포 검증 결과로 이어집니다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px">평가자는 문서를 읽고 URL에서 같은 장면을 찾습니다. 문서와 화면이 같으면 그것이 증빙입니다.</p>
+</section></div></div><p class="num">19 / 19</p>
+
+
+<script>
+function fit(){
+  var w=Math.min(window.innerWidth-48,1600);
+  var s=w/1920;
+  document.querySelectorAll('.slide-wrap').forEach(function(el){
+    el.style.width=w+'px'; el.style.height=(1080*s)+'px';
+    el.firstElementChild.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+</script>
+
+</body></html>
