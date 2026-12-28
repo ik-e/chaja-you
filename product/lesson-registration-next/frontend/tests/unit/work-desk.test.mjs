@@ -50,3 +50,10 @@ test('잠긴 단계는 언제 열리는지, 새로고침 뒤에는 왜 못 보�
   const note = (o, i) => stepStates(o)[i].note; assert.match(note({ stage: 'write', view: 'write' }, 1), /고르면 열림/); assert.match(note({ stage: 'write', view: 'write' }, 2), /승인하면 열림/); assert.match(note({ stage: 'login', view: 'login' }, 3), /끝나면 열림/); assert.match(note({ stage: 'login', view: 'login', readable: false }, 1), /새로고침/); assert.match(note({ stage: 'write', view: 'write', lost: true }, 1), /새로고침/);
   assert.equal(stepStates({ stage: 'login', view: 'login', notes: { login: '탈잉 로그인 대기' } })[2].note, '탈잉 로그인 대기'); assert.equal(stepStates({ stage: 'login', view: 'login' })[2].percent, null, '진행률을 추정하지 않는다');
 });
+
+test('플랫폼에서 선택한 여러 레슨은 기존 단일 대상과 같은 업무 계약을 사용한다', () => {
+  const desk = createDesk(memory());
+  desk.fromPlatform({ operation: 'CREATE', platform_id: 2, lesson_ids: [uuid(1), uuid(2), uuid(1)] });
+  assert.deepEqual(desk.session.lessons, [uuid(1), uuid(2)]);
+  assert.deepEqual(desk.session.picks, [{ lesson_id: uuid(1), platform_id: 2 }, { lesson_id: uuid(2), platform_id: 2 }]);
+});

@@ -6,7 +6,6 @@ import { youtubeUrl } from '../../core/youtube.js';
 import { button, linkButton } from '../button.js';
 import { el, externalUrl } from '../dom.js';
 import { openModal } from '../modal.js';
-import { optionList } from '../option-list.js';
 import { listingLink } from '../platform/listings.js';
 import { facts } from '../work/frame.js';
 
@@ -38,9 +37,19 @@ export function askRemoval({ targets, label, onConfirm }) {
   });
   confirm = modal.element.querySelector('.ui-btn--danger'); confirm.disabled = true;
 }
-export function askLesson({ options, onPick }) {
-  const list = optionList({ label: '추가할 레슨', options, value: options[0].value });
-  openModal({ title: '레슨 추가', body: [el('p', { class: 'ui-sub' }, '같은 업무를 여러 레슨에 함께 할 수 있습니다.'), list.element], actions: [CLOSE, { label: '추가', grade: 'primary', onClick: (m) => { m.close('done'); onPick(list.value); } }] });
+export function askRegistrationLessons({ options, onPick }) {
+  let confirm;
+  const chosen = new Set();
+  const rows = options.map((o) => {
+    const input = el('input', { type: 'checkbox', 'aria-label': o.title, disabled: o.disabled, on: { change: () => {
+      if (input.checked) chosen.add(o.value); else chosen.delete(o.value);
+      confirm.disabled = chosen.size === 0;
+    } } });
+    return el('label', { class: 'option' }, el('span', {}, el('strong', {}, o.title), el('span', { class: 'ui-sub' }, o.note)), input);
+  });
+  const modal = openModal({ title: '등록할 레슨 선택', body: [el('p', { class: 'ui-sub' }, '저장한 레슨을 선택해 주세요.'), rows.length ? el('div', { class: 'option-list', role: 'group', 'aria-label': '등록할 레슨' }, rows) : el('p', {}, '아직 저장한 레슨이 없습니다.'), linkButton('레슨 목록으로 이동', { grade: 'link', href: '#/lessons' })], actions: [CLOSE, { label: '다음', grade: 'primary', onClick: (m) => { if (!chosen.size) return; m.close('done'); onPick([...chosen]); } }] });
+  confirm = modal.element.querySelector('.modal__foot .ui-btn--primary'); confirm.disabled = true;
+  modal.element.querySelector('a[href="#/lessons"]').addEventListener('click', () => modal.close('done'));
 }
 /** 문의할 때 쓰는 번호와 오류. errors: { title, error } */
 export const showDetails = ({ title, workId, requestId, errors = [] }) => openModal({ title, actions: [CLOSE], body: [table([['업무 번호', String(workId)], ['요청 번호', requestId ?? '이 화면에서 승인하지 않아 알 수 없음'], ...errors.map((x) => [x.title, [x.error.message, el('code', {}, x.error.code)]])])] });

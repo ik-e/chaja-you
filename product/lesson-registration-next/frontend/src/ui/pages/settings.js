@@ -1,4 +1,5 @@
 import { button, linkButton, setButtonBusy } from '../button.js';
+import { tabStore } from '../../core/prefs.js';
 import { openPolicyNotice } from '../policy-notice.js';
 import { el } from '../dom.js';
 import { guideContent } from '../guide.js';
@@ -29,6 +30,7 @@ export function settingsPage({ api, settings, theme, toast, onLogout, onRetired 
     const r = await api.call('A05', { body: { background_access: next } });
     if (!r.ok && r.effect === 'none') { modal.setBusy(false, '바꾸지 못했습니다. 이전 설정이 그대로 있습니다. 다시 시도해 주세요.', { error: true }); return; }
     modal.setBusy(false); modal.close('done');
+    if (!next) tabStore.forgetPrefix('cju.lookup-auth.'); // withdrawal invalidates previous external-auth hints, not active work IDs
     if (!r.ok) { showUnknown(); return; }
     show(r.data.settings.background_access); toast.show(saved ? '로그인 정보 보관을 켰습니다.' : '보관을 끄고 정보를 지우도록 했습니다.', 'ok');
   }
@@ -37,7 +39,7 @@ export function settingsPage({ api, settings, theme, toast, onLogout, onRetired 
     const r = await api.call('A02');
     setButtonBusy(checkButton, false);
     if (!r.ok) { checkText.textContent = '현재 상태도 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.'; checkButton.focus(); return; }
-    show(r.data.settings.background_access); toggle.focus(); toast.show(`지금은 보관이 ${saved ? '켜져' : '꺼져'} 있습니다.`);
+    if(saved&&!r.data.settings.background_access)tabStore.forgetPrefix('cju.lookup-auth.'); show(r.data.settings.background_access); toggle.focus(); toast.show(`지금은 보관이 ${saved ? '켜져' : '꺼져'} 있습니다.`);
   }
   async function retire(modal) {
     modal.setBusy(true, '탈퇴를 처리하고 있습니다.');

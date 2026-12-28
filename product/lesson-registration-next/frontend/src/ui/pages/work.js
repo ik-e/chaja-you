@@ -7,10 +7,9 @@ import { stepStates } from '../../core/work-steps.js';
 import { OPERATIONS, hasFiles, idsOf, keepPicks, keyOf, operationName, startOperation, targetRows } from '../../core/work-targets.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
-import { chip } from '../lesson/fields.js';
 import { CONSENT_USES } from '../overlays/account.js';
 import { askUnknown } from '../overlays/unknown.js';
-import { askLesson, askRemoval, openDraft } from '../overlays/work.js';
+import { askRemoval, openDraft } from '../overlays/work.js';
 import { listingLink } from '../platform/listings.js';
 import { STEPS, createStepCards } from '../step-cards.js';
 import { createFrame } from '../work/frame.js';
@@ -39,7 +38,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   if (reads.some((r) => !r.ok && r.code !== 'NOT_FOUND')) return trouble('레슨 내용을 불러오지 못했습니다. 저장한 레슨과 고른 내용은 그대로 있습니다.');
   const platforms = listed.data; const names = new Map(platforms.map((p) => [p.platform_id, p.name])); const nameOf = (id) => platformName(names, id);
   const titles = new Map(lessons.map((l) => [l.lesson_id, titleOf(l)])); const lessonTitle = (id) => titles.get(id) ?? '(찾을 수 없는 레슨)';
-  let chosen = reads.filter((r) => r.ok).map((r) => r.data); const state = { ...session, operation: session.operation ?? (chosen[0] ? startOperation(platforms, chosen[0]) : 'CREATE') };
+  const chosen = reads.filter((r) => r.ok).map((r) => r.data); const state = { ...session, operation: session.operation ?? (chosen[0] ? startOperation(platforms, chosen[0]) : 'CREATE') };
   if (chosen.length < session.lessons.length && !unsure) state.lessons = chosen.map((l) => l.lesson_id);
   const back = () => ('platform_id' in session.from ? linkButton('플랫폼으로 돌아가기', { grade: 'secondary', href: `#/platforms/${session.from.platform_id}` }) : linkButton('레슨 내용 고치기', { grade: 'secondary', href: chosen[0] ? `#/lessons/${session.from.lesson_id}` : '#/lessons' }));
   const manual = (lessonId, platformId) => openDraft({ linked: state.operation === 'UPDATE', name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
@@ -55,20 +54,13 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     const picked = () => new Set(state.picks.map(keyOf)); const save = () => desk.change({ operation: state.operation, lessons: state.lessons, picks: state.picks });
     const choices = OPERATIONS.map(([id, name]) => ({ id, node: el('button', { type: 'button', class: 'ui-choice', on: { click: () => change(id) } }, name) }));
     const lessonRow = el('div', { class: 'ui-row' }); const area = el('div', { class: 'platform-stage' });
-    const adder = button('＋ 레슨 추가', { grade: 'add', onClick: () => askLesson({ options: lessons.filter((l) => !state.lessons.includes(l.lesson_id)).map((l) => ({ value: l.lesson_id, title: titleOf(l), note: `…${l.lesson_id.slice(-6)}` })), onPick: addLesson }) });
-
     function change(operation, extra = []) { state.operation = operation; state.picks = [...state.picks, ...extra]; build(); choices.find((c) => c.id === operation).node.focus({ preventScroll: true }); }
-    async function addLesson(id) {
-      const r = await api.call('L03', { params: { lesson_id: id } }); if (gone) return; if (!r.ok) { frame.say('error', '레슨 내용을 불러오지 못해 추가하지 않았습니다. 다시 추가해 주세요.'); return; }
-      chosen.push(r.data); state.lessons = [...state.lessons, id]; if ('platform_id' in session.from) state.picks = [...state.picks, { lesson_id: id, platform_id: session.from.platform_id }]; build(); adder.focus();
-    }
-    function dropLesson(id) { chosen = chosen.filter((l) => l.lesson_id !== id); state.lessons = state.lessons.filter((x) => x !== id); build(); adder.focus(); }
     /** 업무나 레슨이 바뀌었을 때만 표를 다시 만든다. 체크할 때는 초점을 지키려고 숫자만 고친다. */
     function build() {
       rows = targetRows(state.operation, platforms, chosen); state.picks = keepPicks(state.picks, rows); marks = [];
       for (const c of choices) c.node.setAttribute('aria-pressed', String(c.id === state.operation));
-      lessonRow.replaceChildren(...chosen.map((l) => (chosen.length > 1 || 'platform_id' in session.from ? chip(lessonTitle(l.lesson_id), `${lessonTitle(l.lesson_id)} 빼기`, () => dropLesson(l.lesson_id)) : el('strong', {}, lessonTitle(l.lesson_id)))), adder); adder.hidden = lessons.length <= state.lessons.length;
-      area.replaceChildren(...(chosen.length > 0 ? chosen.map(section) : [el('p', { class: 'ui-card' }, `레슨을 추가하면 ${'platform_id' in session.from ? `${nameOf(session.from.platform_id)}에` : '플랫폼에'} 올릴 수 있는지 보여 드립니다.`)])); update();
+      lessonRow.replaceChildren(...chosen.map((l) => el('strong', {}, lessonTitle(l.lesson_id))));
+      area.replaceChildren(...(chosen.length > 0 ? chosen.map(section) : [el('p', { class: 'ui-card' }, '선택된 레슨이 없습니다. 이전 화면으로 돌아가 등록할 레슨을 선택해 주세요.')])); update();
     }
     function section(lesson) {
       const mine = rows.filter((r) => r.lesson === lesson); const badge = el('span', { class: 'ui-badge ui-badge--accent' }); const name = lessonTitle(lesson.lesson_id);

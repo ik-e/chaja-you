@@ -33,7 +33,7 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
   test('전체 흐름: 로그인, 작성, 등록, 결과, 조회, 불러오기, 로그아웃', async () => {
     await signIn(); await newLesson('실제 연동 레슨'); const hash = await page.run(() => location.hash); await consent(); await go(hash); await prepare('크몽', '숨고'); await shows(/서비스 제목\s*실제 연동 레슨/); await approve('크몽·숨고 2곳에 등록 승인'); await heading(/제출 결과/);
     assert.deepEqual(ended().map((r) => [r.external_effect, r.applied_update]), [['confirmed', 'confirmed'], ['confirmed', 'confirmed']]); assert.equal(of('W03').length, 1);
-    await live.set({ listing: ['프람피', '플랫폼에만 있는 레슨'] }); await go(`#/platforms/${ids['프람피']}`); await press('등록물 조회'); await shows(/플랫폼에만 있는 레슨/, 15_000); await tick('플랫폼에만 있는 레슨'); await press('선택한 1건 불러오기'); await until('I01', async () => of('I01').at(-1)?.status === 202); await until('불러오기 결과', async () => ended()[0].result === 'confirmed', 15_000);
+    await live.set({ listing: ['프람피', '플랫폼에만 있는 레슨'] }); await go(`#/platforms/${ids['프람피']}`); await press('로그인 요청'); await shows(/플랫폼에만 있는 레슨/, 15_000); await tick('플랫폼에만 있는 레슨'); await press('선택한 1건 불러오기'); await until('I01', async () => of('I01').at(-1)?.status === 202); await until('불러오기 결과', async () => ended()[0].result === 'confirmed', 15_000);
     await go('#/lessons'); await shows(/플랫폼에만 있는 레슨/); await go('#/settings'); await press('로그아웃'); await until('A04', async () => of('A04').at(-1)?.status === 200); await until('로그인 화면', () => page.run(() => location.pathname === '/login/')); assert.deepEqual(page.errors, []); assert.equal(await page.run(() => sessionStorage.length), 0);
   });
   test('저장 왕복: 임시저장, 최신본, 두 창 충돌, 삭제', async () => {

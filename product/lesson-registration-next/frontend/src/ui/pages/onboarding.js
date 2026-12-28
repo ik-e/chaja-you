@@ -1,6 +1,7 @@
 import { button, linkButton } from '../button.js';
 import { el, svg } from '../dom.js';
-import { createBar, trackFoot } from '../shell.js';
+import { createBar } from '../shell.js';
+import { policyNav } from '../policy-links.js';
 import { STEPS, playStep, stepPicture } from '../step-cards.js';
 
 const DETAILS = {
@@ -46,7 +47,7 @@ export function onboardingPage(kind) {
   });
   const spool = el('div', { class: 'ob-spool', 'aria-hidden': 'true' }, el('i'), el('b'), el('i'));
   const steps = el('ol', { class: 'ob-steps' }, cards);
-  const vow = el('section', { class: 'ob-vow' }, el('div', {}, el('h2', {}, '차자유의 약속'), el('p', { class: 'ui-sub' }, '플랫폼 비밀번호와 인증번호를 저장하지 않습니다.'), el('p', { class: 'ui-sub' }, '강사님이 승인하지 않으면 등록·수정·삭제하지 않습니다.')), cta('secondary'));
+  const vow = el('section', { class: 'ob-vow' }, el('div', {}, el('h2', {}, '차자유의 약속'), el('p', { class: 'ui-sub' }, '플랫폼 비밀번호와 인증번호를 저장하지 않습니다.'), el('p', { class: 'ui-sub' }, '강사님이 승인하지 않으면 등록·수정·삭제하지 않습니다.')));
   const line = svg('path'); const thread = svg('svg', { class: 'ob-thread', 'aria-hidden': 'true' }, line);
   const actions = el('div', { class: 'ob-hero__actions' }, cta('primary'), secondary ? linkButton(secondary[0], { grade: 'secondary', href: secondary[1] }) : button('진행 절차 보기', { grade: 'secondary', onClick: () => jump(flowHead) }));
   const main = el('main', { class: 'ob', id: 'main', tabindex: -1 }, thread,
@@ -55,13 +56,9 @@ export function onboardingPage(kind) {
     el('div', { class: 'ob-flow' }, flowHead, el('p', { class: 'ui-sub' }, '카드를 누르면 아래 설명으로 이동합니다.')), steps, parts.map((p) => p.element), vow);
 
   const middle = kind === 'guest' ? el('nav', { class: 'ob-nav', 'aria-label': '진행 절차' }, STEPS.map(({ name }, i) => el('button', { type: 'button', on: { click: () => jump(parts[i].heading) } }, el('b', {}, String(i + 1)), el('span', {}, name)))) : null;
-  // 좁은 화면에서 첫 구역의 버튼이 보이지 않을 때만 나타난다.
-  const foot = el('footer', { class: 'app-foot ob-foot', hidden: true }, button('처음으로', { grade: 'secondary', onClick: () => { scrollTo({ top: 0, behavior: pace() }); main.focus({ preventScroll: true }); } }), el('span', { class: 'ui-push' }), cta('primary'));
   const element = el('div', { class: 'app' }, createBar(kind === 'guest' ? { middle, end: linkButton('로그인', { grade: 'tertiary', href: './login/' }) } : {}), main,
-    el('p', { class: 'ob-end' }, 'chajayou · 음악 레슨 강사를 위한 여러 플랫폼 등록·관리'), foot);
+    el('footer', { class: 'ob-end', id: 'landing-policy' }, el('p', {}, 'chajayou · 음악 레슨 강사를 위한 여러 플랫폼 등록·관리'), policyNav()));
 
-  trackFoot(foot);
-  new IntersectionObserver(([e]) => { foot.hidden = e.isIntersecting || e.boundingClientRect.top > 0; }).observe(actions);
   const appear = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) { e.target.classList.remove('is-waiting'); appear.unobserve(e.target); } });
   for (const { element: part } of parts) { part.classList.add('is-waiting'); appear.observe(part); }
   new ResizeObserver(() => { if (main.isConnected && spool.checkVisibility()) drawThread({ main, thread, line, spool, steps, flowHead, parts, vow }); }).observe(main);

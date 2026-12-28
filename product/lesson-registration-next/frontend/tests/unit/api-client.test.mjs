@@ -30,15 +30,25 @@ test('거절된 변경은 효과 없음으로 구분한다', async () => {
   }
 });
 test('변경 결과를 알 수 없는 응답은 모두 불명으로 구분하고 다시 보내지 않는다', async () => {
+  let timedOut = false;
   const cases = {
     '결과 불명 코드': reply(503, { code: 'MUTATION_UNKNOWN', message: '', data: null }), '서버 내부 오류': reply(500, { code: 'INTERNAL_ERROR', message: '', data: null }),
     '중간 서버의 HTML': reply(502, '<h1>Bad Gateway</h1>'), '깨진 성공 응답': reply(200, '{"code":'), '모양이 다른 성공 응답': reply(200, { hello: 1 }), '모양이 다른 거절 응답': reply(409, { detail: 'x' }),
     '모르는 5xx 코드': reply(503, { code: 'SOMETHING', message: '', data: null }), '연결 끊김': async () => { throw new TypeError('fetch failed'); },
-    '응답 없음': (url, init) => new Promise((_, no) => { init.signal.addEventListener('abort', () => no(init.signal.reason)); }),
+    '응답 없음': (url, init) => new Promise((_, no) => {
+      // Node's AbortSignal.timeout timer is unref'ed. A mock fetch has no socket
+      // to keep the event loop alive. Keep a bounded ref'ed watchdog only in
+      // the test, and independently assert that the real abort occurred.
+      const watchdog = setTimeout(() => no(new Error('abort signal did not fire')), 1000);
+      init.signal.addEventListener('abort', () => {
+        clearTimeout(watchdog); timedOut = init.signal.reason?.name === 'TimeoutError'; no(init.signal.reason);
+      }, { once: true });
+    }),
   };
   for (const [name, fetch] of Object.entries(cases)) {
     let n = 0; const r = await client((...a) => { n += 1; return fetch(...a); }).call('L05', { params: { lesson_id: LESSON }, body: {} });
     assert.equal(r.ok, false, name); assert.equal(r.effect, 'unknown', name); assert.equal(n, 1, name);
+    if (name === '응답 없음') assert.equal(timedOut, true, 'actual timeout signal fired');
   }
 });
 test('조회 실패는 불명이 아니라 다시 조회할 수 있는 실패다', async () => {
