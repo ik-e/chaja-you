@@ -61,8 +61,16 @@ jobs:
       - name: Compose config parse with synthetic host files
         working-directory: product/lesson-registration-next
         run: |
-          sudo install -d -m 0700 /run/chaja-you-dev
-          sudo touch /run/chaja-you-dev/api.env /run/chaja-you-dev/browser-worker.env /run/chaja-you-dev/release.env /run/chaja-you-dev/migration.env /run/chaja-you-dev/egress-proxy.env
+          # The CI mock files contain no credentials and belong to the runner.
+          # Keep production /run/chaja-you-dev root-only permissions intact.
+          config_dir="$RUNNER_TEMP/chaja-dev-config"
+          install -d -m 0700 "$config_dir"
+          touch "$config_dir"/{api,browser-worker,release,migration,egress-proxy}.env
+          export API_ENV_FILE="$config_dir/api.env"
+          export BROWSER_WORKER_ENV_FILE="$config_dir/browser-worker.env"
+          export RELEASE_ENV_FILE="$config_dir/release.env"
+          export MIGRATION_ENV_FILE="$config_dir/migration.env"
+          export EGRESS_PROXY_ENV_FILE="$config_dir/egress-proxy.env"
           API_IMAGE=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
           BROWSER_WORKER_IMAGE=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
           docker compose -f infra/runtime/compose.dev.yaml config --quiet
