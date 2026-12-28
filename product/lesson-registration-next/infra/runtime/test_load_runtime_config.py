@@ -126,6 +126,16 @@ class LoadRuntimeConfigTests(unittest.TestCase):
             self.assertIn("DEV_QA_AI_BUDGET_ENABLED=true", api)
             self.assertNotIn(config()["OPENAI_API_KEY"], api)
             self.assertEqual(key, config()["OPENAI_API_KEY"])
+            metrics_path = Path(directory) / "metrics.key"
+            token = metrics_path.read_text()
+            self.assertGreaterEqual(len(token), 32)
+            self.assertNotIn(token, api)
+            self.assertNotIn(token, worker)
+            self.assertIn("METRICS_BEARER_TOKEN_FILE=/run/secrets/backend_metrics_token", api)
+            if os.name == "nt":
+                (Path(directory) / "openai.key").chmod(0o600)
+            install_config(config(), api_path, worker_path)
+            self.assertEqual(metrics_path.read_text(), token)
             self.assertIn("DB_SSLMODE=verify-full", api)
             self.assertIn("DB_SSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem", api)
             self.assertIn("BROWSER_EXTERNAL_WRITES_ENABLED=true", worker)

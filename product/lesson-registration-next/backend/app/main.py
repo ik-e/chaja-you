@@ -539,7 +539,7 @@ def _install_release_fence(app: FastAPI, release_id: str | None) -> FastAPI:
         path = request.url.path
         # GIS posts to the same-origin login endpoint without a fetch header;
         # the Browser Worker fetches materials with its independent bearer + ticket.
-        exempt = path in {"/health", "/ready", "/auth/google"} or path.startswith("/internal/v1/browser-materials/")
+        exempt = path in {"/health", "/ready", "/auth/google", "/_internal/metrics"} or path.startswith("/internal/v1/browser-materials/")
         if not exempt and request.headers.get("x-client-release") != release_id:
             response = JSONResponse(
                 {"code": "RELEASE_MISMATCH", "message": "클라이언트를 다시 불러와 주세요.", "data": None},

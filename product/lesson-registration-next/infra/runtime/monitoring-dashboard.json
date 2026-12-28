@@ -1,0 +1,230 @@
+{
+  "panels": [
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "up{job=\"backend\"}",
+          "refId": "A"
+        }
+      ],
+      "id": 1,
+      "title": "Backend scrape availability",
+      "gridPos": {
+        "y": 0.0,
+        "w": 12,
+        "x": 0,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum(rate(http_requests_total[5m]))",
+          "refId": "A"
+        }
+      ],
+      "id": 2,
+      "title": "API requests / second",
+      "gridPos": {
+        "y": 0.0,
+        "w": 12,
+        "x": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum(rate(http_requests_total{status_class=\"5xx\"}[5m]))",
+          "refId": "A"
+        }
+      ],
+      "id": 3,
+      "title": "API errors / second",
+      "gridPos": {
+        "y": 8.0,
+        "w": 12,
+        "x": 0,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket[5m])))",
+          "refId": "A"
+        }
+      ],
+      "id": 4,
+      "title": "API p95 response time (HTTP only)",
+      "gridPos": {
+        "y": 8.0,
+        "w": 12,
+        "x": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "http_inflight_requests",
+          "refId": "A"
+        }
+      ],
+      "id": 5,
+      "title": "In-flight HTTP requests",
+      "gridPos": {
+        "y": 16.0,
+        "w": 12,
+        "x": 0,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "increase(telemetry_failures_total[5m])",
+          "refId": "A"
+        }
+      ],
+      "id": 6,
+      "title": "Telemetry recording errors",
+      "gridPos": {
+        "y": 16.0,
+        "w": 12,
+        "x": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      }
+    }
+  ],
+  "time": {
+    "to": "now",
+    "from": "now-1h"
+  },
+  "editable": false,
+  "title": "Chaja Dev Runtime",
+  "uid": "chaja-dev-runtime",
+  "refresh": "30s",
+  "version": 1,
+  "schemaVersion": 41
+}

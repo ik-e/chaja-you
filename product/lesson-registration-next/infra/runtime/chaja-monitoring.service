@@ -1,0 +1,15 @@
+[Unit]
+Description=Chaja-you private development monitoring
+Requires=docker.service chaja-runtime-config.service
+After=docker.service chaja-runtime-config.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/opt/chaja-you/bin/setup_monitoring.py
+ExecStart=/usr/bin/docker compose -f /opt/chaja-you/compose.monitoring.yaml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f /opt/chaja-you/compose.monitoring.yaml stop
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

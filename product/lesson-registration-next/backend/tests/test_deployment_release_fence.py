@@ -18,6 +18,7 @@ def test_release_fence_rejects_mismatched_api_clients_and_keeps_oauth_post_avail
         assert oauth.status_code != 409
         internal_material = client.get("/internal/v1/browser-materials/1/11111111-1111-4111-8111-111111111111")
         assert internal_material.status_code != 409
+        assert client.get("/_internal/metrics").status_code == 404
 
 
 def test_release_id_is_validated_before_server_start():
@@ -28,3 +29,11 @@ def test_release_id_is_validated_before_server_start():
         assert "APP_RELEASE_ID" in str(exc)
     else:
         raise AssertionError("invalid release id was accepted")
+
+def test_internal_metrics_use_their_bearer_instead_of_client_release():
+    from app.config import load_settings
+    token = "test-private-metrics-" + "x" * 40
+    app = _install_release_fence(create_app(load_settings({"METRICS_BEARER_TOKEN": token})), "release-new")
+    with TestClient(app) as client:
+        assert client.get("/_internal/metrics", headers={"Authorization": "Bearer wrong"}).status_code == 404
+        assert client.get("/_internal/metrics", headers={"Authorization": "Bearer " + token}).status_code == 200

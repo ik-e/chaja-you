@@ -7,3 +7,6 @@
 - The host secret loader requires AWS CLI v2 and the EC2 instance role. [Amazon Linux 2023 includes AWS CLI v2](https://docs.aws.amazon.com/linux/al2023/ug/awscli2.html); runtime image/AMI installation and exact IAM permission have not been deployed or AWS-tested.
 
 Offline checks cover secret retrieval invocation shape, malformed values, atomic file output, local Caddy header rejection and route behavior in Linux CI. Production certificate renewal, CloudFront header rotation, exact IAM authorization, SSM-to-systemd boot on EC2 and independent alerts remain unverified.
+
+## Development monitoring
+Prometheus and Grafana use digest-pinned images, distinct user IDs, no Linux capabilities, bounded CPU/memory, localhost-only TCP 9090/3000, and an authenticated private backend scrape. Prometheus retains at most 7 days or 1 GB; Grafana uses an owner-only generated admin credential and provisioned dashboard. Access Grafana through an authorized SSM port-forwarding session, never public ingress. CloudWatch SNS handles independent EC2 alarms; Prometheus rules are local until the alert delivery adapter is connected.

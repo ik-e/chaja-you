@@ -3,13 +3,15 @@
 }
 
 {$ORIGIN_HOST} {
+	@private path /_internal/metrics
 	@trusted header X-Chaja-Origin-Secret {$ORIGIN_SECRET}
-
-	handle @trusted {
-		reverse_proxy 127.0.0.1:8000 {
-			header_up -X-Chaja-Origin-Secret
+	route {
+		respond @private 404
+		handle @trusted {
+			reverse_proxy 127.0.0.1:8000 {
+				header_up -X-Chaja-Origin-Secret
+			}
 		}
+		respond 403
 	}
-
-	respond 403
 }

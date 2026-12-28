@@ -266,6 +266,9 @@ def install_config(value: dict, api_path: Path, worker_path: Path) -> None:
     write_hosts = value["BROWSER_EXTERNAL_WRITE_HOSTS"]
     key_path = api_path.with_name("openai.key")
     _write_secret(key_path, value["OPENAI_API_KEY"])
+    metrics_path = api_path.with_name("metrics.key")
+    if not metrics_path.exists():
+        _write_secret(metrics_path, secrets.token_urlsafe(48))
     api = {
         "DB_DSN": value["DB_DSN"],
         "DB_SSLMODE": "verify-full",
@@ -292,6 +295,7 @@ def install_config(value: dict, api_path: Path, worker_path: Path) -> None:
         "CONSENT_POLICY_VERSION": value["CONSENT_POLICY_VERSION"],
         "AI_TRANSFER_POLICY_VERSION": value["AI_TRANSFER_POLICY_VERSION"],
         "OPENAI_API_KEY_FILE": "/run/secrets/openai_api_key",
+        "METRICS_BEARER_TOKEN_FILE": "/run/secrets/backend_metrics_token",
         "OPENAI_MODEL": value["OPENAI_MODEL"],
         "W03_MAX_INPUT_TOKENS": str(value["W03_MAX_INPUT_TOKENS"]),
         "W03_MAX_OUTPUT_TOKENS": str(value["W03_MAX_OUTPUT_TOKENS"]),
