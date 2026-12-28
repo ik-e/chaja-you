@@ -72,6 +72,21 @@ _CONFIG_KEYS = {
 
 def reference_allowlists() -> tuple[set[str], set[str], set[str]]:
     """Return exact hosts and public observation pages from the pinned seed Reference set."""
+    # The deployed host has the digest-verified generated scope next to this loader.
+    manifest = Path(__file__).with_name("reference_scope.json")
+    if manifest.is_file():
+        value = json.loads(manifest.read_text(encoding="utf-8"))
+        if not isinstance(value, dict) or set(value) != {"hosts", "write_hosts", "public_pages"}:
+            raise ValueError("invalid deployed Reference scope manifest")
+        for entries in value.values():
+            if not isinstance(entries, list) or any(not isinstance(item, str) for item in entries) or len(entries) != len(set(entries)):
+                raise ValueError("invalid deployed Reference scope entries")
+        hosts, write_hosts, pages = (set(value[name]) for name in ("hosts", "write_hosts", "public_pages"))
+        if (not hosts or not write_hosts or not write_hosts <= hosts
+                or any(not _EGRESS_HOST.fullmatch(host) or host != host.lower() for host in hosts)
+                or pages != _PUBLIC_REFERENCE_PAGES):
+            raise ValueError("deployed Reference scope violates the fixed policy")
+        return hosts, write_hosts, pages
     root = Path(__file__).resolve().parents[2] / "backend" / "app" / "adapters" / "platform_seed"
     roles = json.loads((root / "read_roles.json").read_text(encoding="utf-8"))
     hosts: set[str] = set()

@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
+import load_runtime_config
 
 from load_runtime_config import fetch_config, install_config, reference_allowlists, validate_config
 
@@ -51,6 +53,19 @@ def config() -> dict:
 
 
 class LoadRuntimeConfigTests(unittest.TestCase):
+    def test_deployed_scope_manifest_matches_repo_and_rejects_changes(self):
+        hosts, writes, pages = reference_allowlists()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            manifest = path / "reference_scope.json"
+            scope = {"hosts": sorted(hosts), "write_hosts": sorted(writes), "public_pages": sorted(pages)}
+            manifest.write_text(json.dumps(scope), encoding="utf-8")
+            with patch.object(load_runtime_config, "__file__", str(path / "load_runtime_config.py")):
+                self.assertEqual(reference_allowlists(), (hosts, writes, pages))
+                scope["write_hosts"].append("*.invalid.example")
+                manifest.write_text(json.dumps(scope), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    reference_allowlists()
     def test_exact_parameter_name_and_get_value_are_used_without_echo(self):
         seen = {}
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import io
+import json
 import tarfile
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_iam as iam
 from constructs import Construct
+from runtime.load_runtime_config import reference_allowlists
 
 _RUNTIME_DIR = Path(__file__).parent / "runtime"
 
@@ -20,6 +22,7 @@ _RUNTIME_DIR = Path(__file__).parent / "runtime"
 _BOOTSTRAP_FILES = {
     "load_origin_secret.py": ("/opt/chaja-you/bin/load_origin_secret.py", "0755"),
     "load_runtime_config.py": ("/opt/chaja-you/bin/load_runtime_config.py", "0755"),
+    "reference_scope.json": ("/opt/chaja-you/bin/reference_scope.json", "0644"),
     "credential_broker.py": ("/opt/chaja-you/bin/credential_broker.py", "0755"),
     "aws_credentials_process.py": ("/opt/chaja-you/bin/aws_credentials_process.py", "0755"),
     "deploy_release.py": ("/opt/chaja-you/bin/deploy_release.py", "0755"),
@@ -38,7 +41,14 @@ def build_runtime_bundle() -> tuple[str, bytes]:
     with gzip.GzipFile(filename="", fileobj=buffer, mode="wb", mtime=0) as zipped:
         with tarfile.open(fileobj=zipped, mode="w|") as archive:
             for name in sorted(_BOOTSTRAP_FILES):
-                data = (_RUNTIME_DIR / name).read_bytes().replace(b"\r\n", b"\n")
+                if name == "reference_scope.json":
+                    hosts, writes, pages = reference_allowlists()
+                    data = json.dumps(
+                        {"hosts": sorted(hosts), "write_hosts": sorted(writes), "public_pages": sorted(pages)},
+                        separators=(",", ":"), sort_keys=True,
+                    ).encode("utf-8")
+                else:
+                    data = (_RUNTIME_DIR / name).read_bytes().replace(b"\r\n", b"\n")
                 info = tarfile.TarInfo(name)
                 info.size = len(data)
                 info.mode = 0o644

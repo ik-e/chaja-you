@@ -1,11 +1,13 @@
 import unittest
 import hashlib
 import io
+import json
 import tarfile
 
 from aws_cdk import App
 from aws_cdk.assertions import Template
 from cell_runtime import CellRuntimeStack, build_runtime_bundle, _BOOTSTRAP_FILES
+from runtime.load_runtime_config import reference_allowlists
 
 
 class CellRuntimeTests(unittest.TestCase):
@@ -123,6 +125,9 @@ class CellRuntimeTests(unittest.TestCase):
         with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as archive:
             self.assertEqual(set(archive.getnames()), set(_BOOTSTRAP_FILES))
             self.assertTrue(all(item.isfile() for item in archive))
+            scope = json.loads(archive.extractfile("reference_scope.json").read())
+            hosts, writes, pages = reference_allowlists()
+            self.assertEqual(scope, {"hosts": sorted(hosts), "write_hosts": sorted(writes), "public_pages": sorted(pages)})
         host = self.resources("AWS::EC2::Instance")[0]["Properties"]
         self.assertIn("Fn::Base64", host["UserData"])
         join = host["UserData"]["Fn::Base64"]["Fn::Join"][1]
