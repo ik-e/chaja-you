@@ -15,7 +15,9 @@ services:
     env_file:
       - ${API_ENV_FILE:-/run/chaja-you-dev/api.env}
       - ${RELEASE_ENV_FILE:-/run/chaja-you-dev/release.env}
+    command: ["/app/.venv/bin/python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
+      PYTHONDONTWRITEBYTECODE: "1"
       BROWSER_WORKER_URL: http://browser-worker:8100
       AWS_PROFILE: api-runtime
       AWS_CONFIG_FILE: /etc/chaja-you-dev/aws-config
@@ -52,7 +54,9 @@ services:
     cpus: 2
     env_file:
       - ${BROWSER_WORKER_ENV_FILE:-/run/chaja-you-dev/browser-worker.env}
+    command: ["/app/.venv/bin/python", "-m", "uvicorn", "app.browser_worker:create_browser_worker_app", "--factory", "--host", "0.0.0.0", "--port", "8100"]
     environment:
+      PYTHONDONTWRITEBYTECODE: "1"
       BROWSER_PROFILE_ROOT: /var/lib/chajayou/browser-profiles
       BROWSER_MATERIAL_API_ORIGIN: http://api:8000
       BROWSER_UPSTREAM_PROXY: egress-proxy:3128
@@ -83,7 +87,9 @@ services:
     cpus: 0.5
     env_file:
       - ${EGRESS_PROXY_ENV_FILE:-/run/chaja-you-dev/egress-proxy.env}
-    command: [uv, run, --locked, --no-dev, python, -m, app.runtime_egress_proxy]
+    command: ["/app/.venv/bin/python", "-m", "app.runtime_egress_proxy"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
     networks: [browser-rpc, egress-proxy-outbound]
@@ -103,7 +109,9 @@ services:
     env_file:
       - ${MIGRATION_ENV_FILE:-/run/chaja-you-dev/migration.env}
     entrypoint: [sh, -ec]
-    command: ["uv run --locked --no-dev python -m app.adapters.postgres.migrate && uv run --locked --no-dev python -m app.adapters.platform_seed"]
+    command: ["/app/.venv/bin/python -m app.adapters.postgres.migrate && /app/.venv/bin/python -m app.adapters.platform_seed"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
     networks: [api-egress]

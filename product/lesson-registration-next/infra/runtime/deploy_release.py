@@ -198,7 +198,7 @@ def _deploy(candidate: dict, expected_google_client_id: str | None) -> int:
         if previous:
             compose(previous["api_image"], previous["worker_image"], "stop", "--timeout", "30", "api")
             gate = compose(previous["api_image"], previous["worker_image"], "run", "--rm", "--no-deps",
-                           "api", "uv", "run", "--locked", "--no-dev", "python", "-m",
+                           "api", "/app/.venv/bin/python", "-m",
                            "app.adapters.postgres.release_gate", check=False)
             if gate.returncode != 0:
                 return _restore(previous, candidate, reason="ACTIVE_WORK_BLOCKED")
