@@ -6,7 +6,7 @@ import { workLessons, workSuite } from '../support/work-suite.mjs';
 const at = (n, platform_id) => ({ lesson_id: uuid(n), platform_id });
 workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { page, count, text, until, seen, at: here, called, lowContrast, focused, type, press, shows, main, foot, works, row, sent, heading, go, open, pick, tick, prepare, approve, primary, stored, steps, step, clean, CHECK, start }) => {
   test('① 고를 수 없는 곳도 이유와 다음 행동을 보이고, 고르기 전에는 준비할 수 없다', async () => {
-    await open(); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.targets tbody tr')].map((r) => [r.innerText.split('\n')[0].trim().split(/\s/)[0], r.querySelector('input').disabled])), [['크몽', true], ['탈잉', false], ['숨고', false]]);
+    await open(); assert.doesNotMatch(await text('.app-main'), /레슨 추가/); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.targets tbody tr')].map((r) => [r.innerText.split('\n')[0].trim().split(/\s/)[0], r.querySelector('input').disabled])), [['크몽', true], ['탈잉', false], ['숨고', false]]);
     assert.match(await text('.targets'), /크몽[\s\S]*이미 연결된 등록물이 있음[\s\S]*수정으로 바꾸기[\s\S]*탈잉[\s\S]*등록할 수 있음/); assert.deepEqual(await primary(), [['준비 검사', true]]); assert.equal(await steps(), 'now locked locked locked');
     await press('가능한 곳 모두 선택'); assert.deepEqual(await primary(), [['2곳 준비 검사', false]]); assert.match(await text('.step-card.is-now'), /입력 21\/\d+ · 2곳 선택|2곳 선택/); await press('모두 해제'); assert.deepEqual(await primary(), [['준비 검사', true]]); assert.equal(called('W01') + called('W03'), 0);
     await press('수정으로 바꾸기'); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.targets input')].map((x) => [x.checked, x.disabled])), [[true, false], [false, true], [false, true]]); assert.match(await text('.targets'), /연결된 등록물이 없음[\s\S]*등록으로 바꾸기/); assert.equal(await page.run(() => document.querySelector('.ui-choice[aria-pressed="true"]').textContent), '수정'); assert.deepEqual(await lowContrast(), []); clean();
@@ -19,10 +19,15 @@ workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { pag
     await press('등록할 플랫폼 고르기'); await heading(/등록할 플랫폼 고르기/);
     assert.equal(called('W01'),0); assert.equal(called('W03'),0); clean();
   });
-  test('① 플랫폼에서 오면 업무와 플랫폼이 골라져 있고, 레슨을 더하면 그 플랫폼이 골라진다', async () => {
-    for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await start('#/platforms/2', { lessons: workLessons() }); await seen('.app-foot'); await press('레슨 등록', '.app-foot'); await heading(/등록할 플랫폼 고르기/); await main(/레슨을 추가하면/); assert.match(await foot(), /플랫폼으로 돌아가기/); assert.equal(await count('.targets'), 0);
-    await press('＋ 레슨 추가'); await seen('dialog'); await press('추가', 'dialog'); await seen('.targets'); assert.deepEqual(await primary(), [['1곳 준비 검사', false]]); await press('＋ 레슨 추가'); await seen('dialog'); assert.doesNotMatch(await text('dialog'), /힙합 기초 1:1 레슨/); await press('추가', 'dialog'); await until('레슨 둘', async () => (await count('.targets')) === 2); assert.deepEqual(await primary(), [['2건 준비 검사', false]]);
-    await press('재즈 피아노 입문 빼기'); assert.equal(await count('.targets'), 1); assert.deepEqual(await primary(), [['1곳 준비 검사', false]]); clean();
+  test('① 플랫폼에서 레슨을 먼저 선택하고 준비 화면에서는 레슨 추가가 없다', async () => {
+    for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED };
+    await start('#/settings', { lessons: workLessons() }); await seen('.switch'); await page.run(() => { sessionStorage.setItem('cju.lookup-auth.2','confirmed'); location.hash='#/platforms/2'; }); await seen('.app-foot');
+    await press('레슨 등록', '.app-foot'); await seen('dialog');
+    assert.match(await text('dialog'), /등록할 레슨 선택/); assert.equal(await page.run(() => document.querySelector('dialog .ui-btn--primary').disabled), true);
+    await page.run(() => { const controls = [...document.querySelectorAll('dialog input[type=checkbox]:not(:disabled)')]; controls.slice(0, 2).forEach((x) => x.click()); });
+    await press('다음', 'dialog'); await heading(/등록할 플랫폼 고르기/); await until('레슨 두 건', async () => (await count('.targets')) === 2);
+    assert.match(await foot(), /플랫폼으로 돌아가기/); assert.deepEqual(await primary(), [['2건 준비 검사', false]]);
+    assert.doesNotMatch(await text('.app-main'), /레슨 추가|빼기/); assert.equal(called('W01'), 0); clean();
   });
   test('모든 플랫폼이 확인 전이면 준비할 수 없고 직접 등록용 작성안을 쓸 수 있다 (S35)', async () => {
     await open(2, { ready: { ...SUPPORTED, CREATE: 'unverified' } }); assert.equal((await primary())[0][1], true); await press('가능한 곳 모두 선택').catch(() => {}); assert.equal((await primary())[0][1], true); assert.match(await text('.targets'), /지원 여부 확인 전/);
@@ -87,7 +92,7 @@ workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { pag
     await open(); await prepare('탈잉'); t.server.fail('W03', 'before', 'drop'); await approve('탈잉 1곳에 등록 승인'); await seen('dialog'); row(1).latest = short('바뀜'); page.errors.length = 0; await press('현재 상태 확인', 'dialog'); await main(/접수되지 않은 것을 확인했습니다/); assert.deepEqual(await primary(), [['다시 준비', false]]); page.errors.length = 0; assert.equal(works().rows.size, 0); clean();
   });
   test('외부 삭제: 레슨도 사라지면 가장 먼저 알리고, 확인해야 승인된다. 처음 초점은 취소다', async () => {
-    for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await start('#/platforms/1', { lessons: workLessons() }); await seen('.listing'); await page.run(() => [...document.querySelectorAll('.listing')].at(-1).querySelector('.ui-btn--danger-entry').click()); await heading(/등록할 플랫폼|등록물/); await seen('.targets'); assert.deepEqual(await primary(), [['1곳 준비 검사', false]]); await press('1곳 준비 검사', '.app-foot'); await heading(/확인하고 승인/); assert.equal(await count('.consent'), 0); assert.match(await text('.app-main'), /크몽 등록물을 삭제합니다[\s\S]*이 레슨도 차자유에서 함께 삭제됩니다/); assert.deepEqual(await primary(), [['외부 등록물 삭제', false]]);
+    for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await start('#/settings', { lessons: workLessons() }); await seen('.switch'); await page.run(() => { sessionStorage.setItem('cju.lookup-auth.1','confirmed'); location.hash='#/platforms/1'; }); await seen('.listing'); await page.run(() => [...document.querySelectorAll('.listing')].at(-1).querySelector('.ui-btn--danger-entry').click()); await heading(/등록할 플랫폼|등록물/); await seen('.targets'); assert.deepEqual(await primary(), [['1곳 준비 검사', false]]); await press('1곳 준비 검사', '.app-foot'); await heading(/확인하고 승인/); assert.equal(await count('.consent'), 0); assert.match(await text('.app-main'), /크몽 등록물을 삭제합니다[\s\S]*이 레슨도 차자유에서 함께 삭제됩니다/); assert.deepEqual(await primary(), [['외부 등록물 삭제', false]]);
     await press('외부 등록물 삭제', '.app-foot'); await seen('dialog'); const body = await text('dialog'); assert.match(body, /크몽 등록물을 삭제할까요\?[\s\S]*이 레슨도 차자유에서 함께 삭제됩니다[\s\S]*보컬 코칭[\s\S]*되돌릴 수 없습니다[\s\S]*중간에 멈출 수 없습니다/); assert.equal(await focused(), '취소'); assert.equal(await page.run(() => document.querySelector('dialog .ui-btn--danger').disabled), true); assert.deepEqual(await lowContrast(), []);
     await tick('삭제할 등록물과 효과를 확인했습니다'); await press('크몽 등록물 삭제 승인', 'dialog'); await heading(/제출 결과/); await main(/삭제했습니다/); assert.equal(row(5), undefined); await press('플랫폼으로 돌아가기'); await until('플랫폼', async () => (await here()).endsWith('#/platforms/1')); clean();
   });

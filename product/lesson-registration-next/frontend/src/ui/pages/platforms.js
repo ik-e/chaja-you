@@ -9,6 +9,7 @@ import { el } from '../dom.js';
 import { guideContent } from '../guide.js';
 import { createLogin } from '../overlays/login.js';
 import { askUnknown } from '../overlays/unknown.js';
+import { askRegistrationLessons } from '../overlays/work.js';
 import { createPanel } from '../panels.js';
 import { listingCard } from '../platform/listings.js';
 import { createResults, importReport } from '../platform/results.js';
@@ -91,7 +92,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   async function refresh() { const next = await api.call('L02'); if (!next.ok) return; const fresh = await readLinks(next.data); if (gone) return; data = fresh; drawCards(); }
 
   const alertBox = (text, more, tone = 'error') => el('div', { class: `ui-alert ui-alert--${tone}`, role: tone === 'error' ? 'alert' : null }, el('span', {}, text, more && el('span', { class: 'ui-sub alert-more' }, more)));
-  const register = (grade) => platform.operations.CREATE === 'supported' && button('레슨 등록', { grade, onClick: () => startWork({ operation: 'CREATE', platform_id: id, lesson_id: null }) });
+  const register = (grade) => platform.operations.CREATE === 'supported' && button('레슨 등록', { grade, onClick: () => askRegistrationLessons({ options: data.lessons.map((l) => ({ value: l.lesson_id, title: titleOf(l), disabled: !l.snapshots.includes('latest'), note: l.snapshots.includes('latest') ? '저장됨' : '먼저 레슨을 저장해 주세요' })), onPick: (lesson_ids) => startWork({ operation: 'CREATE', platform_id: id, lesson_ids }) }) });
   const locked = readLocked(platform);
   const lookButton = (label, grade = 'primary') => { const b = button(label, { grade, disabled: Boolean(locked), onClick: () => look(b) }); return b; };
 

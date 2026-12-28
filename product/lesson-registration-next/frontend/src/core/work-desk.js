@@ -33,7 +33,7 @@ export function createDesk(store, onWorks = () => {}) {
     get session() { return session; }, get prep() { return prep; }, get works() { return works; }, get lostPrep() { return lostPrep; },
     // 접수 여부를 모르는 승인이 있으면 새로 시작하지 않는다. 번호를 되찾을 길이 이 기록뿐이다.
     fromLesson(id) { if (session?.submit) return; if (session && !session.work && session.from.lesson_id === id) return; if (session && !session.work && this.fix?.lesson_id === id && session.lessons.includes(id)) return; begin({ from: { lesson_id: id }, lessons: [id] }); },
-    fromPlatform({ operation, platform_id, lesson_id }) { if (session?.submit) return; begin({ from: { platform_id }, operation, lessons: lesson_id ? [lesson_id] : [], picks: lesson_id ? [{ lesson_id, platform_id }] : [] }); },
+    fromPlatform({ operation, platform_id, lesson_id, lesson_ids }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; begin({ from: { platform_id }, operation, lessons, picks: lessons.map((id) => ({ lesson_id: id, platform_id })) }); },
     retry({ from, operation, targets }) { begin({ from, operation, lessons: [...new Set(targets.map((t) => t.lesson_id))], picks: targets.map(idsOf) }); this.auto = true; },
     change(next) { session = { ...session, ...next }; save(); },
     prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(idsOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; lostPrep = false; session = { ...session, prepared: true }; save(); },
