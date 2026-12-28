@@ -327,7 +327,7 @@ class CellRuntimeStack(Stack):
             f"printf '%s\\n' 'AWS_REGION={Stack.of(self).region}' 'ORIGIN_SECRET_PARAMETER_NAME={secret_name.value_as_string}' 'APP_CONFIG_PARAMETER_NAME={api_config_name.value_as_string}' 'CADDY_IMAGE={caddy_image.value_as_string}' 'API_IMAGE={api_image.value_as_string}' 'BROWSER_WORKER_IMAGE={browser_worker_image.value_as_string}' 'API_ROLE_ARN={api_role.role_arn}' 'EXPECTED_PUBLIC_IP={eip_public_ip}' > /etc/chaja-you-dev/runtime.env",
             f"printf 'IMAGE_REPOSITORY_URI={image_repository_uri}\\n' >> /etc/chaja-you-dev/runtime.env",
             "chmod 0600 /etc/chaja-you-dev/runtime.env",
-            f"printf '%s\\n' '[profile api-runtime]' 'region = {Stack.of(self).region}' 'credential_process = /usr/bin/python3 /opt/chaja-you/bin/aws_credentials_process.py' > /etc/chaja-you-dev/aws-config",
+            f"printf '%s\\n' '[profile api-runtime]' 'region = {Stack.of(self).region}' 'credential_process = /usr/bin/env python3 /opt/chaja-you/bin/aws_credentials_process.py' > /etc/chaja-you-dev/aws-config",
             "chmod 0644 /etc/chaja-you-dev/aws-config",
             "TOKEN=$(curl -fsS -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token)",
             'for attempt in $(seq 1 120); do PUBLIC_IP=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4 || true); test "$PUBLIC_IP" = "$(sed -n "s/^EXPECTED_PUBLIC_IP=//p" /etc/chaja-you-dev/runtime.env)" && break; sleep 5; done',
