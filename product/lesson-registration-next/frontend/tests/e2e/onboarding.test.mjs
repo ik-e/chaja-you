@@ -29,7 +29,7 @@ appSuite('I1 온보딩과 첫 화면 판단', (t, { page, count, focused, lowCon
     await page.click('.ob-hero .ui-btn--secondary'); await sleep(50); assert.match(await focused(), /한눈에 보는 진행 절차/); assert.equal(await inView(), true); assert.equal(await at(), '/');
   });
   test('시작하기와 로그인은 로그인 화면으로 간다', async () => {
-    for (const s of ['.ob-hero .ui-btn--primary', '.app-bar .ui-btn', '.ob-vow .ui-btn']) { await start('', { login: false }); await seen('.ob'); await page.click(s); await seen('.login'); assert.equal(await at(), '/login/'); }
+    for (const s of ['.ob-hero .ui-btn--primary', '.app-bar .ui-btn']) { await start('', { login: false }); await seen('.ob'); await page.click(s); await seen('.login'); assert.equal(await at(), '/login/'); }
   });
   test('S37 키보드와 360px: 시작하기와 카드에 초점, 넘침 0, 장식은 읽히지 않고 좁으면 숨는다', async () => {
     await start('', { login: false, size: [360, 740] }); await seen('.ob'); const visited = []; for (let i = 0; i < 9; i += 1) { await page.key('Tab'); visited.push(await focused()); }
@@ -38,9 +38,13 @@ appSuite('I1 온보딩과 첫 화면 판단', (t, { page, count, focused, lowCon
     const small = await page.run(() => [...document.querySelectorAll('a,button')].filter((e) => e.checkVisibility() && !e.matches('.skip-link,.logo')).map((e) => [e.textContent, e.getBoundingClientRect().height]).filter(([, h]) => h < 44)); assert.deepEqual(small, []);
     for (const login of [false, true]) for (const w of [360, 859, 860, 1099, 1100, 1440, 1920]) { await start('', { login, size: [w, 800] }); await seen('.ob'); assert.ok(await page.run(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${w}px 넘침`); assert.deepEqual(await lowContrast(), [], `${w}px`); }
   });
-  test('모바일은 첫 구역을 지나면 아래 줄에 처음으로와 시작하기를 보인다', async () => {
-    await start('', { login: false, size: [360, 740] }); await seen('.ob'); assert.equal(await count('.app-foot'), 0); assert.ok((await page.box('.ob-hero .ui-btn--primary')).w >= 300, '첫 구역 버튼은 전체 폭'); await page.click('.ob-hero .ui-btn--secondary'); await seen('.app-foot'); assert.match(await text('.app-foot'), /처음으로\s*시작하기/);
-    await until('색 버튼이 줄 위에 있음', () => page.run(() => document.querySelector('.app-foot').getBoundingClientRect().top - document.querySelector('.fab').getBoundingClientRect().bottom >= 15)); await page.click('.app-foot .ui-btn--secondary'); await until('줄 숨김', async () => (await count('.app-foot')) === 0); assert.equal(await page.run(() => window.scrollY), 0);
+  test('랜딩 하단은 약관 링크만 있고 추가 버튼이나 스티키 바가 없다', async () => {
+    for (const login of [false, true]) for (const w of [360, 1440]) {
+      await start('', { login, size: [w, 740], aiConsent: { allowed: false, policy_version: 'ai-test-v1' } }); await seen('.ob');
+      await page.run(() => document.querySelector('#landing-policy').scrollIntoView({ block: 'end', behavior: 'instant' }));
+      assert.equal(await count('.app-foot, .ob-vow .ui-btn, #landing-policy button, #service-policy-notice'), 0);
+      assert.equal(await count('#landing-policy a'), 2);
+    }
   });
   test('실 장식은 글자 위를 지나지 않는다', async () => {
     for (const login of [false, true]) for (const w of [1100, 1280, 1440, 1920]) {

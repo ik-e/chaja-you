@@ -3,8 +3,6 @@ import { el } from './dom.js';
 import { openModal } from './modal.js';
 import { policyNav } from './policy-links.js';
 
-const deferredVersions = new Set();
-
 /** User-facing policy notice, not an account AI setting. A05 records only an explicit choice. */
 export function openPolicyNotice({ api, toast, onChanged = () => {} }) {
   const summary = el('p', { class: 'ui-sub', role: 'status' }, '현재 안내 확인 상태를 조회하고 있습니다.');
@@ -54,14 +52,4 @@ export function openPolicyNotice({ api, toast, onChanged = () => {} }) {
   }
   refresh();
   return modal;
-}
-
-/** Non-blocking notice for a signed-in user who has not acknowledged the current version. */
-export function policyNoticeBanner({ api, settings, toast }) {
-  if (!settings?.ai_data_transfer || settings.ai_data_transfer.allowed || deferredVersions.has(settings.ai_data_transfer.policy_version)) return null;
-  const banner = el('aside', { class: 'ui-card', id: 'service-policy-notice' },
-    el('p', { class: 'ui-sub' }, '서비스 이용 및 개인정보 처리 안내를 확인해 주세요. 일반 업무는 바로 이용할 수 있습니다.'),
-    button('이용 안내 확인', { grade: 'secondary', onClick: () => openPolicyNotice({ api, toast, onChanged: (value) => { if (value.allowed) banner.remove(); } }) }),
-    button('나중에', { grade: 'tertiary', onClick: () => { deferredVersions.add(settings.ai_data_transfer.policy_version); banner.remove(); } }));
-  return banner;
 }

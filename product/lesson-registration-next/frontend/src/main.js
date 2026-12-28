@@ -14,7 +14,6 @@ import { workRunPage } from './ui/pages/work-run.js';
 import { workPage } from './ui/pages/work.js';
 import { showWorks } from './ui/shell.js';
 import { mountTheme } from './ui/theme.js';
-import { policyNoticeBanner } from './ui/policy-notice.js';
 import { createToaster } from './ui/toast.js';
 
 const root = document.getElementById('root');
@@ -101,11 +100,6 @@ async function render({ moved = false } = {}) {
   const page = await pageFor(route, entry); clearTimeout(opening);
   if (mine !== turn) { page.dispose?.(); return; }
   show(page); section = SECTIONS[parseRoute(location.hash)] ?? null;
-  const landingPolicy=document.getElementById('landing-policy');
-  if (landingPolicy) {
-    const notice = policyNoticeBanner({ api, settings: entry.settings, toast });
-    if (notice) landingPolicy.append(notice);
-  }
   if (moved) { scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); }
   page.shown?.();
 }
