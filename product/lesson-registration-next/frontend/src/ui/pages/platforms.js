@@ -1,4 +1,4 @@
-import { destinationsFor, needsConfirm, readView } from '../../core/import-validator.js';
+import { readView } from '../../core/import-validator.js';
 import { titleOf } from '../../core/lesson-list.js';
 import { forgetLookup, keepLookup, readLookups } from '../../core/lookups.js';
 import { clock } from '../../core/observation.js';
@@ -7,11 +7,10 @@ import { watchWork } from '../../core/work-state.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
 import { guideContent } from '../guide.js';
-import { askImport } from '../overlays/import.js';
 import { createLogin } from '../overlays/login.js';
 import { askUnknown } from '../overlays/unknown.js';
 import { createPanel } from '../panels.js';
-import { NO_TITLE, listingCard } from '../platform/listings.js';
+import { listingCard } from '../platform/listings.js';
 import { createResults, importReport } from '../platform/results.js';
 import { createWaiting } from '../platform/waiting.js';
 import { createShell } from '../shell.js';
@@ -196,9 +195,10 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.')], buttons: [register('secondary'), lookButton('다시 조회')] }); drawList(); refresh(); return; }
 
     let targets = null; const slot = el('div', { class: 'ui-slot' });
-    const go = button('', { grade: 'primary', onClick: () => { if (!needsConfirm(targets)) { send(null); return; } const lessonName = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)])); askImport({ rows: targets.map((x) => ({ title: titles.get(x.url) ?? NO_TITLE, to: x.lesson_id && lessonName.get(x.lesson_id) })), onConfirm: send }); } });
+    const go = button('', { grade: 'primary', onClick: () => { if (targets) send(null); } });
+    const lessonNames = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)]));
     const again = lookButton('다시 조회', 'secondary');
-    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, destinations: destinationsFor(data.lessons, { linked: new Set(listingsOf(id).map((x) => x.lessonId)), unread: data.unread }), onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
+    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
     /** 기존 업무를 되찾을 수 있도록 보내기 전에 무엇을 보내는지 적어 둔다. */
     async function send(modal) {
       const lookup = { op: 'IMPORT', source, targets, id: null }; keepLookup(store, id, lookup); modal?.setBusy(true, '불러오기를 요청하고 있습니다.'); table.lock(true); again.disabled = true; setButtonBusy(go, true);
@@ -230,7 +230,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (lookup.targets.some((x) => !titles.has(x.url))) { const r = await api.call('W04', { params: { work_id: lookup.source } }); if (r.ok && r.data.status === 'ended') titles = new Map(r.data.results.flatMap((x) => x.items).map((i) => [i.url, i.title])); }
     if (gone) return; forgetLookup(store, id); looked = null; const done = results.filter((r) => r.result === 'confirmed'); const all = done.length === results.length;
     const open = done.length === 1 ? linkButton('레슨 열기', { grade: 'primary', href: `#/lessons/${done[0].lesson_id}` }) : linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' });
-    draw({ text: `${results.length}건 가운데 ${done.length}건을 가져왔습니다.`, note: done.length > 0 ? '제목만 가져왔습니다. 나머지는 레슨에서 채워 주세요.' : '', guideId: 'results', withCards: false,
+    draw({ text: `${results.length}건 가운데 ${done.length}건을 가져왔습니다.`, note: done.length > 0 ? '불러온 레슨의 편집본을 열어 내용을 확인하고 부족한 값을 채워 주세요.' : '', guideId: 'results', withCards: false,
       content: [importReport(results.map((r) => ({ title: titles.get(r.url), target: lookup.targets.find((x) => x.url === r.url), result: r }))), !all && el('p', { class: 'ui-sub' }, '가져오지 못한 등록물은 다시 조회한 뒤 가져올 수 있습니다.'), el('div', { class: 'ui-row' }, button('연결된 등록물 보기', { grade: 'tertiary', onClick: closeLookup }))].filter(Boolean),
       buttons: done.length > 0 ? [lookButton('다시 조회', 'secondary'), open] : [register('secondary'), lookButton('다시 조회')] });
     await refresh();

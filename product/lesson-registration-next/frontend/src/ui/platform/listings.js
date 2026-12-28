@@ -19,7 +19,7 @@ export function listingCard(x, { onUpdate, onDelete }) {
   const missing = o?.registration_status?.state === 'absent';
   const value = ([name]) => { const f = o[name]; return [fieldText(name, f), f.changed && el('b', { class: 'ui-badge ui-badge--accent' }, '직전 확인과 달라짐'), f.observed_at && el('span', { class: 'ui-sub' }, clock(f.observed_at))]; };
   const rows = [['연결된 레슨', [el('a', { href: `#/lessons/${x.lessonId}` }, x.lessonTitle)]], ...(o ? FIELDS.map((f) => [f[1], value(f)]) : [])];
-  return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, el('h2', {}, x.title ?? NO_TITLE), el('span', { class: `ui-badge ui-badge--${missing ? 'warn' : 'ok'}` }, missing ? '외부 등록물 없음' : '연결됨'), el('span', { class: 'ui-push' }), !missing && listingLink(x.url)),
+  return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, el('h2', {}, x.title ?? NO_TITLE), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && listingLink(x.url)),
     failure && el('div', { class: 'ui-alert ui-alert--warn' }, failure), el('dl', { class: 'facts' }, rows.flatMap(([name, v]) => [el('dt', {}, name), el('dd', {}, v)])), !o && el('p', { class: 'ui-sub' }, '아직 상태를 조회하지 않았습니다.'),
     el('div', { class: 'ui-row' }, button('수정', { grade: 'tertiary', disabled: !x.hasLatest || missing, onClick: onUpdate }), button('외부 등록물 삭제', { grade: 'danger-entry', disabled: missing, onClick: onDelete }), missing && el('span', { class: 'ui-sub' }, '외부 등록물이 없어 수정·삭제할 수 없습니다. 연결 기록 확인이 필요합니다.'), !x.hasLatest && el('span', { class: 'ui-sub' }, '수정하려면 레슨을 먼저 저장해 주세요.')));
 }
