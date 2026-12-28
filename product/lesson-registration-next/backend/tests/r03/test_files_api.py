@@ -303,3 +303,25 @@ def test_account_grant_budget_429_is_scoped_and_expires(storage):
     assert grant(other, 100).status_code == 201
     h.clock.now += timedelta(seconds=300)
     assert grant(user, 100).status_code == 201
+
+
+def test_f02_native_media_read_bypasses_only_release_header_not_authorization(storage):
+    from app.main import _install_release_fence
+
+    h = Harness(env={"MATERIALS_BASE_URL": BASE}, storage=storage)
+    _install_release_fence(h.app, "release-new")
+    user = h.sign_in()
+    user[0].headers["X-Client-Release"] = "release-new"
+    url, file_id = uploaded(h, user, storage)
+    assert create_with(user, url).status_code == 201
+    del user[0].headers["X-Client-Release"]
+    path = f"/materials/{file_id}"
+    result = user[0].get(path)
+    assert result.status_code == 303
+    assert result.headers["cache-control"] == "no-store"
+    assert result.headers["location"].startswith("https://downloads.example/")
+    assert h.new_client().get(path).status_code == 401
+    other, _, _ = h.sign_in(h.new_client(), sub="other-qa-account")
+    assert other.get(path).status_code == 404
+    assert user[0].post("/materials/uploads").status_code == 409
+    assert user[0].delete(path).status_code == 409

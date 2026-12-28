@@ -539,7 +539,14 @@ def _install_release_fence(app: FastAPI, release_id: str | None) -> FastAPI:
         path = request.url.path
         # GIS posts to the same-origin login endpoint without a fetch header;
         # the Browser Worker fetches materials with its independent bearer + ticket.
-        exempt = path in {"/health", "/ready", "/auth/google", "/_internal/metrics"} or path.startswith("/internal/v1/browser-materials/")
+        # A native img/video GET cannot add the SPA's release header. F02 still
+        # authenticates the session, checks lesson ownership, and issues only a
+        # short-lived read URL. F01 and every mutation keep the release fence.
+        native_material_read = request.method == "GET" and re.fullmatch(
+            r"/materials/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", path
+        ) is not None
+        exempt = (path in {"/health", "/ready", "/auth/google", "/_internal/metrics"}
+                  or path.startswith("/internal/v1/browser-materials/") or native_material_read)
         if not exempt and request.headers.get("x-client-release") != release_id:
             response = JSONResponse(
                 {"code": "RELEASE_MISMATCH", "message": "클라이언트를 다시 불러와 주세요.", "data": None},
