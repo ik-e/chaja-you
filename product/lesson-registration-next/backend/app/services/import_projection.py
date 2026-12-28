@@ -18,6 +18,7 @@ class ImportProjection:
     content: JsonObject
     limitations: tuple[str, ...] = ()
     media_urls: tuple[str, ...] = ()
+    media_purposes: tuple[tuple[str, str], ...] = ()
 
 
 def project_kmong_form(form: JsonObject) -> ImportProjection | None:
@@ -30,9 +31,20 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
         value=get(key)
         return value if isinstance(value,list) and all(isinstance(v,str) and v.strip() for v in value) else None
     title=get("KMONG-P07-F01");description=get("KMONG-P08.2-F01")
-    if not isinstance(title,str) or not title.strip() or not isinstance(description,str) or not description.strip():return None
-    lesson={"title":title,"description":description};limitations=[]
+    if not isinstance(title,str) or not title.strip():return None
     categories=[get(f"KMONG-P07-F0{i}") for i in range(2,5)]
+    description_fact=form.get("KMONG-P08.2-F01")
+    blank_owner_draft=(get("KMONG-OWNER-REGISTRATION-STATUS")=="승인 전"
+                       and isinstance(description_fact,dict) and description_fact.get("state")=="absent"
+                       and all(isinstance(v,str) and v.strip() for v in categories))
+    if isinstance(description,str) and description.strip():
+        lesson={"title":title,"description":description};limitations=[]
+    elif blank_owner_draft:
+        # A positively observed empty editor is not an unknown read. Preserve
+        # only what exists; never invent a description or claim full registration.
+        lesson={"title":title};limitations=["UNPUBLISHED_DRAFT_DESCRIPTION_ABSENT"]
+    else:
+        return None
     tags=texts("KMONG-P08.4-F01")
     if all(isinstance(v,str) and v for v in categories):
         from app.services.preparation.engine import _kmong_category_level, UnresolvedMapping
@@ -157,7 +169,12 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
     content={"lesson":lesson}
     try:CONTRACT.validate_component("Content",content);assert_safe_payload(content)
     except (ContractViolation,UnsafePayload):return None
-    return ImportProjection(content,tuple(dict.fromkeys(limitations)),tuple(media_urls))
+    purposes = {"KMONG-P08.2-F03":"cover_image", "KMONG-P08.2-F04":"detail_image", "KMONG-P08.2-F05":"intro_video"}
+    by_url = {url: {purposes[key] for key, urls in media_roles.items() if url in urls} for url in media_urls}
+    # One immutable purpose per URL; do not invent a role for a cross-gallery conflict.
+    bindings = tuple((url, next(iter(roles))) for url, roles in by_url.items() if len(roles) == 1)
+    if any(len(roles) > 1 for roles in by_url.values()):limitations.append("AMBIGUOUS_MEDIA_PURPOSE")
+    return ImportProjection(content,tuple(dict.fromkeys(limitations)),tuple(media_urls),bindings)
 
 
 
@@ -260,7 +277,8 @@ def materialize_kmong_images(candidate: ImportProjection, account_id: int, impor
     CONTRACT.validate_component("Content", content)
     assert_safe_payload(content)
     return ImportProjection(content, tuple(v for v in candidate.limitations if v != "EXTERNAL_IMAGES_NOT_IMPORTED_TO_PRIVATE_STORAGE"),
-                            tuple(replacements.get(url, url) for url in candidate.media_urls))
+                            tuple(replacements.get(url, url) for url in candidate.media_urls),
+                            tuple((replacements.get(url,url),purpose) for url,purpose in candidate.media_purposes))
 
 
 def project_le_form(form: JsonObject) -> ImportProjection | None:

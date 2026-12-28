@@ -53,5 +53,5 @@ test('정확한 외부 삭제 관측은 연결 기록과 실제 등록 상태를
   assert.match(platformState(groups.get(1), { now: NOW }).line, /외부에 없는 등록물 1건/);
   const summary = { lesson_id: uuid(1), title: 'x', snapshots: ['latest', 'applied'], observations: [gone] };
   assert.match(lessonLines(summary, new Map([[1, '크몽']]), NOW).news, /등록물 없음/);
-  assert.equal(filterLessons([summary], { filter: 'check', query: '' }).length, 1);
+  assert.equal(filterLessons([summary], { filter: 'all', query: '' }).length, 1);
 });

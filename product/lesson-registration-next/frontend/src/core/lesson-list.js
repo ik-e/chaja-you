@@ -1,13 +1,13 @@
 import { clock, failureOf } from './observation.js';
 
-export const FILTERS = [{ id: 'all', name: '전체' }, { id: 'check', name: '확인 필요' }, { id: 'draft', name: '임시저장' }];
+export const FILTERS = [{ id: 'all', name: '전체' }, { id: 'draft', name: '임시저장' }];
 const SNAPSHOTS = [['latest', '저장함'], ['draft', '작성 중'], ['applied', '플랫폼에 올림']];
-const MATCH = { all: () => true, check: (l) => l.observations.some((o) => failureOf(o) || isChanged(o) || o.registration_status?.state === 'absent'), draft: (l) => l.snapshots.includes('draft') };
+const MATCH = { all: () => true, draft: (l) => l.snapshots.includes('draft') };
 const isChanged = (o) => Boolean(o.review.changed || o.student_requests.changed);
 
 export const titleOf = (l) => l.title ?? '(제목 없는 레슨)';
 export const platformName = (names, id) => names.get(id) ?? `플랫폼 ${id}`;
-export function filterLessons(lessons, { filter, query }) { const word = query.trim().toLowerCase(); return lessons.filter((l) => MATCH[filter](l) && titleOf(l).toLowerCase().includes(word)); }
+export function filterLessons(lessons, { filter, query }) { const word = query.trim().toLowerCase(); return lessons.filter((l) => (MATCH[filter] ?? MATCH.all)(l) && titleOf(l).toLowerCase().includes(word)); }
 
 /** 목록 한 줄: 가진 저장본, 플랫폼 소식, 바뀐 소식이 있는지. 서버가 준 값만 쓴다. */
 export function lessonLines(l, names, now = new Date()) {

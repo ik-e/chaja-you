@@ -17,7 +17,7 @@ from app.services.file_cleanup import cleanup_fenced
 from app.services.identity.service import IdentityService
 from app.services.lesson.files import FileService
 from app.services.lesson.materials import (
-    MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets, youtube_reference,
+    MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets, youtube_reference, media_reference, restore_imported_material_purposes,
 )
 from app.services.lesson.observations import lesson_observations
 from app.services.operations.conflicts import ensure_no_active_effect
@@ -84,7 +84,7 @@ class LessonService:
         for material in requested:
             file_id = self._files.internal_file_id(material["url"])
             if file_id is None:
-                if material.get("purpose") is not None and not (material["purpose"] == "intro_video" and youtube_reference(material["url"])):
+                if material.get("purpose") is not None and not (material["purpose"] == "intro_video" and (youtube_reference(material["url"]) or (material["url"] in attached and media_reference(material["url"], "video") == material["url"]))):
                     raise Unprocessable("Invalid material source for purpose.")
                 continue
             if material["url"] not in attached:
@@ -126,7 +126,7 @@ class LessonService:
                        for a in row.applied] if row.applied else None
             observations = lesson_observations(uow, account_id, [row], summary=False)
             return {"lesson_id": str(row.id), "draft": row.draft, "latest": row.latest, "applied": applied,
-                    "materials": row.materials, "observations": observations.get(row.id, [])}
+                    "materials": restore_imported_material_purposes(row, uow.operations.get), "observations": observations.get(row.id, [])}
 
         return run_read(self._s.uow_factory, read)
 
@@ -172,7 +172,11 @@ class LessonService:
             row = self._owned_active(uow, account_id, lesson_id)
             self._guard_cleanup_fences(uow, account_id, file_locks)
             ensure_no_active_effect(uow, account_id, str(lesson_id))
-            merged = _merged(row.materials, materials, snapshot)
+            existing = restore_imported_material_purposes(row, uow.operations.get)
+            attached={m["url"] for m in existing}
+            if any(m.get("purpose")=="intro_video" and media_reference(m["url"],"video")==m["url"] and m["url"] not in attached for m in materials):
+                raise Unprocessable("Imported video reference no longer belongs to this lesson.")
+            merged = _merged(existing, materials, snapshot)
             new = replace(row, materials=merged, **{snapshot: content})
             _validated(merged, _row_view(new))
             if uow.lessons.update(new, row.version) is None:

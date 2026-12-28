@@ -47,7 +47,7 @@ export function workHandlers(state, MockError) {
     if (state.works.importErrors.has(url)) return { platform_id, url, lesson_id, result: 'not_reached', error: error('IMPORT_EVIDENCE_UNAVAILABLE') };
     const { title } = state.works.listings[platform_id].find((x) => x.url === url); const row = { platform_id, url, content: { lesson: { title } } };
     let l = state.lessons.find((x) => x.lesson_id === lesson_id);
-    if (!l) { l = { lesson_id: crypto.randomUUID(), draft: null, latest: null, applied: null, materials: [], observations: [] }; state.lessons.push(l); }
+    if (!l) { l = { lesson_id: crypto.randomUUID(), draft: structuredClone(row.content), latest: null, applied: null, materials: [], observations: [] }; state.lessons.push(l); }
     l.applied = [...(l.applied ?? []), row]; return { platform_id, url, lesson_id: l.lesson_id, result: 'confirmed' };
   }
   /** 승인한 대상 하나를 실행한 것으로 친다. 반영됐으면 레슨의 연결과 플랫폼 목록이 함께 바뀐다. */

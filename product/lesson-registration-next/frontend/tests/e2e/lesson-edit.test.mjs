@@ -15,8 +15,8 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
   });
   test('목록: 거르기·검색·초기화, 다른 레슨에 다녀와도 필터가 남는다', async () => {
     await start('#/lessons', { lessons: sampleLessons() }); await seen('.lesson-list'); assert.equal(await count('.list-item'), 5); assert.match(await text('.lesson-list'), /크몽 심사중 · 탈잉 요청 2건[\s\S]*숨고 최근 조회 실패/);
-    await press('확인 필요 2'); assert.equal(await count('.list-item'), 2); await type('[type=search]', '재즈'); assert.equal(await count('.list-item'), 1);
-    await page.click('.list-item'); await seen('.ed-section'); assert.equal(await count('.list-item'), 1); assert.equal(await text('.app-main h1'), '재즈 피아노 입문'); assert.equal(await count('.list-item[aria-current=page]'), 1);
+    assert.doesNotMatch(await text('[aria-label="레슨 거르기"]'), /확인 필요/); await press('임시저장 3'); assert.equal(await count('.list-item'), 3); await type('[type=search]', '힙합'); assert.equal(await count('.list-item'), 1);
+    await page.click('.list-item'); await seen('.ed-section'); assert.equal(await count('.list-item'), 1); assert.equal(await text('.app-main h1'), '힙합 기초 1:1 레슨'); assert.equal(await count('.list-item[aria-current=page]'), 1);
     await type('[type=search]', '없는 제목'); assert.match(await text('.lesson-list'), /조건에 맞는 레슨이 없습니다/); await press('필터 초기화'); assert.equal(await count('.list-item'), 5); clean();
   });
   test('제목 칸 아래에 준비 검사 안내를 적고, 화면 낭독기도 읽게 잇는다', async () => {

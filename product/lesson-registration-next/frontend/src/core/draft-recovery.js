@@ -12,6 +12,11 @@ export function viewOf(lesson, kind, index = null) {
 export const stable = (v) => (Array.isArray(v) ? v.map(stable) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, stable(v[k])])) : v);
 const print = ({ content, links }) => JSON.stringify([stable(content), links.map(({ url, targets, purpose }) => [url, [...targets].sort(), purpose ?? null]).sort(([a], [b]) => (a < b ? -1 : 1))]);
 export const sameView = (a, b) => (a === null || b === null ? a === b : print(a) === print(b));
+/** I01로 만든 편집본과 반영본이 내용·자료까지 같으면 선택할 이유가 없다. */
+export function identicalImportedDraft(lesson) {
+  if (!lesson?.draft || lesson.latest || lesson.applied?.length !== 1) return false;
+  return sameView(viewOf(lesson, 'draft'), viewOf(lesson, 'applied', 0));
+}
 
 /**
  * 저장 직전에 다시 읽은 서버 저장본(now)으로 다음 행동을 정한다.

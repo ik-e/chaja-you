@@ -12,6 +12,17 @@ const panel=(purpose,target='/lesson')=>'[data-material-purpose="'+purpose+'"][d
 const press=(label,inside='#root')=>page.run((l,s)=>{const e=[...document.querySelectorAll(s+' button')].find(x=>x.checkVisibility() && x.textContent.trim()===l);if(!e)throw Error(l);e.click();},label,inside);
 const choose=async(purpose,name,target='/lesson')=>{
 const sel=panel(purpose,target);await page.run((s)=>{const box=document.querySelector(s);for(let n=box;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;if(box.querySelector('details'))box.querySelector('details').open=true;},sel);const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:sel+' input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[join(dir,name)]});await until('upload done',async()=>/업로드 완료/.test(await text(sel+' .file-list')));};
+test('불러온 자료의 구조화된 용도와 Vimeo 주소가 각 입력 영역에 나타난다',async()=>{
+ const urls=['https://files.mock.example/materials/'+uuid(901),'https://files.mock.example/materials/'+uuid(902),'https://player.vimeo.com/video/123456'];
+ const roles=['cover_image','detail_image','intro_video']; const materials=urls.map((url,i)=>({url,purpose:roles[i],targets:['/draft/lesson','/applied/0/content/lesson']}));
+ await start('#/lessons/'+uuid(10),{lessons:[lesson(10,{draft:FULL,applied:[{platform_id:1,url:'https://kmong.com/gig/1003605',content:FULL}],materials})]});await seen('.ed-section');
+ assert.equal(await page.run(s=>document.querySelector(s).querySelectorAll('.file-row').length,panel('cover_image')),1);
+ assert.equal(await page.run(s=>document.querySelector(s).querySelectorAll('.file-row').length,panel('detail_image')),1);
+ assert.match(await text(panel('intro_video')), /Vimeo 영상 주소 123456[\s\S]*주소 저장됨/);
+ assert.equal(await page.run(s=>document.querySelector(s).querySelectorAll('.file-row img').length,panel('intro_video')),0);
+ assert.equal(await page.run(()=>document.querySelectorAll('.ed-material-legacy:not([hidden]) .file-row').length),0);
+ assert.equal(called('L04')+called('L05'),0);
+});
 test('separate purposes and legacy preservation',async()=>{
 const legacy={url:'https://outside.mock.example/old.png',targets:['/latest/profile','/latest/lesson','/draft/lesson']};
 await start('#/lessons/'+uuid(9),{lessons:[lesson(9,{latest:FULL,draft:FULL,materials:[legacy]})]});await seen('.ed-section');

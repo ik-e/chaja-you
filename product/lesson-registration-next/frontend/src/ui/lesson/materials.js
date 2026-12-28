@@ -16,8 +16,8 @@ export function viewOfFile(m) {
   return { image: m.type === 'video/mp4' || m.purpose === 'intro_video' ? null : m.preview ?? (id && !m.fresh ? materialUrl(id) : null), open: id ? m.preview ?? (m.fresh ? null : materialUrl(id)) : externalUrl(m.url), outside: !id };
 }
 /** 이 자료의 저장 상태. 바깥 주소는 올린 파일이 아니므로 업로드라고 적지 않는다. */
-export const savedState = (m) => (!m.fresh ? '저장됨' : internalFileId(m.url) ? '업로드 완료' : '저장 전');
-const videoName = (url) => { const video = youtubeUrl(url); return video && `유튜브 영상 ${video.slice(-11)}`; };
+export const savedState = (m) => (!m.fresh ? (m.purpose === 'intro_video' && !internalFileId(m.url) ? '주소 저장됨' : '저장됨') : internalFileId(m.url) ? '업로드 완료' : '저장 전');
+const videoName = (url) => { const video = youtubeUrl(url); const vimeo = /^https:\/\/player\.vimeo\.com\/video\/(\d+)$/.exec(url); return video ? `유튜브 영상 ${video.slice(-11)}` : vimeo ? `Vimeo 영상 주소 ${vimeo[1]}` : null; };
 export const fileFacts = (m) => [m.size && fileSize(m.size), TYPE_NAMES[m.type], m.width && `${m.width}×${m.height}px`].filter(Boolean).join(' · ');
 
 /** 항목별 자료 입력. 새 자료는 정확히 한 객체에 연결한다. */

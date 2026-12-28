@@ -6,12 +6,13 @@
 - Every pointer must resolve to an existing JSON object in the resulting row.
 """
 import re
+import json
 from dataclasses import replace
 from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
-from app.ports.types import LessonRow
+from app.ports.types import LessonRow, OperationType
 
 MATERIAL_PURPOSES = frozenset({"cover_image", "detail_image", "intro_video", "curriculum_image"})
 
@@ -76,7 +77,9 @@ def partition_optional_materials(materials, homepage):
         role, url = material.get("purpose"), material["url"]
         reason = None
         if role in MATERIAL_PURPOSES:
-            if homepage == "https://prompie.com":
+            if role == "intro_video" and media_reference(url,"video") == url:
+                reason = "OPTIONAL_ROUTE_UNVERIFIED"
+            elif homepage == "https://prompie.com":
                 reason = "NO_CURRICULUM_MEDIA_FIELD"
             elif homepage == "https://hiphopplaya.com":
                 reason = "OPTIONAL_ROUTE_UNVERIFIED"
@@ -114,6 +117,47 @@ def approved_material_routes_match(materials, basis, purpose, homepage):
     return all((m["url"] in urls or (m.get("purpose") == "intro_video" and youtube_reference(m["url"])))
                and typed_material_route_matches(m, basis.get("plan_items", []), homepage)
                for m in source)
+
+
+
+def restore_imported_material_purposes(row: LessonRow, get_operation) -> list[dict[str, Any]]:
+    """Resolve roles for old I01 records only using confirmed applied evidence.
+
+    A read does not mutate rows. A subsequent snapshot save uses the same
+    restored roles in its merge transaction. Unknown/conflicting roles stay unknown.
+    """
+    labels={"크몽 대표 이미지 참조":"cover_image", "크몽 상세 이미지 참조":"detail_image", "크몽 동영상 참조":"intro_video"}
+    by_target={}
+    for index, applied in enumerate(row.applied or []):
+        url=applied.get("url", "")
+        if not re.fullmatch(r"https://kmong\.com/gig/[0-9]+",url): continue
+        record=get_operation(applied.get("record_id")) if isinstance(applied.get("record_id"),int) else None
+        if not record or record.type != OperationType.END or record.account_id != row.account_id: continue
+        evidence=record.data.get("result",{}); result=evidence.get("result",{})
+        if (record.data.get("outcome")!="SUCCESS" or result.get("result")!="confirmed" or result.get("lesson_id")!=str(row.id)
+                or result.get("url")!=url or not isinstance(evidence.get("basis",{}).get("source_work_id"),int)): continue
+        summary=applied.get("content",{}).get("lesson",{}).get("summary", "")
+        if not isinstance(summary,str):continue
+        by_url={}
+        for label,purpose in labels.items():
+            lines=[line[len(label)+2:] for line in summary.splitlines() if line.startswith(label+": ")]
+            if len(lines)!=1:continue
+            try:urls=json.loads(lines[0])
+            except (ValueError,TypeError):continue
+            if not isinstance(urls,list) or any(not isinstance(u,str) for u in urls):continue
+            for u in urls:by_url.setdefault(u,set()).add(purpose)
+        by_target[f"/applied/{index}/content/lesson"]=by_url
+    restored=[]
+    for material in row.materials:
+        target_paths=material.get("targets",[])
+        applied_paths=[t for t in target_paths if t.startswith("/applied/")]
+        if (not material.get("purpose") and applied_paths and all(t in by_target for t in applied_paths)
+                and all(t in applied_paths or t in ("/draft/lesson","/latest/lesson") for t in target_paths)):
+            sets=[by_target[t].get(material["url"],set()) for t in applied_paths]
+            if sets and all(roles==sets[0] for roles in sets) and len(sets[0])==1:
+                restored.append({**material,"purpose":next(iter(sets[0]))});continue
+        restored.append(material)
+    return restored
 
 
 class MaterialError(ValueError):
