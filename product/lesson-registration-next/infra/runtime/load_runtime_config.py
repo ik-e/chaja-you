@@ -97,7 +97,7 @@ def reference_allowlists() -> tuple[set[str], set[str], set[str]]:
             raise ValueError("pinned platform role has an invalid HTTPS origin")
         hosts.add(parsed.hostname)
         write_hosts.add(parsed.hostname)
-        for host in role.get("extra_hosts", ()):
+        for host in (*role.get("extra_hosts", ()), *role.get("login_hosts", ())):
             if not isinstance(host, str) or not _EGRESS_HOST.fullmatch(host) or host != host.lower():
                 raise ValueError("pinned platform role has an invalid exact extra host")
             hosts.add(host)

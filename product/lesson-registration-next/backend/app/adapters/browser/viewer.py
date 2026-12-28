@@ -193,7 +193,7 @@ class LoginSession:
 
     def _login_hosts(self, profile):
         return (frozenset({"*"}) if self._settings.allow_any_login_host else
-                profile.allowed_hosts | self._settings.login_hosts.get(profile.platform_id, frozenset()))
+                profile.allowed_hosts | frozenset(profile.login_hosts) | self._settings.login_hosts.get(profile.platform_id, frozenset()))
 
     # ------------------------------------------------------------ called from other threads
     def start(self) -> None:

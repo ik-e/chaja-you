@@ -44,6 +44,25 @@ def browser_installed():
         pytest.skip(f"browser not installed (channel={CHANNEL or 'chromium-headless-shell'})")
 
 
+def test_kmong_login_host_is_scoped_to_interactive_viewer():
+    from app.adapters.platform_seed import load_read_roles, load_seeds
+    from app.adapters.browser.reference_profile import read_profile
+    from app.browser_worker import _profile
+    from dataclasses import asdict
+
+    seed = next(s for s in load_seeds() if s.key == "kmong")
+    profile = read_profile(1, seed.homepage_url, seed.reference, load_read_roles()[seed.homepage_url])
+    assert "kid.kmong.com" not in profile.allowed_hosts
+    assert profile.login_hosts == ("kid.kmong.com",)
+    transported = _profile(asdict(profile))
+    session = LoginSession(ANA, WORK, transported, datetime.now(UTC) + timedelta(seconds=60),
+                           None, BrowserSettings(), ViewerSettings(BASE))
+    assert "kid.kmong.com" in session._login_hosts(transported)
+    other = replace(transported, login_hosts=(), origin="https://soomgo.com")
+    assert "kid.kmong.com" not in session._login_hosts(other)
+    assert "*" not in session._login_hosts(transported)
+
+
 class Rig:
     def __init__(self, site, root, **settings):
         self.site = site

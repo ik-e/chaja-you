@@ -36,6 +36,7 @@ class ReadProfile:
     anchor_id: int | None = None                  # stable platform anchor for profiles; defaults to platform_id
 
     update_readback: dict[str, list[str]] = field(default_factory=dict)
+    login_hosts: tuple[str, ...] = ()             # interactive authentication only
 
     def __post_init__(self) -> None:
         parts = urlsplit(self.origin)

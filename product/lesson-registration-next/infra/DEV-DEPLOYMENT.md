@@ -227,7 +227,7 @@ The current pinned exact host sets are:
   `cdn.mania.kr`, `cdn.mule.co.kr`, `d2v80xjmx68n4w.cloudfront.net`,
   `d3cwtye3iv0eb9.cloudfront.net`, `dev.mania.kr`,
   `dnh523js9661q.cloudfront.net`, `hiphople.com`, `hiphopplaya.com`,
-  `img.hiphople.com`, `kmong.com`, `nid.naver.com`, `prompie.com`,
+  `img.hiphople.com`, `kid.kmong.com`, `kmong.com`, `nid.naver.com`, `prompie.com`,
   `soomgo.com`, `static.cdn.kmong.com`, `www.mule.co.kr`.
 - Browser external writes (`BROWSER_EXTERNAL_WRITE_HOSTS`): `hiphople.com`,
   `hiphopplaya.com`, `kmong.com`, `prompie.com`, `soomgo.com`, `www.mule.co.kr`.

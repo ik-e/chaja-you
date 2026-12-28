@@ -143,6 +143,7 @@ def _profile(raw: dict[str, Any]) -> ReadProfile:
     # Anchor zero is the private account-level storage namespace, not a platform ID.
     value["anchor_id"] = 0
     value["extra_hosts"] = tuple(value.get("extra_hosts", ()))
+    value["login_hosts"] = tuple(value.get("login_hosts", ()))
     for key in ("detail_fields", "status_selectors", "list_status_selectors"):
         if value.get(key) is None:
             value[key] = {} if key != "list_status_selectors" else None
@@ -241,7 +242,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     from app.adapters.platform_seed import load_read_roles
     roles = load_read_roles()
     network_hosts = frozenset({host for origin, role in roles.items()
-        for host in (urlsplit(origin).hostname, *role.get("extra_hosts", ())) if host}) | {_PLAYA_EDITOR_HOST}
+        for host in (urlsplit(origin).hostname, *role.get("extra_hosts", ()), *role.get("login_hosts", ())) if host}) | {_PLAYA_EDITOR_HOST}
     viewer = PlaywrightRemoteViewer(
         profiles,
         open_context,

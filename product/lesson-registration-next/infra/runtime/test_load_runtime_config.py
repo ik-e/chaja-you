@@ -150,6 +150,8 @@ class LoadRuntimeConfigTests(unittest.TestCase):
             self.assertIn("BROWSER_EGRESS_ALLOWED_HOSTS=", proxy)
             self.assertIn("dev.mania.kr", proxy)
             self.assertIn("static.cdn.kmong.com", proxy)
+            self.assertIn("kid.kmong.com", proxy)
+            self.assertNotIn("kid.kmong.com", config()["BROWSER_EXTERNAL_WRITE_HOSTS"])
             self.assertIn("api.soomgo.com", proxy)
             if os.name != "nt":
                 self.assertEqual(api_path.stat().st_mode & 0o777, 0o600)

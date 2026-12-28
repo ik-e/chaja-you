@@ -76,7 +76,8 @@ def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, rol
         account_handle_attr=roles.get("account_mark"), login_path=roles.get("login_url"),
         update_readback=dict(roles.get("update_readback", {})),
         detail_fields={field: locate(field, where) for field, where in roles.get("detail", {}).items()},
-        gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())), **own)
+        gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())),
+        login_hosts=tuple(roles.get("login_hosts", ())), **own)
 
 
 def read_profiles(rows: Iterable[PlatformRow], roles: Mapping[str, Mapping[str, object]]) -> dict[int, ReadProfile]:
