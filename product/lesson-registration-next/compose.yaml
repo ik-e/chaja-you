@@ -1,6 +1,7 @@
 name: chajayou-next
 services:
   backend:
+    image: chajayou-next-backend
     build: ./backend
     ports:
       - '127.0.0.1:18000:8000'
@@ -115,6 +116,7 @@ services:
       retries: 30
   file-store-init:
     image: chajayou-next-backend
+    pull_policy: never
     depends_on:
       local-s3:
         condition: service_healthy
