@@ -13,7 +13,7 @@ export function createResults({ items, platformId, lessonName, savedFor, onUpdat
     const lessonId = item.lesson_id ?? saved?.lessonId; const linked = Boolean(lessonId);
     const issue = !state.can && (!linked || item.missing || item.conflict) ? state.reason : null;
     const x = { ...saved, url:item.url, title:name, lessonId, lessonTitle:lessonId ? lessonName(lessonId) ?? saved?.lessonTitle : null, observation:item.observation, missing:item.missing, conflict:item.conflict };
-    const element = listingCard(x, {pick: linked ? null : box, issue, note, onUpdate: linked ? () => onUpdate(lessonId) : null, onDelete: linked ? () => onDelete(lessonId) : null, locked: linked && !saved});
+    const element = listingCard(x, {pick: linked ? null : box, issue, note, onUpdate: linked && onUpdate ? () => onUpdate(lessonId) : null, onDelete: linked && onDelete ? () => onDelete(lessonId) : null, locked: linked && !saved});
     return { item, state, box, note, element, linked };
   });
   const free = rows.filter((r) => r.state.can); const unlinked = rows.filter((r) => r.item.lesson_id === null && !r.linked);

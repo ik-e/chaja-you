@@ -9,7 +9,7 @@ appSuite('I3 플랫폼: 불러오기', (t, { page, count, focused, text, until, 
   const main = (pattern) => until(`본문 ${pattern}`, async () => pattern.test(await text('.app-main'))); const dialog = (pattern) => until(`창 ${pattern}`, async () => pattern.test(await text('dialog'))); const clean = () => { assert.deepEqual(page.errors, []); assert.deepEqual(t.server.contractErrors, []); };
   /** 조회 결과까지 간다. to: 선택할 줄 번호 */
   const open = async (to = {}, more) => {
-    for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await start('#/platforms/1', { lessons: sampleLessons(), ...more }); works().listings = sampleListings(); await seen('.listing'); await press('등록물 조회'); await seen('.pick');
+    for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await start('#/platforms/1', { lessons: sampleLessons(), ...more }); works().listings = sampleListings(); await seen('.listing'); await press('로그인 요청'); await seen('.pick');
     for (const n of Object.keys(to)) await page.click(`.pick .listing:nth-child(${n}) input`);
   };
   const target = (n, lesson_id = null) => ({ platform_id: 1, url: urlAt(1, n), lesson_id });

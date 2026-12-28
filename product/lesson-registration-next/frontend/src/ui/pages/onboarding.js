@@ -1,6 +1,7 @@
 import { button, linkButton } from '../button.js';
 import { el, svg } from '../dom.js';
 import { createBar, trackFoot } from '../shell.js';
+import { policyNav } from '../policy-links.js';
 import { STEPS, playStep, stepPicture } from '../step-cards.js';
 
 const DETAILS = {
@@ -58,7 +59,7 @@ export function onboardingPage(kind) {
   // 좁은 화면에서 첫 구역의 버튼이 보이지 않을 때만 나타난다.
   const foot = el('footer', { class: 'app-foot ob-foot', hidden: true }, button('처음으로', { grade: 'secondary', onClick: () => { scrollTo({ top: 0, behavior: pace() }); main.focus({ preventScroll: true }); } }), el('span', { class: 'ui-push' }), cta('primary'));
   const element = el('div', { class: 'app' }, createBar(kind === 'guest' ? { middle, end: linkButton('로그인', { grade: 'tertiary', href: './login/' }) } : {}), main,
-    el('p', { class: 'ob-end' }, 'chajayou · 음악 레슨 강사를 위한 여러 플랫폼 등록·관리'), foot);
+    el('footer', { class: 'ob-end', id: 'landing-policy' }, el('p', {}, 'chajayou · 음악 레슨 강사를 위한 여러 플랫폼 등록·관리'), policyNav()), foot);
 
   trackFoot(foot);
   new IntersectionObserver(([e]) => { foot.hidden = e.isIntersecting || e.boundingClientRect.top > 0; }).observe(actions);

@@ -60,7 +60,7 @@ function pageFor(route, entry) {
   if (entry.kind === 'failed') return failedPage(entry.failure, () => render());
   if (entry.kind === 'guest') return onboardingPage('guest');
   if (route === 'settings') return settingsPage({ api, settings: entry.settings, theme, toast, onLogout: logout, onRetired: retired });
-  if (route === 'platforms' || route === 'platform') { const lookNow = desk.look !== null && desk.look === platformIdOf(location.hash); desk.look = null; return platformsPage({ lookNow, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => { desk.look = id; go(`#/platforms/${id}`); } }); }
+  if (route === 'platforms' || route === 'platform') { const lookNow = desk.look !== null && desk.look === platformIdOf(location.hash); desk.look = null; return platformsPage({ lookNow, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => go(`#/platforms/${id}`) }); }
   if (route === 'entry' && entry.kind === 'first') return onboardingPage('first');
   if (route === 'home') return onboardingPage(entry.kind === 'first' ? 'first' : 'member');
   if (route === 'works') return workRunPage({ api, desk, toast, workId: workIdOf(location.hash), lessons: entry.lessons ?? [], go });
@@ -101,9 +101,10 @@ async function render({ moved = false } = {}) {
   const page = await pageFor(route, entry); clearTimeout(opening);
   if (mine !== turn) { page.dispose?.(); return; }
   show(page); section = SECTIONS[parseRoute(location.hash)] ?? null;
-  if (route !== 'settings' && ['entry', 'home', 'lessons'].includes(route)) {
+  const landingPolicy=document.getElementById('landing-policy');
+  if (landingPolicy) {
     const notice = policyNoticeBanner({ api, settings: entry.settings, toast });
-    if (notice) document.getElementById('main')?.prepend(notice);
+    if (notice) landingPolicy.append(notice);
   }
   if (moved) { scrollTo(0, 0); document.getElementById('main').focus({ preventScroll: true }); }
   page.shown?.();

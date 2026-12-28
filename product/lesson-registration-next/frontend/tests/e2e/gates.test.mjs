@@ -26,14 +26,14 @@ workSuite('I5 실측 게이트', (t, k) => {
       for (const p of t.server.state.platforms) { p.name = EVIL; p.operations = { ...SUPPORTED }; }
       const safe = async (name) => assert.deepEqual(await page.run(() => [window.hacked ?? null, document.querySelectorAll('img[src="x"], #root script').length, [...document.querySelectorAll('a[href], iframe, img')].filter((e) => /^\s*(javascript|data:text)/i.test(e.getAttribute('href') ?? e.getAttribute('src') ?? '')).length]), [null, 0, 0], name);
       for (const [hash, wait] of [['#/lessons', '.lesson-list'], ['#/lessons/00000000-0000-4000-8000-000000000001', '.ed-section'], ['#/platforms/1', '.listing'], ['#/work', '.app-main']]) { await k.start('#/settings', { lessons: [evilLesson()] }); await k.go(hash); await k.seen(wait); await safe(hash); assert.ok((await k.text('#root')).includes('<img src=x') || hash === '#/work', hash); }
-      await k.start('#/settings', { lessons: [evilLesson()] }); t.server.state.works.listings = { 1: [{ url: 'https://a.example/1', title: EVIL, observation: observed() }] }; await k.go('#/platforms/1'); await k.seen('.listing'); await k.press('등록물 조회'); await k.main(/<img src=x/); await safe('조회 결과');
+      await k.start('#/settings', { lessons: [evilLesson()] }); t.server.state.works.listings = { 1: [{ url: 'https://a.example/1', title: EVIL, observation: observed() }] }; await k.go('#/platforms/1'); await k.seen('.listing'); await k.press('로그인 요청'); await k.main(/<img src=x/); await safe('조회 결과');
       assert.deepEqual(t.server.contractErrors, []);
     } finally { t.server.state.platforms = platforms; }
   });
   test('보안: 로그인 창 주소와 업로드 허가는 저장소와 화면 주소에 남지 않는다', async () => { await all['로그인 창']([1440, 900]); assert.doesNotMatch(await k.stored(), /viewer|grant/); assert.doesNotMatch(await k.at(), /viewer|grant/); assert.equal(await page.run(() => document.querySelectorAll('a[href*="viewer"]').length), 0); });
   // 걸린 시간은 자동 조작이 화면을 기다린 시간이다. 사람이 읽고 판단하는 시간은 들어 있지 않다.
   test('비용 측정: 다섯 업무를 끝까지 마치고, 클릭 수가 계획안 11.4의 계산과 같거나 적다 (9.3)', async () => {
-    const counts = {}; const ready = async (hash, wait, lessons = workLessons()) => { for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await k.start('#/settings', { lessons }); k.works().listings = sampleListings(); await k.go(hash); await k.seen(wait); };
+    const counts = {}; const ready = async (hash, wait, lessons = workLessons()) => { for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; await k.start('#/settings', { lessons }); k.works().listings = sampleListings(); if(hash==='#/platforms/1') await page.run(()=>sessionStorage.setItem('cju.lookup-auth.1','confirmed')); await k.go(hash); await k.seen(wait); };
     const cost = {};
     /** 단계 카드의 위치. 단계가 없는 화면은 null이다. */
     const place = () => page.run(() => { const i = [...document.querySelectorAll('.step-card')].findIndex((c) => c.matches('.is-now')); return i < 0 ? null : i; });

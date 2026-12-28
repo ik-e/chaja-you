@@ -28,7 +28,7 @@ workSuite('6.3 자리 표시와 결과 등장', (t, k) => {
   });
   test('등록물 조회 중: 이전 확인값을 남기고 새 결과 자리만 더한다. 1.2초로 반복하고 줄이기 설정에서는 멈춘다 (S57)', async () => {
     const open = async () => { await k.start('#/platforms/1', { lessons: workLessons() }); await k.seen('.listing'); k.works().listings = sampleListings(); }; hold('P01')(); for (const p of t.server.state.platforms) p.operations = { ...p.operations, READ: 'supported', IMPORT: 'supported' };
-    await open(); const before = await k.text('.listing'); k.works().hold = 'running'; await k.press('등록물 조회'); await k.main(/새 결과가 여기에 표시됩니다\. 그 아래는 이전에 확인한 내용입니다/); assert.equal(await k.count(SLOT), 2); assert.equal(await k.text('.listing'), before); assert.deepEqual(await moving(), []); assert.match(await k.text('.app-main'), /등록물을 조회하고 있습니다/);
+    await open(); const before = await k.text('.listing'); k.works().hold = 'running'; await k.press('로그인 요청'); await k.main(/새 결과가 여기에 표시됩니다\. 그 아래는 이전에 확인한 내용입니다/); assert.equal(await k.count(SLOT), 2); assert.equal(await k.text('.listing'), before); assert.deepEqual(await moving(), []); assert.match(await k.text('.app-main'), /등록물을 조회하고 있습니다/);
     await page.calm(false); const loops = (await moving()).filter(([n]) => n === 'breathe'); assert.equal(loops.length, 6); assert.ok(loops.every(([, loop, ms]) => loop && ms === 1200)); await page.calm(true);
     k.works().hold = 'login'; await k.press('지금 상태 확인'); await k.main(/로그인이 필요/); assert.equal(await k.count(SLOT), 0, '로그인을 기다리는 동안은 불러오는 중이 아니다'); k.works().hold = null; await k.press('지금 상태 확인'); await k.main(/방금 조회한 결과/); assert.equal(await k.count(SLOT), 0); k.clean();
   });

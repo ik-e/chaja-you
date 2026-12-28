@@ -7,6 +7,7 @@ function createStore(kind) {
     /** 실패해도 화면 동작을 막지 않는 저장. 접힘 상태처럼 잃어도 되는 값에만 쓴다. */
     remember(key, value) { try { this.setItem(key, value); } catch { /* 다음 방문에 기본 상태로 열린다 */ } },
     forget(key) { try { open()?.removeItem(key); } catch { /* 위와 같다 */ } },
+    forgetPrefix(prefix) { try { const store=open(); if(!store)return; const keys=Array.from({length:store.length},(_,i)=>store.key(i)); for(const key of keys) if(key?.startsWith(prefix)) store.removeItem(key); } catch { /* 위와 같다 */ } },
     clear() { try { open()?.clear(); } catch { /* 저장소가 막혔으면 남은 값도 없다 */ } },
   };
 }

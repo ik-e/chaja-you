@@ -5,6 +5,7 @@ import { SAMPLE_POLICY, appSuite } from '../support/gallery-suite.mjs';
 appSuite('I7 약관 링크', (t, { page, count, focused, lowContrast, until, seen, at, start }) => {
   const LINKS = '.policy-links a';
   const SCREENS = {
+    랜딩: async (o) => { await start('', { login:false, ...o }); await seen('#landing-policy'); },
     로그인: async (o) => { await start('', { login: false, ...o }); await page.go(`${t.server.origin}/login`); await seen('.login__google button'); },
     계정: async (o) => { await start('#/settings', { lessons: 1, ...o }); await seen('.switch'); },
   };

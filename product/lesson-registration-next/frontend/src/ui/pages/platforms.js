@@ -29,7 +29,7 @@ const startingLookups = new WeakMap();
 const pageTitle = (name) => `${name} · 차자유 레슨`;
 const header = (name) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'platform'), name);
 
-/** SCR-030. platformId가 없으면 목록 주소다. 넓은 화면에서는 첫 플랫폼을 함께 보이고, 좁은 화면에서는 목록만 보인다. lookNow면 열자마자 조회한다. */
+/** SCR-030. platformId가 없으면 목록 주소다. 넓은 화면에서는 첫 플랫폼을 함께 보이고, 좁은 화면에서는 목록만 보인다. 플랫폼 선택은 탐색만 한다. 명시적 조회 요청도 인증 상태가 미확인이면 본문에서 먼저 요청한다. */
 export async function platformsPage({ api, store, platformId, lessons, failed = false, lookNow = false, onRetry, startWork, lookAt }) {
   const trouble = (text, more = {}) => ({ ...createShell({ current: 'platforms', main: [header(el('h1', {}, '플랫폼')), el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), more.retry !== false && button('다시 조회', { grade: 'tertiary', onClick: onRetry }))], ...more }), title: pageTitle('플랫폼') });
   if (failed) return trouble('레슨 목록을 불러오지 못했습니다. 저장한 레슨과 연결은 그대로 있습니다.');
@@ -54,9 +54,8 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || readLocked(p)) return;
         event.preventDefault();
         if (!mine || platformId === null) { lookAt(p.platform_id); return; }
-        if (watch) { watch.check(); return; }
-        if (looked && !needsLogin) return;
-        look(event.currentTarget);
+        // 같은 플랫폼을 선택해도 원격 브라우저를 자동으로 시작하지 않는다.
+        if (watch) watch.check();
       };
       return el('div', { class: 'list-item platform-item', 'data-kind': kind, 'data-auth-required': needsLogin ? 'true' : null },
         el('a', { href: `#/platforms/${p.platform_id}`, 'aria-current': mine ? 'page' : null, on: { click: activate } }, p.name),
@@ -69,7 +68,8 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   const id = platform.platform_id; const { name } = platform;
   const authKey = (pid) => 'cju.lookup-auth.'+pid;
   const authNeeded = (pid) => store.getItem(authKey(pid)) === 'required';
-  const markAuth = (pid, needed) => needed ? store.remember(authKey(pid),'required') : store.forget(authKey(pid)); let watch = null; let gone = false; let titles = new Map();
+  const authConfirmed = (pid) => store.getItem(authKey(pid)) === 'confirmed';
+  const markAuth = (pid, needed) => store.remember(authKey(pid), needed ? 'required' : 'confirmed'); let watch = null; let gone = false; let titles = new Map(); let footer = null;
   const heading = el('h1', { tabindex: -1 }, name); const lead = el('p', { role: 'status' }); const stage = el('div', { class: 'platform-stage' }); const cards = el('div', { class: 'platform-stage' });
   const footNote = el('span', { class: 'ui-sub foot-note' }); const footEnd = el('div', { class: 'ui-slot' }); const guide = el('div', { class: 'ui-slot' });
   const sheetButton = button('', { grade: 'primary', onClick: () => footEnd.querySelector('.ui-btn--primary')?.click() });
@@ -77,13 +77,15 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
 
   /** 화면의 한 상태를 그린다. 누른 버튼이 잠기거나 사라져 초점이 갈 곳을 잃으면 제목으로 옮긴다. */
   function draw({ text, note = '', content = [], buttons, guideId = 'platforms', withCards = true }) {
-    lead.textContent = text; footNote.textContent = note; stage.replaceChildren(...content); footEnd.replaceChildren(...buttons.filter(Boolean)); cards.hidden = !withCards; guide.replaceChildren(...guideContent(guideId)); syncSheet();
+    lead.textContent = text; const actions=buttons.filter(Boolean); const sticky=authConfirmed(id) && actions.length>0;
+    footNote.textContent = sticky ? note : ''; stage.replaceChildren(...content, ...(!sticky && note ? [el('p',{class:'ui-sub'},note)] : []), ...(!sticky && actions.length ? [el('div',{class:'platform-login-actions',role:'group','aria-label':'플랫폼 요청'},actions)] : []));
+    footEnd.replaceChildren(...(sticky ? actions : [])); if (footer) footer.hidden=!sticky; cards.hidden = !withCards; guide.replaceChildren(...guideContent(guideId)); syncSheet();
     if (document.activeElement === document.body) heading.focus({ preventScroll: true });
   }
   function syncSheet() { const main = footEnd.querySelector('.ui-btn--primary'); sheetButton.hidden = !main; if (main) { sheetButton.textContent = main.textContent; sheetButton.disabled = main.disabled || main.tagName === 'A'; sheetButton.hidden = main.tagName === 'A'; } }
   function drawCards() {
     const mine = listingsOf(id); const start = (operation, x) => () => startWork({ operation, platform_id: id, lesson_id: x.lessonId });
-    cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })), ...mine.map((x) => listingCard(x, { onUpdate: start('UPDATE', x), onDelete: start('DELETE', x) }))].filter(Boolean)); drawList();
+    cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })), ...mine.map((x) => listingCard(x, authConfirmed(id) ? { onUpdate: start('UPDATE', x), onDelete: start('DELETE', x) } : {}))].filter(Boolean)); drawList();
   }
   /** 업무가 끝나면 서버에 기록된 상태로 카드를 바꾼다. 읽지 못하면 보던 값을 그대로 둔다. */
   async function refresh() { const next = await api.call('L02'); if (!next.ok) return; const fresh = await readLinks(next.data); if (gone) return; data = fresh; drawCards(); }
@@ -96,8 +98,10 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   // ---------- 저장된 정보 ----------
   function showSaved() {
     looked = null; const mine = listingsOf(id); const at = lastChecked(mine);
+    const authenticated=authConfirmed(id);
     draw({ text: authNeeded(id) ? name+' 마지막 조회에서 로그인이 필요했습니다.' : mine.length > 0 ? '플랫폼에서 직접 고치거나 지운 내용은 조회할 때 확인된 상태로 맞춥니다.' : '아직 이 플랫폼을 조회하지 않았습니다.', note: locked ?? (mine.length > 0 ? `저장된 정보입니다. ${at ? `마지막 확인 ${clock(at)}` : '아직 상태를 조회하지 않았습니다.'}` : ''),
-      content: mine.length > 0 ? [] : [el('p', { class: 'ui-card' }, '등록물을 조회하면 이 플랫폼에 올린 레슨을 확인하고 차자유로 가져올 수 있습니다.')], buttons: [register('secondary'), lookButton('등록물 조회')] });
+      content: [...(mine.length>0 ? [] : [el('p', { class: 'ui-card' }, '등록물을 조회하면 이 플랫폼에 올린 레슨을 확인하고 차자유로 가져올 수 있습니다.')]), ...(!authenticated&&!locked ? [el('p',{class:'ui-sub platform-login-hint'},authNeeded(id)?'로그인 요청을 눌러 플랫폼에 로그인해 주세요.':'로그인 상태가 확인되지 않았습니다. 로그인 요청을 누르면 현재 인증 여부를 확인합니다.')] : [])],
+      buttons: authenticated ? [register('secondary'),lookButton('등록물 조회')] : [lookButton('로그인 요청')] });
     drawCards();
   }
   async function closeLookup() { forgetLookup(store, id); titles = new Map(); showSaved(); await refresh(); if (!gone) showSaved(); }
@@ -141,12 +145,12 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const otherName = platforms.find((p) => p.platform_id === other)?.name ?? '다른 플랫폼';
     looked = null;
     draw({ text: '이전 조회를 먼저 확인해 주세요.', content:[alertBox(`${otherName}의 ${reason}가 있습니다. 사용자당 브라우저 하나를 사용하므로 완료 후 이 플랫폼을 조회할 수 있습니다.`,null,'warn')],
-      buttons:[linkButton(`${otherName} 조회 보기`,{grade:'secondary',href:`#/platforms/${other}`}),lookButton('다시 조회')] });
+      buttons:[linkButton(`${otherName} 조회 보기`,{grade:'secondary',href:`#/platforms/${other}`}),lookButton(authConfirmed(id)?'다시 조회':'로그인 요청')] });
     drawList();
   }
   function showFailure(text, more) {
     forgetLookup(store, id); looked = null; failures.set(id, new Date().toISOString());
-    draw({ text: '조회를 끝내지 못했습니다.', content: [alertBox(text, more)], buttons: [listingsOf(id).length > 0 ? button('이전 확인 내용 보기', { grade: 'secondary', onClick: closeLookup }) : register('secondary'), lookButton('다시 조회')] }); drawList();
+    draw({ text: '조회를 끝내지 못했습니다.', content: [alertBox(text, more)], buttons: [listingsOf(id).length > 0 ? button('이전 확인 내용 보기', { grade: 'secondary', onClick: closeLookup }) : authConfirmed(id) && register('secondary'), lookButton(authConfirmed(id)?'다시 조회':'로그인 요청')] }); drawList();
   }
   /** 접수된 업무를 끝까지 지켜본다. 화면을 떠나면 확인만 멈추고 업무는 서버에서 계속된다. */
   function follow(lookup, message = null) {
@@ -175,7 +179,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
         show(`login-wait${paused}`, `${name} 로그인 상태를 확인하고 있습니다.${stopped}`, [login.button(name), reading && cancel, check].filter(Boolean), [login.expiresAt(), { moving: !paused }], false, true);
       }
       else if (LIVE[phase]) show('running', doing, [check], [null], true);
-      else if (phase === 'login') { if(reading) markAuth(id,true); show('login', `${name} 로그인이 필요합니다.`, [login.button(name), reading && cancel, check].filter(Boolean), [interaction.expires_at], false, true); drawList(); }
+      else if (phase === 'login') { markAuth(id,true); drawCards(); show('login', `${name} 로그인이 필요합니다.`, [login.button(name), reading && cancel, check].filter(Boolean), [interaction.expires_at], false, true); drawList(); }
       else if (phase === 'settling') show(`settling${paused}`, `결과를 정리하고 있습니다.${stopped}`, [check], [null, { moving: !paused }], !paused);
       else show(`lost${paused}`, `지금 상태를 확인하지 못했습니다. ${what}는 계속되고 있을 수 있습니다.${stopped}`, [check], [null, { moving: !paused }], !paused);
     } });
@@ -186,19 +190,19 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   function showResults(source, results, message = null) {
     const { items, failure, partial } = readView(results, id);
     const needsAuth = results.some(r=>r.platform_id===id && r.error?.code==='EXTERNAL_AUTH_REQUIRED');
-    if(needsAuth){ markAuth(id,true); if(failure){ forgetLookup(store,id); looked=null; draw({text:name+' 로그인이 필요합니다.',content:[alertBox(failure.message,'이전에 확인한 내용은 그대로 둡니다.','warn')],buttons:[listingsOf(id).length > 0 ? button('이전 확인 내용 보기',{grade:'secondary',onClick:closeLookup}) : register('secondary'),lookButton('다시 조회')]}); drawList(); refresh(); return; } }
+    if(needsAuth){ markAuth(id,true); if(failure){ forgetLookup(store,id); looked=null; draw({text:name+' 로그인이 필요합니다.',content:[alertBox(failure.message,'이전에 확인한 내용은 그대로 둡니다.','warn')],buttons:[listingsOf(id).length > 0 ? button('이전 확인 내용 보기',{grade:'secondary',onClick:closeLookup}) : false,lookButton('로그인 요청')]}); drawList(); refresh(); return; } }
     else if(!failure) markAuth(id,false);
     if (failure) { showFailure('등록물을 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', failure.message); refresh(); return; }
     looked = { count: items.filter((i) => !i.missing).length, partial }; failures.delete(id); const mine = new Map(listingsOf(id).map((x) => [x.url, x])); const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
     const saved = button('연결된 등록물 보기', { grade: 'tertiary', onClick: closeLookup });
     const partly = partial && alertBox(needsAuth ? name+' 로그인이 필요한 대상이 있습니다. 다시 조회해 주세요.' : '등록물의 일부를 확인하지 못했습니다. 목록에 없는 등록물이 있을 수 있습니다.', null, 'warn');
-    if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.')], buttons: [register('secondary'), lookButton('다시 조회')] }); drawList(); refresh(); return; }
+    if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.')], buttons: authConfirmed(id) ? [register('secondary'),lookButton('다시 조회')] : [lookButton('로그인 요청')] }); drawList(); refresh(); return; }
 
     let targets = null; const slot = el('div', { class: 'ui-slot' });
     const go = button('', { grade: 'primary', onClick: () => { if (targets) send(null); } });
     const lessonNames = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)]));
     const again = lookButton('다시 조회', 'secondary');
-    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onUpdate: (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }), onDelete: (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }), onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
+    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onUpdate: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }) : null, onDelete: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }) : null, onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
     /** 기존 업무를 되찾을 수 있도록 보내기 전에 무엇을 보내는지 적어 둔다. */
     async function send(modal) {
       const lookup = { op: 'IMPORT', source, targets, id: null }; keepLookup(store, id, lookup); modal?.setBusy(true, '불러오기를 요청하고 있습니다.'); table.lock(true); again.disabled = true; setButtonBusy(go, true);
@@ -208,8 +212,9 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       pickAgain(refusal(r));
     }
     function pickAgain(text) { table.lock(false); again.disabled = Boolean(locked); setButtonBusy(go, false); go.focus(); slot.replaceChildren(alertBox(text)); }
-    const at = lastChecked(items); const paint = () => draw({ text: `방금 조회한 결과입니다.${at ? ` ${clock(at)}` : ''}`, note: '제목과 플랫폼에서 확인할 수 있는 상세 정보를 불러옵니다. 원본 레슨에 없는 정보는 임의로 채우지 않습니다.', content: [slot, partly, el('div', { class: 'ui-row' }, saved), table.element].filter(Boolean), buttons: [register('tertiary'), again, go], guideId: 'results', withCards: false });
+    const at = lastChecked(items); const paint = () => draw({ text: `방금 조회한 결과입니다.${at ? ` ${clock(at)}` : ''}`, note: '제목과 플랫폼에서 확인할 수 있는 상세 정보를 불러옵니다. 원본 레슨에 없는 정보는 임의로 채우지 않습니다.', content: [slot, partly, el('div', { class: 'ui-row' }, saved), table.element].filter(Boolean), buttons: authConfirmed(id) ? [register('tertiary'), again, go] : [lookButton('로그인 요청')], guideId: 'results', withCards: false });
     if (message) slot.append(alertBox(message));
+    if(!authConfirmed(id)) table.lock(true);
     paint(); drawList(); refresh();
   }
   const refusal = (r) => (REFUSED.includes(r.code) ? `${r.code === 'NOT_FOUND' ? '조회 기록이나 가져올 레슨을 찾을 수 없습니다.' : r.message} 다시 조회한 뒤 골라 주세요.` : r.code === 'CSRF_INVALID' ? r.message : '불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 고른 내용은 그대로 있습니다.');
@@ -228,7 +233,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   async function showImported(lookup, results) {
     // 새로고침했으면 제목을 모르므로 바탕이 된 조회에서 다시 읽는다.
     if (lookup.targets.some((x) => !titles.has(x.url))) { const r = await api.call('W04', { params: { work_id: lookup.source } }); if (r.ok && r.data.status === 'ended') titles = new Map(r.data.results.flatMap((x) => x.items).map((i) => [i.url, i.title])); }
-    if (gone) return; forgetLookup(store, id); looked = null; const done = results.filter((r) => r.result === 'confirmed'); const all = done.length === results.length;
+    if (gone) return; forgetLookup(store, id); looked = null; const done = results.filter((r) => r.result === 'confirmed'); if (done.length&&!results.some(r=>r.error?.code==='EXTERNAL_AUTH_REQUIRED')) markAuth(id,false); const all = done.length === results.length;
     const open = done.length === 1 ? linkButton('레슨 열기', { grade: 'primary', href: `#/lessons/${done[0].lesson_id}` }) : linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' });
     draw({ text: `${results.length}건 가운데 ${done.length}건을 가져왔습니다.`, note: done.length > 0 ? '불러온 레슨의 편집본을 열어 내용을 확인하고 부족한 값을 채워 주세요.' : '', guideId: 'results', withCards: false,
       content: [importReport(results.map((r) => ({ title: titles.get(r.url), target: lookup.targets.find((x) => x.url === r.url), result: r }))), !all && el('p', { class: 'ui-sub' }, '가져오지 못한 등록물은 다시 조회한 뒤 가져올 수 있습니다.'), el('div', { class: 'ui-row' }, button('연결된 등록물 보기', { grade: 'tertiary', onClick: closeLookup }))].filter(Boolean),
@@ -237,10 +242,10 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
 
   const shell = createShell({ current: 'platforms', left, right, main: [header([heading, el('p',{class:'ui-sub'}, '조회 대상: '+targetKind(platform)), lead]), stage, cards], footStart: [footNote], footEnd: [footEnd], view: platformId === null ? 'list' : 'main', back: platformId === null ? null : back });
-  drawCards(); const kept = lookups.get(id);
+  footer=shell.element.querySelector('.app-foot'); drawCards(); const kept = lookups.get(id);
   if (kept?.op === 'IMPORT' && kept.id === null) showUnknown(kept, { ask: false });
   else if (kept?.op === 'IMPORT') follow(kept);
-  else if (lookNow && !locked) { showSaved(); look(footEnd.querySelector('.ui-btn--primary')); }
+  else if (lookNow && !locked && authConfirmed(id)) { showSaved(); look(footEnd.querySelector('.ui-btn--primary')); }
   else if (kept) follow(kept);
   else showSaved();
   return { element: shell.element, title: pageTitle(name), dispose() { gone = true; watch?.stop(); } };
