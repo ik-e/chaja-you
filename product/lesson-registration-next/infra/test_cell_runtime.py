@@ -1,8 +1,11 @@
 import unittest
+import hashlib
+import io
+import tarfile
 
 from aws_cdk import App
 from aws_cdk.assertions import Template
-from cell_runtime import CellRuntimeStack
+from cell_runtime import CellRuntimeStack, build_runtime_bundle, _BOOTSTRAP_FILES
 
 
 class CellRuntimeTests(unittest.TestCase):
@@ -112,6 +115,29 @@ class CellRuntimeTests(unittest.TestCase):
         self.assertIn("http://169.254.169.254/latest/api/token", user_data)
         self.assertNotIn("ORIGIN_SECRET=", user_data)
         self.assertNotIn("docker.sock", user_data)
+
+    def test_bootstrap_bundle_is_digest_pinned_and_userdata_is_bounded(self):
+        sha, content = build_runtime_bundle()
+        self.assertEqual(sha, hashlib.sha256(content).hexdigest())
+        self.assertEqual((sha, content), build_runtime_bundle())
+        with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as archive:
+            self.assertEqual(set(archive.getnames()), set(_BOOTSTRAP_FILES))
+            self.assertTrue(all(item.isfile() for item in archive))
+        host = self.resources("AWS::EC2::Instance")[0]["Properties"]
+        self.assertIn("Fn::Base64", host["UserData"])
+        join = host["UserData"]["Fn::Base64"]["Fn::Join"][1]
+        literal_size = sum(len(part.encode()) for part in join if isinstance(part, str))
+        self.assertLess(literal_size + 512 * sum(not isinstance(part, str) for part in join), 16384)
+        serialized = str(host["UserData"])
+        self.assertIn(sha, serialized)
+        self.assertIn("docker-compose-linux-x86_64", serialized)
+        self.assertIn("sha256sum -c", serialized)
+        policies = [r["Properties"]["PolicyDocument"] for r in self.resources("AWS::IAM::Policy")]
+        statements = [s for p in policies for s in p["Statement"]]
+        bootstrap = [s for s in statements if sha in str(s["Resource"])]
+        self.assertEqual(len(bootstrap), 1)
+        self.assertEqual(bootstrap[0]["Action"], "s3:GetObject")
+        self.assertIn("__deployment/runtime-bootstrap/", str(bootstrap[0]["Resource"]))
 
     def test_eip_association_and_fixed_ssm_deploy_document_are_present(self):
         self.assertEqual(len(self.resources("AWS::EC2::EIP")), 0)

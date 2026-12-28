@@ -128,6 +128,17 @@ live HTTPS verification after approved provisioning.
 | SSM app `SecureString` | `DB_DSN`, `DB_MIGRATION_DSN`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `BROWSER_WORKER_TOKEN`, `OPENAI_API_KEY`, `S3_BUCKET`, `MATERIALS_BASE_URL`, `PUBLIC_ORIGIN`, `TRUSTED_ORIGINS`, `REMOTE_VIEWER_BASE_URL`, `AWS_REGION`, `CONSENT_POLICY_VERSION`, `AI_TRANSFER_POLICY_VERSION`, `UPLOAD_GRANT_BUDGET_BYTES`, `BROWSER_EGRESS_ALLOWED_HOSTS`, `BROWSER_EXTERNAL_WRITE_HOSTS`, `BROWSER_REFERENCE_PUBLIC_PAGES`, `BROWSER_REFERENCE_PUBLIC_ASSETS`, `EXTERNAL_EXECUTION_ENABLED`, `BROWSER_EXTERNAL_WRITES_ENABLED`, `DEV_QA_REFERENCE_POLICY_ENABLED`, `BROWSER_LOGIN_ALLOW_ANY_HOSTS`, `REFERENCE_OBSERVATION_ENABLED`, `OPENAI_MODEL`, `W03_MAX_INPUT_TOKENS`, `W03_MAX_OUTPUT_TOKENS`, `MA_MAX_INPUT_TOKENS`, `MA_MAX_OUTPUT_TOKENS`, `AI_MONTHLY_BUDGET_USD`, `AI_STOP_AT_USD` | Fixed JSON schema; provider key is written only to root-managed, API-readable `openai.key`; exact Reference allowlists; no OpenAI key in GitHub or Worker env |
 | SSM origin `SecureString` | `ORIGIN_SECRET` | Random high-entropy value; exact host/distribution pair only |
 
+Runtime synthesis produces a deterministic `cdk.out/runtime-bootstrap-<sha256>.tar.gz`
+containing only the fixed, nonsecret runtime scripts and unit files. Before
+creating the Runtime stack, upload that exact bundle to the isolated private
+materials bucket key `__deployment/runtime-bootstrap/<sha256>.tar.gz` and
+verify the object digest. The EC2 instance role can read only this specific
+artifact, not the materials prefix. User data is base64-encoded, stays below
+the EC2 16 KiB raw limit, verifies the bundle SHA-256 before extraction,
+and installs only its fixed file list. Amazon Linux 2023 does not include
+Docker Compose in its Docker package; bootstrap installs the official pinned
+Compose v5.8.1 x86_64 binary with an independent pinned SHA-256 check.
+
 For first data-stack creation, `SERVICE_ORIGIN` is omitted. After the CloudFront
 domain exists, synthesize the data stack with `SERVICE_ORIGIN=https://<domain>`
 and review its distinct second change set before allowing browser upload CORS.

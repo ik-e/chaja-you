@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-import base64
+import gzip
+import hashlib
+import io
+import tarfile
 from pathlib import Path
 
 from aws_cdk import CfnOutput, CfnParameter, CfnResource, Fn, Stack, Tags
@@ -14,8 +17,34 @@ from constructs import Construct
 _RUNTIME_DIR = Path(__file__).parent / "runtime"
 
 
-def _b64(path: str) -> str:
-    return base64.b64encode((_RUNTIME_DIR / path).read_bytes()).decode("ascii")
+_BOOTSTRAP_FILES = {
+    "load_origin_secret.py": ("/opt/chaja-you/bin/load_origin_secret.py", "0755"),
+    "load_runtime_config.py": ("/opt/chaja-you/bin/load_runtime_config.py", "0755"),
+    "credential_broker.py": ("/opt/chaja-you/bin/credential_broker.py", "0755"),
+    "aws_credentials_process.py": ("/opt/chaja-you/bin/aws_credentials_process.py", "0755"),
+    "deploy_release.py": ("/opt/chaja-you/bin/deploy_release.py", "0755"),
+    "compose.dev.yaml": ("/opt/chaja-you/compose.dev.yaml", "0644"),
+    "Caddyfile": ("/etc/chaja-you-dev/Caddyfile", "0644"),
+    "chaja-origin-secret.service": ("/etc/systemd/system/chaja-origin-secret.service", "0644"),
+    "chaja-caddy.service": ("/etc/systemd/system/chaja-caddy.service", "0644"),
+    "chaja-api-credential-broker.service": ("/etc/systemd/system/chaja-api-credential-broker.service", "0644"),
+    "chaja-runtime-config.service": ("/etc/systemd/system/chaja-runtime-config.service", "0644"),
+}
+
+
+def build_runtime_bundle() -> tuple[str, bytes]:
+    """Deterministic, nonsecret bootstrap artifact, not embedded in EC2 user data."""
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", fileobj=buffer, mode="wb", mtime=0) as zipped:
+        with tarfile.open(fileobj=zipped, mode="w|") as archive:
+            for name in sorted(_BOOTSTRAP_FILES):
+                data = (_RUNTIME_DIR / name).read_bytes().replace(b"\r\n", b"\n")
+                info = tarfile.TarInfo(name)
+                info.size = len(data)
+                info.mode = 0o644
+                archive.addfile(info, io.BytesIO(data))
+    content = buffer.getvalue()
+    return hashlib.sha256(content).hexdigest(), content
 
 
 class CellRuntimeStack(Stack):
@@ -27,6 +56,9 @@ class CellRuntimeStack(Stack):
         subnet_id = Fn.import_value("DevCell01Data-RuntimeSubnetId")
         db_sg_id = Fn.import_value("DevCell01Data-DatabaseSecurityGroupId")
         materials_bucket_arn = Fn.import_value("DevCell01Data-MaterialsBucketArn")
+        bootstrap_sha, _ = build_runtime_bundle()
+        bootstrap_key = f"__deployment/runtime-bootstrap/{bootstrap_sha}.tar.gz"
+        materials_bucket_name = Fn.select(1, Fn.split(":::", materials_bucket_arn))
         eip_allocation_id = Fn.import_value("DevCell01Data-OriginEipAllocationId")
         eip_public_ip = Fn.import_value("DevCell01Data-OriginIp")
         cf_prefix_list = CfnParameter(
@@ -123,6 +155,12 @@ class CellRuntimeStack(Stack):
         )
 
         role = iam.Role(self, "RuntimeRole", assumed_by=iam.ServicePrincipal("ec2.amazonaws.com"))
+        role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["s3:GetObject"],
+                resources=[Fn.join("", [materials_bucket_arn, "/", bootstrap_key])],
+            )
+        )
         # Minimal intended SSM channel for Run Command. EC2/SSM command control
         # channel actions require Resource="*" in the service authorization model.
         role.add_to_policy(
@@ -250,7 +288,14 @@ class CellRuntimeStack(Stack):
         user_data = ec2.UserData.for_linux()
         user_data.add_commands(
             "set -euo pipefail",
-            "dnf install -y docker python3",
+            "dnf install -y docker python3 tar gzip",
+            "install -d -m 0755 /usr/local/lib/docker/cli-plugins",
+            "COMPOSE_TMP=$(mktemp)",
+            'curl -fsSL --retry 3 https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64 -o "$COMPOSE_TMP"',
+            'printf "%s  %s\\n" cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359 "$COMPOSE_TMP" | sha256sum -c -',
+            'install -m 0755 "$COMPOSE_TMP" /usr/local/lib/docker/cli-plugins/docker-compose',
+            'rm -f "$COMPOSE_TMP"',
+            "docker compose version",
             "command -v aws",
             "systemctl enable --now docker",
             "getent group caddy >/dev/null || groupadd --system --gid 10001 caddy",
@@ -259,19 +304,15 @@ class CellRuntimeStack(Stack):
             "install -d -o root -g root -m 0700 /run/chaja-you-dev /run/chaja-you-dev/credentials",
             "install -d -o root -g 10001 -m 0770 /var/lib/chaja-you-dev/ai-budget",
             "install -d -o caddy -g caddy -m 0700 /var/lib/caddy /var/lib/caddy-config",
-            f"echo '{_b64('load_origin_secret.py')}' | base64 -d > /opt/chaja-you/bin/load_origin_secret.py",
-            f"echo '{_b64('load_runtime_config.py')}' | base64 -d > /opt/chaja-you/bin/load_runtime_config.py",
-            f"echo '{_b64('credential_broker.py')}' | base64 -d > /opt/chaja-you/bin/credential_broker.py",
-            f"echo '{_b64('aws_credentials_process.py')}' | base64 -d > /opt/chaja-you/bin/aws_credentials_process.py",
-            f"echo '{_b64('deploy_release.py')}' | base64 -d > /opt/chaja-you/bin/deploy_release.py",
-            f"echo '{_b64('compose.dev.yaml')}' | base64 -d > /opt/chaja-you/compose.dev.yaml",
-            f"echo '{_b64('Caddyfile')}' | base64 -d > /etc/chaja-you-dev/Caddyfile",
-            f"echo '{_b64('chaja-origin-secret.service')}' | base64 -d > /etc/systemd/system/chaja-origin-secret.service",
-            f"echo '{_b64('chaja-caddy.service')}' | base64 -d > /etc/systemd/system/chaja-caddy.service",
-            f"echo '{_b64('chaja-api-credential-broker.service')}' | base64 -d > /etc/systemd/system/chaja-api-credential-broker.service",
-            f"echo '{_b64('chaja-runtime-config.service')}' | base64 -d > /etc/systemd/system/chaja-runtime-config.service",
-            "chmod 0755 /opt/chaja-you/bin/*.py",
-            "chmod 0644 /etc/chaja-you-dev/Caddyfile /etc/systemd/system/chaja-*.service /opt/chaja-you/compose.dev.yaml",
+            "BOOTSTRAP_TMP=$(mktemp -d)",
+            f'aws s3api get-object --bucket "{materials_bucket_name}" --key "{bootstrap_key}" "$BOOTSTRAP_TMP/runtime.tar.gz" >/dev/null',
+            f'printf "%s  %s\\n" "{bootstrap_sha}" "$BOOTSTRAP_TMP/runtime.tar.gz" | sha256sum -c -',
+            'tar -xzf "$BOOTSTRAP_TMP/runtime.tar.gz" -C "$BOOTSTRAP_TMP"',
+            *[
+                f'install -m {mode} "$BOOTSTRAP_TMP/{name}" "{destination}"'
+                for name, (destination, mode) in _BOOTSTRAP_FILES.items()
+            ],
+            'rm -rf "$BOOTSTRAP_TMP"',
             f"printf '%s\\n' 'AWS_REGION={Stack.of(self).region}' 'ORIGIN_SECRET_PARAMETER_NAME={secret_name.value_as_string}' 'APP_CONFIG_PARAMETER_NAME={api_config_name.value_as_string}' 'CADDY_IMAGE={caddy_image.value_as_string}' 'API_IMAGE={api_image.value_as_string}' 'BROWSER_WORKER_IMAGE={browser_worker_image.value_as_string}' 'API_ROLE_ARN={api_role.role_arn}' 'EXPECTED_PUBLIC_IP={eip_public_ip}' > /etc/chaja-you-dev/runtime.env",
             f"printf 'IMAGE_REPOSITORY_URI={image_repository_uri}\\n' >> /etc/chaja-you-dev/runtime.env",
             "chmod 0600 /etc/chaja-you-dev/runtime.env",
@@ -309,7 +350,7 @@ class CellRuntimeStack(Stack):
             subnet_id=subnet_id,
             security_group_ids=[runtime_sg.attr_group_id],
             iam_instance_profile=profile.ref,
-            user_data=user_data.render(),
+            user_data=Fn.base64(user_data.render()),
             metadata_options=ec2.CfnInstance.MetadataOptionsProperty(
                 http_endpoint="enabled", http_tokens="required", http_put_response_hop_limit=1
             ),

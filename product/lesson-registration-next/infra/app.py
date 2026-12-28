@@ -1,11 +1,12 @@
 """Offline synthesis only; explicit identity bootstrap, no AWS deployment."""
 
 import os
+from pathlib import Path
 
 from aws_cdk import App, BootstraplessSynthesizer
 from cell_data import CellDataStack
 from cell_ingress import CellIngressStack
-from cell_runtime import CellRuntimeStack
+from cell_runtime import CellRuntimeStack, build_runtime_bundle
 from release_identity import ReleaseIdentityStack
 
 # Every deployment resource is declared directly in CloudFormation. There are
@@ -38,3 +39,6 @@ if os.environ.get("SYNTH_RUNTIME") == "1":
     runtime.add_stack_dependency(data)
     runtime.add_stack_dependency(identity)
 app.synth()
+if os.environ.get("SYNTH_RUNTIME") == "1":
+    sha, content = build_runtime_bundle()
+    (Path("cdk.out") / f"runtime-bootstrap-{sha}.tar.gz").write_bytes(content)
