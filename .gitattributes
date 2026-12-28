@@ -1,3 +1,8 @@
 # Fixtures whose bytes are pinned by a SHA-256 approval digest must keep their stored line endings,
 # or a Windows checkout rewrites them to CRLF and the digest check fails (tests/modules/preparation/model_compare.py).
 product/lesson-registration/fixtures/source/*.json -text
+
+# All copies of the pinned V12 migration must have the same bytes on Windows/Linux.
+docs/design/api/db-v12-schema-corrected.sql text eol=lf
+product/lesson-registration-next/database/schema/001-baseline.sql text eol=lf
+product/lesson-registration-next/backend/app/adapters/postgres/schema_v12.sql text eol=lf

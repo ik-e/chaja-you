@@ -14,7 +14,7 @@ from app.adapters.postgres.settings import PostgresSettings
 
 SCHEMA_VERSION = 12
 SCHEMA_FILE = Path(__file__).with_name("schema_v12.sql")
-SCHEMA_SHA256 = "f515707413a778fc1ae396b0da6a2ceb3e27e12fe9e2cbf9209a566070cb1e05"
+SCHEMA_SHA256 = "9be988bf0cce2c91f2324407ce45488cfee6d8649aba45bbd1882ebf481c7137"
 SCHEMA_NAME = "chajayou"
 _ROLE = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
