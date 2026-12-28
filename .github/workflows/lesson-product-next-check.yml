@@ -13,6 +13,10 @@ on:
       - '.github/workflows/lesson-product-next-check.yml'
 permissions:
   contents: read
+# Only the latest product check for a ref is useful; never cancel deployment.
+concurrency:
+  group: lesson-product-next-check-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   environment:
     runs-on: ubuntu-24.04
@@ -45,7 +49,7 @@ jobs:
           cd backend
           if test -f uv.lock; then uv sync --locked; else uv sync; fi
           uv run --locked python -m playwright install --with-deps chromium
-          env -u SESSION_SECRET -u GOOGLE_CLIENT_ID uv run --locked python -m pytest
+          env -u SESSION_SECRET -u GOOGLE_CLIENT_ID uv run --locked python -m pytest -m "not postgres"
       - name: Static frontend
         run: |
           cd frontend
@@ -86,7 +90,7 @@ jobs:
           CHAJA_DB_TEST_DSN: user=next_bootstrap dbname=next_bootstrap
           CHAJA_DB_REQUIRED: '1'
         run: python3 -m unittest discover -s database/tests -v
-      - name: R05 adapter tests on PostgreSQL
+      - name: PostgreSQL integration tests (R03 and R05)
         env:
           CHAJA_DB_REQUIRED: '1'
         run: |
@@ -94,7 +98,7 @@ jobs:
           test -n "$DB_IP"
           cd backend
           CHAJA_DB_TEST_DSN="host=$DB_IP port=5432 user=next_bootstrap password=$BOOTSTRAP_DB_PASSWORD dbname=next_bootstrap" \
-            uv run --locked python -m pytest tests/r05 -v -rs
+            uv run --locked python -m pytest -m postgres -v -rs
       - name: Cleanup
         if: always()
         run: |

@@ -44,9 +44,6 @@ jobs:
       - name: Inspect CDK artifacts and isolation boundaries
         working-directory: product/lesson-registration-next/infra
         run: uv run --project . --locked python -m pytest -q
-      - name: Validate runtime config helpers
-        working-directory: product/lesson-registration-next/infra/runtime
-        run: uv run --project .. --locked python -m pytest -q .
       - name: Validate backend deployment gates, PostgreSQL baseline and AI budget
         run: |
           uv sync --project product/lesson-registration-next/backend --locked --group dev
