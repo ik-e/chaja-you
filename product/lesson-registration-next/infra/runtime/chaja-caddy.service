@@ -10,11 +10,11 @@ StartLimitBurst=3
 Type=simple
 User=root
 Group=root
-EnvironmentFile=/etc/chaja-you/caddy-site.env
+EnvironmentFile=/etc/chaja-you-dev/caddy-site.env
 EnvironmentFile=/run/chaja-caddy/origin-secret.env
 ExecStartPre=/usr/bin/test -s /run/chaja-caddy/origin-secret.env
 ExecStartPre=-/usr/bin/docker rm -f chaja-caddy
-ExecStart=/usr/bin/docker run --rm --name chaja-caddy --network host --read-only --user 10001:10001 --cap-drop ALL --cap-add NET_BIND_SERVICE --security-opt no-new-privileges --pids-limit 128 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=16m --env ORIGIN_HOST=${ORIGIN_HOST} --env-file /run/chaja-caddy/origin-secret.env --volume /etc/chaja-you/Caddyfile:/etc/caddy/Caddyfile:ro --volume /var/lib/caddy:/data:rw --volume /var/lib/caddy-config:/config:rw ${CADDY_IMAGE}
+ExecStart=/usr/bin/docker run --rm --name chaja-caddy --network host --read-only --user 10001:10001 --cap-drop ALL --cap-add NET_BIND_SERVICE --security-opt no-new-privileges --pids-limit 128 --memory 256m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=16m --env ORIGIN_HOST=${ORIGIN_HOST} --env-file /run/chaja-caddy/origin-secret.env --volume /etc/chaja-you-dev/Caddyfile:/etc/caddy/Caddyfile:ro --volume /var/lib/caddy:/data:rw --volume /var/lib/caddy-config:/config:rw ${CADDY_IMAGE}
 ExecReload=/usr/bin/docker kill --signal=SIGUSR1 chaja-caddy
 ExecStop=-/usr/bin/docker stop --time 20 chaja-caddy
 Restart=on-failure

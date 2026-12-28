@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 from pathlib import Path
 
-from aws_cdk import CfnOutput, CfnParameter, Fn, Stack, Tags
+from aws_cdk import CfnOutput, CfnParameter, CfnResource, Fn, Stack, Tags
 from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_iam as iam
@@ -23,9 +23,12 @@ class CellRuntimeStack(Stack):
 
     def __init__(self, scope: Construct, construct_id: str, **kwargs):
         super().__init__(scope, construct_id, **kwargs)
-        vpc_id = CfnParameter(self, "VpcId", type="AWS::EC2::VPC::Id")
-        subnet_id = CfnParameter(self, "PublicSubnetId", type="AWS::EC2::Subnet::Id")
-        db_sg_id = CfnParameter(self, "DatabaseSecurityGroupId", type="AWS::EC2::SecurityGroup::Id")
+        vpc_id = Fn.import_value("DevCell01Data-VpcId")
+        subnet_id = Fn.import_value("DevCell01Data-RuntimeSubnetId")
+        db_sg_id = Fn.import_value("DevCell01Data-DatabaseSecurityGroupId")
+        materials_bucket_arn = Fn.import_value("DevCell01Data-MaterialsBucketArn")
+        eip_allocation_id = Fn.import_value("DevCell01Data-OriginEipAllocationId")
+        eip_public_ip = Fn.import_value("DevCell01Data-OriginIp")
         cf_prefix_list = CfnParameter(
             self,
             "CloudFrontOriginFacingPrefixListId",
@@ -39,31 +42,40 @@ class CellRuntimeStack(Stack):
             type="String",
             allowed_pattern=r"^[0-9]{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com\/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$",
         )
-        caddy_repository_arn = CfnParameter(
+        api_image = CfnParameter(
             self,
-            "CaddyRepositoryArn",
+            "ApiImageDigestUri",
             type="String",
-            allowed_pattern=r"^arn:aws:ecr:[a-z0-9-]+:[0-9]{12}:repository/[a-z0-9._/-]+$",
+            allowed_pattern=r"^[0-9]{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com\/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$",
         )
+        browser_worker_image = CfnParameter(
+            self,
+            "BrowserWorkerImageDigestUri",
+            type="String",
+            allowed_pattern=r"^[0-9]{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com\/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$",
+        )
+        image_repository_arn = Fn.import_value("DevReleaseIdentity-ImageRepositoryArn")
+        image_repository_uri = Fn.import_value("DevReleaseIdentity-ImageRepositoryUri")
         secret_name = CfnParameter(
             self,
             "OriginSecretParameterName",
             type="String",
-            allowed_pattern=r"^/[A-Za-z0-9_.\-/]{1,254}$",
+            allowed_pattern=r"^/chaja-you/dev/[A-Za-z0-9_.\-/]{1,225}$",
             no_echo=True,
         )
-        alert_topic_arn = CfnParameter(
+        api_config_name = CfnParameter(
             self,
-            "AlertTopicArn",
+            "ApiConfigParameterName",
             type="String",
-            allowed_pattern=r"^arn:aws:sns:[a-z0-9-]+:[0-9]{12}:[A-Za-z0-9_-]{1,256}$",
+            allowed_pattern=r"^/chaja-you/dev/[A-Za-z0-9_.\-/]{1,225}$",
         )
+        alert_topic_arn = Fn.import_value("DevCell01Data-AlertTopicArn")
 
         runtime_sg = ec2.CfnSecurityGroup(
             self,
             "RuntimeSecurityGroup",
             group_description="Cell01: HTTPS only from CloudFront; HTTP for ACME validation",
-            vpc_id=vpc_id.value_as_string,
+            vpc_id=vpc_id,
             security_group_ingress=[
                 ec2.CfnSecurityGroup.IngressProperty(
                     ip_protocol="tcp",
@@ -92,7 +104,7 @@ class CellRuntimeStack(Stack):
                     ip_protocol="tcp",
                     from_port=5432,
                     to_port=5432,
-                    destination_security_group_id=db_sg_id.value_as_string,
+            destination_security_group_id=db_sg_id,
                     description="PostgreSQL to Cell01 DB",
                 ),
             ],
@@ -102,7 +114,7 @@ class CellRuntimeStack(Stack):
         ec2.CfnSecurityGroupIngress(
             self,
             "RuntimeDatabaseIngress",
-            group_id=db_sg_id.value_as_string,
+            group_id=db_sg_id,
             ip_protocol="tcp",
             from_port=5432,
             to_port=5432,
@@ -126,7 +138,12 @@ class CellRuntimeStack(Stack):
         )
         role.add_to_policy(
             iam.PolicyStatement(
-                actions=["ssmmessages:CreateControlChannel", "ssmmessages:OpenControlChannel"],
+                actions=[
+                    "ssmmessages:CreateControlChannel",
+                    "ssmmessages:OpenControlChannel",
+                    "ssmmessages:CreateDataChannel",
+                    "ssmmessages:OpenDataChannel",
+                ],
                 resources=["*"],
             )
         )
@@ -142,6 +159,21 @@ class CellRuntimeStack(Stack):
             )
         )
         role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["kms:Decrypt"],
+                resources=["*"],
+                conditions={
+                    "StringEquals": {
+                        "kms:ViaService": Fn.sub("ssm.${AWS::Region}.amazonaws.com"),
+                        "kms:EncryptionContext:PARAMETER_ARN": Fn.sub(
+                            "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Name}",
+                            {"Name": secret_name.value_as_string},
+                        ),
+                    }
+                },
+            )
+        )
+        role.add_to_policy(
             iam.PolicyStatement(actions=["ecr:GetAuthorizationToken"], resources=["*"])
         )
         role.add_to_policy(
@@ -151,8 +183,67 @@ class CellRuntimeStack(Stack):
                     "ecr:BatchGetImage",
                     "ecr:GetDownloadUrlForLayer",
                 ],
-                resources=[caddy_repository_arn.value_as_string],
+                resources=[image_repository_arn],
             )
+        )
+
+        api_role = iam.Role(
+            self,
+            "ApiRole",
+            assumed_by=iam.ArnPrincipal(role.role_arn),
+            description="DevCell01 API-only SSM config and materials access; never mounted in Browser Worker.",
+        )
+        api_role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["ssm:GetParameter"],
+                resources=[
+                    Fn.sub(
+                        "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Name}",
+                        {"Name": api_config_name.value_as_string},
+                    )
+                ],
+            )
+        )
+        api_role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["kms:Decrypt"],
+                resources=["*"],
+                conditions={
+                    "StringEquals": {
+                        "kms:ViaService": Fn.sub("ssm.${AWS::Region}.amazonaws.com"),
+                        "kms:EncryptionContext:PARAMETER_ARN": Fn.sub(
+                            "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${Name}",
+                            {"Name": api_config_name.value_as_string},
+                        ),
+                    }
+                },
+            )
+        )
+        api_role.add_to_policy(
+            iam.PolicyStatement(
+                actions=["s3:ListBucket", "s3:ListBucketVersions"],
+                resources=[materials_bucket_arn],
+                conditions={"StringLike": {"s3:prefix": ["staging/*", "final/*"]}},
+            )
+        )
+        api_role.add_to_policy(
+            iam.PolicyStatement(
+                actions=[
+                    "s3:AbortMultipartUpload",
+                    "s3:DeleteObject",
+                    "s3:DeleteObjectVersion",
+                    "s3:GetObject",
+                    "s3:GetObjectVersion",
+                    "s3:PutObject",
+                ],
+                resources=[
+                    Fn.join("", [materials_bucket_arn, "/staging/*"]),
+                    Fn.join("", [materials_bucket_arn, "/final/*"]),
+                ],
+            )
+        )
+        role.add_to_policy(
+            iam.PolicyStatement(actions=["sts:AssumeRole"], resources=[api_role.role_arn])
         )
 
         profile = iam.CfnInstanceProfile(self, "RuntimeInstanceProfile", roles=[role.role_name])
@@ -163,24 +254,48 @@ class CellRuntimeStack(Stack):
             "command -v aws",
             "systemctl enable --now docker",
             "getent group caddy >/dev/null || groupadd --system --gid 10001 caddy",
-            "install -d -o root -g root -m 0755 /etc/chaja-you /opt/chaja/bin",
-            "install -d -o caddy -g caddy -m 0700 /var/lib/caddy",
-            "install -d -o caddy -g caddy -m 0700 /var/lib/caddy-config",
-            f"echo '{_b64('load_origin_secret.py')}' | base64 -d > /opt/chaja/bin/load_origin_secret.py",
-            f"echo '{_b64('Caddyfile')}' | base64 -d > /etc/chaja-you/Caddyfile",
+            "getent group chaja-api >/dev/null || groupadd --system --gid 10002 chaja-api",
+            "install -d -o root -g root -m 0755 /etc/chaja-you-dev /opt/chaja-you/bin",
+            "install -d -o root -g root -m 0700 /run/chaja-you-dev /run/chaja-you-dev/credentials",
+            "install -d -o caddy -g caddy -m 0700 /var/lib/caddy /var/lib/caddy-config",
+            f"echo '{_b64('load_origin_secret.py')}' | base64 -d > /opt/chaja-you/bin/load_origin_secret.py",
+            f"echo '{_b64('load_runtime_config.py')}' | base64 -d > /opt/chaja-you/bin/load_runtime_config.py",
+            f"echo '{_b64('credential_broker.py')}' | base64 -d > /opt/chaja-you/bin/credential_broker.py",
+            f"echo '{_b64('aws_credentials_process.py')}' | base64 -d > /opt/chaja-you/bin/aws_credentials_process.py",
+            f"echo '{_b64('deploy_release.py')}' | base64 -d > /opt/chaja-you/bin/deploy_release.py",
+            f"echo '{_b64('compose.dev.yaml')}' | base64 -d > /opt/chaja-you/compose.dev.yaml",
+            f"echo '{_b64('Caddyfile')}' | base64 -d > /etc/chaja-you-dev/Caddyfile",
             f"echo '{_b64('chaja-origin-secret.service')}' | base64 -d > /etc/systemd/system/chaja-origin-secret.service",
             f"echo '{_b64('chaja-caddy.service')}' | base64 -d > /etc/systemd/system/chaja-caddy.service",
-            "chmod 0755 /opt/chaja/bin/load_origin_secret.py",
-            "chmod 0644 /etc/chaja-you/Caddyfile /etc/systemd/system/chaja-origin-secret.service /etc/systemd/system/chaja-caddy.service",
-            f"printf '%s\\n' 'AWS_REGION={Stack.of(self).region}' 'ORIGIN_SECRET_PARAMETER_NAME={secret_name.value_as_string}' 'CADDY_IMAGE={caddy_image.value_as_string}' > /etc/chaja-you/caddy-site.env",
-            "chmod 0600 /etc/chaja-you/caddy-site.env",
-            ". /etc/chaja-you/caddy-site.env",
-            'aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "${CADDY_IMAGE%%/*}"',
-            'docker pull "$CADDY_IMAGE"',
+            f"echo '{_b64('chaja-api-credential-broker.service')}' | base64 -d > /etc/systemd/system/chaja-api-credential-broker.service",
+            f"echo '{_b64('chaja-runtime-config.service')}' | base64 -d > /etc/systemd/system/chaja-runtime-config.service",
+            "chmod 0755 /opt/chaja-you/bin/*.py",
+            "chmod 0644 /etc/chaja-you-dev/Caddyfile /etc/systemd/system/chaja-*.service /opt/chaja-you/compose.dev.yaml",
+            f"printf '%s\\n' 'AWS_REGION={Stack.of(self).region}' 'ORIGIN_SECRET_PARAMETER_NAME={secret_name.value_as_string}' 'APP_CONFIG_PARAMETER_NAME={api_config_name.value_as_string}' 'CADDY_IMAGE={caddy_image.value_as_string}' 'API_IMAGE={api_image.value_as_string}' 'BROWSER_WORKER_IMAGE={browser_worker_image.value_as_string}' 'API_ROLE_ARN={api_role.role_arn}' 'EXPECTED_PUBLIC_IP={eip_public_ip}' > /etc/chaja-you-dev/runtime.env",
+            f"printf 'IMAGE_REPOSITORY_URI={image_repository_uri}\\n' >> /etc/chaja-you-dev/runtime.env",
+            "chmod 0600 /etc/chaja-you-dev/runtime.env",
+            f"printf '%s\\n' '[profile api-runtime]' 'region = {Stack.of(self).region}' 'credential_process = /usr/bin/python3 /opt/chaja-you/bin/aws_credentials_process.py' > /etc/chaja-you-dev/aws-config",
+            "chmod 0644 /etc/chaja-you-dev/aws-config",
             "TOKEN=$(curl -fsS -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token)",
-            'PUBLIC_IP=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4)',
-            "printf 'ORIGIN_HOST=%s.sslip.io\\n' \"$PUBLIC_IP\" >> /etc/chaja-you/caddy-site.env",
+            'for attempt in $(seq 1 120); do PUBLIC_IP=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4 || true); test "$PUBLIC_IP" = "$(sed -n "s/^EXPECTED_PUBLIC_IP=//p" /etc/chaja-you-dev/runtime.env)" && break; sleep 5; done',
+            'test "$PUBLIC_IP" = "$(sed -n "s/^EXPECTED_PUBLIC_IP=//p" /etc/chaja-you-dev/runtime.env)"',
+            '. /etc/chaja-you-dev/runtime.env',
+            f'printf "AWS_REGION=%s\\nORIGIN_SECRET_PARAMETER_NAME=%s\\nORIGIN_HOST=%s\\nCADDY_IMAGE=%s\\n" "$AWS_REGION" "$ORIGIN_SECRET_PARAMETER_NAME" "{Fn.join("", [eip_public_ip, ".sslip.io"])}" "$CADDY_IMAGE" > /etc/chaja-you-dev/caddy-site.env',
+            'printf "API_ROLE_ARN=%s\\n" "$API_ROLE_ARN" > /etc/chaja-you-dev/api-role.env',
+            "chmod 0600 /etc/chaja-you-dev/caddy-site.env /etc/chaja-you-dev/api-role.env",
             "systemctl daemon-reload",
+            "systemctl enable --now chaja-api-credential-broker.service",
+            "systemctl start chaja-runtime-config.service",
+            ". /etc/chaja-you-dev/runtime.env",
+            'EXPECTED_IMAGE_REPOSITORY="$IMAGE_REPOSITORY_URI"',
+            "export API_IMAGE BROWSER_WORKER_IMAGE EXPECTED_IMAGE_REPOSITORY",
+            'python3 /opt/chaja-you/bin/deploy_release.py --release-id "initial-${AWS_REGION}" --api-image "$API_IMAGE" --browser-worker-image "$BROWSER_WORKER_IMAGE" --bootstrap',
+            'DOCKER_AUTH_DIR=/run/chaja-you-dev/docker-auth',
+            'install -d -o root -g root -m 0700 "$DOCKER_AUTH_DIR"',
+            'trap \'rm -f "$DOCKER_AUTH_DIR/config.json"; rmdir "$DOCKER_AUTH_DIR" 2>/dev/null || true\' EXIT',
+            'aws ecr get-login-password --region "$AWS_REGION" | docker --config "$DOCKER_AUTH_DIR" login --username AWS --password-stdin "${CADDY_IMAGE%%/*}" >/dev/null',
+            'docker --config "$DOCKER_AUTH_DIR" pull "$CADDY_IMAGE"',
+            'rm -f "$DOCKER_AUTH_DIR/config.json"; rmdir "$DOCKER_AUTH_DIR"; trap - EXIT',
             "systemctl enable --now chaja-origin-secret.service",
             "systemctl enable --now chaja-caddy.service",
         )
@@ -189,7 +304,7 @@ class CellRuntimeStack(Stack):
             "RuntimeHost",
             image_id=ami_id.value_as_string,
             instance_type="t3.medium",
-            subnet_id=subnet_id.value_as_string,
+            subnet_id=subnet_id,
             security_group_ids=[runtime_sg.attr_group_id],
             iam_instance_profile=profile.ref,
             user_data=user_data.render(),
@@ -210,6 +325,44 @@ class CellRuntimeStack(Stack):
         )
         Tags.of(instance).add("Cell", "cell-01-dev")
         Tags.of(instance).add("Name", "chaja-you-dev-cell01-runtime")
+        association = ec2.CfnEIPAssociation(
+            self,
+            "RuntimeEipAssociation",
+            allocation_id=eip_allocation_id,
+            instance_id=instance.ref,
+        )
+        association.node.add_dependency(instance)
+        deploy_document = CfnResource(
+            self,
+            "FixedDeployDocument",
+            type="AWS::SSM::Document",
+            properties={
+                "Name": "ChajaYou-DevCell01-Deploy",
+                "DocumentType": "Command",
+                "TargetType": "/AWS::EC2::Instance",
+                "Content": {
+                    "schemaVersion": "2.2",
+                    "description": "Deploy digest-pinned images to the isolated DevCell01 host",
+                    "parameters": {
+                        "ReleaseId": {"type": "String", "allowedPattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"},
+                        "ApiImage": {"type": "String", "allowedPattern": "^[0-9]{12}\\.dkr\\.ecr\\.[a-z0-9-]+\\.amazonaws\\.com/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$"},
+                        "BrowserWorkerImage": {"type": "String", "allowedPattern": "^[0-9]{12}\\.dkr\\.ecr\\.[a-z0-9-]+\\.amazonaws\\.com/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$"},
+                    },
+                    "mainSteps": [{
+                        "action": "aws:runShellScript",
+                        "name": "deployDevRelease",
+                        "inputs": {"runCommand": [
+                            "set -euo pipefail",
+                            "test '{{ ApiImage }}' != ''",
+                            "export EXPECTED_IMAGE_REPOSITORY=$(sed -n 's/^IMAGE_REPOSITORY_URI=//p' /etc/chaja-you-dev/runtime.env)",
+                            "python3 /opt/chaja-you/bin/deploy_release.py --release-id '{{ ReleaseId }}' --api-image '{{ ApiImage }}' --browser-worker-image '{{ BrowserWorkerImage }}'",
+                        ]},
+                    }],
+                },
+                "UpdateMethod": "NewVersion",
+                "Tags": [{"Key": "Cell", "Value": "cell-01-dev"}],
+            },
+        )
         host_status_alarm = cloudwatch.CfnAlarm(
             self,
             "HostStatusAlarm",
@@ -226,12 +379,38 @@ class CellRuntimeStack(Stack):
             comparison_operator="GreaterThanOrEqualToThreshold",
             threshold=1,
             treat_missing_data="breaching",
-            alarm_actions=[alert_topic_arn.value_as_string],
+            alarm_actions=[alert_topic_arn],
         )
         host_status_alarm.node.add_dependency(instance)
-        eip = ec2.CfnEIP(self, "RuntimeEip", domain="vpc", instance_id=instance.ref)
+        CfnResource(
+            self,
+            "DevAlertTopicPolicy",
+            type="AWS::SNS::TopicPolicy",
+            properties={
+                "Topics": [alert_topic_arn],
+                "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [{
+                        "Effect": "Allow",
+                        "Principal": {"Service": "cloudwatch.amazonaws.com"},
+                        "Action": "sns:Publish",
+                        "Resource": alert_topic_arn,
+                        "Condition": {
+                            "StringEquals": {"aws:SourceAccount": Stack.of(self).account},
+                            "ArnEquals": {
+                                "aws:SourceArn": Fn.join("", [
+                                    "arn:", Stack.of(self).partition, ":cloudwatch:",
+                                    Stack.of(self).region, ":", Stack.of(self).account,
+                                    ":alarm:", host_status_alarm.ref,
+                                ])
+                            },
+                        },
+                    }],
+                },
+            },
+        )
         CfnOutput(self, "RuntimeInstanceId", value=instance.ref)
-        CfnOutput(self, "RuntimePublicIp", value=eip.attr_public_ip)
+        CfnOutput(self, "RuntimePublicIp", value=eip_public_ip)
         CfnOutput(
-            self, "RuntimeOriginHostname", value=Fn.join("", [eip.attr_public_ip, ".sslip.io"])
+            self, "RuntimeOriginHostname", value=Fn.join("", [eip_public_ip, ".sslip.io"])
         )

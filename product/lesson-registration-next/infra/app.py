@@ -2,27 +2,39 @@
 
 import os
 
-from aws_cdk import App
+from aws_cdk import App, BootstraplessSynthesizer
 from cell_data import CellDataStack
 from cell_ingress import CellIngressStack
 from cell_runtime import CellRuntimeStack
 from release_identity import ReleaseIdentityStack
 
-app = App(outdir="cdk.out")
+# Every deployment resource is declared directly in CloudFormation. There are
+# no CDK file/image assets, so do not require a separate paid bootstrap stack.
+app = App(outdir="cdk.out", default_stack_synthesizer=BootstraplessSynthesizer())
 origin = os.environ.get("SERVICE_ORIGIN")
-CellDataStack(app, "DevCell01Data", service_origin=origin, bootstrap=origin is None)
+data = CellDataStack(app, "DevCell01Data", service_origin=origin, bootstrap=origin is None)
+ingress = None
+if os.environ.get("SYNTH_INGRESS") == "1":
+    ingress = CellIngressStack(app, "DevCell01Ingress")
+    ingress.add_stack_dependency(data)
 mode = os.environ.get("OIDC_MODE")
 provider_arn = os.environ.get("OIDC_PROVIDER_ARN")
 if provider_arn and mode != "import":
     raise ValueError("OIDC_PROVIDER_ARN is valid only with OIDC_MODE=import")
 if mode == "create":
-    ReleaseIdentityStack(app, "DevReleaseIdentity", create_provider=True)
+    identity = ReleaseIdentityStack(app, "DevReleaseIdentity", create_provider=True)
 elif mode == "import":
-    ReleaseIdentityStack(app, "DevReleaseIdentity", provider_arn=provider_arn)
+    identity = ReleaseIdentityStack(app, "DevReleaseIdentity", provider_arn=provider_arn)
 elif mode is not None:
     raise ValueError("OIDC_MODE must be create or import")
-if os.environ.get("SYNTH_INGRESS") == "1":
-    CellIngressStack(app, "DevCell01Ingress")
+else:
+    identity = None
+if identity is not None and ingress is not None:
+    identity.add_stack_dependency(ingress)
 if os.environ.get("SYNTH_RUNTIME") == "1":
-    CellRuntimeStack(app, "DevCell01Runtime")
+    if identity is None:
+        raise ValueError("runtime synthesis requires the dev release identity stack")
+    runtime = CellRuntimeStack(app, "DevCell01Runtime")
+    runtime.add_stack_dependency(data)
+    runtime.add_stack_dependency(identity)
 app.synth()

@@ -39,7 +39,7 @@ class CellRuntimeTests(unittest.TestCase):
         props = ingress[0]["Properties"]
         self.assertEqual(props["FromPort"], 5432)
         self.assertEqual(props["ToPort"], 5432)
-        self.assertEqual(props["GroupId"], {"Ref": "DatabaseSecurityGroupId"})
+        self.assertEqual(props["GroupId"], {"Fn::ImportValue": "DevCell01Data-DatabaseSecurityGroupId"})
         self.assertEqual(props["SourceSecurityGroupId"], {"Fn::GetAtt": ["RuntimeSecurityGroup", "GroupId"]})
 
     def test_instance_secret_read_and_ecr_repository_are_scoped(self):
@@ -60,6 +60,8 @@ class CellRuntimeTests(unittest.TestCase):
                 "ssm:UpdateInstanceInformation",
                 "ssmmessages:CreateControlChannel",
                 "ssmmessages:OpenControlChannel",
+                "ssmmessages:CreateDataChannel",
+                "ssmmessages:OpenDataChannel",
             }.issubset(granted_actions)
         )
         self.assertFalse(
@@ -69,17 +71,38 @@ class CellRuntimeTests(unittest.TestCase):
                     "ssm:PutInventory",
                     "ssm:PutComplianceItems",
                     "ssm:StartSession",
-                    "ssmmessages:OpenDataChannel",
                     "ec2messages:GetMessages",
                 )
             )
         )
         image_read = next(s for s in statements if "ecr:BatchGetImage" in s["Action"])
-        self.assertIn("CaddyRepositoryArn", str(image_read["Resource"]))
+        self.assertIn("DevReleaseIdentity-ImageRepositoryArn", str(image_read["Resource"]))
         self.assertEqual(
             next(s for s in statements if "ecr:GetAuthorizationToken" in s["Action"])["Resource"],
             "*",
         )
+
+    def test_data_and_ecr_resources_are_imported_from_dev_stacks_only(self):
+        parameters = self.template.get("Parameters", {})
+        self.assertNotIn("VpcId", parameters)
+        self.assertNotIn("DatabaseSecurityGroupId", parameters)
+        self.assertNotIn("MaterialsBucketArn", parameters)
+        self.assertNotIn("ImageRepositoryArn", parameters)
+        serialized = str(self.template)
+        for name in (
+            "DevCell01Data-VpcId",
+            "DevCell01Data-RuntimeSubnetId",
+            "DevCell01Data-DatabaseSecurityGroupId",
+            "DevCell01Data-MaterialsBucketArn",
+            "DevCell01Data-OriginEipAllocationId",
+            "DevCell01Data-OriginIp",
+            "DevCell01Data-AlertTopicArn",
+            "DevReleaseIdentity-ImageRepositoryArn",
+            "DevReleaseIdentity-ImageRepositoryUri",
+        ):
+            self.assertIn(name, serialized)
+        self.assertRegex(parameters["OriginSecretParameterName"]["AllowedPattern"], r"/chaja-you/dev/")
+        self.assertRegex(parameters["ApiConfigParameterName"]["AllowedPattern"], r"/chaja-you/dev/")
 
     def test_userdata_contains_no_origin_secret_and_pins_image_digest(self):
         host = self.resources("AWS::EC2::Instance")[0]["Properties"]
@@ -89,6 +112,21 @@ class CellRuntimeTests(unittest.TestCase):
         self.assertIn("http://169.254.169.254/latest/api/token", user_data)
         self.assertNotIn("ORIGIN_SECRET=", user_data)
         self.assertNotIn("docker.sock", user_data)
+
+    def test_eip_association_and_fixed_ssm_deploy_document_are_present(self):
+        self.assertEqual(len(self.resources("AWS::EC2::EIP")), 0)
+        self.assertEqual(len(self.resources("AWS::EC2::EIPAssociation")), 1)
+        self.assertEqual(
+            self.resources("AWS::EC2::EIPAssociation")[0]["Properties"]["AllocationId"],
+            {"Fn::ImportValue": "DevCell01Data-OriginEipAllocationId"},
+        )
+        document = self.resources("AWS::SSM::Document")[0]["Properties"]
+        self.assertEqual(document["Name"], "ChajaYou-DevCell01-Deploy")
+        self.assertEqual(document["Tags"], [{"Key": "Cell", "Value": "cell-01-dev"}])
+        self.assertIn("deploy_release.py", str(document["Content"]))
+        host = self.resources("AWS::EC2::Instance")[0]["Properties"]
+        self.assertIn("EXPECTED_PUBLIC_IP", str(host["UserData"]))
+        self.assertIn("public-ipv4", str(host["UserData"]))
 
     def test_host_status_alarm_requires_two_failed_minutes_and_external_topic(self):
         alarm = self.resources("AWS::CloudWatch::Alarm")[0]["Properties"]

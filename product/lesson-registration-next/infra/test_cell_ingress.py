@@ -72,6 +72,8 @@ class CellIngressTests(unittest.TestCase):
         self.assertEqual(default["AllowedMethods"], ["GET", "HEAD"])
         self.assertEqual(default["ViewerProtocolPolicy"], "redirect-to-https")
         self.assertEqual(default["TargetOriginId"], "private-static-assets")
+        self.assertEqual(default["FunctionAssociations"][0]["EventType"], "viewer-request")
+        self.assertIn("/login/index.html", json.dumps(self.resources))
 
     def test_dynamic_routes_are_https_uncached_and_forward_viewer_state(self):
         behaviors = self.distribution["CacheBehaviors"]
@@ -137,6 +139,10 @@ class CellIngressTests(unittest.TestCase):
             origin["OriginCustomHeaders"],
             [{"HeaderName": "X-Chaja-Origin-Secret", "HeaderValue": {"Ref": "OriginHeaderSecret"}}],
         )
+        self.assertEqual(
+            origin["DomainName"], {"Fn::ImportValue": "DevCell01Data-OriginHostname"}
+        )
+        self.assertNotIn("OriginDomain", self.template.to_json().get("Parameters", {}))
         self.template.has_parameter(
             "OriginHeaderSecret",
             {

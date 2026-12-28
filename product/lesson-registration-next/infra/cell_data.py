@@ -3,10 +3,11 @@
 import re
 from urllib.parse import urlsplit
 
-from aws_cdk import Duration, RemovalPolicy, Stack
+from aws_cdk import CfnOutput, Duration, Fn, RemovalPolicy, Stack
 from aws_cdk import aws_ec2 as ec2
 from aws_cdk import aws_rds as rds
 from aws_cdk import aws_s3 as s3
+from aws_cdk import aws_sns as sns
 from constructs import Construct
 
 
@@ -99,4 +100,55 @@ class CellDataStack(Stack):
                 )
             ],
         )
+        self.alert_topic = sns.Topic(
+            self,
+            "DevAlerts",
+            topic_name="chaja-you-dev-alerts",
+            enforce_ssl=True,
+        )
         # No final-object expiry, public compute, or deployment pipeline here.
+        self.origin_eip = ec2.CfnEIP(self, "OriginEip", domain="vpc")
+        origin_domain = Fn.join("", [self.origin_eip.attr_public_ip, ".sslip.io"])
+        CfnOutput(self, "VpcId", value=self.vpc.vpc_id, export_name="DevCell01Data-VpcId")
+        CfnOutput(
+            self,
+            "RuntimeSubnetId",
+            value=self.vpc.public_subnets[0].subnet_id,
+            export_name="DevCell01Data-RuntimeSubnetId",
+        )
+        CfnOutput(
+            self,
+            "DatabaseSecurityGroupId",
+            value=self.db_sg.security_group_id,
+            export_name="DevCell01Data-DatabaseSecurityGroupId",
+        )
+        CfnOutput(
+            self,
+            "MaterialsBucketArn",
+            value=self.materials.bucket_arn,
+            export_name="DevCell01Data-MaterialsBucketArn",
+        )
+        CfnOutput(
+            self,
+            "OriginEipAllocationId",
+            value=self.origin_eip.attr_allocation_id,
+            export_name="DevCell01Data-OriginEipAllocationId",
+        )
+        CfnOutput(
+            self,
+            "OriginIp",
+            value=self.origin_eip.attr_public_ip,
+            export_name="DevCell01Data-OriginIp",
+        )
+        CfnOutput(
+            self,
+            "OriginHostname",
+            value=origin_domain,
+            export_name="DevCell01Data-OriginHostname",
+        )
+        CfnOutput(
+            self,
+            "AlertTopicArn",
+            value=self.alert_topic.topic_arn,
+            export_name="DevCell01Data-AlertTopicArn",
+        )

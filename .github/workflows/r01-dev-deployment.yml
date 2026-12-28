@@ -1,0 +1,169 @@
+name: R01 development deployment
+
+on:
+  push:
+    branches: [codex/r01-dev-deployment-20261228]
+    paths:
+      - product/lesson-registration-next/infra/**
+      - product/lesson-registration-next/backend/**
+      - product/lesson-registration-next/frontend/**
+      - .github/workflows/r01-dev-deployment.yml
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Select validation, image publication, or dev runtime deployment
+        type: choice
+        required: true
+        default: validate
+        options: [validate, publish, deploy]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/codex/r01-dev-deployment-20261228'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --project product/lesson-registration-next/infra --locked --group dev
+      - name: Synthesize isolated development templates
+        working-directory: product/lesson-registration-next/infra
+        env:
+          OIDC_MODE: create
+          SYNTH_INGRESS: '1'
+          SYNTH_RUNTIME: '1'
+        run: uv run --project . --locked python app.py
+      - name: Inspect CDK artifacts and isolation boundaries
+        working-directory: product/lesson-registration-next/infra
+        run: uv run --project . --locked python -m pytest -q
+      - name: Validate runtime config helpers
+        working-directory: product/lesson-registration-next/infra/runtime
+        run: uv run --project .. --locked python -m pytest -q .
+      - name: Compose config parse with synthetic host files
+        working-directory: product/lesson-registration-next
+        run: |
+          sudo install -d -m 0700 /run/chaja-you-dev
+          sudo touch /run/chaja-you-dev/api.env /run/chaja-you-dev/browser-worker.env
+          API_IMAGE=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
+          BROWSER_WORKER_IMAGE=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
+          docker compose -f infra/runtime/compose.dev.yaml config --quiet
+
+  publish_images:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/r01-dev-deployment-20261228' && inputs.action == 'publish'
+    runs-on: ubuntu-latest
+    environment: dev-image-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.IMAGE_PUBLISHER_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - id: existing
+        env:
+          REPOSITORY: chaja-you-dev
+        run: |
+          for item in api worker caddy; do
+            digest=$(aws ecr describe-images --repository-name "$REPOSITORY" --image-ids "imageTag=${item}-${GITHUB_SHA}" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null || true)
+            if [ "$digest" = "None" ]; then digest=''; fi
+            echo "${item}_digest=$digest" >> "$GITHUB_OUTPUT"
+          done
+      - uses: docker/setup-buildx-action@v3
+      - id: api
+        if: steps.existing.outputs.api_digest == ''
+        uses: docker/build-push-action@v6
+        with:
+          context: product/lesson-registration-next/backend
+          file: product/lesson-registration-next/backend/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/chaja-you-dev:api-${{ github.sha }}
+      - id: worker
+        if: steps.existing.outputs.worker_digest == ''
+        uses: docker/build-push-action@v6
+        with:
+          context: product/lesson-registration-next/backend
+          file: product/lesson-registration-next/backend/Dockerfile.browser
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/chaja-you-dev:worker-${{ github.sha }}
+      - id: caddy
+        if: steps.existing.outputs.caddy_digest == ''
+        uses: docker/build-push-action@v6
+        with:
+          context: product/lesson-registration-next/infra/runtime
+          file: product/lesson-registration-next/infra/runtime/Dockerfile.caddy
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/chaja-you-dev:caddy-${{ github.sha }}
+      - id: images
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          CADDY_DIGEST: ${{ steps.existing.outputs.caddy_digest || steps.caddy.outputs.digest }}
+          API_DIGEST: ${{ steps.existing.outputs.api_digest || steps.api.outputs.digest }}
+          WORKER_DIGEST: ${{ steps.existing.outputs.worker_digest || steps.worker.outputs.digest }}
+        run: |
+          {
+            echo "### Published dev image digests"
+            echo "- Caddy: `$REGISTRY/chaja-you-dev@$CADDY_DIGEST`"
+            echo "- API: `$REGISTRY/chaja-you-dev@$API_DIGEST`"
+            echo "- Browser Worker: `$REGISTRY/chaja-you-dev@$WORKER_DIGEST`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy_dev:
+    needs: offline
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/r01-dev-deployment-20261228' && inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    environment: dev-deployment
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEV_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+      - name: Resolve previously published immutable image digests
+        id: images
+        env:
+          REPOSITORY_URI: ${{ vars.DEV_IMAGE_REPOSITORY_URI }}
+        run: |
+          repository="${REPOSITORY_URI#*/}"
+          api_digest=$(aws ecr describe-images --repository-name "$repository" --image-ids "imageTag=api-${GITHUB_SHA}" --query 'imageDetails[0].imageDigest' --output text)
+          worker_digest=$(aws ecr describe-images --repository-name "$repository" --image-ids "imageTag=worker-${GITHUB_SHA}" --query 'imageDetails[0].imageDigest' --output text)
+          echo "api_image=$REPOSITORY_URI@$api_digest" >> "$GITHUB_OUTPUT"
+          echo "worker_image=$REPOSITORY_URI@$worker_digest" >> "$GITHUB_OUTPUT"
+      - name: Publish same-origin frontend assets
+        env:
+          BUCKET: ${{ vars.WEB_ASSETS_BUCKET }}
+          DISTRIBUTION: ${{ vars.WEB_DISTRIBUTION_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp product/lesson-registration-next/frontend/index.html "$RUNNER_TEMP/site/"
+          cp -R product/lesson-registration-next/frontend/src product/lesson-registration-next/frontend/login "$RUNNER_TEMP/site/"
+          aws s3 sync "$RUNNER_TEMP/site/" "s3://$BUCKET/" --delete --no-progress
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' >/dev/null
+      - name: Send fixed document release request
+        env:
+          API_IMAGE: ${{ steps.images.outputs.api_image }}
+          WORKER_IMAGE: ${{ steps.images.outputs.worker_image }}
+          INSTANCE_ID: ${{ vars.DEV_RUNTIME_INSTANCE_ID }}
+        run: |
+          test -n "$INSTANCE_ID"
+          command_id=$(aws ssm send-command --document-name ChajaYou-DevCell01-Deploy --instance-ids "$INSTANCE_ID" --parameters "ReleaseId=${GITHUB_SHA},ApiImage=${API_IMAGE},BrowserWorkerImage=${WORKER_IMAGE}" --query 'Command.CommandId' --output text)
+          echo "SSM command: $command_id" >> "$GITHUB_STEP_SUMMARY"
+          aws ssm wait command-executed --command-id "$command_id" --instance-id "$INSTANCE_ID"

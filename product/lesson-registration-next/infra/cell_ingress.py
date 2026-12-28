@@ -1,6 +1,6 @@
 """Offline CloudFront/S3/OAC candidate; no deployment is performed here."""
 
-from aws_cdk import CfnOutput, CfnParameter, RemovalPolicy, Stack
+from aws_cdk import CfnOutput, CfnParameter, Fn, RemovalPolicy, Stack
 from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_s3 as s3
@@ -39,14 +39,7 @@ class CellIngressStack(Stack):
 
     def __init__(self, scope: Construct, construct_id: str, **kwargs):
         super().__init__(scope, construct_id, **kwargs)
-        origin_domain = CfnParameter(
-            self,
-            "OriginDomain",
-            type="String",
-            min_length=4,
-            max_length=253,
-            allowed_pattern=r"(?=^.{4,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}",
-        )
+        origin_domain = Fn.import_value("DevCell01Data-OriginHostname")
         origin_secret = CfnParameter(
             self,
             "OriginHeaderSecret",
@@ -76,6 +69,21 @@ class CellIngressStack(Stack):
                 signing_protocol="sigv4",
             ),
         )
+        login_route = cloudfront.CfnFunction(
+            self,
+            "LoginStaticRoute",
+            name="chaja-you-cell01-dev-login-route",
+            auto_publish=True,
+            function_config=cloudfront.CfnFunction.FunctionConfigProperty(
+                comment="Map the Google login callback error path to its static page",
+                runtime="cloudfront-js-1.0",
+            ),
+            function_code=(
+                "function handler(event) { var request = event.request; "
+                "if (request.uri === '/login') request.uri = '/login/index.html'; "
+                "return request; }"
+            ),
+        )
 
         api_origin_id = "trusted-caddy-origin"
         self.distribution = cloudfront.CfnDistribution(
@@ -97,7 +105,7 @@ class CellIngressStack(Stack):
                     ),
                     cloudfront.CfnDistribution.OriginProperty(
                         id=api_origin_id,
-                        domain_name=origin_domain.value_as_string,
+                        domain_name=origin_domain,
                         origin_path="",
                         custom_origin_config=cloudfront.CfnDistribution.CustomOriginConfigProperty(
                             http_port=80,
@@ -120,6 +128,12 @@ class CellIngressStack(Stack):
                     cached_methods=["GET", "HEAD"],
                     cache_policy_id="658327ea-f89d-4fab-a63d-7e88639e58f6",
                     compress=True,
+                    function_associations=[
+                        cloudfront.CfnDistribution.FunctionAssociationProperty(
+                            event_type="viewer-request",
+                            function_arn=login_route.attr_function_arn,
+                        )
+                    ],
                 ),
                 cache_behaviors=[
                     cloudfront.CfnDistribution.CacheBehaviorProperty(
@@ -169,4 +183,18 @@ class CellIngressStack(Stack):
         self.static_bucket.policy.node.default_child.add_resource_dependency(self.distribution)
         CfnOutput(self, "DistributionDomainName", value=self.distribution.attr_domain_name)
         CfnOutput(self, "DistributionId", value=self.distribution.ref)
+        CfnOutput(
+            self,
+            "DistributionArn",
+            value=self.format_arn(
+                service="cloudfront", region="", resource="distribution", resource_name=self.distribution.ref
+            ),
+            export_name="DevCell01Ingress-DistributionArn",
+        )
         CfnOutput(self, "WebAssetsBucketName", value=self.static_bucket.bucket_name)
+        CfnOutput(
+            self,
+            "WebAssetsBucketArn",
+            value=self.static_bucket.bucket_arn,
+            export_name="DevCell01Ingress-WebAssetsBucketArn",
+        )
