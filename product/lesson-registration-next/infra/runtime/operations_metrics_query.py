@@ -10,7 +10,6 @@ import os
 import sys
 import time
 
-import psycopg
 
 WINDOWS = {"24h": 24, "7d": 168}
 OPERATIONS = {"READ", "CREATE", "UPDATE", "DELETE", "IMPORT"}
@@ -225,6 +224,9 @@ def report(cursor) -> list[str]:
 
 def main() -> int:
     try:
+        # The query runs inside the backend container; offline projection tests need no DB driver.
+        import psycopg
+
         with psycopg.connect(
             os.environ["DB_DSN"], sslmode="verify-full",
             sslrootcert="/etc/ssl/certs/rds-global-bundle.pem",
