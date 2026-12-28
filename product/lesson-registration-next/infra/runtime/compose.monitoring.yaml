@@ -53,3 +53,22 @@ services:
       - /var/lib/chaja-you-dev/monitoring-secrets/grafana-admin:/run/secrets/grafana_admin_password:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=32m
+
+  node-exporter:
+    image: prom/node-exporter@sha256:863b62ff9f392b6f472e22b4b670ad1cabb66b3042502ebd4b2cd192733e1bce
+    network_mode: host
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    restart: "no"
+    command:
+      - --web.listen-address=127.0.0.1:9100
+      - --collector.disable-defaults
+      - --collector.textfile
+      - --collector.textfile.directory=/textfiles
+    volumes:
+      - /var/lib/chaja-you-dev/node-textfiles:/textfiles:ro

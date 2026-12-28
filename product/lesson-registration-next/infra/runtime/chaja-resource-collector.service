@@ -1,0 +1,15 @@
+[Unit]
+Description=Chaja-you bounded host and container resource sample
+After=docker.service
+Requires=docker.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/chaja-you/bin/collect_resources.py
+User=root
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+ReadWritePaths=/var/lib/chaja-you-dev/node-textfiles
+TimeoutStartSec=30
+UMask=0022

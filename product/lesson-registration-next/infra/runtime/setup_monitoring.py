@@ -13,6 +13,10 @@ def main() -> None:
         path.mkdir(mode=0o700, exist_ok=True)
         os.chown(path, uid, gid)
         path.chmod(0o700)
+    textfiles = ROOT / "node-textfiles"
+    textfiles.mkdir(mode=0o755, exist_ok=True)
+    os.chown(textfiles, 0, 0)
+    textfiles.chmod(0o755)
     password = ROOT / "monitoring-secrets/grafana-admin"
     if not password.exists():
         fd = os.open(password, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o440)

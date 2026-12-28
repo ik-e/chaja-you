@@ -215,6 +215,561 @@
           "showLegend": true
         }
       }
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 24.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Host CPU busy %",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "100 * (1 - sum(rate(chaja_host_cpu_seconds_total{mode=\"idle\"}[2m])) / sum(rate(chaja_host_cpu_seconds_total[2m])))"
+        }
+      ],
+      "id": 7,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 24.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Host memory used %",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "100 * (1 - chaja_host_memory_bytes{kind=\"available\"} / ignoring(kind) chaja_host_memory_bytes{kind=\"total\"})"
+        }
+      ],
+      "id": 8,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 32.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Root filesystem used %",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "100 * (1 - chaja_host_disk_bytes{kind=\"available\"} / ignoring(kind) chaja_host_disk_bytes{kind=\"total\"})"
+        }
+      ],
+      "id": 9,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 32.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Host network throughput",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "rate(chaja_host_network_bytes_total[2m])"
+        }
+      ],
+      "id": 10,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 40.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Host disk I/O throughput",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "rate(chaja_host_disk_io_bytes_total[2m])"
+        }
+      ],
+      "id": 11,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 40.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Container CPU cores used",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "rate(chaja_container_cpu_seconds_total[2m])"
+        }
+      ],
+      "id": 12,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 48.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Container memory utilization %",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "100 * chaja_container_memory_bytes / chaja_container_memory_limit_bytes"
+        }
+      ],
+      "id": 13,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 48.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Container block I/O throughput",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "rate(chaja_container_disk_io_bytes_total[2m])"
+        }
+      ],
+      "id": 14,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 56.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Container network throughput (isolated namespaces only)",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "rate(chaja_container_network_bytes_total[2m])"
+        }
+      ],
+      "id": 15,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 56.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Resource collection coverage",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "chaja_resource_collection_success"
+        }
+      ],
+      "id": 16,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 64.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Resource sample age (seconds)",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "time() - chaja_resource_collection_timestamp_seconds"
+        }
+      ],
+      "id": 17,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 64.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Operations aggregate coverage",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "chaja_ops_report_up"
+        }
+      ],
+      "id": 18,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 72.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "Operations accepted goals",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "chaja_ops_cohort_accepted_goals"
+        }
+      ],
+      "id": 19,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 72.0,
+        "h": 8,
+        "x": 12,
+        "w": 12
+      },
+      "title": "Operations cohort outcomes",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "chaja_ops_cohort_goal_outcomes"
+        }
+      ],
+      "id": 20,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "y": 80.0,
+        "h": 8,
+        "x": 0,
+        "w": 12
+      },
+      "title": "External effects observed",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "chaja_ops_cohort_effects"
+        }
+      ],
+      "id": 21,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "type": "text",
+      "title": "Managed database and additional telemetry coverage",
+      "options": {
+        "mode": "markdown",
+        "content": "RDS CPU, connections, free memory/storage and EC2 CPU credits: CloudWatch, not scraped here. No runtime CloudWatch read role exists; do not interpret absent data as zero. Operations panels only display data after the independent read-only cohort collector is enabled. DB locks/pool utilization need dedicated least-privilege instrumentation."
+      },
+      "gridPos": {
+        "y": 88.0,
+        "h": 6,
+        "x": 0,
+        "w": 24
+      },
+      "id": 22
     }
   ],
   "time": {
@@ -225,6 +780,6 @@
   "title": "Chaja Dev Runtime",
   "uid": "chaja-dev-runtime",
   "refresh": "30s",
-  "version": 1,
+  "version": 2,
   "schemaVersion": 41
 }

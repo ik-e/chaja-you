@@ -21,3 +21,31 @@ groups:
           severity: warning
         annotations:
           summary: API telemetry recording failure
+      - alert: ResourceCollectorUnavailable
+        expr: up{job="node-resources"} == 0 or absent(chaja_resource_collection_timestamp_seconds) or (time() - chaja_resource_collection_timestamp_seconds > 60)
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Host resource telemetry unavailable
+      - alert: ResourceCollectionFailed
+        expr: chaja_resource_collection_success == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Bounded host or container resource sampling failure
+      - alert: RootDiskCapacityWarning
+        expr: (1 - chaja_host_disk_bytes{kind="available"} / ignoring(kind) chaja_host_disk_bytes{kind="total"}) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Root filesystem utilization above 80 percent
+      - alert: RootDiskCapacityCritical
+        expr: (1 - chaja_host_disk_bytes{kind="available"} / ignoring(kind) chaja_host_disk_bytes{kind="total"}) > 0.9
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Root filesystem utilization above 90 percent
