@@ -71,6 +71,7 @@ class ReleaseIdentityStack(Stack):
                 actions=[
                     "ecr:DescribeImages",
                     "ecr:BatchCheckLayerAvailability",
+                    "ecr:BatchGetImage",
                     "ecr:InitiateLayerUpload",
                     "ecr:UploadLayerPart",
                     "ecr:CompleteLayerUpload",

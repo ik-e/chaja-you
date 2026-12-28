@@ -82,6 +82,9 @@ class ReleaseIdentityTests(unittest.TestCase):
             )
         ]
         self.assertIn("ecr:PutImage", publisher_actions)
+        self.assertIn("ecr:BatchGetImage", publisher_actions)
+        pull_manifest = next(s for s in statements_for("repo:ik-e@76809136/chaja-you@1452829479:environment:dev-image-publish") if "ecr:BatchGetImage" in s["Action"])
+        self.assertNotEqual(pull_manifest["Resource"], "*")
         self.assertFalse(any(action.startswith("ssm:") for action in publisher_actions))
         deploy_statements = statements_for("repo:ik-e@76809136/chaja-you@1452829479:environment:dev-deployment")
         sends = [s for s in deploy_statements if s["Action"] == "ssm:SendCommand"]
