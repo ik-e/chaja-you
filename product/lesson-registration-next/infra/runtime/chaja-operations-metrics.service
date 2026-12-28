@@ -1,0 +1,15 @@
+[Unit]
+Description=Chaja-you read-only Operations cohort metrics
+After=docker.service
+ConditionPathExists=/opt/chaja-you/bin/operations_metrics_query.py
+ConditionPathIsDirectory=/var/lib/chaja-you-dev/node-textfiles
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/chaja-you/bin/collect_operations_metrics.py
+TimeoutStartSec=65
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/chaja-you-dev/node-textfiles
+PrivateTmp=true
