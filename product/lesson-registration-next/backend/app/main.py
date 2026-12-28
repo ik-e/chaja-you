@@ -344,7 +344,7 @@ def compose_browser_services(
     services.external_viewer = viewer
 
 
-def compose_model_provider(services: Services, settings: Settings) -> None:
+def compose_model_provider(services: Services, settings: Settings, env: Mapping[str, str] | None = None) -> None:
     """Compose deterministic conversion and explicitly budgeted AI profiles (no caller activation)."""
     from app.services.preparation.engine import ConversionEngine, StaticRules
     from app.services.preparation.platform_rules import candidate_rule_sets
@@ -357,8 +357,23 @@ def compose_model_provider(services: Services, settings: Settings) -> None:
         return
     from app.adapters.openai_model import OpenAIResponsesProvider
 
+    transport = None
+    if env is not None and env.get("DEV_QA_AI_BUDGET_ENABLED") == "true":
+        from pathlib import Path
+        from app.ai.openai_budget import OpenAICostBudget
+
+        if (settings.openai_model != "gpt-6-luna"
+                or env.get("AI_MONTHLY_BUDGET_USD") != "20"
+                or env.get("AI_STOP_AT_USD") != "18"
+                or env.get("AI_BUDGET_LEDGER_PATH") != "/var/lib/chaja-you-dev/ai-budget/spend.sqlite3"):
+            raise ValueError("development AI cost gate does not match its pinned policy")
+        transport = OpenAICostBudget(
+            Path(env["AI_BUDGET_LEDGER_PATH"]), model=settings.openai_model,
+            monthly_budget_usd=20, stop_at_usd=18,
+            max_input_tokens=32768, max_output_tokens=2048,
+        ).transport
     services.model_provider = OpenAIResponsesProvider(
-        settings.openai_api_key, settings.openai_model
+        settings.openai_api_key, settings.openai_model, **({"transport": transport} if transport else {})
     )
     profiles = {}
     if settings.w03_max_input_tokens is not None and settings.w03_max_output_tokens is not None:
@@ -409,13 +424,29 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     from app.services.operations.digest import canonical_digest
     from pathlib import Path
     import json
-    kmong_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/kmong.json").read_text(encoding="utf-8"))["reference"]
-
-    # V11 is the currently reviewed Kmong draft workflow. Granular field and
-    # effect admission remain independently enforced by W01/W03.
-    services.support_policy = ReviewedPurposeSupport({
-        ("https://kmong.com", 14, canonical_digest(kmong_reference)): frozenset({Purpose.CREATE, Purpose.READ, Purpose.UPDATE, Purpose.DELETE, Purpose.IMPORT}),
-    })
+    dev_qa_policy = env.get("DEV_QA_REFERENCE_POLICY_ENABLED", "false") == "true"
+    if dev_qa_policy:
+        origin = env.get("PUBLIC_ORIGIN", "")
+        parts = urlsplit(origin)
+        if (not env.get("EXTERNAL_EXECUTION_ENABLED") == "true"
+                or not env.get("BROWSER_EXTERNAL_WRITES_ENABLED") == "true"
+                or env.get("DEV_QA_CELL_NAME") != "DevCell01"
+                or len(settings.trusted_origins) != 1
+                or settings.trusted_origins[0] != origin
+                or env.get("REMOTE_VIEWER_BASE_URL") != origin
+                or parts.scheme != "https" or not parts.hostname
+                or not parts.hostname.endswith(".cloudfront.net") or parts.path or parts.query or parts.fragment):
+            raise ValueError("development QA Reference policy requires the exact isolated DevCell01 HTTPS origin and Worker")
+        from app.adapters.platform_seed import load_seeds
+        from app.services.reference.service import DevelopmentQAPurposeSupport
+        services.support_policy = DevelopmentQAPurposeSupport(load_seeds())
+    else:
+        kmong_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/kmong.json").read_text(encoding="utf-8"))["reference"]
+        # V11 is the currently reviewed Kmong draft workflow. Granular field and
+        # effect admission remain independently enforced by W01/W03.
+        services.support_policy = ReviewedPurposeSupport({
+            ("https://kmong.com", 14, canonical_digest(kmong_reference)): frozenset({Purpose.CREATE, Purpose.READ, Purpose.UPDATE, Purpose.DELETE, Purpose.IMPORT}),
+        })
     from app.services.reference.service import LocalPlayaValidationSupport,local_playa_validation_enabled
     if local_playa_validation_enabled(env,settings.trusted_origins):
         playa_reference=json.loads((Path(__file__).parent / "adapters/platform_seed/references/hiphopplaya.json").read_text(encoding="utf8"))["reference"]
@@ -438,7 +469,9 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     from app.services.reference.revision_support import VerifiedRevisionSupport
     services.support_policy = VerifiedRevisionSupport(services.support_policy, services.uow_factory)
     compose_import_projector(services)
-    compose_model_provider(services, settings)
+    if settings.openai_api_key and env.get("DEV_QA_AI_BUDGET_ENABLED") != "true":
+        raise ValueError("OpenAI calls require the synchronous development cost gate")
+    compose_model_provider(services, settings, env)
     compose_write_projection(services)
     compose_browser_services(services, env, settings)
     if services.browser_isolated and services.browser_worker_client is not None:

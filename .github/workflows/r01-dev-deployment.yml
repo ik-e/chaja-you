@@ -47,10 +47,10 @@ jobs:
       - name: Validate runtime config helpers
         working-directory: product/lesson-registration-next/infra/runtime
         run: uv run --project .. --locked python -m pytest -q .
-      - name: Validate backend release fencing and PostgreSQL baseline pin
+      - name: Validate backend deployment gates, PostgreSQL baseline and AI budget
         run: |
           uv sync --project product/lesson-registration-next/backend --locked --group dev
-          uv run --project product/lesson-registration-next/backend --locked python -m pytest -q product/lesson-registration-next/backend/tests/test_deployment_release_fence.py product/lesson-registration-next/backend/tests/test_deployment_postgres_baseline.py product/lesson-registration-next/backend/tests/test_deployment_egress_proxy.py
+          uv run --project product/lesson-registration-next/backend --locked python -m pytest -q product/lesson-registration-next/backend/tests/test_deployment_release_fence.py product/lesson-registration-next/backend/tests/test_deployment_postgres_baseline.py product/lesson-registration-next/backend/tests/test_deployment_egress_proxy.py product/lesson-registration-next/backend/tests/test_deployment_openai_budget.py product/lesson-registration-next/backend/tests/test_deployment_qa_policy.py product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py
       - name: Validate frontend API release header
         run: node --test product/lesson-registration-next/frontend/tests/unit/api-client.test.mjs
       - name: Compose config parse with synthetic host files

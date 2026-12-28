@@ -24,6 +24,8 @@ services:
       - 127.0.0.1:8000:8000
     volumes:
       - /run/chaja-you-dev/credentials:/run/chaja-you-dev/credentials:ro
+      - /run/chaja-you-dev/openai.key:/run/secrets/openai_api_key:ro
+      - /var/lib/chaja-you-dev/ai-budget:/var/lib/chaja-you-dev/ai-budget:rw
       - /etc/chaja-you-dev/aws-config:/etc/chaja-you-dev/aws-config:ro
       - /opt/chaja-you/bin/aws_credentials_process.py:/opt/chaja-you/bin/aws_credentials_process.py:ro
     tmpfs:

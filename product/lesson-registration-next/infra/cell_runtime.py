@@ -257,6 +257,7 @@ class CellRuntimeStack(Stack):
             "getent group chaja-api >/dev/null || groupadd --system --gid 10002 chaja-api",
             "install -d -o root -g root -m 0755 /etc/chaja-you-dev /opt/chaja-you/bin",
             "install -d -o root -g root -m 0700 /run/chaja-you-dev /run/chaja-you-dev/credentials",
+            "install -d -o root -g 10001 -m 0770 /var/lib/chaja-you-dev/ai-budget",
             "install -d -o caddy -g caddy -m 0700 /var/lib/caddy /var/lib/caddy-config",
             f"echo '{_b64('load_origin_secret.py')}' | base64 -d > /opt/chaja-you/bin/load_origin_secret.py",
             f"echo '{_b64('load_runtime_config.py')}' | base64 -d > /opt/chaja-you/bin/load_runtime_config.py",

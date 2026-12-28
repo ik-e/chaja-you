@@ -107,14 +107,14 @@ redirect URI. Do not add the production origin or wildcard origins. See
 [GIS redirect UX](https://developers.google.com/identity/gsi/web/guides/display-google-one-tap#redirect)
 and [server-side token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
 
-Set the public client ID as GitHub Environment variable
-`DEV_GOOGLE_CLIENT_ID` in `dev-deployment`, and set the identical value in the
-dev SSM `SecureString` app configuration. Set `PUBLIC_ORIGIN` in that document
-to the same distribution origin. The publish/deploy workflow inserts the
-client ID into both `index.html` and `login/index.html`; the value is public and
-must match the audience verified by the API. Before rollout, compare the SSM
-`PUBLIC_ORIGIN`, GitHub variable and Google authorized origin exactly. Google
-sign-in itself still requires an approved test account and live HTTPS run.
+Use the `DistributionDomainName` output as the exact origin value in
+`PUBLIC_ORIGIN`, `TRUSTED_ORIGINS`, `REMOTE_VIEWER_BASE_URL` and
+`MATERIALS_BASE_URL`. Runtime config loading fails if they differ. Set the
+public client ID as GitHub Environment variable `DEV_GOOGLE_CLIENT_ID` in
+`dev-deployment`, and the identical value in dev SSM `SecureString`. The
+release builder inserts it into `login/index.html`; it is public and must
+match the API's verified audience. Google sign-in and WSS viewer still require
+live HTTPS verification after approved provisioning.
 
 ### Required environment inputs
 
@@ -125,14 +125,49 @@ sign-in itself still requires an approved test account and live HTTPS run.
 | `DevCell01Runtime` | `CloudFrontOriginFacingPrefixListId`, `AmiId`, `CaddyImageDigestUri`, `ApiImageDigestUri`, `BrowserWorkerImageDigestUri`, `OriginSecretParameterName`, `ApiConfigParameterName` | Dev-only identifiers; image values must be immutable SHA-256 digests |
 | GitHub `dev-image-publish` | `IMAGE_PUBLISHER_ROLE_ARN` | Role ARN from `DevReleaseIdentity` output |
 | GitHub `dev-deployment` | `DEV_DEPLOY_ROLE_ARN`, `DEV_IMAGE_REPOSITORY_URI`, `WEB_ASSETS_BUCKET`, `WEB_DISTRIBUTION_ID`, `WEB_DISTRIBUTION_DOMAIN`, `DEV_RUNTIME_INSTANCE_ID`, `DEV_GOOGLE_CLIENT_ID` | Outputs from the matching DevCell01 stacks; client ID is public and must equal the SSM/API audience |
-| SSM app `SecureString` | `DB_DSN`, `DB_MIGRATION_DSN`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `BROWSER_WORKER_TOKEN`, `S3_BUCKET`, `MATERIALS_BASE_URL`, `PUBLIC_ORIGIN`, `AWS_REGION`, `CONSENT_POLICY_VERSION`, `UPLOAD_GRANT_BUDGET_BYTES`, `BROWSER_EGRESS_ALLOWED_HOSTS` | Fixed JSON schema; the two DSNs use TLS `verify-full`; `DB_MIGRATION_DSN` is mounted only in the one-shot migration service |
+| SSM app `SecureString` | `DB_DSN`, `DB_MIGRATION_DSN`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `BROWSER_WORKER_TOKEN`, `OPENAI_API_KEY`, `S3_BUCKET`, `MATERIALS_BASE_URL`, `PUBLIC_ORIGIN`, `TRUSTED_ORIGINS`, `REMOTE_VIEWER_BASE_URL`, `AWS_REGION`, `CONSENT_POLICY_VERSION`, `AI_TRANSFER_POLICY_VERSION`, `UPLOAD_GRANT_BUDGET_BYTES`, `BROWSER_EGRESS_ALLOWED_HOSTS`, `BROWSER_EXTERNAL_WRITE_HOSTS`, `BROWSER_REFERENCE_PUBLIC_PAGES`, `BROWSER_REFERENCE_PUBLIC_ASSETS`, `EXTERNAL_EXECUTION_ENABLED`, `BROWSER_EXTERNAL_WRITES_ENABLED`, `DEV_QA_REFERENCE_POLICY_ENABLED`, `BROWSER_LOGIN_ALLOW_ANY_HOSTS`, `REFERENCE_OBSERVATION_ENABLED`, `OPENAI_MODEL`, `W03_MAX_INPUT_TOKENS`, `W03_MAX_OUTPUT_TOKENS`, `MA_MAX_INPUT_TOKENS`, `MA_MAX_OUTPUT_TOKENS`, `AI_MONTHLY_BUDGET_USD`, `AI_STOP_AT_USD` | Fixed JSON schema; provider key is written only to root-managed, API-readable `openai.key`; exact Reference allowlists; no OpenAI key in GitHub or Worker env |
 | SSM origin `SecureString` | `ORIGIN_SECRET` | Random high-entropy value; exact host/distribution pair only |
 
 For first data-stack creation, `SERVICE_ORIGIN` is omitted. After the CloudFront
 domain exists, synthesize the data stack with `SERVICE_ORIGIN=https://<domain>`
 and review its distinct second change set before allowing browser upload CORS.
 `BROWSER_EGRESS_ALLOWED_HOSTS` is a JSON array of exact lowercase hostnames;
-it has no wildcard or suffix matching.
+it has no wildcard or suffix matching. `BROWSER_EXTERNAL_WRITE_HOSTS` is
+exactly the six platform hosts in the pinned Reference set and is independent
+of `BROWSER_EXTERNAL_WRITES_ENABLED=true`. Missing or additional write hosts
+fail config loading. The API and Worker switches are both explicitly enabled;
+per-operation user confirmation, exact Reference/purpose gates, idempotency,
+no automatic retries and independent result verification remain in force.
+The Worker login wildcard remains false. `BROWSER_REFERENCE_PUBLIC_PAGES` is
+the 13 exact public Reference routes in the fixed config; public assets are an
+empty exact list. `REFERENCE_OBSERVATION_ENABLED=false` keeps the automatic
+daily observer off while preserving the explicit public observation scope for
+manual QA. The dev-only policy admits READ and IMPORT for the six exact seeded
+Reference generations; CREATE/UPDATE/DELETE are admitted only for pinned
+Kmong, Hiphopplaya and Prompie generations, and UPDATE only for the pinned
+Soomgo generation. Hiphople and Mule remain read/import only. A digest or
+version mismatch is unverified. Every write still needs the user's normal
+explicit approval and the existing effect readback/reconciliation.
+
+The approved development QA AI transfer notice is
+`AI_TRANSFER_POLICY_VERSION=dev-ai-transfer-20261228-v1`. It covers only
+minimum information for W03 recovery and Reference-change suggestions,
+excludes authentication data, and requires the user's explicit account-level
+consent. No consent means no model call. The OpenAI API key is delivered inside
+the SSM SecureString, written to `openai.key` with group-read access only for
+API UID/GID 10001, mounted read-only into the API container, and never mounted
+into the Worker or egress proxy.
+
+The development AI profiles are pinned to `gpt-6-luna`, W03 32768/2048 and MA
+16384/1024. A durable synchronous per-call ledger reserves the worst-case
+input-count plus generation cost before transmission. It charges only the
+pinned campaign rates (Luna: $0.25/M input, $0.50/M output), denies any reservation that would cross the
+$18 monthly stop line, and retains unknown outcomes as reservations that block
+further calls pending reconciliation. The $20 monthly budget is an outer hard
+ceiling. Confirm provider-project billing configuration before live calls; the
+app gate does not replace provider billing controls. No periodic AI usage
+monitor or AWS alarm was added. The ledger stores monthly model/tokens/cost/state
+only and is isolated on the dev EC2 volume.
 
 ### Database baseline and reruns
 
@@ -170,7 +205,24 @@ validated numeric address. It does not decrypt TLS. Redirects require another
 CONNECT and are checked again; non-allowlisted hosts, private/link-local/IMDS
 targets, cleartext HTTP, arbitrary ports and direct Worker egress stay blocked.
 The allowlist is a dev SSM app-config field and must be the exact host set
-needed by the selected Reference/login flow. External writes remain disabled.
+needed by the selected Reference/login flow. External execution and Worker
+writes are explicitly enabled only in DevCell01, with the exact
+`BROWSER_EXTERNAL_WRITE_HOSTS` list and Reference/purpose matrix above.
+
+The current pinned exact host sets are:
+
+- Browser egress: `api.kmong.com`, `api.soomgo.com`, `assets.cdn.soomgo.com`,
+  `cdn.mania.kr`, `cdn.mule.co.kr`, `d2v80xjmx68n4w.cloudfront.net`,
+  `d3cwtye3iv0eb9.cloudfront.net`, `dev.mania.kr`,
+  `dnh523js9661q.cloudfront.net`, `hiphople.com`, `hiphopplaya.com`,
+  `img.hiphople.com`, `kmong.com`, `nid.naver.com`, `prompie.com`,
+  `soomgo.com`, `static.cdn.kmong.com`, `www.mule.co.kr`.
+- Browser external writes (`BROWSER_EXTERNAL_WRITE_HOSTS`): `hiphople.com`,
+  `hiphopplaya.com`, `kmong.com`, `prompie.com`, `soomgo.com`, `www.mule.co.kr`.
+
+Runtime config loading derives these from the pinned seed role definitions and
+requires exact equality; the documented values are review aids, not a separate
+source of truth.
 
 ## Known validation limits
 

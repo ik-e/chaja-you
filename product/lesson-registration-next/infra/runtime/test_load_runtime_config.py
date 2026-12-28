@@ -9,10 +9,12 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from load_runtime_config import fetch_config, install_config, validate_config
+from load_runtime_config import fetch_config, install_config, reference_allowlists, validate_config
 
 
 def config() -> dict:
+    egress, writes, pages = reference_allowlists()
+    origin = "https://d111111abcdef8.cloudfront.net"
     return {
         "DB_DSN": "postgresql://app:encoded%40password@db.example:5432/app?sslmode=verify-full",
         "DB_MIGRATION_DSN": "postgresql://migration:encoded%40password@db.example:5432/app?sslmode=verify-full",
@@ -20,12 +22,31 @@ def config() -> dict:
         "SESSION_SECRET": "x" * 48,
         "BROWSER_WORKER_TOKEN": "worker_token_32_chars_abcdefghijkl",
         "S3_BUCKET": "chaja-you-dev-materials",
-        "MATERIALS_BASE_URL": "https://materials.example.com",
-        "PUBLIC_ORIGIN": "https://d111111abcdef8.cloudfront.net",
+        "MATERIALS_BASE_URL": origin,
+        "PUBLIC_ORIGIN": origin,
+        "TRUSTED_ORIGINS": origin,
+        "REMOTE_VIEWER_BASE_URL": origin,
         "AWS_REGION": "ap-northeast-2",
         "CONSENT_POLICY_VERSION": "dev-consent-v1",
         "UPLOAD_GRANT_BUDGET_BYTES": "629145600",
-        "BROWSER_EGRESS_ALLOWED_HOSTS": ["kmong.com", "www.google.com"],
+        "BROWSER_EGRESS_ALLOWED_HOSTS": sorted(egress),
+        "BROWSER_EXTERNAL_WRITE_HOSTS": sorted(writes),
+        "BROWSER_REFERENCE_PUBLIC_PAGES": sorted(pages),
+        "BROWSER_REFERENCE_PUBLIC_ASSETS": [],
+        "EXTERNAL_EXECUTION_ENABLED": True,
+        "BROWSER_EXTERNAL_WRITES_ENABLED": True,
+        "DEV_QA_REFERENCE_POLICY_ENABLED": True,
+        "BROWSER_LOGIN_ALLOW_ANY_HOSTS": False,
+        "REFERENCE_OBSERVATION_ENABLED": False,
+        "OPENAI_API_KEY": "sk-development-synthetic-never-used",
+        "OPENAI_MODEL": "gpt-6-luna",
+        "W03_MAX_INPUT_TOKENS": 32768,
+        "W03_MAX_OUTPUT_TOKENS": 2048,
+        "MA_MAX_INPUT_TOKENS": 16384,
+        "MA_MAX_OUTPUT_TOKENS": 1024,
+        "AI_MONTHLY_BUDGET_USD": 20,
+        "AI_STOP_AT_USD": 18,
+        "AI_TRANSFER_POLICY_VERSION": "dev-ai-transfer-20261228-v1",
     }
 
 
@@ -53,7 +74,7 @@ class LoadRuntimeConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_config(value)
 
-    def test_requires_verify_full_and_external_writes_stay_disabled(self):
+    def test_requires_verify_full_and_projects_exact_dev_runtime_controls(self):
         value = config()
         value["DB_DSN"] = value["DB_DSN"].replace("verify-full", "require")
         with self.assertRaises(ValueError):
@@ -65,22 +86,61 @@ class LoadRuntimeConfigTests(unittest.TestCase):
             install_config(value, api_path, worker_path)
             api = api_path.read_text(encoding="ascii")
             worker = worker_path.read_text(encoding="ascii")
+            key = (Path(directory) / "openai.key").read_text(encoding="ascii")
             migration = (Path(directory) / "migration.env").read_text(encoding="ascii")
             proxy = (Path(directory) / "egress-proxy.env").read_text(encoding="ascii")
-            self.assertIn("EXTERNAL_EXECUTION_ENABLED=false", api)
+            self.assertIn("PUBLIC_ORIGIN=https://d111111abcdef8.cloudfront.net", api)
+            self.assertIn("TRUSTED_ORIGINS=https://d111111abcdef8.cloudfront.net", api)
+            self.assertIn("REMOTE_VIEWER_BASE_URL=https://d111111abcdef8.cloudfront.net", api)
+            self.assertIn("EXTERNAL_EXECUTION_ENABLED=true", api)
+            self.assertIn("BROWSER_EXTERNAL_WRITES_ENABLED=true", api)
+            self.assertIn("BROWSER_EXTERNAL_WRITE_HOSTS=hiphople.com,hiphopplaya.com,kmong.com,prompie.com,soomgo.com,www.mule.co.kr", api)
+            self.assertIn("DEV_QA_REFERENCE_POLICY_ENABLED=true", api)
+            self.assertIn("DEV_QA_CELL_NAME=DevCell01", api)
+            self.assertIn("AI_TRANSFER_POLICY_VERSION=dev-ai-transfer-20261228-v1", api)
+            self.assertIn("OPENAI_MODEL=gpt-6-luna", api)
+            self.assertIn("W03_MAX_INPUT_TOKENS=32768", api)
+            self.assertIn("W03_MAX_OUTPUT_TOKENS=2048", api)
+            self.assertIn("MA_MAX_INPUT_TOKENS=16384", api)
+            self.assertIn("MA_MAX_OUTPUT_TOKENS=1024", api)
+            self.assertIn("AI_MONTHLY_BUDGET_USD=20", api)
+            self.assertIn("AI_STOP_AT_USD=18", api)
+            self.assertIn("DEV_QA_AI_BUDGET_ENABLED=true", api)
+            self.assertNotIn(config()["OPENAI_API_KEY"], api)
+            self.assertEqual(key, config()["OPENAI_API_KEY"])
             self.assertIn("DB_SSLMODE=verify-full", api)
             self.assertIn("DB_SSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem", api)
-            self.assertIn("BROWSER_EXTERNAL_WRITES_ENABLED=false", worker)
+            self.assertIn("BROWSER_EXTERNAL_WRITES_ENABLED=true", worker)
+            self.assertIn("BROWSER_LOGIN_ALLOW_ANY_HOSTS=false", worker)
+            self.assertIn("BROWSER_EXTERNAL_WRITE_HOSTS=hiphople.com,hiphopplaya.com,kmong.com,prompie.com,soomgo.com,www.mule.co.kr", worker)
             self.assertNotIn("DB_DSN", worker)
             self.assertNotIn("SESSION_SECRET", worker)
             self.assertNotIn("DB_MIGRATION_DSN", api)
             self.assertNotIn("DB_MIGRATION_DSN", worker)
             self.assertIn("DB_DSN=postgresql://migration:", migration)
             self.assertIn("APP_DB_DSN=postgresql://app:", migration)
-            self.assertIn("BROWSER_EGRESS_ALLOWED_HOSTS=kmong.com,www.google.com", proxy)
+            self.assertIn("BROWSER_EGRESS_ALLOWED_HOSTS=", proxy)
+            self.assertIn("dev.mania.kr", proxy)
+            self.assertIn("static.cdn.kmong.com", proxy)
+            self.assertIn("api.soomgo.com", proxy)
             if os.name != "nt":
                 self.assertEqual(api_path.stat().st_mode & 0o777, 0o600)
                 self.assertEqual(worker_path.stat().st_mode & 0o777, 0o600)
+                self.assertEqual((Path(directory) / "openai.key").stat().st_mode & 0o777, 0o440)
+
+    def test_rejects_origin_mismatch_or_reference_scope_expansion(self):
+        value = config()
+        value["REMOTE_VIEWER_BASE_URL"] = "https://different.example"
+        with self.assertRaises(ValueError):
+            validate_config(value)
+        value = config()
+        value["BROWSER_EXTERNAL_WRITE_HOSTS"].append("evil.example")
+        with self.assertRaises(ValueError):
+            validate_config(value)
+        value = config()
+        value["BROWSER_EXTERNAL_WRITES_ENABLED"] = False
+        with self.assertRaises(ValueError):
+            validate_config(value)
 
     def test_rejects_unsafe_env_chars(self):
         value = config()

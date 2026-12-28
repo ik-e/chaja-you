@@ -109,6 +109,39 @@ class ReviewedPurposeSupport(SupportPolicy):
         return SupportFacts("supported", None)
 
 
+class DevelopmentQAPurposeSupport(SupportPolicy):
+    """Exact, image-pinned development QA purposes; never used without the dev SSM gate."""
+
+    _WRITE_PURPOSES = {
+        "https://kmong.com": frozenset({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}),
+        "https://hiphopplaya.com": frozenset({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}),
+        "https://prompie.com": frozenset({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}),
+        "https://soomgo.com": frozenset({Purpose.UPDATE}),
+    }
+
+    def __init__(self, seeds) -> None:
+        from app.adapters.platform_seed import PlatformSeed
+
+        self._reviewed = {}
+        for seed in seeds:
+            if not isinstance(seed, PlatformSeed):
+                raise TypeError("development QA policy requires pinned platform seeds")
+            version = _reference_version(seed.reference)
+            if version is None:
+                continue
+            purposes = {Purpose.READ, Purpose.IMPORT}
+            purposes.update(self._WRITE_PURPOSES.get(seed.homepage_url, ()))
+            self._reviewed[(seed.homepage_url, version, canonical_digest(seed.reference))] = frozenset(purposes)
+
+    def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+        version = _version(row)
+        if version is None:
+            return SupportFacts("unverified", "support_evidence_missing")
+        allowed = self._reviewed.get((row.homepage_url, version, canonical_digest(row.reference)), frozenset())
+        return (SupportFacts("supported", "development_qa_exact_reference") if purpose in allowed
+                else SupportFacts("unverified", "support_evidence_missing"))
+
+
 
 class LocalPlayaValidationSupport(SupportPolicy):
     """Only the explicitly enabled loopback workbench can exercise an unproven V3.
@@ -192,6 +225,11 @@ class LocalSoomgoValidationSupport(SupportPolicy):
 
 def _version(row: PlatformRow) -> int | None:
     version = (row.reference or {}).get("version")
+    return version if isinstance(version, int) and not isinstance(version, bool) and version >= 1 else None
+
+
+def _reference_version(reference: dict[str, Any]) -> int | None:
+    version = reference.get("version") if isinstance(reference, dict) else None
     return version if isinstance(version, int) and not isinstance(version, bool) and version >= 1 else None
 
 

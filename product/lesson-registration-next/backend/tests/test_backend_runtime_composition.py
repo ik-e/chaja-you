@@ -107,3 +107,45 @@ def test_w03_and_ma_profiles_compose_independently_without_activating_callers():
     assert services.ai_runtime._profiles["w03-recovery-v1"].agent=="W03"
     assert services.ai_runtime._profiles["ma-v1"].agent=="MA"
     assert services.write_retry_executor is services.write_retry_proof is None
+
+
+def test_dev_runtime_openai_requires_and_composes_the_sync_budget_gate(tmp_path, monkeypatch):
+    from app.ai import openai_budget
+
+    created = {}
+
+    class FakeBudget:
+        def __init__(self, path, **kwargs):
+            created["path"] = path
+            created["kwargs"] = kwargs
+
+        @property
+        def transport(self):
+            return lambda inner: inner
+
+    monkeypatch.setattr(openai_budget, "OpenAICostBudget", FakeBudget)
+    services = _services_with_seeded_references()
+    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "gpt-6-luna"})
+    env = {
+        "DEV_QA_AI_BUDGET_ENABLED": "true",
+        "AI_BUDGET_LEDGER_PATH": "/var/lib/chaja-you-dev/ai-budget/spend.sqlite3",
+        "AI_MONTHLY_BUDGET_USD": "20",
+        "AI_STOP_AT_USD": "18",
+    }
+    compose_model_provider(services, settings, env)
+    assert created["path"].as_posix() == env["AI_BUDGET_LEDGER_PATH"]
+    assert created["kwargs"] == {"model": "gpt-6-luna", "monthly_budget_usd": 20, "stop_at_usd": 18,
+                                  "max_input_tokens": 32768, "max_output_tokens": 2048}
+    assert "test-secret" not in repr(services.model_provider)
+
+
+def test_dev_ai_budget_rejects_changed_caps(tmp_path):
+    services = _services_with_seeded_references()
+    settings = load_settings({"OPENAI_API_KEY": "test-secret", "OPENAI_MODEL": "gpt-6-luna"})
+    with pytest.raises(ValueError, match="cost gate"):
+        compose_model_provider(services, settings, {
+            "DEV_QA_AI_BUDGET_ENABLED": "true",
+            "AI_BUDGET_LEDGER_PATH": "/tmp/not-the-dev-ledger.sqlite3",
+            "AI_MONTHLY_BUDGET_USD": "20",
+            "AI_STOP_AT_USD": "18",
+        })
