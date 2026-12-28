@@ -59,13 +59,6 @@ jobs:
           test -f package-lock.json
           node --test tests/unit/*.test.mjs
           grep -F './src/main.js' index.html
-      - name: W-series browser regression (isolated fixtures)
-        run: |
-          CHROME_PATH=$(cd backend && uv run --locked python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
-          test -x "$CHROME_PATH"
-          export CHROME_PATH
-          cd frontend
-          node --test --test-concurrency=1 tests/e2e/platforms.test.mjs tests/e2e/work-run.test.mjs tests/e2e/lesson-schema-additions.test.mjs
       - name: CDK offline synthesis
         run: |
           cd infra
@@ -111,3 +104,21 @@ jobs:
         run: |
           docker compose logs --tail 100
           docker compose down -v --remove-orphans
+  frontend-browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: product/lesson-registration-next/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check runner Chrome and run W-series browser regression
+        run: |
+          CHROME_PATH=$(command -v google-chrome-stable || command -v google-chrome)
+          test -x "$CHROME_PATH"
+          "$CHROME_PATH" --version
+          export CHROME_PATH
+          node --test --test-concurrency=1 tests/e2e/platforms.test.mjs tests/e2e/work-run.test.mjs tests/e2e/lesson-schema-additions.test.mjs

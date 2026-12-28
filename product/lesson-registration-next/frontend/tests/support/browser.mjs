@@ -13,13 +13,16 @@ const KEYS = { Tab: 9, Enter: 13, Escape: 27, Space: 32 };
 export async function openBrowser() {
   // 이전 실행의 강조색·접힘 상태가 섞이지 않게 매번 새 프로필을 쓴다.
   const profile = await mkdtemp(join(tmpdir(), 'cju-e2e-'));
-  const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: 'ignore' });
-  const exited = new Promise((r) => { chrome.once('exit', r); });
-  const close = async () => { chrome.kill(); await exited; await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
+  const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let diagnostics = '', ended = false;
+  chrome.stderr.on('data', (chunk) => { diagnostics = (diagnostics + chunk.toString()).slice(-4000); });
+  chrome.on('error', (error) => { diagnostics = (diagnostics + error.message).slice(-4000); });
+  const exited = new Promise((r) => { chrome.once('close', (code, signal) => { ended = true; diagnostics = (diagnostics + `\nChrome exited: ${code ?? signal}`).slice(-4000); r(); }); });
+  const close = async () => { if (!ended) chrome.kill(); await exited; await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
   try {
     let port;
-    for (let i = 0; i < 100 && !port; i += 1) { await sleep(100); port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0]; }
-    if (!port) throw new Error('Chrome이 열리지 않음');
+    for (let i = 0; i < 100 && !port && !ended; i += 1) { await sleep(100); port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0]; }
+    if (!port) throw new Error(`Chrome이 열리지 않음\n${diagnostics}`);
     const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
     const socket = new WebSocket(target.webSocketDebuggerUrl); await new Promise((r, no) => { socket.onopen = r; socket.onerror = no; });
     let seq = 0; const waiting = new Map(); const listeners = new Set(); const errors = [];
