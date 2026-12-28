@@ -19,7 +19,7 @@ import { skeletonCards } from '../skeleton.js';
 
 const LOCKED = { unsupported: '이 플랫폼은 조회를 지원하지 않습니다.', unverified: '이 플랫폼은 조회를 지원하는지 확인 전입니다.' };
 const LIVE = { accepted: true, running: true };
-const readLocked = (p) => LOCKED[p.operations.READ] ?? null;
+const readLocked = (p) => p.qa_enabled ? null : LOCKED[p.operations.READ] ?? null;
 const TARGET_KIND = {'크몽':'서비스', '숨고':'고수 공개 프로필', '프람피':'커리큘럼', '힙합플레이야':'홍보 게시글', '힙합LE':'레슨 게시글', '뮬':'레슨 게시글'};
 const targetKind = (platform) => TARGET_KIND[platform.name] ?? '등록물';
 /** 여러 번 눌러도 다시 받아도 답이 바뀌지 않는 거절. 이때만 앞의 요청이 접수되지 않았다고 말할 수 있다. */
@@ -92,7 +92,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   async function refresh() { const next = await api.call('L02'); if (!next.ok) return; const fresh = await readLinks(next.data); if (gone) return; data = fresh; drawCards(); }
 
   const alertBox = (text, more, tone = 'error') => el('div', { class: `ui-alert ui-alert--${tone}`, role: tone === 'error' ? 'alert' : null }, el('span', {}, text, more && el('span', { class: 'ui-sub alert-more' }, more)));
-  const register = (grade) => platform.operations.CREATE === 'supported' && button('레슨 등록', { grade, onClick: () => askRegistrationLessons({ options: data.lessons.map((l) => ({ value: l.lesson_id, title: titleOf(l), disabled: !l.snapshots.includes('latest'), note: l.snapshots.includes('latest') ? '저장됨' : '먼저 레슨을 저장해 주세요' })), onPick: (lesson_ids) => startWork({ operation: 'CREATE', platform_id: id, lesson_ids }) }) });
+  const register = (grade) => (platform.operations.CREATE === 'supported' || platform.qa_enabled) && button('레슨 등록', { grade, onClick: () => askRegistrationLessons({ options: data.lessons.map((l) => ({ value: l.lesson_id, title: titleOf(l), disabled: !l.snapshots.includes('latest'), note: l.snapshots.includes('latest') ? '저장됨' : '먼저 레슨을 저장해 주세요' })), onPick: (lesson_ids) => startWork({ operation: 'CREATE', platform_id: id, lesson_ids }) }) });
   const locked = readLocked(platform);
   const lookButton = (label, grade = 'primary') => { const b = button(label, { grade, disabled: Boolean(locked), onClick: () => look(b) }); return b; };
 
@@ -203,7 +203,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const go = button('', { grade: 'primary', onClick: () => { if (targets) send(null); } });
     const lessonNames = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)]));
     const again = lookButton('다시 조회', 'secondary');
-    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onUpdate: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }) : null, onDelete: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }) : null, onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
+    const table = createResults({ items, platformId: id, availability: platform.qa_enabled ? 'supported' : platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onUpdate: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }) : null, onDelete: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }) : null, onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
     /** 기존 업무를 되찾을 수 있도록 보내기 전에 무엇을 보내는지 적어 둔다. */
     async function send(modal) {
       const lookup = { op: 'IMPORT', source, targets, id: null }; keepLookup(store, id, lookup); modal?.setBusy(true, '불러오기를 요청하고 있습니다.'); table.lock(true); again.disabled = true; setButtonBusy(go, true);

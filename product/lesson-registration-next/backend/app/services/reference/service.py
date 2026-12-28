@@ -120,6 +120,11 @@ class DevelopmentQASupport(SupportPolicy):
     def __init__(self, ordinary, references):
         self._ordinary = ordinary
         self._reviewed = {}
+        self._qa_seeds = {
+            (origin, reference["version"], canonical_digest(reference))
+            for origin, reference in references.items()
+            if isinstance(reference, dict) and type(reference.get("version")) is int
+        }
         purposes = {
             "https://kmong.com": (14, frozenset(Purpose)),
             "https://prompie.com": (3, frozenset(Purpose)),
@@ -133,6 +138,11 @@ class DevelopmentQASupport(SupportPolicy):
             reference = references.get(origin)
             if isinstance(reference, dict) and reference.get("version") == version:
                 self._reviewed[(origin, version, canonical_digest(reference))] = allowed
+
+    def qa_candidate(self, row):
+        """Permit entering a dev test, not executing an unimplemented operation."""
+        return (_version(row) is not None and
+                (row.homepage_url, _version(row), canonical_digest(row.reference)) in self._qa_seeds)
 
     def facts(self, anchor, row, purpose, target=None):
         if row.homepage_url == "https://soomgo.com" and purpose in {Purpose.CREATE, Purpose.DELETE}:
@@ -287,8 +297,11 @@ class ReferenceService:
 
     # ---------- P1 ----------
     def list_platforms(self) -> list[dict[str, Any]]:
+        qa_candidate = getattr(self._support, "qa_candidate", None)
         return [{"platform_id": g.anchor_id, "name": g.name,
-                 "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES}}
+                 "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES},
+                 **({"qa_enabled": True} if g.current is not None and callable(qa_candidate)
+                     and qa_candidate(g.current) else {})}
                 for g in self.groups()]
 
     # ---------- P2 + getSupport ----------

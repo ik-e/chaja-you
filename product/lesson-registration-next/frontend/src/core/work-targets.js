@@ -19,7 +19,7 @@ export function targetState(operation, platform, lesson) {
   if (operation !== 'CREATE' && links.length === 0) return no('연결된 등록물이 없음', operation === 'UPDATE' ? 'CREATE' : null);
   if (links.length > 1) return no('연결된 등록물이 여러 개라 진행할 수 없음');
   if (operation !== 'DELETE' && noLatest) return no('저장한 레슨이 없음', 'lesson');
-  const support = SUPPORT[platform.operations[operation]]; if (support) return no(support, operation === 'CREATE' ? 'manual' : null);
+  const support = SUPPORT[platform.operations[operation]]; if (support && platform.qa_enabled) return { can: true, text: '개발 QA 대상 · 준비 검사에서 검증', next: null, url }; if (support) return no(support, operation === 'CREATE' ? 'manual' : null);
   return { can: true, text: `${NAMES[operation]}할 수 있음`, next: null, url };
 }
 export const targetRows = (operation, platforms, lessons) => lessons.flatMap((lesson) => platforms.map((platform) => ({ lesson_id: lesson.lesson_id, platform_id: platform.platform_id, lesson, platform, ...targetState(operation, platform, lesson) })));

@@ -40,3 +40,39 @@ def test_development_qa_purposes_on_exact_seed_only(key):
             changed = replace(row, reference={**row.reference, "version":row.reference["version"] + 1})
             assert policy.facts(row.id, changed, purpose).availability == "unverified"
     assert not row.is_supported
+
+def test_qa_discovery_exposes_every_seed_but_never_overrides_execution_support():
+    from app.services.reference.service import ReferenceService
+    from app.services.reference.revision_support import VerifiedRevisionSupport
+    h, *_ = setup()
+    seeds = load_seeds()
+    for seed in seeds:
+        h.db.platforms.seed(seed.name, seed.homepage_url, seed.reference)
+    policy = DevelopmentQASupport(NoEvidenceSupport(), {s.homepage_url:s.reference for s in seeds})
+    service = ReferenceService(h.db, VerifiedRevisionSupport(policy,h.db))
+    rows = service.list_platforms()
+    selected = {r["name"]:r for r in rows if r.get("qa_enabled")}
+    assert set(selected) == {s.name for s in seeds}
+    assert selected["숨고"]["operations"]["CREATE"] == "unsupported"
+    assert selected["뮬"]["operations"]["READ"] == "unverified"
+    assert all("qa_enabled" not in p for p in ReferenceService(h.db, NoEvidenceSupport()).list_platforms())
+
+def test_p01_qa_discovery_and_w01_missing_execution_gate():
+    from tests.r03.test_preparation import seed_lesson, prepare
+    h, client, csrf, account, _ = setup()
+    seeds = load_seeds()
+    for seed in seeds:
+        h.db.platforms.seed(seed.name, seed.homepage_url, seed.reference)
+    h.app.state.services.support_policy = DevelopmentQASupport(NoEvidenceSupport(), {s.homepage_url:s.reference for s in seeds})
+    response = client.get("/platforms")
+    assert response.status_code == 200, response.text
+    platforms = {p["name"]: p for p in response.json()["data"]}
+    assert platforms["숨고"]["qa_enabled"] is True
+    assert platforms["뮬"]["qa_enabled"] is True
+    lesson_id = seed_lesson(h, account, latest={"lesson":{"title":"QA lesson","description":"Lesson content"}})
+    for name, expected in (("숨고", "SUPPORT_UNSUPPORTED"), ("뮬", "SUPPORT_UNVERIFIED")):
+        res = prepare((client,csrf,account), "CREATE", (lesson_id, platforms[name]["platform_id"]))
+        assert res.status_code == 200, res.text
+        target = res.json()["data"]["targets"][0]
+        assert not target["executable"], target
+        assert any(e["code"] == expected for e in target["errors"]), target

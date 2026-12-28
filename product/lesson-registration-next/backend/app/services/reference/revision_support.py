@@ -187,6 +187,10 @@ class VerifiedRevisionSupport(SupportPolicy):
     def __init__(self, ordinary, factory):
         self._ordinary, self._factory = ordinary, factory
 
+    def qa_candidate(self, row):
+        check = getattr(self._ordinary, "qa_candidate", None)
+        return bool(callable(check) and check(row))
+
     @staticmethod
     def _lineage(uow, anchor, row):
         rows = {r.id: r for r in uow.platforms.list_group(row.homepage_url)}
