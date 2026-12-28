@@ -1,6 +1,12 @@
 """Offline browser normal paths. Never send real board writes from tests."""
 import html
 import json
+from contextlib import contextmanager
+from datetime import datetime, timedelta, UTC
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import ssl
+from tempfile import TemporaryDirectory
+from threading import Thread
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID
@@ -39,7 +45,79 @@ def test_compile_board_exact_target_and_required_body(route,key,pid):
         compile_board_plan(command(pid,LinkedDetail(pid,LID,"https://elsewhere.example/456"),Purpose.DELETE,ref),ref,route.origin)
 
 
-def run_offline_flow(browser, route, key, pid, *, save_status=200, delay_editor=False, native_redirect=False, wrong_redirect=False, script_redirect=False, borrowed=False, monkeypatch=None, native_recovery=False):
+@contextmanager
+def offline_board_browser(pw):
+    """Keep HTTP redirects synthetic too; Playwright routes only the first hop.
+
+    Chromium resolves both fixture hostnames to an ephemeral loopback TLS server.
+    All other DNS resolutions fail. The server serves only registered fixture
+    GET responses, never forwards traffic, and refuses any unhandled mutation.
+    """
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    hosts = ("hiphopplaya.com", "hiphople.com")
+    bridge = SimpleNamespace(responder=None, hits=[])
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            host = self.headers.get("Host", "")
+            url = f"https://{host}{self.path}"
+            bridge.hits.append(url)
+            if host not in hosts or bridge.responder is None:
+                self.send_error(404)
+                return
+            request = SimpleNamespace(method="GET", url=url)
+            def fulfill(status=200, headers=None, body="", content_type=None):
+                self.send_response(status)
+                if content_type:
+                    self.send_header("Content-Type", content_type)
+                for name, value in (headers or {}).items():
+                    self.send_header(name, value)
+                self.end_headers()
+                self.wfile.write(body.encode("utf8") if isinstance(body, str) else body)
+            bridge.responder(SimpleNamespace(request=request, fulfill=fulfill, abort=lambda: self.send_error(404)))
+        def do_POST(self):
+            self.send_error(405)
+        def log_message(self, *_):
+            pass
+
+    with TemporaryDirectory() as tmp:
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "offline-board-fixture")])
+        now = datetime.now(UTC)
+        certificate = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+            .public_key(key.public_key()).serial_number(x509.random_serial_number())
+            .not_valid_before(now - timedelta(days=1)).not_valid_after(now + timedelta(days=1))
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName(host) for host in hosts]), critical=False)
+            .sign(key, hashes.SHA256()))
+        cert_path, key_path = Path(tmp) / "cert.pem", Path(tmp) / "key.pem"
+        cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+        key_path.write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        tls.load_cert_chain(cert_path, key_path)
+        server.socket = tls.wrap_socket(server.socket, server_side=True)
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            mapping = ", ".join([f"MAP {host} 127.0.0.1:{server.server_port}" for host in hosts] + ["MAP * ~NOTFOUND"])
+            try:
+                browser = pw.chromium.launch(headless=True, args=[f"--host-resolver-rules={mapping}", "--no-proxy-server"])
+            except Exception as exc:
+                pytest.skip(f"browser not available: {type(exc).__name__}")
+            try:
+                yield browser, bridge
+            finally:
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            worker.join(timeout=2)
+
+
+def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay_editor=False, native_redirect=False, wrong_redirect=False, script_redirect=False, borrowed=False, monkeypatch=None, native_recovery=False):
     ref=json.loads((ROOT/f"{key}.json").read_text(encoding="utf8"))["reference"]
     target_url=_bind(route.detail,"314")
     edit_url=_bind(route.edit,"314")
@@ -47,7 +125,7 @@ def run_offline_flow(browser, route, key, pid, *, save_status=200, delay_editor=
     listing="https://hiphople.com/market" if route is LE else "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise"
     value="27718911" if route is LE else "음악홍보"
     state={"exists":False,"title":"","body":"","category":value,"writes":[],"unexpected":[]}
-    ctx=browser.new_context(service_workers="block" if native_recovery else "allow")
+    ctx=browser.new_context(service_workers="block", ignore_https_errors=True)
     ctx.route("**/*", lambda route: route.abort())  # offline guard survives borrowed action route removal
     def form():
         name="title" if route is LE else "wr_subject"
@@ -139,6 +217,7 @@ def run_offline_flow(browser, route, key, pid, *, save_status=200, delay_editor=
             # The listing may render asynchronously after a successful delete.
             r.fulfill(status=200,content_type="text/html; charset=utf-8",body="""<script>setTimeout(()=>{document.body.innerHTML='<div id="list_table">List</div>'},120)</script>""");return
         r.abort()
+    bridge.responder=handle
     ctx.route("**/*",handle)
     settings=SimpleNamespace(navigation_timeout_ms=3000)
     try:
@@ -227,17 +306,16 @@ def run_offline_flow(browser, route, key, pid, *, save_status=200, delay_editor=
         assert result.effect==EffectState.CONFIRMED and not state["exists"],(result,state,page.url)
         assert state["writes"]==["save","save","delete"]
         assert not state["unexpected"]
+        if route is PLAYA:
+            assert listing in bridge.hits, "DELETE redirect must be served by the loopback fixture"
     finally:ctx.close()
 
 
 @pytest.mark.parametrize("route,key,pid",[(LE,"hiphople",6),(PLAYA,"hiphopplaya",5)])
 @pytest.mark.parametrize("borrowed", [False, True])
 def test_board_browser_offline_create_update_delete(route,key,pid,borrowed,monkeypatch):
-    with sync_playwright() as pw:
-        try:browser=pw.chromium.launch(headless=True)
-        except Exception as e:pytest.skip(f"browser not available: {type(e).__name__}")
-        try:run_offline_flow(browser,route,key,pid,borrowed=borrowed,monkeypatch=monkeypatch)
-        finally:browser.close()
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,route,key,pid,borrowed=borrowed,monkeypatch=monkeypatch,bridge=bridge)
 
 
 def test_owned_le_paginated_read_excludes_other_categories_and_boards():
@@ -429,28 +507,19 @@ def test_playa_delete_return_requires_exact_advertise_listing():
 
 @pytest.mark.parametrize("save_status,delay_editor",[(200,True),(500,False)])
 def test_playa_save_result_requires_response_and_waits_for_editor(save_status,delay_editor):
-    with sync_playwright() as pw:
-        try: browser=pw.chromium.launch(headless=True)
-        except Exception as e: pytest.skip(f"browser not available: {type(e).__name__}")
-        try: run_offline_flow(browser,PLAYA,"hiphopplaya",5,save_status=save_status,delay_editor=delay_editor)
-        finally: browser.close()
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,PLAYA,"hiphopplaya",5,save_status=save_status,delay_editor=delay_editor,bridge=bridge)
 
 
 @pytest.mark.parametrize("wrong_redirect",[False,True])
 def test_playa_native_post_redirect_must_identify_same_board(wrong_redirect):
-    with sync_playwright() as pw:
-        try: browser=pw.chromium.launch(headless=True)
-        except Exception as e: pytest.skip(f"browser not available: {type(e).__name__}")
-        try: run_offline_flow(browser,PLAYA,"hiphopplaya",5,native_redirect=True,wrong_redirect=wrong_redirect)
-        finally: browser.close()
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,PLAYA,"hiphopplaya",5,native_redirect=True,wrong_redirect=wrong_redirect,bridge=bridge)
 
 
 def test_playa_200_native_script_result():
-    with sync_playwright() as pw:
-        try: browser=pw.chromium.launch(headless=True)
-        except Exception as e: pytest.skip(f"browser not available: {type(e).__name__}")
-        try: run_offline_flow(browser,PLAYA,"hiphopplaya",5,native_redirect=True,script_redirect=True)
-        finally: browser.close()
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,PLAYA,"hiphopplaya",5,native_redirect=True,script_redirect=True,bridge=bridge)
 
 def test_playa_script_response_rejects_unrelated_or_ambiguous_targets():
     from app.adapters.browser.board import _playa_script_target
@@ -486,16 +555,58 @@ def test_playa_observed_create_and_update_return_url_exact_defaults():
 
 
 def test_playa_actual_native_writer_recovery_of_changed_save_control(monkeypatch):
-    with sync_playwright() as pw:
-        try:browser=pw.chromium.launch(headless=True)
-        except Exception as e:pytest.skip(f"browser not available: {type(e).__name__}")
-        try:run_offline_flow(browser,PLAYA,"hiphopplaya",5,borrowed=True,native_recovery=True,monkeypatch=monkeypatch)
-        finally:browser.close()
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,PLAYA,"hiphopplaya",5,borrowed=True,native_recovery=True,monkeypatch=monkeypatch,bridge=bridge)
 
 
 def test_le_actual_native_writer_recovery_of_changed_save_control(monkeypatch):
-    with sync_playwright() as pw:
-        try:browser=pw.chromium.launch(headless=True)
-        except Exception as e:pytest.skip(f"browser not available: {type(e).__name__}")
-        try:run_offline_flow(browser,LE,"hiphople",6,borrowed=True,native_recovery=True,monkeypatch=monkeypatch)
-        finally:browser.close()
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,LE,"hiphople",6,borrowed=True,native_recovery=True,monkeypatch=monkeypatch,bridge=bridge)
+
+@pytest.mark.parametrize(
+    "case, expected",
+    [("redirect_absent", True), ("missing", True), ("gone", True),
+     ("present", False), ("wrong_board", False), ("forbidden", False),
+     ("detail_still_present", False), ("wrong_target", False)],
+)
+def test_playa_delete_readback_exact_offline_evidence(case, expected):
+    from app.adapters.browser.board import _playa_delete_readback
+
+    target = _bind(PLAYA.detail, "314")
+    other = _bind(PLAYA.detail, "999")
+    listing = "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise"
+    wrong_board = listing.replace("advertise", "topicbox")
+    requests = []
+
+    def handle(route):
+        request = route.request
+        requests.append((request.method, request.url))
+        assert request.method == "GET"
+        if request.url == target:
+            if case in {"missing", "gone", "forbidden", "detail_still_present"}:
+                status = {"missing": 404, "gone": 410, "forbidden": 403, "detail_still_present": 200}[case]
+                route.fulfill(status=status, content_type="text/html", body="<div id='writeSubject'>Detail</div>")
+            else:
+                destination = wrong_board if case == "wrong_board" else other if case == "wrong_target" else listing
+                route.fulfill(status=302, headers={"Location": destination}, body="")
+        elif request.url == other:
+            route.fulfill(status=404, body="wrong target")
+        elif request.url in {listing, wrong_board}:
+            link = f"<a class='list_subject_a' href='{html.escape(target, quote=True)}'>Target</a>" if case == "present" else ""
+            route.fulfill(status=200, content_type="text/html", body=f"<div id='list_table'>{link}List</div>")
+        else:
+            route.abort()
+
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        context = browser.new_context(ignore_https_errors=True, service_workers="block")
+        try:
+            bridge.responder = handle
+            context.route("**/*", handle)
+            page = context.new_page()
+            assert _playa_delete_readback(page, PLAYA, target, 3000) is expected
+            assert requests[0] == ("GET", target)
+            assert len([r for r in requests if r == ("GET", target)]) == 1
+            if case in {"redirect_absent", "present", "wrong_board", "wrong_target"}:
+                assert bridge.hits, "redirect request must reach local TLS fixture"
+        finally:
+            context.close()
