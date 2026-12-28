@@ -231,6 +231,7 @@ jobs:
           curl --fail --silent --show-error -D "$RUNNER_TEMP/health.headers" -o /dev/null "https://$DISTRIBUTION_DOMAIN/health"
           grep -qi "^X-Deployment-Release: ${GITHUB_SHA}" "$RUNNER_TEMP/health.headers"
           curl --fail --silent --show-error "https://$DISTRIBUTION_DOMAIN/login" | grep -F "$GOOGLE_CLIENT_ID" >/dev/null
+          curl --fail --silent --show-error "https://$DISTRIBUTION_DOMAIN/login/?state=auth" | grep -F "$GOOGLE_CLIENT_ID" >/dev/null
           printf '{"release_id":"%s","api_image":"%s","worker_image":"%s"}\n' "$GITHUB_SHA" "$API_IMAGE" "$WORKER_IMAGE" > "$RUNNER_TEMP/release.json"
           aws s3 cp "$RUNNER_TEMP/release.json" "s3://$BUCKET/release.json" --cache-control 'no-store' --content-type application/json
           trap - ERR

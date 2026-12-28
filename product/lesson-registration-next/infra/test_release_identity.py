@@ -31,7 +31,7 @@ class ReleaseIdentityTests(unittest.TestCase):
                                     "Condition": {
                                         "StringEquals": {
                                             "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                                            "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:dev-image-publish",
+                                            "token.actions.githubusercontent.com:sub": "repo:ik-e@76809136/chaja-you@1452829479:environment:dev-image-publish",
                                         }
                                     },
                                 }
@@ -56,8 +56,8 @@ class ReleaseIdentityTests(unittest.TestCase):
         self.assertEqual(
             set(subjects),
             {
-                "repo:ik-e/chaja-you:environment:dev-image-publish",
-                "repo:ik-e/chaja-you:environment:dev-deployment",
+                "repo:ik-e@76809136/chaja-you@1452829479:environment:dev-image-publish",
+                "repo:ik-e@76809136/chaja-you@1452829479:environment:dev-deployment",
             },
         )
 
@@ -74,7 +74,7 @@ class ReleaseIdentityTests(unittest.TestCase):
 
         publisher_actions = [
             action
-            for statement in statements_for("repo:ik-e/chaja-you:environment:dev-image-publish")
+            for statement in statements_for("repo:ik-e@76809136/chaja-you@1452829479:environment:dev-image-publish")
             for action in (
                 statement["Action"]
                 if isinstance(statement["Action"], list)
@@ -83,7 +83,7 @@ class ReleaseIdentityTests(unittest.TestCase):
         ]
         self.assertIn("ecr:PutImage", publisher_actions)
         self.assertFalse(any(action.startswith("ssm:") for action in publisher_actions))
-        deploy_statements = statements_for("repo:ik-e/chaja-you:environment:dev-deployment")
+        deploy_statements = statements_for("repo:ik-e@76809136/chaja-you@1452829479:environment:dev-deployment")
         sends = [s for s in deploy_statements if s["Action"] == "ssm:SendCommand"]
         document_send = next(
             s for s in sends if "document/ChajaYou-DevCell01-Deploy" in json.dumps(s["Resource"])

@@ -80,7 +80,7 @@ class CellIngressStack(Stack):
             ),
             function_code=(
                 "function handler(event) { var request = event.request; "
-                "if (request.uri === '/login') request.uri = '/login/index.html'; "
+                "if (request.uri === '/login' || request.uri === '/login/') request.uri = '/login/index.html'; "
                 "return request; }"
             ),
         )

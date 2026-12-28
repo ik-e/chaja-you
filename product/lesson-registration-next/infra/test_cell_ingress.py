@@ -74,6 +74,7 @@ class CellIngressTests(unittest.TestCase):
         self.assertEqual(default["TargetOriginId"], "private-static-assets")
         self.assertEqual(default["FunctionAssociations"][0]["EventType"], "viewer-request")
         self.assertIn("/login/index.html", json.dumps(self.resources))
+        self.assertIn("request.uri === '/login/'", json.dumps(self.resources))
 
     def test_dynamic_routes_are_https_uncached_and_forward_viewer_state(self):
         behaviors = self.distribution["CacheBehaviors"]

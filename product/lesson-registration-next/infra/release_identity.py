@@ -57,7 +57,7 @@ class ReleaseIdentityStack(Stack):
                 conditions={
                     "StringEquals": {
                         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                        "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:dev-image-publish",
+                        "token.actions.githubusercontent.com:sub": "repo:ik-e@76809136/chaja-you@1452829479:environment:dev-image-publish",
                     }
                 },
             ),
@@ -89,7 +89,7 @@ class ReleaseIdentityStack(Stack):
                 conditions={
                     "StringEquals": {
                         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                        "token.actions.githubusercontent.com:sub": "repo:ik-e/chaja-you:environment:dev-deployment",
+                        "token.actions.githubusercontent.com:sub": "repo:ik-e@76809136/chaja-you@1452829479:environment:dev-deployment",
                     }
                 },
             ),
