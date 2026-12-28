@@ -37,3 +37,34 @@ def test_internal_metrics_use_their_bearer_instead_of_client_release():
     with TestClient(app) as client:
         assert client.get("/_internal/metrics", headers={"Authorization": "Bearer wrong"}).status_code == 404
         assert client.get("/_internal/metrics", headers={"Authorization": "Bearer " + token}).status_code == 200
+
+
+def test_native_viewer_get_without_release_header_still_checks_session_owner():
+    from app.adapters.browser.viewer_http import worker_viewer_routes
+
+    viewer_id = "a" * 43
+    calls = []
+
+    class Worker:
+        def viewer_page(self, session_id, account_id):
+            calls.append((session_id, account_id))
+            return "<html>viewer</html>" if (session_id, account_id) == (viewer_id, 1) else None
+
+    app = create_app(Settings())
+    app.router.routes.extend(worker_viewer_routes(Worker(), {"owner": 1, "other": 2}.get, ("https://testserver",)))
+    _install_release_fence(app, "release-new")
+    path = f"/viewer/{viewer_id}"
+    with TestClient(app) as client:
+        assert client.get(path).status_code == 404
+        assert calls == []
+        client.cookies.set("session", "other")
+        assert client.get(path).status_code == 404
+        client.cookies.set("session", "owner")
+        result = client.get(path)
+        assert result.status_code == 200
+        assert result.text == "<html>viewer</html>"
+        assert result.headers["cache-control"] == "no-store"
+        assert result.headers["X-Deployment-Release"] == "release-new"
+        assert client.post(path).status_code == 409
+        assert client.get(path + "/unknown").status_code == 409
+        assert client.get("/platforms").status_code == 409

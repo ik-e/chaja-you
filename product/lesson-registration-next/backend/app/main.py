@@ -558,8 +558,13 @@ def _install_release_fence(app: FastAPI, release_id: str | None) -> FastAPI:
         native_material_read = request.method == "GET" and re.fullmatch(
             r"/materials/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", path
         ) is not None
+        # A native iframe/window GET has no SPA header. Viewer authentication,
+        # ownership and one-time WebSocket permit remain enforced by its routes.
+        native_viewer_read = request.method == "GET" and re.fullmatch(
+            r"/viewer/[A-Za-z0-9_-]{43}", path
+        ) is not None
         exempt = (path in {"/health", "/ready", "/auth/google", "/_internal/metrics"}
-                  or path.startswith("/internal/v1/browser-materials/") or native_material_read)
+                  or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read)
         if not exempt and request.headers.get("x-client-release") != release_id:
             response = JSONResponse(
                 {"code": "RELEASE_MISMATCH", "message": "클라이언트를 다시 불러와 주세요.", "data": None},
