@@ -18,6 +18,7 @@ from uuid import UUID, uuid4
 
 from PIL import Image, ImageSequence
 
+from app.observability.service_metrics import domain
 from app.config import Settings
 from app.ports.outcome import CommitOutcome
 from app.services.container import Services
@@ -107,6 +108,7 @@ class FileService:
             raise ServiceUnavailable() from None
 
     # ---------- F01 ----------
+    @domain("files", "grant")
     def grant(self, account_id: int, size_bytes: int, media_type: str, sha256: str) -> dict[str, Any]:
         storage = self._storage()
         if media_type not in self._settings.upload_allowed_types:
@@ -134,6 +136,7 @@ class FileService:
             raise _integrity()
         return self.import_observed_image(account_id,url)
 
+    @domain("files", "import_observed_image")
     def import_observed_image(self, account_id: int, url: str) -> str:
         """Observed canonical image URL only; no redirects, authentication or video."""
         from app.services.lesson.materials import media_reference
@@ -182,6 +185,7 @@ class FileService:
         return self.stable_url(file_id)
 
     # ---------- F02 ----------
+    @domain("files", "read_url")
     def read_url(self, account_id: int, file_id: UUID) -> str:
         storage = self._storage()
         url = self.stable_url(file_id)
@@ -196,6 +200,7 @@ class FileService:
         return self._call(storage.issue_read_url, account_id, file_id, self._settings.read_url_ttl_seconds)
 
     # ---------- finalization (L01/L04/L05 via L7) ----------
+    @domain("files", "finalize")
     def finalize(self, account_id: int, file_id: UUID) -> None:
         storage = self._storage()
         if self._call(storage.stat_final, account_id, file_id) is not None:

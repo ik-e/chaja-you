@@ -9,6 +9,7 @@ from dataclasses import replace
 from typing import Any
 from uuid import UUID, uuid4
 
+from app.observability.service_metrics import domain
 from app.ports.types import LessonRow
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
@@ -109,6 +110,7 @@ class LessonService:
                 raise Conflict("자료 정리 중인 파일은 연결할 수 없습니다. 다시 업로드해 주세요.")
 
     # ---------- reads (L02/L03) ----------
+    @domain("lesson", "list_lessons")
     def list_lessons(self, account_id: int) -> list[Json]:
         def read(uow: UnitOfWork) -> list[Json]:
             rows = list(uow.lessons.list_active(account_id))
@@ -119,6 +121,7 @@ class LessonService:
 
         return run_read(self._s.uow_factory, read)
 
+    @domain("lesson", "get")
     def get(self, account_id: int, lesson_id: UUID) -> Json:
         def read(uow: UnitOfWork) -> Json:
             row = self._owned_active(uow, account_id, lesson_id)
@@ -131,6 +134,7 @@ class LessonService:
         return run_read(self._s.uow_factory, read)
 
     # ---------- L01 ----------
+    @domain("lesson", "create")
     def create(self, account_id: int, request_id: str, snapshot: str, content: Json, materials: list[Json]) -> UUID:
         _validate_public_links(content)
         lesson_id, now = uuid4(), self._s.clock()
@@ -158,6 +162,7 @@ class LessonService:
                                reconcile=lambda uow: lesson_id if uow.lessons.get(lesson_id, account_id) else None)
 
     # ---------- L04 / L05 ----------
+    @domain("lesson", "save")
     def save(self, account_id: int, request_id: str, lesson_id: UUID, snapshot: str, content: Json,
              materials: list[Json]) -> None:
         _validate_public_links(content)
@@ -192,6 +197,7 @@ class LessonService:
         self._mutate(account_id, action, request_id, work, extra_locks=file_locks)
 
     # ---------- L06 ----------
+    @domain("lesson", "retire")
     def retire(self, account_id: int, request_id: str, lesson_id: UUID) -> None:
         now = self._s.clock()
 
@@ -208,6 +214,7 @@ class LessonService:
         self._mutate(account_id, "L06", request_id, work)
 
     # ---------- L07 ----------
+    @domain("lesson", "delete_draft")
     def delete_draft(self, account_id: int, request_id: str, lesson_id: UUID) -> None:
         def work(uow: UnitOfWork) -> bool:
             IdentityService._active(uow, account_id)

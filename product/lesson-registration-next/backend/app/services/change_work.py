@@ -8,6 +8,7 @@ from dataclasses import asdict, replace
 from datetime import datetime
 from uuid import UUID
 
+from app.observability.service_metrics import domain
 from app.ports.external import (
     SAFE_WRITE_FAILURE_CODES,
     EffectState,
@@ -221,6 +222,7 @@ class ChangeWorkService:
         self._factory = services.uow_factory
         self._enabled = external_enabled
 
+    @domain("change_work", "accept_execution")
     def accept_execution(
         self,
         account_id: int,
@@ -377,6 +379,7 @@ class ChangeWorkService:
             raise stale
         return goal
 
+    @domain("change_work", "accept_import")
     def accept_import(
         self,
         account_id: int,
@@ -481,6 +484,7 @@ class ChangeWorkService:
             )
         return run_transaction(self._factory, store, locks=locks, reconcile=reconcile)
 
+    @domain("change_work", "run")
     def run(self, account_id: int, work_id: int) -> None:
         try:
             request, representative = run_read(

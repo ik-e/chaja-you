@@ -6,6 +6,8 @@ import json
 import urllib.error
 import urllib.request
 from contextlib import nullcontext
+from app.observability.service_metrics import METRICS
+from time import monotonic
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
@@ -96,6 +98,36 @@ class BrowserWorkerClient:
         method: str | None = None,
         timeout: float | None = None,
     ):
+        # Only exact static command paths get labels; dynamic preview IDs and URLs never enter metrics.
+        known = {"access", "observe", "execute", "reference/inspect", "recovery/proof",
+                 "recovery/promote", "recovery/native", "recovery/finish", "recovery/step", "work/release",
+                 "profile/list", "profile/purge", "viewer/open", "viewer/revoke"}
+        kind = path.removeprefix("/internal/v1/").partition("?")[0]
+        if kind != "health":
+            started = monotonic()
+            outcome = "returned"
+            try:
+                result = self._call_unmeasured(path, body, method=method, timeout=timeout)
+                if isinstance(result, dict):
+                    fact = result.get("effect") if kind in {"execute", "recovery/native", "recovery/finish"} else result.get("status") if kind == "observe" else None
+                    if isinstance(fact, str) and fact in {"confirmed", "unknown", "not_reached", "not_found", "partial", "failed", "unsupported"}:
+                        outcome = fact
+                return result
+            except BaseException:
+                outcome = "raised"
+                raise
+            finally:
+                labels = (("command_kind", kind if kind in known else "other"), ("outcome", outcome))
+                METRICS.count("browser_commands_total", labels)
+                METRICS.duration("browser_command_duration_seconds", labels, monotonic() - started)
+        return self._call_unmeasured(path, body, method=method, timeout=timeout)
+
+    def metric_snapshot(self):
+        value = self._call("/internal/v1/health", method="GET", timeout=2).get("metrics", {})
+        return {key: number for key, number in value.items()
+                if key in {"browser_active", "browser_capacity", "browser_capacity_configured"} and type(number) is int and number >= 0}
+
+    def _call_unmeasured(self, path, body=None, *, method=None, timeout=None):
         data = (
             None if body is None else json.dumps(body, separators=(",", ":")).encode()
         )

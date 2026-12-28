@@ -16,6 +16,7 @@ from uuid import UUID
 import psycopg
 
 from app.adapters.postgres.errors import mapped_errors
+from app.observability.service_metrics import METRICS, db_query
 from app.adapters.postgres.repositories import (PostgresAccounts, PostgresLessons, PostgresOperations, PostgresPlatforms,
                                                 list_unresolved_work)
 from app.adapters.postgres.settings import PostgresSettings
@@ -35,10 +36,12 @@ class PostgresUnitOfWork:
         try:
             tls = ({"sslmode": self._settings.sslmode, "sslrootcert": self._settings.sslrootcert}
                    if self._settings.sslmode else {})
-            self._conn = psycopg.connect(self._settings.conninfo, options=self._settings.session_options(),
-                                         connect_timeout=self._settings.connect_timeout_s, autocommit=False, **tls)
+            with db_query("connect"):
+                self._conn = psycopg.connect(self._settings.conninfo, options=self._settings.session_options(),
+                                             connect_timeout=self._settings.connect_timeout_s, autocommit=False, **tls)
         except psycopg.Error:
             raise RepositoryUnavailable("cannot connect to database") from None
+        METRICS.gauge_delta("db_pool_active", (("pool", "direct"),), 1)
         self._conn.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
         self.accounts = PostgresAccounts(self._conn)
         self.lessons = PostgresLessons(self._conn)
@@ -57,7 +60,10 @@ class PostgresUnitOfWork:
         except psycopg.Error:
             pass  # closing the connection discards the transaction anyway
         finally:
-            conn.close()
+            try:
+                conn.close()
+            finally:
+                METRICS.gauge_delta("db_pool_active", (("pool", "direct"),), -1)
 
     def commit(self) -> CommitOutcome:
         conn = self._conn
@@ -65,7 +71,8 @@ class PostgresUnitOfWork:
             raise RuntimeError("commit outside an open unit of work")
         self._finished = True
         try:
-            conn.commit()
+            with db_query("commit"):
+                conn.commit()
             return CommitOutcome.COMMITTED
         except psycopg.Error:
             if conn.closed or conn.broken:
@@ -82,7 +89,7 @@ class PostgresUnitOfWork:
     def _lock(self, key: str) -> None:
         if self._conn is None or self._finished:
             raise RuntimeError("lock outside an open unit of work")
-        with mapped_errors(), self._conn.cursor() as cur:
+        with db_query("advisory_lock"), mapped_errors(), self._conn.cursor() as cur:
             cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (key,))
 
     def lock_account(self, account_id: int) -> None:
@@ -100,6 +107,8 @@ class PostgresUnitOfWorkFactory:
 
     def __init__(self, settings: PostgresSettings) -> None:
         self.settings = settings
+        METRICS.gauge_delta("db_pool_active", (("pool", "direct"),), 0)
+        METRICS.gauge_delta("db_pool_capacity_configured", (("pool", "direct"),), 0)
 
     def __call__(self) -> PostgresUnitOfWork:
         return PostgresUnitOfWork(self.settings)

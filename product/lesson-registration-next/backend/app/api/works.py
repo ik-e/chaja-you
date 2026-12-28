@@ -16,7 +16,29 @@ from app.services.read_work import ReadWorkService
 from app.services.work_status import accepted, work_status
 from app.services.transaction import run_read
 
+from app.observability.service_metrics import METRICS
+from time import monotonic
+
 router = APIRouter()
+METRICS.gauge_delta("work_pending", (("service", "backend"),), 0)
+
+
+def _dispatch(background, runner, account_id, work_id):
+    started = monotonic()
+    labels = (("service", "backend"),)
+    METRICS.gauge_delta("work_pending", labels, 1)
+
+    def run():
+        METRICS.gauge_delta("work_pending", labels, -1)
+        METRICS.duration("work_wait_seconds", labels, monotonic() - started)
+        runner(account_id, work_id)
+
+    try:
+        background.add_task(run)
+    except BaseException:
+        METRICS.gauge_delta("work_pending", labels, -1)
+        raise
+
 
 
 @router.post("/external-targets/observe")
@@ -28,7 +50,7 @@ def w02_observe(request: Request, background: BackgroundTasks, ctx: AuthContext 
     service = ReadWorkService(services, request.app.state.settings.external_execution_enabled)
     work_id = service.accept(ctx.account.id, request.state.request_id,
                              [(target.platform_id, target.lesson_id) for target in body.targets])
-    background.add_task(service.run, ctx.account.id, work_id)
+    _dispatch(background, service.run, ctx.account.id, work_id)
     return JSONResponse(success({"work_id": work_id}, "조회 요청이 접수되었습니다."), status_code=202,
                         headers={"Location": f"/works/{work_id}"}, background=background)
 
@@ -93,7 +115,7 @@ def _change_response(service: ChangeWorkService, account_id: int, acceptance: tu
                      background: BackgroundTasks) -> JSONResponse:
     work_id, dispatch = acceptance
     if dispatch:
-        background.add_task(service.run, account_id, work_id)
+        _dispatch(background, service.run, account_id, work_id)
     return JSONResponse(success({"work_id": work_id}, "작업 요청이 접수되었습니다."), status_code=202,
                         headers={"Location": f"/works/{work_id}"}, background=background)
 

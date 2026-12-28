@@ -318,7 +318,13 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     @app.get("/internal/v1/health")
     def health(authorization: str | None = Header(default=None)):
         authorize(authorization)
-        return {"ready": True, "read_only": not write_enabled}
+        result = {"ready": True, "read_only": not write_enabled}
+        try:
+            result["metrics"] = viewer.metric_snapshot()
+        except Exception:
+            # Monitoring cannot change readiness.
+            pass
+        return result
 
     @app.get("/internal/v1/test-preview/{owner}/{work}")
     def test_preview(owner: int, work: int, seq: int | None = None, authorization: str | None = Header(default=None)):

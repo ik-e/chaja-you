@@ -3,6 +3,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from threading import Event, Lock
+from time import monotonic
+from app.observability.service_metrics import METRICS
 
 from app.ports.external import ViewerGrant
 from app.services.errors import ServiceUnavailable
@@ -39,6 +41,11 @@ class LiveWork:
             if owned:
                 with self._guard:
                     del self._leases[work_id]
+
+    def metric_snapshot(self):
+        with self._guard:
+            return {"work_running": len(self._leases),
+                    "work_waiting_login": sum(lease.interaction is not None for lease in self._leases.values())}
 
     def current(self, account_id: int, work_id: int, now: datetime) -> Lease | None:
         with self._guard:

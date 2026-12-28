@@ -716,6 +716,15 @@ class PlaywrightRemoteViewer:
     def _idle_key(self, account_id, platform_id):
         return (account_id, 0 if self.settings.account_scoped else platform_id)
 
+    def metric_snapshot(self):
+        with self._guard:
+            # Browser owner sessions are logical handles, not OS child process counts.
+            sessions = {id(s): s for s in (*self._sessions.values(), *self._retained.values())}
+            return {"browser_active": sum(s.browser_alive and s._ready.done() and not s._ready.cancelled()
+                                          and s._ready.exception() is None for s in sessions.values()),
+                    "browser_capacity": self.settings.max_sessions,
+                    "browser_capacity_configured": int(self.settings.max_sessions is not None)}
+
     def account_busy(self, account_id: int) -> bool:
         with self._guard:
             return any(k[0] == account_id and not s.finished for k,s in (*self._sessions.items(), *self._retained.items()))

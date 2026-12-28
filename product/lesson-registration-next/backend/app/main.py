@@ -17,6 +17,7 @@ from app.api.envelope import success
 from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
 from app.observability.metrics import HTTP_METRICS
+from app.observability.service_metrics import METRICS
 from app.services.container import Services
 from app.services.errors import ServiceUnavailable
 from app.services.incident import request_trace_id
@@ -104,8 +105,20 @@ def create_app(
         supplied = request.headers.get("authorization", "")
         if not hmac.compare_digest(supplied, f"Bearer {expected}"):
             raise HTTPException(status_code=404)
+        gauges = {}
+        current = request.app.state.services
+        if current is not None:
+            for component in (current.live_work, current.ai_runtime, current.browser_worker_client):
+                snapshot = getattr(component, "metric_snapshot", None)
+                if snapshot:
+                    try:
+                        for name, value in snapshot().items():
+                            if value is not None:
+                                gauges[name, (("service", "backend"),)] = value
+                    except Exception:
+                        HTTP_METRICS.failure()
         return Response(
-            HTTP_METRICS.exposition(),
+            HTTP_METRICS.exposition() + METRICS.exposition(gauges.items()),
             media_type="text/plain; version=0.0.4; charset=utf-8",
         )
 

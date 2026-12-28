@@ -4,6 +4,7 @@ from datetime import date
 from datetime import datetime
 from uuid import UUID
 
+from app.observability.service_metrics import domain
 from app.ports.types import JsonObject, LinkedDetail, OperationRow, OperationType, PlatformList, Purpose
 from app.ports.external import ObservationStatus
 from app.ports.uow import UnitOfWork
@@ -96,6 +97,7 @@ class ReadWorkService:
         self._action = action
         self._factory = services.uow_factory
 
+    @domain("read_work", "accept")
     def accept(self, account_id: int, request_id: str, targets: list[tuple[int, UUID | None]]) -> int:
         def store(uow: UnitOfWork) -> int:
             IdentityService._active(uow, account_id)
@@ -128,6 +130,7 @@ class ReadWorkService:
 
         return run_transaction(self._factory, store, locks=[Lock.account(account_id)], reconcile=reconcile)
 
+    @domain("read_work", "accept_scheduled")
     def accept_scheduled(self, account_id: int, local_date: str, platform_id: int,
                          targets: list[tuple[int, UUID | None]]) -> tuple[int, bool]:
         """Accept one S06 occurrence for an account/platform/Korea-local day.
@@ -190,6 +193,7 @@ class ReadWorkService:
                                locks=[Lock.account(account_id), Lock.scope(f"S06:{account_id}:{local_date}:{platform_id}")],
                                reconcile=reconcile)
 
+    @domain("read_work", "run")
     def run(self, account_id: int, work_id: int) -> None:
         """One dispatch per accepted request. Each goal starts only after its durable TASK."""
         try:

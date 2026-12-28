@@ -19,6 +19,7 @@ from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
+from app.observability.service_metrics import domain
 from app.ports.types import LinkedDetail, CreateTarget, LessonRow, OperationType, Purpose
 from app.ports.external import WriteCommand
 from app.adapters.browser.write_plan import WritePlanRejected, preflight_kmong_full_form
@@ -157,6 +158,7 @@ class PreparationService:
             return _error("WRITE_PLAN_UNAVAILABLE")
         return None
 
+    @domain("preparation", "preview_form")
     def preview_form(self, account_id: int, lesson_id: UUID, platform_id: int) -> Json:
         """Read-only full-form conversion; it creates no preparation/approval/execution record."""
         lesson = run_read(self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id))
@@ -249,6 +251,7 @@ class PreparationService:
         return ([{**m, **material_facts_by_url.get(m["url"], {})} for m in materials], material_files)
 
     # ---------- public ----------
+    @domain("preparation", "prepare")
     def prepare(
         self,
         account_id: int,

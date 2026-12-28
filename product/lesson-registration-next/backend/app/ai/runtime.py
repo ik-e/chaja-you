@@ -10,6 +10,8 @@ import json
 import logging
 import re
 import threading
+from time import monotonic
+from app.observability.service_metrics import METRICS
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -168,6 +170,8 @@ class AIRuntime:
             self._reserved -= tokens
         # The pool bounds in-flight/unknown reservations, not cumulative spend.
         # Report actual reconciliation once, without prompts or provider content.
+        METRICS.count("ai_reconciled_reports_total")
+        METRICS.count("ai_reconciled_tokens_total", value=measured)
         logger.info("ai usage reconciled id=%s total_tokens=%d", invocation_id, measured)
 
     # ---------- validation ----------
@@ -186,16 +190,43 @@ class AIRuntime:
             return False
 
     # ---------- entry ----------
+    def metric_snapshot(self):
+        with self._lock:
+            return {"ai_inflight": self._in_flight, "ai_capacity": self._global_limit,
+                    "ai_reserved_tokens": self._reserved, "ai_reservation_capacity_tokens": self._token_pool,
+                    "ai_retained_reservations": len(self.retained), "ai_cost_pricing_configured": 0}
+
     def invoke(self, inv: Invocation) -> InvocationResult:
         started = self._clock()
+        metric_started = monotonic()
         result = self._invoke(inv)
+        # Profile label is derived only from the approved runtime agent, not caller-controlled profile_ref.
+        key = inv.profile_ref if inv.profile_ref in {"ma-v1", "w03-recovery-v1"} and inv.profile_ref in self._profiles else "unrecognized"
+        labels = (("model_profile", key), ("outcome", result.status))
+        METRICS.count("ai_calls_total", labels)
+        METRICS.duration("ai_duration_seconds", labels, monotonic() - metric_started)
+
         duration = (self._clock() - started).total_seconds()
         logger.info("ai invocation id=%s agent=%s status=%s duration=%.3f input=%s output=%s",
                     inv.invocation_id, inv.agent, result.status, duration, result.usage_input, result.usage_output)
         return result
 
     def _invoke(self, inv: Invocation) -> InvocationResult:
+        dispatched = False
+
         def done(status: str, reason: str | None = None, **kw: Any) -> InvocationResult:
+            if dispatched:
+                profile_label = inv.profile_ref if inv.profile_ref in {"ma-v1", "w03-recovery-v1"} else "unrecognized"
+                tags = (("model_profile", profile_label),)
+                METRICS.count("ai_provider_calls_total", (*tags, ("outcome", status)))
+                for name, direction in (("usage_input", "input"), ("usage_output", "output")):
+                    value = kw.get(name)
+                    token_tags = (*tags, ("direction", direction))
+                    METRICS.count("ai_usage_reports_total", (*token_tags, ("coverage", "known" if value is not None else "unknown")))
+                    if value is not None:
+                        METRICS.count("ai_tokens_total", token_tags, value)
+                # No configured model price schedule exists: never report guessed prices.
+                METRICS.count("ai_cost_reports_total", (*tags, ("coverage", "unknown")))
             return InvocationResult(inv.invocation_id, status, reason_code=reason, **kw)
 
         profile = self._profiles.get(inv.profile_ref)
@@ -233,6 +264,7 @@ class AIRuntime:
                 usage_known = True
                 return done("timeout", "deadline_elapsed")
             try:                                                                                       # G05
+                dispatched = True
                 model = self._provider.generate(ModelRequest(
                     agent=inv.agent, instructions=profile.instructions, input=inv.payload,
                     output_schema=profile.output_schema, max_output_tokens=profile.max_output_tokens,

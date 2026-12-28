@@ -14,6 +14,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from app.adapters.postgres.errors import mapped_errors
+from app.observability.service_metrics import db_query, sql_class
 from app.ports.types import AccountRow, JsonObject, LessonRow, NewOperation, OperationRow, OperationType, PlatformRow
 
 
@@ -23,7 +24,7 @@ class _Base:
         self._conn = conn
 
     def _all(self, query: str, params: tuple = ()) -> list[dict]:
-        with mapped_errors(), self._conn.cursor(row_factory=dict_row) as cur:
+        with db_query(sql_class(query)), mapped_errors(), self._conn.cursor(row_factory=dict_row) as cur:
             cur.execute(query, params)
             return cur.fetchall()
 
@@ -32,7 +33,7 @@ class _Base:
         return rows[0] if rows else None
 
     def _count(self, query: str, params: tuple = ()) -> int:
-        with mapped_errors(), self._conn.cursor() as cur:
+        with db_query(sql_class(query)), mapped_errors(), self._conn.cursor() as cur:
             cur.execute(query, params)
             return cur.rowcount
 
@@ -198,7 +199,7 @@ def list_unresolved_work(conn: psycopg.Connection) -> list[tuple[int, int]]:
     RESPONSE, task shape) and reports anomalies, so a malformed history is surfaced rather than hidden here.
     The END lookup uses uq_operations_end_task.
     """
-    with mapped_errors(), conn.cursor() as cur:
+    with db_query("select"), mapped_errors(), conn.cursor() as cur:
         cur.execute(
             "SELECT DISTINCT r.account_id, r.id FROM operations r "
             "JOIN operations t ON t.type = 'TASK' AND t.action = 'EXTERNAL_WORK' AND t.record_refs[1] = r.id "

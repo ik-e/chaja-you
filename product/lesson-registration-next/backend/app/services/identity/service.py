@@ -7,6 +7,7 @@ import logging
 from dataclasses import dataclass
 from enum import Enum
 
+from app.observability.service_metrics import domain
 from app.config import Settings
 from app.ports.google_proof import ProofStatus
 from app.ports.types import AccountRow
@@ -54,6 +55,7 @@ class IdentityService:
         self.codec = SessionCodec(settings.session_secret, settings.session_issuer, settings.session_audience)
 
     # ---------- A01 ----------
+    @domain("identity", "login")
     def login(self, request_id: str, credential: str) -> int:
         """Returns the active account id to issue a session for; raises LoginRejected otherwise."""
         try:
@@ -102,6 +104,7 @@ class IdentityService:
         return account_id
 
     # ---------- session gate ----------
+    @domain("identity", "authenticate")
     def authenticate(self, token: str | None) -> AuthContext:
         claims = self.codec.verify(token, self._s.clock()) if token else None
         if claims is None:
@@ -114,9 +117,11 @@ class IdentityService:
         return AuthContext(account=account, claims=claims)
 
     # ---------- A05 ----------
+    @domain("identity", "settings_view")
     def settings_view(self, ctx: AuthContext) -> dict:
         return public_settings(ctx.account, self._settings.ai_transfer_policy_version)
 
+    @domain("identity", "update_settings")
     def update_settings(self, ctx: AuthContext, request_id: str, background_access: bool | None,
                         ai_data_transfer: dict | None = None) -> dict:
         account_id = ctx.account.id
@@ -176,6 +181,7 @@ class IdentityService:
         return stored
 
     # ---------- A03 ----------
+    @domain("identity", "retire")
     def retire(self, ctx: AuthContext, request_id: str) -> None:
         account_id = ctx.account.id
 
@@ -211,6 +217,7 @@ class IdentityService:
         self._purge_profiles(account_id)
 
     # ---------- A04 ----------
+    @domain("identity", "record_logout")
     def record_logout(self, account_id: int, request_id: str) -> None:
         """Best effort: revoke account viewers and record logout even if one dependency fails."""
         self._close_viewers(account_id)

@@ -3,6 +3,7 @@ from dataclasses import replace
 from datetime import datetime
 from uuid import UUID, uuid4
 
+from app.observability.service_metrics import domain
 from app.ports.types import ExternalDetail, JsonObject, LessonRow, OperationRow, OperationType, Purpose
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
@@ -37,6 +38,7 @@ class ImportWork:
         self._services = services
         self._factory = services.uow_factory
 
+    @domain("import_work", "run")
     def run(self, request: OperationRow, representative: OperationRow, deadline: datetime) -> None:
         if run_read(self._factory, lambda uow: terminal(uow, request, representative)) is not None:
             return

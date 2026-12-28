@@ -1,0 +1,22 @@
+# Service runtime metrics (OBSERVABILITY-V01 implementation overlay)
+
+All signals are served only by the existing bearer-protected /_internal/metrics endpoint. Counters/histograms are process-local; use rate/increase, not raw totals between restarts. The current deployment uses one API process; do not sum duplicate replicated scrapes without an explicit multiprocess aggregation strategy. No account, work, URL, prompt, selector, material, SQL text, credentials or exception messages become labels. Metrics do not determine external effect, retry, approval or account ownership.
+
+| Signal | Meaning and authority |
+|---|---|
+| domain_calls_total, domain_duration_seconds | Explicit identity, lesson, file, preparation, read/change/import service entry boundaries; module/operation fixed at source; returned/raised are call-level outcomes, NOT success/failure of external writes. |
+| work_pending, work_wait_seconds | Accepted work enqueued to API BackgroundTasks until actual dispatch begins; monotonic duration. Process-local queue only. Recovered durable jobs and scheduler work are not silently assumed queued. |
+| work_running, work_waiting_login | LiveWork acquired leases and active published login interaction, sampled under existing lock. These include active work until its lease is released; no business result changes. |
+| db_pool_active{pool="direct"} | Open per-UoW direct database client handles, not PostgreSQL total connections. The adapter has no pool or hard connection capacity. db_pool_capacity_configured=0 reports absent configuration; db_pool_capacity itself omitted. |
+| db_query_duration_seconds, db_errors_total | Direct connect, commit, SELECT/INSERT/UPDATE/DELETE/WITH/other repository SQL and advisory lock. Labels only fixed operation classes. A query exception is not an assertion that the transaction rolled back. |
+| browser_active | Ready, live browser owner sessions (active + retained, deduplicated by session identity) from existing worker-owned registry; not OS subprocess count. Private authenticated worker health read provides sample, no new public route. Missing/unavailable sample is omitted, never 0. |
+| browser_capacity_configured, browser_capacity | Global browser hard cap actually set or unset; current account-scoped worker has max_sessions=None, so configured=0 and capacity omitted. |
+| browser_commands_total, browser_command_duration_seconds | API IPC commands; bounded operation kind. Explicit returned effect/observation state only where available, otherwise returned/raised. Transport exception is NOT external effect failure. Health scrape excluded. |
+| ai_calls_total, ai_duration_seconds | Runtime invocation including denied, timeout, invalid output. Model profile label fixed to ma-v1 / w03-recovery-v1 or unrecognized. |
+| ai_provider_calls_total | Actual attempted provider dispatch (not admission denial). |
+| ai_usage_reports_total, ai_tokens_total | Input/output coverage known vs unknown; zero measured token value preserved. Unknown token usage does not contribute a zero count. |
+| ai_cost_reports_total, ai_cost_pricing_configured | Each provider attempt currently has cost coverage unknown and pricing configuration absent. No trusted per-model input/output/cached price schedule is configured; ai_cost_estimated_total is intentionally NOT fabricated. |
+| ai_inflight, ai_capacity, ai_reserved_tokens, ai_reservation_capacity_tokens, ai_retained_reservations | Runtime admission/reservation state under its lock; retained unknown usage continues to reserve tokens. |
+| ai_reconciled_reports_total, ai_reconciled_tokens_total | Actual known total received via existing reconciliation once per retained invocation; undirectional, separate from initially reported input/output counts, and not additive to them. |
+
+Availability boundaries: no persisted cross-process pending/work history is fabricated; Operations remain the durable authority. DB-wide connections/locks/storage, host/container resources require exporters. No live platform, AI provider, AWS or database writes were used in the regression harness. A configured model pricing schedule and currency semantics must be approved and tested before exposing monetary estimates. The worker's existing HTTP health token gates the extended aggregate snapshot. Scrape timeout must permit the backend's bounded two-second private health call or omit browser metrics when unavailable.
