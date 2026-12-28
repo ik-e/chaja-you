@@ -23,3 +23,46 @@ def test_postgres_version_runner_refuses_to_use_an_unpinned_file(monkeypatch):
         assert "digest" in str(exc)
     else:
         raise AssertionError("modified V12 schema was accepted")
+
+
+
+def test_rds_redeployment_only_alters_existing_restricted_roles_password(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    conn = MagicMock()
+    conn.execute.side_effect = [
+        SimpleNamespace(fetchone=lambda: (False, False, False, False, False, False, True)),
+        SimpleNamespace(fetchone=lambda: (False,)),
+        *[None] * 8,
+    ]
+    manager = MagicMock()
+    manager.__enter__.return_value = conn
+    monkeypatch.setattr(migrate.psycopg, "connect", lambda *args, **kwargs: manager)
+    settings = SimpleNamespace(conninfo="postgresql://celladmin:synthetic@db/postgres", sslmode=None,
+                               sslrootcert=None, connect_timeout_s=1)
+    migrate._ensure_app_role(settings, "postgresql://chajayou_app:synthetic@db/postgres")
+    commands = [str(call.args[0]) for call in conn.execute.call_args_list]
+    alter = next(command for command in commands if "ALTER ROLE" in command)
+    assert "PASSWORD" in alter
+    assert "NOSUPERUSER" not in alter and "NOCREATEDB" not in alter and "NOCREATEROLE" not in alter
+
+
+def test_rds_redeployment_rejects_existing_elevated_or_inheriting_role(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+    import pytest
+
+    conn = MagicMock()
+    conn.execute.side_effect = [
+        SimpleNamespace(fetchone=lambda: (False, False, False, False, False, True, True)),
+        SimpleNamespace(fetchone=lambda: (False,)),
+    ]
+    manager = MagicMock()
+    manager.__enter__.return_value = conn
+    monkeypatch.setattr(migrate.psycopg, "connect", lambda *args, **kwargs: manager)
+    settings = SimpleNamespace(conninfo="postgresql://celladmin:synthetic@db/postgres", sslmode=None,
+                               sslrootcert=None, connect_timeout_s=1)
+    with pytest.raises(RuntimeError, match="elevated or inherited"):
+        migrate._ensure_app_role(settings, "postgresql://chajayou_app:synthetic@db/postgres")
+    assert conn.execute.call_count == 2

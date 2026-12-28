@@ -43,7 +43,7 @@ def _ensure_app_role(settings: PostgresSettings, app_dsn: str) -> None:
                          autocommit=False, **tls) as conn:
         with conn.transaction():
             row = conn.execute(
-                "SELECT rolsuper,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname=%s",
+                "SELECT rolsuper,rolcreatedb,rolcreaterole,rolreplication,rolbypassrls,rolinherit,rolcanlogin FROM pg_roles WHERE rolname=%s",
                 (app_role,),
             ).fetchone()
             if row is not None:
@@ -51,10 +51,14 @@ def _ensure_app_role(settings: PostgresSettings, app_dsn: str) -> None:
                     "SELECT EXISTS(SELECT 1 FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname=%s))",
                     (app_role,),
                 ).fetchone()[0]
-                if any(row) or memberships:
-                    raise RuntimeError("existing application role has elevated or inherited privileges")
+                if any(row[:6]) or not row[6] or memberships:
+                    raise RuntimeError("existing application role has elevated or inherited privileges or cannot log in")
+                # RDS PostgreSQL's administrative role is not a true superuser.
+                # Even specifying NOSUPERUSER on an existing non-superuser is
+                # rejected. Verify all fixed predicates above, then change only
+                # its password (same configured credential on repeated deploy).
                 conn.execute(sql.SQL(
-                    "ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD {}"
+                    "ALTER ROLE {} PASSWORD {}"
                 ).format(sql.Identifier(app_role), sql.Literal(app_password)))
             else:
                 conn.execute(sql.SQL(
