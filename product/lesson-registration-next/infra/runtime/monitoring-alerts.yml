@@ -78,3 +78,17 @@ groups:
           severity: warning
         annotations:
           summary: AI token reservation capacity above 80 percent (not billing quota)
+
+      - alert: ContainerPIDCapacityHigh
+        expr: chaja_container_pids / chaja_container_pids_limit > 0.8
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Container task or thread count above 80 percent of PID capacity
+      - alert: ContainerPIDLimitRefused
+        expr: increase(chaja_container_pids_limit_hits_total[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: Container PID quota refused a process or thread creation

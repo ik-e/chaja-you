@@ -624,7 +624,15 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
                 "expires_at": grant.expires_at.isoformat(),
             }
         except (ViewerUnavailable, ValueError, OSError) as exc:
-            raise HTTPException(status_code=503, detail=type(exc).__name__) from None
+            # Fixed diagnostic codes only; exception messages may contain page data.
+            known = {"platform_not_supported", "expired", "no_owned_work_browser",
+                     "already_open", "no_capacity", "login_viewer_attach_failed",
+                     "login_navigation_failed", "ended"}
+            reason = str(exc) if isinstance(exc, ViewerUnavailable) and str(exc) in known else type(exc).__name__
+            logging.getLogger("uvicorn.error").warning(
+                "viewer_open_failed work_id=%s reason=%s", body.work_record_id, reason
+            )
+            raise HTTPException(status_code=503, detail=reason) from None
 
     @app.post("/internal/v1/viewer/revoke")
     def viewer_revoke(

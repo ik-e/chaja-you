@@ -739,3 +739,49 @@ def test_account_scoped_one_persistent_browser_across_platforms(tmp_path):
             assert rig.store.exists(BEN,0)
         finally:
             rig.viewer.revoke(ANA); rig.viewer.revoke(BEN)
+
+
+def test_account_scope_login_survives_missing_display_tab(tmp_path):
+    with LoginSite() as site:
+        rig = Rig(site, tmp_path, account_scoped=True, max_sessions=None)
+        try:
+            assert rig.viewer.ensure_access(ANA, PID, WORK, keep_profile=False)
+            session = rig.viewer._session_for(ANA, PID, WORK)
+            assert session is not None
+            def remove_display_tab(probe):
+                for tab in list(session._pages):
+                    if tab != probe and not tab.is_closed():
+                        tab.close()
+                return True
+            assert session._queue_browser_read(remove_display_tab) is True
+            assert rig.access().login_required is Tri.YES
+            grant = rig.viewer.open(ANA, WORK, PID, site.origin + '/me', datetime.now(UTC) + timedelta(seconds=45))
+            assert rig.viewer.find(ANA, grant.viewer_url.rsplit('/', 1)[1]) is session
+            assert wait(lambda: bool(session._frame))
+        finally:
+            rig.viewer.revoke(ANA)
+
+
+def test_account_scoped_unconfirmed_browser_reclaimed_on_finish_or_expiry(tmp_path):
+    with LoginSite() as site:
+        rig = Rig(site, tmp_path, account_scoped=True, max_sessions=None,
+                  retained_idle_s=float("inf"), retained_max_s=float("inf"))
+        try:
+            assert rig.viewer.ensure_access(ANA, PID, WORK, keep_profile=True)
+            assert rig.access().login_required is Tri.YES
+            session = rig.viewer._session_for(ANA, PID, WORK)
+            assert not session.has_confirmed_auth
+            assert not rig.viewer.park(ANA, PID, WORK)
+            rig.viewer.finish_work(ANA, WORK, True)
+            assert session.finished and not rig.viewer.account_busy(ANA)
+            assert rig.viewer.ensure_access(ANA, PID, WORK+1, keep_profile=True)
+            assert rig.access(ANA, WORK+1).login_required is Tri.YES
+            grant = rig.viewer.open(ANA, WORK+1, PID, site.origin + "/me",
+                                    datetime.now(UTC) + timedelta(seconds=45))
+            session = rig.viewer.find(ANA, grant.viewer_url.rsplit("/", 1)[1])
+            session._deadline = time.monotonic()+0.2
+            assert wait(lambda: session.finished)
+            assert not rig.viewer.account_busy(ANA)
+            assert not rig.viewer._retained
+        finally:
+            rig.viewer.revoke(ANA)

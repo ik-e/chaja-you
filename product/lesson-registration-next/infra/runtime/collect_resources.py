@@ -44,6 +44,17 @@ def host(lines):
         for index,direction in ((5,"read"),(9,"write")):
             metric(lines,"chaja_host_disk_io_bytes_total",sum(int(row[index])*512 for row in devices),direction=direction)
 
+def container_pids(lines, cgroup, service):
+    """cgroup PID quota counts tasks/threads, not just browser processes."""
+    if not (cgroup / "pids.current").exists():
+        return
+    metric(lines, "chaja_container_pids", int((cgroup / "pids.current").read_text()), service=service)
+    limit = (cgroup / "pids.max").read_text().strip()
+    if limit != "max":
+        metric(lines, "chaja_container_pids_limit", int(limit), service=service)
+    metric(lines, "chaja_container_pids_limit_hits_total", int(pairs(cgroup / "pids.events")["max"]), service=service)
+
+
 def container(lines, service, name):
     pid = int(subprocess.check_output(["/usr/bin/docker","inspect","--format","{{.State.Pid}}",name],text=True,stderr=subprocess.DEVNULL,timeout=3))
     if pid <= 0:
@@ -54,6 +65,7 @@ def container(lines, service, name):
     cgroup = (Path("/sys/fs/cgroup")/path.lstrip("/")).resolve()
     if not cgroup.is_relative_to("/sys/fs/cgroup"):
         raise ValueError("invalid cgroup")
+    container_pids(lines, cgroup, service)
     cpu = pairs(cgroup/"cpu.stat")
     metric(lines,"chaja_container_cpu_seconds_total",int(cpu["usage_usec"])/1000000,service=service)
     metric(lines,"chaja_container_memory_bytes",int((cgroup/"memory.current").read_text()),service=service)
@@ -72,7 +84,8 @@ def container(lines, service, name):
 def collect():
     counters = ("chaja_host_cpu_seconds_total", "chaja_host_network_bytes_total",
                 "chaja_host_disk_io_bytes_total", "chaja_container_cpu_seconds_total",
-                "chaja_container_disk_io_bytes_total", "chaja_container_network_bytes_total")
+                "chaja_container_disk_io_bytes_total", "chaja_container_network_bytes_total",
+                "chaja_container_pids_limit_hits_total")
     lines = [f"# TYPE {name} counter" for name in counters]
     try:
         host_metrics=[]

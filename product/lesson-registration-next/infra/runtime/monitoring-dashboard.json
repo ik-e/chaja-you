@@ -1763,6 +1763,78 @@
           "showLegend": true
         }
       }
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 190,
+        "w": 12,
+        "h": 8
+      },
+      "title": "Container PID utilization %",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "100 * chaja_container_pids / chaja_container_pids_limit"
+        }
+      ],
+      "id": 47,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 190,
+        "w": 12,
+        "h": 8
+      },
+      "title": "Container PID limit refusals / 5m",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "expr": "increase(chaja_container_pids_limit_hits_total[5m])"
+        }
+      ],
+      "id": 48,
+      "datasource": {
+        "uid": "chaja-dev-prom",
+        "type": "prometheus"
+      },
+      "type": "timeseries"
     }
   ],
   "time": {

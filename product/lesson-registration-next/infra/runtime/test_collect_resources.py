@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
 
 import collect_resources as collector
@@ -24,6 +26,22 @@ class ResourceCollectorTest(unittest.TestCase):
             inspect.call_args.args[0],
             ["/usr/bin/docker", "inspect", "--format", "{{.State.Pid}}", collector.SERVICES["api"]],
         )
+
+    def test_pid_usage_limit_and_refusals(self):
+        with tempfile.TemporaryDirectory() as root:
+            cg = Path(root)
+            (cg / "pids.current").write_text("247\n")
+            (cg / "pids.max").write_text("256\n")
+            (cg / "pids.events").write_text("max 24\n")
+            lines = []
+            collector.container_pids(lines, cg, "browser-worker")
+            self.assertIn('chaja_container_pids{service="browser-worker"} 247', lines)
+            self.assertIn('chaja_container_pids_limit{service="browser-worker"} 256', lines)
+            self.assertIn('chaja_container_pids_limit_hits_total{service="browser-worker"} 24', lines)
+            (cg / "pids.max").write_text("max\n")
+            lines = []
+            collector.container_pids(lines, cg, "browser-worker")
+            self.assertFalse(any(x.startswith("chaja_container_pids_limit{") for x in lines))
 
     def test_failed_partial_samples_are_withheld(self):
         def partial(lines, service, name):

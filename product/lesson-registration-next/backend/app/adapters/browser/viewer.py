@@ -184,6 +184,7 @@ class LoginSession:
         self._last_login_signals: tuple[bool, bool, int] | None = None
         self._last_d8_result: tuple[str, str, str, str, str | None] | None = None
         self._judged = False                                # D8 saw the current logged-in look and said "not finished"
+        self._authenticated_platforms: set[int] = set()
         self._guard = threading.Lock()
         self._token: str | None = None
         self._listener: Callable[[bytes | None], None] | None = None
@@ -208,6 +209,21 @@ class LoginSession:
     @property
     def alive(self) -> bool:
         return self._thread.is_alive() and not self._stop.is_set() and time.monotonic() < self._deadline
+
+    def record_access_observation(self, platform_id: int, seen: AccessObservation | None) -> None:
+        # Do not carry authorization between work items. This set controls only
+        # resource retention; each subsequent operation still needs a fresh D8.
+        with self._guard:
+            if (seen is not None and seen.login_required is Tri.NO
+                    and seen.account_matches is Tri.YES and seen.permission is Tri.YES):
+                self._authenticated_platforms.add(platform_id)
+            else:
+                self._authenticated_platforms.discard(platform_id)
+
+    @property
+    def has_confirmed_auth(self) -> bool:
+        with self._guard:
+            return bool(self._authenticated_platforms)
 
     @property
     def browser_alive(self) -> bool:
@@ -314,7 +330,7 @@ class LoginSession:
         if not self.browser_alive or (not self.alive and not (self._settings.account_scoped and self.keep_profile)):
             return False
         if self._settings.account_scoped:
-            if not self.keep_profile:
+            if not self.keep_profile or not self.has_confirmed_auth:
                 return False
             self._input_open.clear()
             while not self._input.empty():
@@ -373,8 +389,23 @@ class LoginSession:
         def open_login(page):
             anchor = next((tab for tab in self._pages if tab != page and not tab.is_closed()), None)
             if anchor is None:
-                return False
-            anchor.goto(self.profile.login_start, wait_until="domcontentloaded")
+                # A probe can still be healthy after its display tab was lost.
+                # Create only a new tab in this exact work's existing context.
+                anchor = page.context.new_page()
+                probing = self._probing
+                try:
+                    self._probing = False
+                    self._adopt(anchor)
+                finally:
+                    self._probing = probing
+                if anchor not in self._pages or anchor.is_closed():
+                    if not anchor.is_closed():
+                        anchor.close()
+                    raise ViewerUnavailable("login_viewer_attach_failed")
+            try:
+                anchor.goto(self.profile.login_start, wait_until="domcontentloaded")
+            except PlaywrightError:
+                raise ViewerUnavailable("login_navigation_failed") from None
             return True
         if self._queue_browser_read(open_login) is not True:
             return False
@@ -407,7 +438,7 @@ class LoginSession:
                 while not self._stop.is_set():
                     if time.monotonic() >= self._deadline:
                         if not (self._settings.account_scoped and self.keep_profile and
-                                time.monotonic() < self._retention_deadline):
+                                self.has_confirmed_auth and time.monotonic() < self._retention_deadline):
                             break
                         if not expired:
                             self._expire_work(context)
@@ -939,6 +970,7 @@ class PlaywrightRemoteViewer:
         if session._automation_only:
             # A different work must never inherit a cached D8 verdict.
             seen = session.recheck_retained_access(read)
+            session.record_access_observation(platform_id, seen)
             if seen is not None and (seen.login_required is not Tri.NO or seen.account_matches is not Tri.YES or seen.permission is not Tri.YES):
                 if not self.settings.account_scoped:
                     self.revoke(account_id,work_record_id)
@@ -948,6 +980,7 @@ class PlaywrightRemoteViewer:
             session._last_seen = seen
         else:
             seen = session.observe(read)
+            session.record_access_observation(platform_id, seen)
         if seen is None:        # over but not revoked yet (crash, expiry): end the wait, do not start other browsers
             unknown = Tri.UNKNOWN
             return AccessObservation(unknown, unknown, unknown, unknown, datetime.now(UTC), "login_state_unclear")
