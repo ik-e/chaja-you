@@ -88,9 +88,11 @@ def healthy(api: str, worker: str, release_id: str, *, timeout: int = 180) -> bo
 def pull_images(api: str, worker: str) -> None:
     repository = API_RE.fullmatch(api).group(1)
     registry = repository.split("/", 1)[0]
-    region = os.environ.get("AWS_REGION", "")
-    if not region:
-        raise RuntimeError("AWS region is not configured")
+    # The exact digest-pinned ECR registry determines the region even when
+    # the fixed SSM document did not export the host's runtime.env.
+    region = registry.split(".")[3]
+    if os.environ.get("AWS_REGION") not in (None, "", region):
+        raise RuntimeError("AWS region differs from the pinned image repository")
     with tempfile.TemporaryDirectory(prefix="docker-auth-", dir="/run/chaja-you-dev") as docker_config:
         os.chmod(docker_config, 0o700)
         env = {**os.environ, "DOCKER_CONFIG": docker_config}
@@ -200,10 +202,13 @@ def _deploy(candidate: dict, expected_google_client_id: str | None) -> int:
                            "app.adapters.postgres.release_gate", check=False)
             if gate.returncode != 0:
                 return _restore(previous, candidate, reason="ACTIVE_WORK_BLOCKED")
+        # Compose resolves every service env_file even for pull/migration.
+        # Write the candidate release marker after the work fence and before
+        # the first Compose invocation; rollback restores the previous marker.
+        write_release_env(candidate["release_id"])
         pull_images(candidate["api_image"], candidate["worker_image"])
         compose(candidate["api_image"], candidate["worker_image"], "--profile", "maintenance",
                 "run", "--rm", "--no-deps", "migration")
-        write_release_env(candidate["release_id"])
         compose(candidate["api_image"], candidate["worker_image"], "up", "-d", "--remove-orphans")
         if not healthy(candidate["api_image"], candidate["worker_image"], candidate["release_id"]):
             raise RuntimeError("candidate release did not become ready")

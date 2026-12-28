@@ -18,6 +18,24 @@ REPOSITORY = API.split("@", 1)[0]
 
 
 class ReleaseHelperTests(unittest.TestCase):
+    def test_initial_release_writes_env_before_first_compose_pull(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory)
+            candidate = {"release_id": "initial", "api_image": API, "worker_image": WORKER}
+            order = []
+            with (
+                patch.object(release, "STATE", state),
+                patch.object(release, "write_json"),
+                patch.object(release, "_configured_google_client_id", return_value="dev.apps.googleusercontent.com"),
+                patch.object(release, "run"),
+                patch.object(release, "write_release_env", side_effect=lambda *_: order.append("env")),
+                patch.object(release, "pull_images", side_effect=lambda *_: order.append("pull")),
+                patch.object(release, "compose", side_effect=lambda *_: order.append("compose")),
+                patch.object(release, "healthy", return_value=True),
+            ):
+                self.assertEqual(release._deploy(candidate, "dev.apps.googleusercontent.com"), 0)
+            self.assertEqual(order[:3], ["env", "pull", "compose"])
+
     def test_image_pair_must_be_digest_pinned_to_one_repository(self):
         self.assertTrue(release.validate_pair(API, WORKER, REPOSITORY))
         self.assertFalse(release.validate_pair(API, OLD_WORKER.replace("chaja-you-dev", "other"), REPOSITORY))

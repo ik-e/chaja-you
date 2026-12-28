@@ -342,7 +342,6 @@ class CellRuntimeStack(Stack):
             'EXPECTED_IMAGE_REPOSITORY="$IMAGE_REPOSITORY_URI"',
             "export API_IMAGE BROWSER_WORKER_IMAGE EXPECTED_IMAGE_REPOSITORY",
             'GOOGLE_CLIENT_ID=$(sed -n "s/^GOOGLE_CLIENT_ID=//p" /run/chaja-you-dev/api.env)',
-            'python3 /opt/chaja-you/bin/deploy_release.py --operation deploy --release-id "bootstrap-${AWS_REGION}" --api-image "$API_IMAGE" --browser-worker-image "$BROWSER_WORKER_IMAGE" --google-client-id "$GOOGLE_CLIENT_ID"',
             'DOCKER_AUTH_DIR=/run/chaja-you-dev/docker-auth',
             'install -d -o root -g root -m 0700 "$DOCKER_AUTH_DIR"',
             'trap \'rm -f "$DOCKER_AUTH_DIR/config.json"; rmdir "$DOCKER_AUTH_DIR" 2>/dev/null || true\' EXIT',
@@ -350,6 +349,7 @@ class CellRuntimeStack(Stack):
             'docker --config "$DOCKER_AUTH_DIR" pull "$CADDY_IMAGE"',
             'rm -f "$DOCKER_AUTH_DIR/config.json"; rmdir "$DOCKER_AUTH_DIR"; trap - EXIT',
             "systemctl enable --now chaja-origin-secret.service",
+            'python3 /opt/chaja-you/bin/deploy_release.py --operation deploy --release-id "bootstrap-${AWS_REGION}" --api-image "$API_IMAGE" --browser-worker-image "$BROWSER_WORKER_IMAGE" --google-client-id "$GOOGLE_CLIENT_ID"',
             "systemctl enable --now chaja-caddy.service",
         )
         instance = ec2.CfnInstance(
