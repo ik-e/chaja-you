@@ -10,7 +10,7 @@ import { createBar } from './ui/shell.js';
 import { mountTheme } from './ui/theme.js';
 
 // SCR-070. A01이 303으로 여기에 돌려보내므로 본 화면과 다른 문서로 둔다.
-const api = createApiClient();
+const api = createApiClient({ releaseId: document.querySelector('meta[name="deployment-release"]')?.content ?? '' });
 const TONES = { error: 'ui-alert--error', warn: 'ui-alert--warn', info: '' };
 
 function noticeBox(notice) {

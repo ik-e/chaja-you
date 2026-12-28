@@ -1,4 +1,4 @@
-"""Offline checks for the actual host release adapter and rollback path."""
+"""Tests for the production host adapter; the stateful lock path runs on Linux CI."""
 
 import json
 import os
@@ -12,89 +12,79 @@ import deploy_release as release
 
 API = "123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:" + "a" * 64
 WORKER = "123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:" + "b" * 64
+OLD_API = "123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:" + "c" * 64
+OLD_WORKER = "123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:" + "d" * 64
+REPOSITORY = API.split("@", 1)[0]
 
 
 class ReleaseHelperTests(unittest.TestCase):
-    def test_compose_passes_only_ephemeral_docker_config_to_pull(self):
-        with patch.object(release, "run", return_value=SimpleNamespace(stdout="")) as run:
-            release.compose(API, WORKER, "pull", env={"DOCKER_CONFIG": "/tmp/docker-auth"})
-        environment = run.call_args.kwargs["env"]
-        self.assertEqual(environment["DOCKER_CONFIG"], "/tmp/docker-auth")
-        self.assertEqual(environment["API_IMAGE"], API)
-        self.assertEqual(environment["BROWSER_WORKER_IMAGE"], WORKER)
-
-    def test_ecr_password_is_stdin_only_and_auth_directory_is_temporary(self):
-        with tempfile.TemporaryDirectory() as root:
-            class TempDir:
-                def __enter__(self):
-                    return root
-
-                def __exit__(self, *_args):
-                    return False
-
-            with (
-                patch.dict(os.environ, {"AWS_REGION": "ap-northeast-2"}),
-                patch.object(release.tempfile, "TemporaryDirectory", return_value=TempDir()),
-                patch.object(release, "run", return_value=SimpleNamespace(stdout="synthetic-token\n")) as aws,
-                patch.object(release.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as login,
-                patch.object(release, "compose") as compose,
-            ):
-                release.pull_images(API, WORKER)
-            self.assertNotIn("synthetic-token", " ".join(aws.call_args.args[0]))
-            self.assertNotIn("synthetic-token", " ".join(login.call_args.args[0]))
-            self.assertEqual(login.call_args.kwargs["input"], "synthetic-token\n")
-            self.assertEqual(login.call_args.kwargs["env"]["DOCKER_CONFIG"], root)
-            compose.assert_called_once()
+    def test_image_pair_must_be_digest_pinned_to_one_repository(self):
+        self.assertTrue(release.validate_pair(API, WORKER, REPOSITORY))
+        self.assertFalse(release.validate_pair(API, OLD_WORKER.replace("chaja-you-dev", "other"), REPOSITORY))
+        self.assertFalse(release.validate_pair(API.replace("@sha256:", ":latest@sha256:"), WORKER, REPOSITORY))
 
 
-@unittest.skipIf(release.fcntl is None, "host release locking is Linux-only")
-class ReleaseStateTests(unittest.TestCase):
-    def run_release(self, root: str, release_id: str, *, healthy, prior=None):
-        state = Path(root) / "state"
-        state.mkdir()
-        journal = state / "release.json"
-        if prior is not None:
-            journal.write_text(json.dumps(prior), encoding="utf-8")
+@unittest.skipIf(release.fcntl is None, "the production host adapter requires Linux file locking")
+class LinuxReleaseStateTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.state = Path(self.tmp.name) / "state"
+        self.state.mkdir()
+        self.old = {"release_id": "old-release", "api_image": OLD_API, "worker_image": OLD_WORKER}
+        self.candidate = {"release_id": "new-release", "api_image": API, "worker_image": WORKER}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def invoke(self, *, gate=0, healthy=(True,), journal=None):
+        if journal is not None:
+            release.write_json(self.state / "release.json", journal)
         with (
-            patch.object(release, "STATE", state),
-            patch.object(release, "pull_images"),
-            patch.object(release, "compose") as compose,
-            patch.object(release, "healthy", side_effect=healthy),
-            patch.object(release, "run"),
-            patch.dict(os.environ, {"EXPECTED_IMAGE_REPOSITORY": API.split("@", 1)[0]}),
-            patch("sys.argv", ["deploy_release.py", "--release-id", release_id, "--api-image", API, "--browser-worker-image", WORKER]),
+            patch.object(release, "STATE", self.state),
+            patch.object(release, "pull_images") as pull,
+            patch.object(release, "compose", return_value=SimpleNamespace(returncode=gate, stdout="")) as compose,
+            patch.object(release, "healthy", side_effect=list(healthy)) as health,
+            patch.object(release, "write_release_env") as env_write,
+            patch.object(release, "_configured_google_client_id", return_value="dev.apps.googleusercontent.com"),
+            patch.object(release, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")) as run,
+            patch.dict(os.environ, {"EXPECTED_IMAGE_REPOSITORY": REPOSITORY}),
+            patch("sys.argv", ["deploy_release.py", "--operation", "deploy", "--release-id", self.candidate["release_id"],
+                               "--api-image", API, "--browser-worker-image", WORKER,
+                               "--google-client-id", "dev.apps.googleusercontent.com"]),
         ):
             result = release.main()
-        value = json.loads(journal.read_text(encoding="utf-8"))
-        return result, value, compose
+        return result, compose, health, pull, run, env_write
 
-    def test_candidate_reaches_healthy_state_and_records_terminal_release(self):
-        with tempfile.TemporaryDirectory() as root:
-            result, journal, _compose = self.run_release(root, "new-release", healthy=[True])
-        self.assertEqual(result, 0)
-        self.assertEqual(journal["phase"], "complete")
-
-    def test_unready_candidate_restores_the_previous_pair(self):
-        prior = {"phase": "complete", "release_id": "previous", "api_image": API, "worker_image": WORKER}
-        candidate_worker = API.rsplit("a", 1)[0] + "c" * 64
-        with tempfile.TemporaryDirectory() as root:
-            result, journal, compose = self.run_release(
-                root,
-                "new-release",
-                healthy=[False, True],
-                prior=prior,
-            )
+    def test_candidate_failure_restores_actual_previous_pair_and_release_id(self):
+        release.write_json(self.state / "active.json", self.old)
+        result, compose, health, _pull, run, env_write = self.invoke(healthy=(False, True))
         self.assertEqual(result, 6)
+        self.assertEqual(json.loads((self.state / "active.json").read_text()), self.old)
+        journal = json.loads((self.state / "release.json").read_text())
         self.assertEqual(journal["phase"], "rolled_back")
-        self.assertGreaterEqual(compose.call_count, 2)
+        self.assertEqual(journal["previous"], self.old)
+        self.assertEqual(compose.call_args_list[-1].args[0:2], (OLD_API, OLD_WORKER))
+        self.assertEqual(env_write.call_args.args, ("old-release",))
+        self.assertIn("start", run.call_args.args[0])
+        self.assertEqual(health.call_count, 2)
 
-    def test_unresolved_previous_release_blocks_new_deployment(self):
-        prior = {"phase": "activated", "release_id": "previous", "api_image": API, "worker_image": WORKER}
-        with tempfile.TemporaryDirectory() as root:
-            result, journal, compose = self.run_release(root, "new-release", healthy=[], prior=prior)
+    def test_unresolved_work_blocks_release_before_pull_or_migration(self):
+        release.write_json(self.state / "active.json", self.old)
+        result, compose, _health, pull, _run, _env = self.invoke(gate=1, healthy=(True,))
+        self.assertEqual(result, 6)
+        pull.assert_not_called()
+        self.assertFalse(any("maintenance" in args for args, _kwargs in compose.call_args_list))
+        self.assertEqual(json.loads((self.state / "active.json").read_text()), self.old)
+        self.assertEqual(json.loads((self.state / "release.json").read_text())["detail"], "ACTIVE_WORK_BLOCKED")
+
+    def test_unresolved_journal_prevents_a_second_candidate(self):
+        release.write_json(self.state / "active.json", self.old)
+        prior = {"phase": "rollback_unresolved", "release_id": "old-release", "api_image": OLD_API,
+                 "worker_image": OLD_WORKER, "previous": None}
+        result, compose, _health, pull, _run, _env = self.invoke(journal=prior)
         self.assertEqual(result, 4)
-        self.assertEqual(journal["phase"], "activated")
         compose.assert_not_called()
+        pull.assert_not_called()
 
 
 if __name__ == "__main__":

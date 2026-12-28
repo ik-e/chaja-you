@@ -142,7 +142,7 @@ class ReleaseIdentityStack(Stack):
         )
         deploy_role.add_to_policy(
             iam.PolicyStatement(
-                actions=["s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"],
+                actions=["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"],
                 resources=[Fn.join("", [assets_bucket_arn, "/*"])],
             )
         )

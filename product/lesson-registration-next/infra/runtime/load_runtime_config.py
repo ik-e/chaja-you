@@ -10,14 +10,16 @@ import secrets
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 _PARAMETER_NAME = re.compile(r"^/[A-Za-z0-9_.\-/]{1,254}$")
 _GOOGLE_CLIENT = re.compile(r"^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$")
 _TOKEN = re.compile(r"^[A-Za-z0-9_-]{32,256}$")
 _BUCKET = re.compile(r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
+_EGRESS_HOST = re.compile(r"^(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$", re.I)
 _CONFIG_KEYS = {
     "DB_DSN",
+    "DB_MIGRATION_DSN",
     "GOOGLE_CLIENT_ID",
     "SESSION_SECRET",
     "BROWSER_WORKER_TOKEN",
@@ -27,6 +29,7 @@ _CONFIG_KEYS = {
     "AWS_REGION",
     "CONSENT_POLICY_VERSION",
     "UPLOAD_GRANT_BUDGET_BYTES",
+    "BROWSER_EGRESS_ALLOWED_HOSTS",
 }
 
 
@@ -66,12 +69,19 @@ def fetch_config(parameter_name: str, run=subprocess.run) -> dict:
 def validate_config(value: dict) -> None:
     if not isinstance(value, dict) or set(value) != _CONFIG_KEYS:
         raise ValueError("app configuration fields do not match the fixed schema")
-    if not isinstance(value["DB_DSN"], str) or any(c in value["DB_DSN"] for c in "\r\n$#'\""):
-        raise ValueError("invalid DB_DSN value")
-    dsn = urlsplit(value["DB_DSN"])
-    query = parse_qs(dsn.query)
-    if dsn.scheme != "postgresql" or not dsn.hostname or query.get("sslmode") != ["verify-full"]:
-        raise ValueError("DB_DSN must use PostgreSQL TLS verify-full")
+    for key in ("DB_DSN", "DB_MIGRATION_DSN"):
+        raw_dsn = value[key]
+        if not isinstance(raw_dsn, str) or any(c in raw_dsn for c in "\r\n$#'\""):
+            raise ValueError(f"invalid {key} value")
+        dsn = urlsplit(raw_dsn)
+        if dsn.scheme != "postgresql" or not dsn.hostname or parse_qs(dsn.query).get("sslmode") != ["verify-full"]:
+            raise ValueError(f"{key} must use PostgreSQL TLS verify-full")
+    app_dsn = urlsplit(value["DB_DSN"])
+    migration_dsn = urlsplit(value["DB_MIGRATION_DSN"])
+    if (not app_dsn.username or not migration_dsn.username
+            or unquote(app_dsn.username) == unquote(migration_dsn.username)
+            or app_dsn.path != migration_dsn.path):
+        raise ValueError("application and migration DSNs require separate users for the same database")
     if not _GOOGLE_CLIENT.fullmatch(str(value["GOOGLE_CLIENT_ID"])):
         raise ValueError("invalid Google client ID")
     if not isinstance(value["SESSION_SECRET"], str) or len(value["SESSION_SECRET"]) < 32:
@@ -90,6 +100,13 @@ def validate_config(value: dict) -> None:
         raise ValueError("invalid consent policy version")
     if not str(value["UPLOAD_GRANT_BUDGET_BYTES"]).isdigit():
         raise ValueError("invalid upload grant budget")
+    hosts = value["BROWSER_EGRESS_ALLOWED_HOSTS"]
+    if not isinstance(hosts, list) or not hosts or any(not isinstance(host, str) for host in hosts):
+        raise ValueError("BROWSER_EGRESS_ALLOWED_HOSTS must be a nonempty exact hostname list")
+    if (len(hosts) != len(set(hosts))
+            or any(not _EGRESS_HOST.fullmatch(host) or ".." in host
+                   or host != host.lower().rstrip(".") for host in hosts)):
+        raise ValueError("BROWSER_EGRESS_ALLOWED_HOSTS must be a nonempty exact hostname list")
     if any(isinstance(v, str) and any(c in v for c in "\r\n$#'\"") for v in value.values()):
         raise ValueError("unsupported character in app configuration")
 
@@ -113,6 +130,7 @@ def _write_env(path: Path, values: dict[str, str]) -> None:
 
 def install_config(value: dict, api_path: Path, worker_path: Path) -> None:
     validate_config(value)
+    hosts = value["BROWSER_EGRESS_ALLOWED_HOSTS"]
     api = {
         "DB_DSN": value["DB_DSN"],
         "DB_SSLMODE": "verify-full",
@@ -135,9 +153,17 @@ def install_config(value: dict, api_path: Path, worker_path: Path) -> None:
         "BROWSER_EXTERNAL_WRITES_ENABLED": "false",
         "BROWSER_LOGIN_ALLOW_ANY_HOSTS": "false",
         "TRUSTED_ORIGINS": value["PUBLIC_ORIGIN"],
+        "BROWSER_UPSTREAM_PROXY": "egress-proxy:3128",
     }
+    migration_path = api_path.with_name("migration.env")
+    egress_path = api_path.with_name("egress-proxy.env")
     _write_env(api_path, api)
     _write_env(worker_path, worker)
+    _write_env(migration_path, {"DB_DSN": value["DB_MIGRATION_DSN"], "APP_DB_DSN": value["DB_DSN"],
+                                "DB_SCHEMA": "chajayou",
+                                "DB_SSLMODE": "verify-full",
+                                "DB_SSLROOTCERT": "/etc/ssl/certs/rds-global-bundle.pem"})
+    _write_env(egress_path, {"BROWSER_EGRESS_ALLOWED_HOSTS": ",".join(hosts)})
 
 
 def main() -> int:

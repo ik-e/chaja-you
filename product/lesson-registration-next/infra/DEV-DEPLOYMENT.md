@@ -25,10 +25,11 @@ EIP hostname; release identity imports the ingress bucket/distribution; runtime
 imports the data and identity outputs. Deploy in that order. The runtime stack
 needs digest URIs for Caddy, API, and Browser Worker plus private SSM names
 beginning `/chaja-you/dev/` for the origin-header and API configuration
-`SecureString` matching `load_runtime_config.py`'s fixed schema.
-Keep Google OAuth client configuration, database DSN, session secret, worker
-token, and the origin header in their intended secret stores. Never put values
-in GitHub variables, command lines, CloudFormation logs, or committed files.
+`SecureString` matching `load_runtime_config.py`'s fixed schema. The app
+configuration has separate `DB_DSN` and one-shot `DB_MIGRATION_DSN`; only the
+migration container receives the latter. It must use a dedicated migration
+principal when available. It is never mounted into the API or Browser Worker.
+Both DSNs require RDS `verify-full` TLS.
 The EC2 user data waits for IMDS to report the allocated EIP before writing the
 sslip.io origin hostname and starting Caddy. CloudFront uses HTTPS to that
 origin; its viewer-request function maps `/login` to the static login page.
@@ -77,25 +78,112 @@ region-specific EC2, RDS, and gp3 rates were queried from the AWS Price List API
 
 Every image release is digest-pinned. The workflow uploads same-origin static
 files, requests the fixed SSM document, and waits for the command result. The
-host takes a cross-process release lock, records a non-secret journal, starts
-the candidate, checks both container health checks, and restores the previous
-image pair if candidate readiness fails. If the journal says an effect or
-rollback is unresolved, inspect and reconcile the host before retrying.
+API/Worker image pair and static frontend carry the same release ID. Every
+static API request sends that ID; the API rejects a mismatch with 409 before
+business work starts. This keeps stale CloudFront objects and open old tabs
+fail-closed while the front and API move between releases. Versioned static
+assets remain under `/__releases/<release-id>/` so rollback does not require
+rebuilding the old frontend.
+
+The host takes a cross-process release lock, closes Caddy ingress, stops the
+API admission process, checks durable unresolved work, applies the pinned V12
+empty-database baseline and idempotent Reference seeds, starts the digest-pinned
+API/Worker pair, and checks API release identity plus API, Worker and proxy
+health. An unresolved job or failed check blocks the update and restores the
+prior service pair. The SSM `rollback` operation restores the saved prior API,
+Worker and release ID. If the journal says the result is unresolved, reconcile
+the host before retrying.
+
+### Google OAuth for the actual dev URL
+
+After `DevCell01Ingress` exists, get its `DistributionDomainName` output and
+use exactly `https://<distribution-domain>` (no path or trailing slash) as the
+dev public origin. Create a separate OAuth 2.0 Web application client in the
+dev Google Cloud project. Add that exact origin under **Authorized JavaScript
+origins**. The Google Identity Services credential is posted back to the
+application's same-origin `/auth/google` endpoint, so this flow does not use a
+Google redirect URI. Do not add the production origin or wildcard origins.
+
+Set the public client ID as GitHub Environment variable
+`DEV_GOOGLE_CLIENT_ID` in `dev-deployment`, and set the identical value in the
+dev SSM `SecureString` app configuration. Set `PUBLIC_ORIGIN` in that document
+to the same distribution origin. The publish/deploy workflow inserts the
+client ID into both `index.html` and `login/index.html`; the value is public and
+must match the audience verified by the API. Before rollout, compare the SSM
+`PUBLIC_ORIGIN`, GitHub variable and Google authorized origin exactly. Google
+sign-in itself still requires an approved test account and live HTTPS run.
+
+### Required environment inputs
+
+| Location | Required names | Handling |
+| --- | --- | --- |
+| CDK synthesis/deployment | `CDK_DEFAULT_ACCOUNT`, `CDK_DEFAULT_REGION`, `OIDC_MODE`; optional `OIDC_PROVIDER_ARN` only when importing an existing provider | Synthesis inputs; `OIDC_MODE=create` only after rechecking provider absence |
+| `DevCell01Ingress` | `OriginHeaderSecret` | Secret value supplied through the approved secure deployment channel; never CI output |
+| `DevCell01Runtime` | `CloudFrontOriginFacingPrefixListId`, `AmiId`, `CaddyImageDigestUri`, `ApiImageDigestUri`, `BrowserWorkerImageDigestUri`, `OriginSecretParameterName`, `ApiConfigParameterName` | Dev-only identifiers; image values must be immutable SHA-256 digests |
+| GitHub `dev-image-publish` | `IMAGE_PUBLISHER_ROLE_ARN` | Role ARN from `DevReleaseIdentity` output |
+| GitHub `dev-deployment` | `DEV_DEPLOY_ROLE_ARN`, `DEV_IMAGE_REPOSITORY_URI`, `WEB_ASSETS_BUCKET`, `WEB_DISTRIBUTION_ID`, `WEB_DISTRIBUTION_DOMAIN`, `DEV_RUNTIME_INSTANCE_ID`, `DEV_GOOGLE_CLIENT_ID` | Outputs from the matching DevCell01 stacks; client ID is public and must equal the SSM/API audience |
+| SSM app `SecureString` | `DB_DSN`, `DB_MIGRATION_DSN`, `GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `BROWSER_WORKER_TOKEN`, `S3_BUCKET`, `MATERIALS_BASE_URL`, `PUBLIC_ORIGIN`, `AWS_REGION`, `CONSENT_POLICY_VERSION`, `UPLOAD_GRANT_BUDGET_BYTES`, `BROWSER_EGRESS_ALLOWED_HOSTS` | Fixed JSON schema; the two DSNs use TLS `verify-full`; `DB_MIGRATION_DSN` is mounted only in the one-shot migration service |
+| SSM origin `SecureString` | `ORIGIN_SECRET` | Random high-entropy value; exact host/distribution pair only |
+
+For first data-stack creation, `SERVICE_ORIGIN` is omitted. After the CloudFront
+domain exists, synthesize the data stack with `SERVICE_ORIGIN=https://<domain>`
+and review its distinct second change set before allowing browser upload CORS.
+`BROWSER_EGRESS_ALLOWED_HOSTS` is a JSON array of exact lowercase hostnames;
+it has no wildcard or suffix matching.
+
+### Database baseline and reruns
+
+The API image carries the exact `docs/design/api/db-v12-schema-corrected.sql`
+bytes, pinned by SHA-256. The migration runner takes a PostgreSQL advisory
+lock, applies that baseline only to a database with no `chajayou` schema, and
+records version 12 plus the SQL digest in `chajayou.schema_migrations` in the
+same transaction. A repeat with the same recorded digest returns
+`already-current`; an untracked schema, unexpected version or digest mismatch
+fails closed. It does not attempt to adopt or rewrite existing tables. The
+runner creates or reconciles the distinct API login using `DB_DSN`, sets it
+`NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`, and grants only schema usage,
+needed table SELECT/INSERT/UPDATE, and identity sequence usage; the API role
+gets no DELETE or DDL permission. Existing elevated or role-inherited API
+identities are rejected. The API container never receives `DB_MIGRATION_DSN`.
+The bundled migration role must be able to create schema objects and the API
+role; use a dedicated migration principal instead of the RDS master when that
+role can safely own the new schema.
+The
+bundled six-platform Reference seed uses the existing append-only seed service:
+first run inserts missing generations and later runs return `unchanged`; it
+does not overwrite a stored generation or enable platform support. A higher
+stored Reference generation is kept. The API does not start until migration
+and seed commands succeed.
+
+### Browser egress boundary
+
+The Browser Worker remains on the Docker `browser-rpc` network marked
+`internal: true`; that network has no direct route to the internet. It can
+reach the API controller and `egress-proxy` only. The proxy is the sole service
+also attached to the outbound Docker network. It accepts HTTPS CONNECT on port
+443 only, requires an exact configured hostname, resolves once per connection,
+rejects the whole answer set if any address is non-public, and connects to the
+validated numeric address. It does not decrypt TLS. Redirects require another
+CONNECT and are checked again; non-allowlisted hosts, private/link-local/IMDS
+targets, cleartext HTTP, arbitrary ports and direct Worker egress stay blocked.
+The allowlist is a dev SSM app-config field and must be the exact host set
+needed by the selected Reference/login flow. External writes remain disabled.
 
 ## Known validation limits
 
-- The Browser Worker is isolated on an internal-only Docker network. External
-  platform pages cannot be reached until the V07 controlled egress proxy and
-  its host/IP validation are implemented and verified. Do not attach a direct
-  internet network as a shortcut.
+- The proxy's policy and socket path have offline synthetic tests. Runtime
+  network namespace/firewall behavior, public platform login pages and redirect
+  chains still need Linux container and authorized-account validation; the
+  Worker must not receive a direct internet network as a shortcut.
 - API and worker container health plus CloudFront/API routing can be checked
   locally. Google SSO, HTTPS certificate issuance, AWS-managed DB connectivity,
   profile persistence on EC2, and real external platform pages require a
   provisioned dev stack and authorized live test accounts.
-- The host release lock and rollback are implemented. A request-level drain
-  contract for long-running browser work is not yet proven; external writes
-  stay disabled by the runtime config, and a live task interruption test is
-  still required before treating deploys as interruption-safe.
+- API/Worker/frontend release matching, durable-work blocking and previous-pair
+  rollback are implemented in the host path. Linux host rollback has not been
+  exercised in this Windows workspace; it remains a required CI evidence item.
+- The V12 migration and Reference seed are offline/testable against a disposable
+  PostgreSQL database. No new RDS has been provisioned or initialized.
 - No deployment runs from pull requests. The workflow has not been run against
   AWS. Do not execute a change set until the new-resource list, account scope,
   and complete recurring/usage-based cost estimate are reported and approved.

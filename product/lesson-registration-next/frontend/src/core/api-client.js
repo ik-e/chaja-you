@@ -32,13 +32,14 @@ export function csrfToken(cookies) {
  * effect 'none'은 처리되지 않은 것이 확인됨, 'unknown'은 처리 여부를 모름(완료로도 실패로도 표시하면 안 됨).
  * 어떤 요청도 자동으로 다시 보내지 않는다. 불명인 변경을 다시 보내면 외부 제출이 두 번 될 수 있다.
  */
-export function createApiClient({ baseUrl = '', fetch = (...args) => globalThis.fetch(...args), readCookies = () => document.cookie, timeoutMs = 20_000, onAuthRequired = () => {} } = {}) {
+export function createApiClient({ baseUrl = '', fetch = (...args) => globalThis.fetch(...args), readCookies = () => document.cookie, timeoutMs = 20_000, onAuthRequired = () => {}, releaseId = '' } = {}) {
   async function call(id, { params = {}, body } = {}) {
     if (!Object.hasOwn(OPERATIONS, id)) throw new TypeError(`알 수 없는 API: ${id}`);
     const [method, template] = OPERATIONS[id];
     const url = baseUrl + fillPath(template, params);
     const write = method !== 'GET';
     const headers = { Accept: 'application/json' };
+    if (releaseId) headers['X-Client-Release'] = releaseId;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (write) { const token = csrfToken(readCookies()); if (token) headers['X-CSRF-Token'] = token; }
 

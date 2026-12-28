@@ -1,0 +1,136 @@
+"""Apply the one approved empty-database baseline, then fail closed on drift."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict
+
+from app.adapters.postgres.settings import PostgresSettings
+
+SCHEMA_VERSION = 12
+SCHEMA_FILE = Path(__file__).with_name("schema_v12.sql")
+SCHEMA_SHA256 = "f515707413a778fc1ae396b0da6a2ceb3e27e12fe9e2cbf9209a566070cb1e05"
+SCHEMA_NAME = "chajayou"
+_ROLE = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
+
+
+def _ddl() -> str:
+    raw = SCHEMA_FILE.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != SCHEMA_SHA256:
+        raise RuntimeError("pinned V12 schema digest does not match")
+    sql = raw.decode("utf-8")
+    sql = re.sub(r"\A\s*BEGIN\s*;", "", sql, count=1, flags=re.IGNORECASE)
+    sql = re.sub(r"COMMIT\s*;\s*\Z", "", sql, count=1, flags=re.IGNORECASE)
+    return sql
+
+
+def _ensure_app_role(settings: PostgresSettings, app_dsn: str) -> None:
+    credentials = conninfo_to_dict(app_dsn)
+    app_role = credentials.get("user", "")
+    app_password = credentials.get("password", "")
+    migration_user = conninfo_to_dict(settings.conninfo).get("user", "")
+    if (not _ROLE.fullmatch(app_role) or not app_password or app_role == migration_user
+            or credentials.get("dbname") != conninfo_to_dict(settings.conninfo).get("dbname")):
+        raise RuntimeError("application and migration database identities must be separate")
+    tls = ({"sslmode": settings.sslmode, "sslrootcert": settings.sslrootcert}
+           if settings.sslmode else {})
+    with psycopg.connect(settings.conninfo, connect_timeout=settings.connect_timeout_s,
+                         autocommit=False, **tls) as conn:
+        with conn.transaction():
+            row = conn.execute(
+                "SELECT rolsuper,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname=%s",
+                (app_role,),
+            ).fetchone()
+            if row is not None:
+                memberships = conn.execute(
+                    "SELECT EXISTS(SELECT 1 FROM pg_auth_members WHERE member=(SELECT oid FROM pg_roles WHERE rolname=%s))",
+                    (app_role,),
+                ).fetchone()[0]
+                if any(row) or memberships:
+                    raise RuntimeError("existing application role has elevated or inherited privileges")
+                conn.execute(sql.SQL(
+                    "ALTER ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD {}"
+                ).format(sql.Identifier(app_role), sql.Literal(app_password)))
+            else:
+                conn.execute(sql.SQL(
+                    "CREATE ROLE {} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT PASSWORD {}"
+                ).format(sql.Identifier(app_role), sql.Literal(app_password)))
+            conn.execute("REVOKE ALL ON SCHEMA chajayou FROM PUBLIC")
+            conn.execute(sql.SQL("GRANT USAGE ON SCHEMA chajayou TO {}")
+                         .format(sql.Identifier(app_role)))
+            for table, privileges in (
+                ("accounts", "SELECT,INSERT,UPDATE"),
+                ("lessons", "SELECT,INSERT,UPDATE"),
+                ("platforms", "SELECT,INSERT,UPDATE"),
+                ("operations", "SELECT,INSERT"),
+            ):
+                conn.execute(sql.SQL("GRANT " + privileges + " ON TABLE chajayou.{} TO {}")
+                             .format(sql.Identifier(table), sql.Identifier(app_role)))
+            conn.execute(sql.SQL("GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA chajayou TO {}")
+                         .format(sql.Identifier(app_role)))
+
+
+def apply_baseline(settings: PostgresSettings, app_dsn: str) -> str:
+    """Return applied/already-current. Never adopts an untracked or partially existing schema."""
+    tls = ({"sslmode": settings.sslmode, "sslrootcert": settings.sslrootcert}
+           if settings.sslmode else {})
+    with psycopg.connect(settings.conninfo, connect_timeout=settings.connect_timeout_s,
+                         autocommit=False, **tls) as conn:
+        with conn.transaction():
+            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                         ("chajayou:deployment:schema-baseline",))
+            row = conn.execute(
+                "SELECT to_regclass(%s)", (f"{SCHEMA_NAME}.schema_migrations",)
+            ).fetchone()
+            if row and row[0] is not None:
+                conn.execute(f"SET LOCAL search_path={SCHEMA_NAME},pg_catalog")
+                versions = conn.execute(
+                    "SELECT version,sha256 FROM schema_migrations ORDER BY version"
+                ).fetchall()
+                if versions != [(SCHEMA_VERSION, SCHEMA_SHA256)]:
+                    raise RuntimeError("database migration history differs from the pinned V12 baseline")
+                result = "already-current"
+            else:
+                result = None
+
+            if result is None:
+                exists = conn.execute(
+                    "SELECT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname=%s)",
+                    (SCHEMA_NAME,),
+                ).fetchone()[0]
+                if exists:
+                    raise RuntimeError("untracked chajayou schema exists; refusing implicit adoption")
+
+                conn.execute(_ddl(), prepare=False)
+                conn.execute(
+                    "CREATE TABLE chajayou.schema_migrations ("
+                    "version integer PRIMARY KEY, sha256 text NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'), "
+                    "applied_at timestamptz NOT NULL DEFAULT clock_timestamp())"
+                )
+                conn.execute(
+                    "INSERT INTO chajayou.schema_migrations(version,sha256) VALUES (%s,%s)",
+                    (SCHEMA_VERSION, SCHEMA_SHA256),
+                )
+                result = "applied"
+    _ensure_app_role(settings, app_dsn)
+    return result
+
+
+def main() -> int:
+    import os
+
+    settings = PostgresSettings.from_env(os.environ)
+    app_dsn = os.environ.get("APP_DB_DSN")
+    if not app_dsn:
+        raise RuntimeError("APP_DB_DSN is required for the restricted runtime role")
+    print(apply_baseline(settings, app_dsn))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

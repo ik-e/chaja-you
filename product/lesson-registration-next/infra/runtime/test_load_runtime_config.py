@@ -15,6 +15,7 @@ from load_runtime_config import fetch_config, install_config, validate_config
 def config() -> dict:
     return {
         "DB_DSN": "postgresql://app:encoded%40password@db.example:5432/app?sslmode=verify-full",
+        "DB_MIGRATION_DSN": "postgresql://migration:encoded%40password@db.example:5432/app?sslmode=verify-full",
         "GOOGLE_CLIENT_ID": "synthetic.apps.googleusercontent.com",
         "SESSION_SECRET": "x" * 48,
         "BROWSER_WORKER_TOKEN": "worker_token_32_chars_abcdefghijkl",
@@ -24,6 +25,7 @@ def config() -> dict:
         "AWS_REGION": "ap-northeast-2",
         "CONSENT_POLICY_VERSION": "dev-consent-v1",
         "UPLOAD_GRANT_BUDGET_BYTES": "629145600",
+        "BROWSER_EGRESS_ALLOWED_HOSTS": ["kmong.com", "www.google.com"],
     }
 
 
@@ -63,12 +65,19 @@ class LoadRuntimeConfigTests(unittest.TestCase):
             install_config(value, api_path, worker_path)
             api = api_path.read_text(encoding="ascii")
             worker = worker_path.read_text(encoding="ascii")
+            migration = (Path(directory) / "migration.env").read_text(encoding="ascii")
+            proxy = (Path(directory) / "egress-proxy.env").read_text(encoding="ascii")
             self.assertIn("EXTERNAL_EXECUTION_ENABLED=false", api)
             self.assertIn("DB_SSLMODE=verify-full", api)
             self.assertIn("DB_SSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem", api)
             self.assertIn("BROWSER_EXTERNAL_WRITES_ENABLED=false", worker)
             self.assertNotIn("DB_DSN", worker)
             self.assertNotIn("SESSION_SECRET", worker)
+            self.assertNotIn("DB_MIGRATION_DSN", api)
+            self.assertNotIn("DB_MIGRATION_DSN", worker)
+            self.assertIn("DB_DSN=postgresql://migration:", migration)
+            self.assertIn("APP_DB_DSN=postgresql://app:", migration)
+            self.assertIn("BROWSER_EGRESS_ALLOWED_HOSTS=kmong.com,www.google.com", proxy)
             if os.name != "nt":
                 self.assertEqual(api_path.stat().st_mode & 0o777, 0o600)
                 self.assertEqual(worker_path.stat().st_mode & 0o777, 0o600)

@@ -47,11 +47,17 @@ jobs:
       - name: Validate runtime config helpers
         working-directory: product/lesson-registration-next/infra/runtime
         run: uv run --project .. --locked python -m pytest -q .
+      - name: Validate backend release fencing and PostgreSQL baseline pin
+        run: |
+          uv sync --project product/lesson-registration-next/backend --locked --group dev
+          uv run --project product/lesson-registration-next/backend --locked python -m pytest -q product/lesson-registration-next/backend/tests/test_deployment_release_fence.py product/lesson-registration-next/backend/tests/test_deployment_postgres_baseline.py product/lesson-registration-next/backend/tests/test_deployment_egress_proxy.py
+      - name: Validate frontend API release header
+        run: node --test product/lesson-registration-next/frontend/tests/unit/api-client.test.mjs
       - name: Compose config parse with synthetic host files
         working-directory: product/lesson-registration-next
         run: |
           sudo install -d -m 0700 /run/chaja-you-dev
-          sudo touch /run/chaja-you-dev/api.env /run/chaja-you-dev/browser-worker.env
+          sudo touch /run/chaja-you-dev/api.env /run/chaja-you-dev/browser-worker.env /run/chaja-you-dev/release.env /run/chaja-you-dev/migration.env /run/chaja-you-dev/egress-proxy.env
           API_IMAGE=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
           BROWSER_WORKER_IMAGE=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/chaja-you-dev@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
           docker compose -f infra/runtime/compose.dev.yaml config --quiet
@@ -125,6 +131,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/r01-dev-deployment-20261228' && inputs.action == 'deploy'
     runs-on: ubuntu-latest
     environment: dev-deployment
+    concurrency:
+      group: chaja-you-dev-cell01
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
@@ -147,23 +156,69 @@ jobs:
           worker_digest=$(aws ecr describe-images --repository-name "$repository" --image-ids "imageTag=worker-${GITHUB_SHA}" --query 'imageDetails[0].imageDigest' --output text)
           echo "api_image=$REPOSITORY_URI@$api_digest" >> "$GITHUB_OUTPUT"
           echo "worker_image=$REPOSITORY_URI@$worker_digest" >> "$GITHUB_OUTPUT"
-      - name: Publish same-origin frontend assets
+      - name: Stage versioned frontend with the matching OAuth client and release ID
+        id: frontend
         env:
           BUCKET: ${{ vars.WEB_ASSETS_BUCKET }}
-          DISTRIBUTION: ${{ vars.WEB_DISTRIBUTION_ID }}
+          DISTRIBUTION_DOMAIN: ${{ vars.WEB_DISTRIBUTION_DOMAIN }}
+          GOOGLE_CLIENT_ID: ${{ vars.DEV_GOOGLE_CLIENT_ID }}
         run: |
-          mkdir -p "$RUNNER_TEMP/site"
-          cp product/lesson-registration-next/frontend/index.html "$RUNNER_TEMP/site/"
-          cp -R product/lesson-registration-next/frontend/src product/lesson-registration-next/frontend/login "$RUNNER_TEMP/site/"
-          aws s3 sync "$RUNNER_TEMP/site/" "s3://$BUCKET/" --delete --no-progress
-          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/*' >/dev/null
-      - name: Send fixed document release request
+          set -euo pipefail
+          test -n "$BUCKET" && test -n "$DISTRIBUTION_DOMAIN" && test -n "$GOOGLE_CLIENT_ID"
+          python product/lesson-registration-next/infra/runtime/build_frontend_release.py \
+            --source product/lesson-registration-next/frontend \
+            --output "$RUNNER_TEMP/site" \
+            --release-id "$GITHUB_SHA" \
+            --google-client-id "$GOOGLE_CLIENT_ID" \
+            --public-origin "https://$DISTRIBUTION_DOMAIN"
+          aws s3 sync "$RUNNER_TEMP/site/__releases/$GITHUB_SHA/" "s3://$BUCKET/__releases/$GITHUB_SHA/" --cache-control 'public,max-age=31536000,immutable' --no-progress
+          active=$(aws s3 cp "s3://$BUCKET/release.json" - 2>/dev/null || true)
+          previous_id=$(printf '%s' "$active" | python -c 'import json,sys; raw=sys.stdin.read(); print(json.loads(raw).get("release_id", "") if raw else "")' 2>/dev/null || true)
+          if [ -n "$previous_id" ] && [[ ! "$previous_id" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$ ]]; then echo 'active release pointer is invalid' >&2; exit 1; fi
+          echo "previous_release=$previous_id" >> "$GITHUB_OUTPUT"
+      - name: Deploy runtime and publish its matching frontend atomically
         env:
           API_IMAGE: ${{ steps.images.outputs.api_image }}
           WORKER_IMAGE: ${{ steps.images.outputs.worker_image }}
           INSTANCE_ID: ${{ vars.DEV_RUNTIME_INSTANCE_ID }}
+          BUCKET: ${{ vars.WEB_ASSETS_BUCKET }}
+          DISTRIBUTION: ${{ vars.WEB_DISTRIBUTION_ID }}
+          DISTRIBUTION_DOMAIN: ${{ vars.WEB_DISTRIBUTION_DOMAIN }}
+          GOOGLE_CLIENT_ID: ${{ vars.DEV_GOOGLE_CLIENT_ID }}
+          PREVIOUS_RELEASE: ${{ steps.frontend.outputs.previous_release }}
         run: |
-          test -n "$INSTANCE_ID"
-          command_id=$(aws ssm send-command --document-name ChajaYou-DevCell01-Deploy --instance-ids "$INSTANCE_ID" --parameters "ReleaseId=${GITHUB_SHA},ApiImage=${API_IMAGE},BrowserWorkerImage=${WORKER_IMAGE}" --query 'Command.CommandId' --output text)
-          echo "SSM command: $command_id" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          test -n "$INSTANCE_ID" && test -n "$BUCKET" && test -n "$DISTRIBUTION" && test -n "$DISTRIBUTION_DOMAIN"
+          rollback() {
+            status=$?
+            trap - ERR
+            if [ "$status" -ne 0 ] && [ "${DEPLOY_COMMAND_SENT:-0}" = 1 ]; then
+              if [ -n "$PREVIOUS_RELEASE" ]; then
+                aws s3 cp "s3://$BUCKET/__releases/$PREVIOUS_RELEASE/index.html" "s3://$BUCKET/index.html" --cache-control 'no-cache,max-age=0' --content-type text/html || true
+                aws s3 cp "s3://$BUCKET/__releases/$PREVIOUS_RELEASE/login/index.html" "s3://$BUCKET/login/index.html" --cache-control 'no-cache,max-age=0' --content-type text/html || true
+              else
+                aws s3 rm "s3://$BUCKET/index.html" || true
+                aws s3 rm "s3://$BUCKET/login/index.html" || true
+              fi
+              aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/' '/login*' >/dev/null || true
+              rollback_id=$(aws ssm send-command --document-name ChajaYou-DevCell01-Deploy --instance-ids "$INSTANCE_ID" --parameters "Operation=rollback,ReleaseId=${GITHUB_SHA},ApiImage=${API_IMAGE},BrowserWorkerImage=${WORKER_IMAGE},GoogleClientId=${GOOGLE_CLIENT_ID}" --query 'Command.CommandId' --output text) || true
+              if [ -n "${rollback_id:-}" ] && [ "$rollback_id" != None ]; then aws ssm wait command-executed --command-id "$rollback_id" --instance-id "$INSTANCE_ID" || true; fi
+            fi
+            exit "$status"
+          }
+          trap rollback ERR
+          command_id=$(aws ssm send-command --document-name ChajaYou-DevCell01-Deploy --instance-ids "$INSTANCE_ID" --parameters "Operation=deploy,ReleaseId=${GITHUB_SHA},ApiImage=${API_IMAGE},BrowserWorkerImage=${WORKER_IMAGE},GoogleClientId=${GOOGLE_CLIENT_ID}" --query 'Command.CommandId' --output text)
+          DEPLOY_COMMAND_SENT=1
+          echo "SSM deploy command: $command_id" >> "$GITHUB_STEP_SUMMARY"
           aws ssm wait command-executed --command-id "$command_id" --instance-id "$INSTANCE_ID"
+          aws s3 cp "$RUNNER_TEMP/site/index.html" "s3://$BUCKET/index.html" --cache-control 'no-cache,max-age=0' --content-type text/html
+          aws s3 cp "$RUNNER_TEMP/site/login/index.html" "s3://$BUCKET/login/index.html" --cache-control 'no-cache,max-age=0' --content-type text/html
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths '/' '/login*' --query 'Invalidation.Id' --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$invalidation"
+          curl --fail --silent --show-error -D "$RUNNER_TEMP/health.headers" -o /dev/null "https://$DISTRIBUTION_DOMAIN/health"
+          grep -qi "^X-Deployment-Release: ${GITHUB_SHA}" "$RUNNER_TEMP/health.headers"
+          curl --fail --silent --show-error "https://$DISTRIBUTION_DOMAIN/login" | grep -F "$GOOGLE_CLIENT_ID" >/dev/null
+          printf '{"release_id":"%s","api_image":"%s","worker_image":"%s"}\n' "$GITHUB_SHA" "$API_IMAGE" "$WORKER_IMAGE" > "$RUNNER_TEMP/release.json"
+          aws s3 cp "$RUNNER_TEMP/release.json" "s3://$BUCKET/release.json" --cache-control 'no-store' --content-type application/json
+          trap - ERR
+          echo "Activated matching frontend/API/Worker release $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

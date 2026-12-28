@@ -53,3 +53,15 @@ test('주소에 넣는 값은 형식을 확인한다', async () => {
   await assert.rejects(c.call('L03'), TypeError); await assert.rejects(c.call('Z99'), TypeError); assert.equal(n, 0);
   assert.throws(() => materialUrl('x/../..'), TypeError); assert.equal(materialUrl(LESSON), `/materials/${LESSON}`);
 });
+
+test('sends the embedded deployment release for API compatibility fencing', async () => {
+  let request;
+  const api = client(async (_url, options) => {
+    request = options;
+    return new Response(JSON.stringify({ code: 'SUCCESS', message: 'ok', data: [] }), {
+      status: 200, headers: { 'Content-Type': 'application/json' },
+    });
+  }, { releaseId: 'release-123' });
+  await api.call('P01');
+  assert.equal(request.headers['X-Client-Release'], 'release-123');
+});

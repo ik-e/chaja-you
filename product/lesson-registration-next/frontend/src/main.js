@@ -18,7 +18,7 @@ import { policyNoticeBanner } from './ui/policy-notice.js';
 import { createToaster } from './ui/toast.js';
 
 const root = document.getElementById('root');
-const client = createApiClient();
+const client = createApiClient({ releaseId: document.querySelector('meta[name="deployment-release"]')?.content ?? '' });
 const toast = createToaster();
 const theme = mountTheme();
 const desk = createDesk(tabStore, showWorks);

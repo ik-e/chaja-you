@@ -389,7 +389,7 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     env = os.environ if env is None else env
     settings = load_settings(env)
     if not env.get("DB_DSN") or not settings.identity_configured:
-        return create_app(settings)
+        return _install_release_fence(create_app(settings), env.get("APP_RELEASE_ID"))
 
     from app.adapters.google import GoogleIdTokenVerifier
     from app.adapters.postgres import (
@@ -485,7 +485,37 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
                              authorization: str = Header(default=""),
                              x_material_ticket: str = Header(default="")):
             return transfer.respond(authorization, x_material_ticket, claim_id, file_id)
-    return runtime
+    return _install_release_fence(runtime, env.get("APP_RELEASE_ID"))
+
+
+def _install_release_fence(app: FastAPI, release_id: str | None) -> FastAPI:
+    """Bind API calls to the exact static client release during a dev rollout."""
+    if not release_id:
+        return app
+    import re
+    from fastapi.responses import JSONResponse
+
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", release_id):
+        raise ValueError("APP_RELEASE_ID is invalid")
+
+    @app.middleware("http")
+    async def release_fence(request: Request, call_next):
+        path = request.url.path
+        # GIS posts to the same-origin login endpoint without a fetch header;
+        # the Browser Worker fetches materials with its independent bearer + ticket.
+        exempt = path in {"/health", "/ready", "/auth/google"} or path.startswith("/internal/v1/browser-materials/")
+        if not exempt and request.headers.get("x-client-release") != release_id:
+            response = JSONResponse(
+                {"code": "RELEASE_MISMATCH", "message": "클라이언트를 다시 불러와 주세요.", "data": None},
+                status_code=409,
+                headers={"Cache-Control": "no-store"},
+            )
+        else:
+            response = await call_next(request)
+        response.headers["X-Deployment-Release"] = release_id
+        return response
+
+    return app
 
 
 def compose_import_projector(services: Services) -> None:
