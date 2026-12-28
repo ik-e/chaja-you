@@ -82,6 +82,7 @@ def test_i01_full_kmong_form_api_persists_verified_inverse_and_rejects_same_link
         expected_urls[0]=image_url
     assert row.draft==expected and row.latest is None and row.applied[0]["content"]==expected
     assert [m["url"] for m in row.materials]==expected_urls
+    assert [m["purpose"] for m in row.materials]==["cover_image","intro_video"]
     assert all(m["targets"]==["/draft/lesson","/applied/0/content/lesson"] for m in row.materials)
     # User-promoted links must not disappear or masquerade as uploaded MP4/image bytes.
     materials=[{"url":url,"targets":["/latest/lesson"]} for url in expected_urls]
@@ -96,6 +97,23 @@ def test_i01_full_kmong_form_api_persists_verified_inverse_and_rejects_same_link
     assert any(u["target"]=="KMONG-P08.2-F03" and u["reason_code"]=="EXTERNAL_MEDIA_SOURCE_REQUIRED" for u in converted.unresolved) is (not materialized)
     assert fields["KMONG-P08.2-F05"]["status"]=="NOT_CONVERTED"
     assert not any(u["target"]=="KMONG-P08.2-F05" for u in converted.unresolved)
+    if materialized:
+        from dataclasses import replace
+        from app.services.lesson.materials import partition_optional_materials
+        # Simulate an already imported old row: same evidence, role field absent.
+        legacy=[{k:v for k,v in m.items() if k!="purpose"} for m in row.materials]
+        assert h.db.lessons.update(replace(row,materials=legacy),row.version)
+        read=client.get(f"/lessons/{row.id}"); conforms("L03",read)
+        assert [m["purpose"] for m in read.json()["data"]["materials"]]==["cover_image","intro_video"]
+        assert all("purpose" not in m for m in h.db.lessons.get(row.id,account).materials)
+        promoted=[{"url":m["url"],"purpose":m["purpose"],"targets":["/latest/lesson"]} for m in read.json()["data"]["materials"]]
+        saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,json={"content":expected,"materials":promoted})
+        assert saved.status_code==200,saved.text
+        persisted=h.db.lessons.get(row.id,account)
+        assert [m["purpose"] for m in persisted.materials]==["cover_image","intro_video"]
+        chosen,omitted=partition_optional_materials(promoted,"https://kmong.com")
+        assert [m["purpose"] for m in chosen]==["cover_image"] and omitted==[{"url":expected_urls[1],"purpose":"intro_video","reason":"OPTIONAL_ROUTE_UNVERIFIED"}]
+        assert persisted.draft==expected and persisted.applied[0]["content"]==expected
 
     assert mutate(client,"POST","/imports",csrf,json=body).json()==response.json()
     # The already-linked item cannot be selected as a new import.
@@ -133,6 +151,7 @@ def test_import_materializes_image_roles_in_order_without_fetching_video():
     result=materialize_kmong_images(original,19,importer)
     assert calls==[(19,a),(19,b),(19,c)]
     assert result.media_urls[-1]==video
+    assert list(dict(result.media_purposes).values())==["cover_image","cover_image","detail_image","intro_video"]
     assert "EXTERNAL_IMAGES_NOT_IMPORTED_TO_PRIVATE_STORAGE" not in result.limitations
     assert "EXTERNAL_VIDEO_LINK_NOT_MP4_FILE" in result.limitations
     fixture["lesson"]["summary"]=fixture["lesson"]["summary"]+"\n"+result.content["lesson"]["summary"]
@@ -146,3 +165,71 @@ def test_import_materializes_image_roles_in_order_without_fetching_video():
     assert fields["KMONG-P08.2-F04"]["value"]==[result.media_urls[2]]
     assert fields["KMONG-P08.2-F05"]["status"]=="NOT_CONVERTED"
     assert not any(u["target"] in {"KMONG-P08.2-F03","KMONG-P08.2-F04","KMONG-P08.2-F05"} for u in converted.unresolved)
+
+
+@pytest.mark.parametrize("description_state,owner_status,expected", [
+    ("absent", "승인 전", True),
+    ("unknown", "승인 전", False),
+    ("absent", "판매중", False),
+    ("absent", None, False),
+])
+def test_kmong_owner_draft_projection_only_accepts_proven_blank(description_state, owner_status, expected):
+    def present(value): return {"state": "present", "value": value}
+    form = {"KMONG-P07-F01": present("Draft lesson"),
+            "KMONG-P07-F02": present("취미 레슨"), "KMONG-P07-F03": present("보컬·랩 레슨"),
+            "KMONG-P07-F04": present("랩 레슨"), "KMONG-P08.2-F01": {"state": description_state}}
+    if owner_status is not None:
+        form["KMONG-OWNER-REGISTRATION-STATUS"] = present(owner_status)
+    result = project_kmong_form(form)
+    assert (result is not None) == expected
+    if result:
+        assert result.content["lesson"]["title"] == "Draft lesson"
+        assert "description" not in result.content["lesson"]
+        assert "UNPUBLISHED_DRAFT_DESCRIPTION_ABSENT" in result.limitations
+        assert result.content["lesson"]["subject"] == "랩"
+        form["KMONG-P07-F04"] = {"state": "unknown"}
+        assert project_kmong_form(form) is None
+
+
+@pytest.mark.parametrize("status_evidence", [True, False])
+def test_i01_link_owner_draft_preserves_saved_latest(monkeypatch,status_evidence):
+    from uuid import uuid4
+    from app.ports.external import FieldState,ObservedField,ObservationEvidence,ObservationScope,ObservationStatus
+    from app.ports.types import LessonRow
+    from app.services.import_projection import VerifiedDetailImportProjector
+    from tests.r03.support import Harness,NOW,mutate,conforms
+    from tests.r03.test_external_read import Browser,ReadSupport,accept
+    monkeypatch.setattr("app.adapters.mock.in_memory._now",lambda:NOW)
+    browser=Browser(); url="https://kmong.com/gig/1001"
+    h=Harness(env={"EXTERNAL_EXECUTION_ENABLED":"true"},external_access=browser,
+              external_commands=browser,support_policy=ReadSupport(),import_projector=VerifiedDetailImportProjector())
+    h.db.platforms.seed("Kmong","https://kmong.com",_seed("kmong")["reference"])
+    client,csrf,account=h.sign_in(); lid=uuid4()
+    latest={"lesson":{"title":"Draft lesson","description":"Complete local lesson"}}
+    draft={"lesson":{"title":"Draft lesson","description":"Separate local draft"}}
+    h.db.lessons.insert(LessonRow(lid,1,account,draft,latest,[],[],NOW,NOW,None))
+    def present(v):return {"state":"present","value":v}
+    form={"KMONG-P07-F01":present("Draft lesson"),"KMONG-P07-F02":present("취미 레슨"),
+          "KMONG-P07-F03":present("보컬·랩 레슨"),"KMONG-P07-F04":present("랩 레슨"),
+          "KMONG-P08.2-F01":{"state":"absent"},"KMONG-OWNER-REGISTRATION-STATUS":present("승인 전")}
+    browser.items=[{"url":url,"title":"Draft lesson","observation":{"registration_status":{"state":"present","value":"승인 전","observed_at":NOW.isoformat()},"exposure_status":{"state":"unsupported"},"review":{"state":"unsupported"},"student_requests":{"state":"unsupported"}}}]
+    original=browser.observe
+    def observe(owner,target,scope,reference,work):
+        if scope is ObservationScope.LIST:return original(owner,target,scope,reference,work)
+        fields=(ObservedField("kmong_form",FieldState.PRESENT,form,"fixture:form"),)
+        if status_evidence:
+            fields+= (ObservedField("registration_status",FieldState.PRESENT,"승인 전","fixture:owner-list"),)
+        return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,items=[{"url":url,"title":"Draft lesson"}],fields=fields,observed_at=NOW)
+    browser.observe=observe
+    source=accept(client,csrf).json()["data"]["work_id"]
+    response=mutate(client,"POST","/imports",csrf,json={"work_id":source,"targets":[{"platform_id":1,"url":url,"lesson_id":str(lid)}]})
+    assert response.status_code==202,response.text
+    status=client.get(response.headers["location"]);conforms("W04",status)
+    assert status.json()["data"]["results"][0]["result"]==("confirmed" if status_evidence else "not_reached")
+    row,=h.db.lessons.list_active(account)
+    assert row.id==lid and row.latest==latest and row.draft==draft
+    if not status_evidence:
+        assert not row.applied
+        return
+    assert row.applied[0]["url"]==url and row.applied[0]["content"]==project_kmong_form(form).content
+    assert "description" not in row.applied[0]["content"]["lesson"]

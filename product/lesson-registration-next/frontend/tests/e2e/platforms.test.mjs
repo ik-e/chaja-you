@@ -64,12 +64,12 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('로그인이 필요하면 남은 시간과 로그인 창을 열며, 닫으면 주소가 화면과 저장소에 남지 않는다', async () => {
     await open(); works().hold = 'login'; await press('등록물 조회'); await main(/크몽 로그인이 필요합니다/); await main(/남은 시간 1분 \d+초/); assert.match(await text('.listing'), /심사중/);
-    const left = () => page.run(() => document.documentElement.outerHTML.includes('mock-grant') || JSON.stringify({ ...sessionStorage, ...localStorage }).includes('mock-grant')); await seen('.modal--login iframe'); assert.equal(await left(), true); assert.match(await text('dialog'), /크몽 로그인[\s\S]*등록이나 수정이 승인되지는 않습니다/); assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })), /mock-grant/);
-    await press('닫기', '.modal__foot'); await until('주소 지우기', async () => (await left()) === false); assert.equal(await primaries(), 1); await new Promise(r=>setTimeout(r, 2000)); assert.equal(await count('.modal--login iframe'),0,'사용자가 닫으면 같은 로그인 대기에서 다시 띄우지 않음'); await press('크몽 로그인 열기'); await seen('.modal--login iframe'); await press('닫기','.modal__foot'); assert.deepEqual(await lowContrast(), []);
+    const left = () => page.run(() => document.documentElement.outerHTML.includes('mock-grant') || JSON.stringify({ ...sessionStorage, ...localStorage }).includes('mock-grant')); assert.equal(await count('.modal--login iframe'),0); assert.equal(await primaries(),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe'); assert.equal(await left(), true); assert.match(await text('dialog'), /크몽 로그인[\s\S]*등록이나 수정이 승인되지는 않습니다/); assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })), /mock-grant/);
+    await press('닫기', '.modal__foot'); await until('주소 지우기', async () => (await left()) === false); assert.equal(await primaries(), 0); await new Promise(r=>setTimeout(r, 2000)); assert.equal(await count('.modal--login iframe'),0,'사용자가 닫으면 같은 로그인 대기에서 다시 띄우지 않음'); await press('크몽 로그인 열기'); await seen('.modal--login iframe'); await press('닫기','.modal__foot'); assert.deepEqual(await lowContrast(), []);
     works().hold = null; await press('지금 상태 확인'); await main(/방금 조회한 결과/); assert.equal(called('W02'), 1); clean();
   });
   test('로그인 중 W04 503은 뷰어를 닫지 않고 원래 조회를 이어간다', async () => {
-    await open(); works().hold = 'login'; await press('등록물 조회'); await seen('.modal--login iframe');
+    await open(); works().hold = 'login'; await press('등록물 조회'); await seen('.platform-login-actions'); assert.equal(await count('.modal--login iframe'),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe');
     const original = await page.run(() => document.querySelector('.modal--login iframe').getAttribute('src'));
     t.server.fail('W04', 'before', 'UNAVAILABLE');
     await press('지금 상태 확인', '.modal--login'); await main(/로그인 상태를 확인하고 있습니다/);
@@ -79,16 +79,16 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await main(/방금 조회한 결과/); await until('로그인 창 닫힘', async () => await count('.modal--login') === 0); assert.equal(called('W02'), 1); assert.equal(page.errors.length, 1); assert.match(page.errors[0], /503 .*works\//); page.errors.length = 0; clean();
   });
   test('다른 플랫폼 로그인 대기 중 조회 요청은 같은 브라우저에서 중복 시작하지 않는다', async () => {
-    await open('#/platforms/1',{lessons: []}); works().hold = 'login'; await press('등록물 조회'); await seen('.modal--login iframe');
+    await open('#/platforms/1',{lessons: []}); works().hold = 'login'; await press('등록물 조회'); await seen('.platform-login-actions'); assert.equal(await count('.modal--login iframe'),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe');
     await press('닫기','.modal__foot'); await page.run(() => location.hash='#/platforms/2'); await main(/아직 이 플랫폼을 조회하지 않았습니다|플랫폼에서 직접/);
     await press('등록물 조회'); await main(/크몽의 로그인 대기 중인 조회가 있습니다/); assert.equal(called('W02'),1);
-    await press('크몽 조회 보기'); await seen('.modal--login iframe'); works().hold=null;
+    await press('크몽 조회 보기'); await seen('.platform-login-actions'); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe'); works().hold=null;
     await press('지금 상태 확인','.modal--login'); await main(/방금 조회한 결과/);
     await page.run(() => location.hash='#/platforms/2'); await main(/아직 이 플랫폼을 조회하지 않았습니다|플랫폼에서 직접/);
     await press('등록물 조회'); await main(/방금 조회한 결과|방금 조회/); assert.equal(called('W02'),2); clean();
   });
   test('사용자가 로그인 취소하면 대기 종료 후 해당 플랫폼 로그인 필요 표시 및 다른 조회 가능', async () => {
-    await open('#/platforms/1',{lessons:[]}); works().hold='login'; await press('등록물 조회'); await seen('.modal--login iframe');
+    await open('#/platforms/1',{lessons:[]}); works().hold='login'; await press('등록물 조회'); await seen('.platform-login-actions'); assert.equal(await count('.modal--login iframe'),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe');
     await press('로그인 취소','.modal__foot'); await main(/사용자가 로그인을 취소했습니다/); await until('로그인 뷰어 닫힘',async()=>await count('.modal--login')===0);
     assert.equal(called('W02_CANCEL'),1); assert.equal(called('W02'),1); assert.match(await text('.panel--left'),/로그인 필요/);
     await page.go(t.server.origin+'/?cancel#/platforms/1'); await main(/마지막 조회에서 로그인이 필요했습니다/);
@@ -121,7 +121,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('모바일: 목록과 내용이 한 화면씩 바뀌고 조회 카드가 가로로 넘치지 않는다', async () => {
     const fits = async () => { assert.equal(await page.run(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepEqual(await page.run(() => [...document.querySelectorAll('#root button, #root a, #root select')].filter((e) => e.checkVisibility() && !e.closest('p, .skip-link, .guide-box') && !e.matches('.skip-link, .logo, .facts a') && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim())), []); assert.deepEqual(await lowContrast(), []); };
     await open('#/platforms', { size: [360, 740] }); assert.equal(await count('.app-main'), 0); assert.equal(await count('.app-foot'), 0); assert.equal(await count('.panel--left .list-item'), 3); await fits(); works().hold = 'login'; await press('크몽', '.panel--left'); await main(/로그인이 필요/); assert.ok((await at()).endsWith('#/platforms/1')); await fits();
-    await fits(); works().hold = null; await press('지금 상태 확인', '.modal--login'); await seen('.pick'); await press('가져올 수 있는 항목 모두 선택'); await fits(); await press('플랫폼 목록으로'); await until('목록', async () => (await count('.app-main')) === 0); clean();
+    await fits(); assert.equal(await count('.modal--login iframe'),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe'); works().hold = null; await press('지금 상태 확인', '.modal--login'); await seen('.pick'); await press('가져올 수 있는 항목 모두 선택'); await fits(); await press('플랫폼 목록으로'); await until('목록', async () => (await count('.app-main')) === 0); clean();
   });
   test('외부에서 온 제목은 글자로만 보인다', async () => {
     await open(); works().listings[1] = [{ url: urlAt(1, 11), title: '<img src=x onerror=alert(1)>', observation: observed() }]; await press('등록물 조회'); await main(/<img src=x onerror=alert\(1\)>/); assert.equal(await count('.pick img'), 0); clean();

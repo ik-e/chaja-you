@@ -2342,7 +2342,7 @@ class ConversionEngine:
                 if ordered:
                     ranks = {url: index for index, url in enumerate(ordered)}
                     eligible.sort(key=lambda entry: ranks.get(entry[1], len(ranks) + entry[0]))
-                if rule.transform == "kmong_videos" and any(request.materials[i].get("purpose") == "intro_video" for i, _ in external_refs):
+                if rule.transform == "kmong_videos" and any(request.materials[i].get("purpose") == "intro_video" and media_reference(u,"video") != u for i, u in external_refs):
                     item.block("NEEDS_INPUT", "EXTERNAL_VIDEO_LINK_NOT_MP4_FILE")
                     item.sources = [{"pointer": f"/materials/{i}/url", "quote": u} for i,u in external_refs]
                     return

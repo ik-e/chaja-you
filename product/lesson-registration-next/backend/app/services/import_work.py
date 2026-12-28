@@ -103,6 +103,9 @@ class ImportWork:
         finally:
             release_work_resources(services, request)
         if not fields:
+            if snapshot.homepage_url == "https://kmong.com":
+                import logging
+                logging.getLogger(__name__).info("Kmong import detail observation unavailable")
             return None, None
         candidate = services.import_projector(target, fields, snapshot)
         # Only explicitly verified Reference fields cross the lesson content boundary.
@@ -125,6 +128,12 @@ class ImportWork:
             expected_projection=project_kmong_form(fields[0].value)
             expected=expected_projection.content if expected_projection else None
             if expected_projection is None or candidate != expected_projection:
+                import logging
+                form = fields[0].value if isinstance(fields[0].value,dict) else {}
+                desc = form.get("KMONG-P08.2-F01", {})
+                desc_state = desc.get("state") if isinstance(desc,dict) else None
+                # Log only fixed status labels, never observed text or URLs.
+                logging.getLogger(__name__).info("Kmong import projection unavailable; description_state=%s", desc_state if isinstance(desc_state,str) and desc_state in {"present","absent","unknown","unsupported","not_applicable"} else "unavailable")
                 return None, None
         else:
             expected = {"lesson": {field.field_id: field.value for field in fields}}
@@ -204,9 +213,12 @@ class ImportWork:
                 by_url={m["url"]:m for m in materials}
                 targets=[f"/applied/{applied_index}/content/lesson"]
                 if row is None:targets.insert(0,"/draft/lesson")
+                purposes=dict(candidate.media_purposes)
                 for url in candidate.media_urls:
                     if url not in by_url:
-                        by_url[url]={"url":url,"targets":[]};materials.append(by_url[url])
+                        by_url[url]={"url":url,"targets":[]}
+                        if url in purposes:by_url[url]["purpose"]=purposes[url]
+                        materials.append(by_url[url])
                     by_url[url]["targets"].extend(t for t in targets if t not in by_url[url]["targets"])
                 snapshots={"draft":row.draft if row else candidate.content,"latest":row.latest if row else None,
                            "applied":[*prior_applied,applied]}

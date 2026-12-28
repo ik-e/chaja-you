@@ -162,7 +162,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const login = createLogin({ note: '로그인해도 등록이나 수정이 승인되지는 않습니다.', onCheck: () => watch?.check(), onCancel: reading ? requestCancel : undefined });
     /** 새 결과가 들어올 자리. 이전에 확인한 카드는 그 아래에 그대로 둔다. */
     const place = () => [el('p', { class: 'ui-sub' }, `조회가 끝나면 새 결과가 여기에 표시됩니다.${listingsOf(id).length > 0 ? ' 그 아래는 이전에 확인한 내용입니다.' : ''}`), skeletonCards(2)];
-    const show = (key, text, buttons, bar, coming = false) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element, ...(coming && reading ? place() : [])], buttons, guideId: reading ? 'platforms' : 'results' }); };
+    const show = (key, text, buttons, bar, coming = false, center = false) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element, ...(center ? [el('div', {class:'platform-login-actions',role:'group','aria-label':'로그인 요청'}, buttons)] : []), ...(coming && reading ? place() : [])], buttons: center ? [] : buttons, guideId: reading ? 'platforms' : 'results' }); };
     show('running', doing, [check], [null], true); drawList();
     const job = watchWork({ call: api.call, workId: lookup.id, onChange({ phase, paused, interaction, work }) {
       // A transient 503 or lost response is not proof that a granted login is finished.
@@ -172,10 +172,10 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       if (phase === 'gone') { showFailure(`${what} 기록을 찾을 수 없습니다. 다시 조회해 주세요.`); return; }
       const stopped = paused ? ' 자동 확인을 멈췄습니다. 지금 상태 확인을 눌러 주세요.' : '';
       if (['lost', 'settling'].includes(phase) && login.active()) {
-        show(`login-wait${paused}`, `${name} 로그인 상태를 확인하고 있습니다.${stopped}`, [check, reading && cancel, login.button(name)].filter(Boolean), [login.expiresAt(), { moving: !paused }]);
+        show(`login-wait${paused}`, `${name} 로그인 상태를 확인하고 있습니다.${stopped}`, [login.button(name), reading && cancel, check].filter(Boolean), [login.expiresAt(), { moving: !paused }], false, true);
       }
       else if (LIVE[phase]) show('running', doing, [check], [null], true);
-      else if (phase === 'login') { if(reading) markAuth(id,true); show('login', `${name} 로그인이 필요합니다.`, [check, reading && cancel, login.button(name)].filter(Boolean), [interaction.expires_at]); drawList(); login.prompt(); }
+      else if (phase === 'login') { if(reading) markAuth(id,true); show('login', `${name} 로그인이 필요합니다.`, [login.button(name), reading && cancel, check].filter(Boolean), [interaction.expires_at], false, true); drawList(); }
       else if (phase === 'settling') show(`settling${paused}`, `결과를 정리하고 있습니다.${stopped}`, [check], [null, { moving: !paused }], !paused);
       else show(`lost${paused}`, `지금 상태를 확인하지 못했습니다. ${what}는 계속되고 있을 수 있습니다.${stopped}`, [check], [null, { moving: !paused }], !paused);
     } });

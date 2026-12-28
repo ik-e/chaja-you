@@ -447,11 +447,21 @@ def observe_import_detail(services: Services, account_id: int, work_id: int, tar
         if (len(forms) != 1 or snapshot.homepage_url != "https://kmong.com" or forms[0].state is not FieldState.PRESENT
                 or not isinstance(forms[0].evidence_ref,str) or not forms[0].evidence_ref or not isinstance(forms[0].value,dict)):
             return ()
+        # The owner-list detail observation already contains independently
+        # evidenced registration status. Only that separate observation may
+        # authorize treating a blank form as an unpublished draft.
+        form = dict(forms[0].value)
+        form.pop("KMONG-OWNER-REGISTRATION-STATUS", None)
+        statuses = [f for f in observed.fields if f.field_id == "registration_status"]
+        if (len(statuses) == 1 and statuses[0].state is FieldState.PRESENT
+                and statuses[0].value == "승인 전" and isinstance(statuses[0].evidence_ref,str)
+                and statuses[0].evidence_ref.strip()):
+            form["KMONG-OWNER-REGISTRATION-STATUS"] = {"state":"present","value":"승인 전"}
         try:
-            assert_safe_payload({"fields": forms[0].value})
+            assert_safe_payload({"fields": form})
         except UnsafePayload:
             return ()
-        return tuple(forms)
+        return (ObservedField("kmong_form", FieldState.PRESENT, form, forms[0].evidence_ref),)
     titles = [field for field in observed.fields if field.field_id == "title"]
     descriptions = [field for field in observed.fields if field.field_id == "description"]
     if len(titles) != 1 or len(descriptions) > 1:
