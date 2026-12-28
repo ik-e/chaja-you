@@ -29,9 +29,17 @@ appSuite('I7 약관 링크', (t, { page, count, focused, lowContrast, until, see
       for (let i = 0; i < 40; i += 1) { await page.key('Tab'); const name = await focused(); if (/이용약관|처리방침/.test(name)) { order.push(name); assert.ok(await page.run(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; }), `${name} 초점 표시`); } if (order.length === 2) break; }
       assert.deepEqual(order, ['이용약관 ↗', '개인정보 처리방침 ↗']);
     });
-    test(`S62 ${name}: 주소를 받기 전에는 링크도 빈 구역도 보이지 않는다`, async () => {
-      for (const policy of [null, { terms: 'http://policy.example/terms', privacy: 'javascript:alert(1)' }]) { await open({ policy }); assert.equal(await count('.policy-links'), 0); assert.doesNotMatch(await page.run(() => document.querySelector('main').innerText), /이용약관|처리방침|약관과/); }
-      await open({ policy: { terms: '', privacy: SAMPLE_POLICY.privacy } }); assert.deepEqual((await links()).map((x) => x[0]), ['개인정보 처리방침 ↗']);
+    test(`S62 ${name}: 공식 주소가 없을 때 개발용 안내를 열 수 있다`, async () => {
+      for (const policy of [null, { terms: 'http://policy.example/terms', privacy: 'javascript:alert(1)' }]) {
+        await open({ policy });
+        const expected = ['/src/policies/terms.html', '/src/policies/privacy.html'].map((path) => t.server.origin + path);
+        assert.deepEqual((await links()).map((x) => x[1]), expected);
+        for (const url of expected) {
+          const response = await fetch(url); assert.equal(response.status, 200); assert.match(await response.text(), /개발용 안내입니다/);
+        }
+      }
+      await open({ policy: { terms: '', privacy: SAMPLE_POLICY.privacy } });
+      assert.deepEqual((await links()).map((x) => x[1]), [t.server.origin + '/src/policies/terms.html', SAMPLE_POLICY.privacy]);
     });
     test(`S62 ${name}: 폭별 넘침 0, 글자 대비, 휴대폰 폭에서 누를 곳 44px`, async () => {
       for (const w of [360, 1440]) {

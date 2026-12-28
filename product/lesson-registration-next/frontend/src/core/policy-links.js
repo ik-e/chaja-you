@@ -1,5 +1,8 @@
-const POLICIES = [['terms-url', '이용약관'], ['privacy-url', '개인정보 처리방침']];
+const POLICIES = [
+  ['terms-url', '이용약관', '/src/policies/terms.html'],
+  ['privacy-url', '개인정보 처리방침', '/src/policies/privacy.html'],
+];
 const secure = (value) => { try { const url = new URL(value); return url.protocol === 'https:' ? url.href : null; } catch { return null; } };
 
-/** 배포할 때 넣은 약관 주소(FN-COM-08). https가 아니거나 비어 있으면 뺀다. 열리지 않는 링크를 보이지 않기 위해서다. */
-export const policyLinks = (read) => POLICIES.map(([name, label]) => ({ label, href: secure(read(name)) })).filter((x) => x.href);
+/** 공식 HTTPS 주소가 설정되지 않은 개발 환경에도 안내 링크는 유지한다. */
+export const policyLinks = (read) => POLICIES.map(([name, label, fallback]) => ({ label, href: secure(read(name)) ?? fallback }));
