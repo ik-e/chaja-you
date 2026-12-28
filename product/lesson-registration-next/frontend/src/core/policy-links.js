@@ -5,4 +5,6 @@ const POLICIES = [
 const secure = (value) => { try { const url = new URL(value); return url.protocol === 'https:' ? url.href : null; } catch { return null; } };
 
 /** 공식 HTTPS 주소가 설정되지 않은 개발 환경에도 안내 링크는 유지한다. */
-export const policyLinks = (read) => POLICIES.map(([name, label, fallback]) => ({ label, href: secure(read(name)) ?? fallback }));
+export function policyLinks(read, assetBase) {
+  return POLICIES.map(([name, label, fallback]) => ({ label, href: secure(read(name)) ?? (assetBase ? new URL(fallback.slice('/src/'.length), assetBase).href : fallback) }));
+}

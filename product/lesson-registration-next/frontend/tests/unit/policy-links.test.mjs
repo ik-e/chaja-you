@@ -18,3 +18,9 @@ test('S62 공식 주소가 없거나 안전하지 않으면 개발용 안내 링
 test('S62 두 문서에 같은 자리가 있고, 받지 않은 주소를 저장소에 적어 두지 않는다', () => {
   for (const name of ['index.html', 'login/index.html']) assert.deepEqual(metas(html(name)), { 'terms-url': '', 'privacy-url': '' }, name);
 });
+
+test('버전 고정 배포의 개발용 링크도 동일 릴리스 절대 경로를 사용한다', () => {
+  const base = new URL('https://dev.example/__releases/abc123/src/');
+  assert.deepEqual(policyLinks(read({}), base).map(x => x.href), ['https://dev.example/__releases/abc123/src/policies/terms.html', 'https://dev.example/__releases/abc123/src/policies/privacy.html']);
+  assert.equal(policyLinks(read({ 'terms-url': 'https://policy.example/terms' }), base)[0].href, 'https://policy.example/terms');
+});
