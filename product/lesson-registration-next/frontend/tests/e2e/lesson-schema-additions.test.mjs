@@ -58,4 +58,20 @@ appSuite('Expanded lesson form', (t,{page,start,seen,until,type,called,count,tex
    assert.match(await text(field('publicLinks.0.url')+' .ui-field__error'),/인증 정보 없는/);assert.match(await text(field('publicLinks.1.kind')+' .ui-field__error'),/이미 추가/);
    clean();
  });
+ test('크몽 공통 관측값이 별도 입력 영역에 있으며 상품 수정 후에도 정확히 저장된다',async()=>{
+   const source={kmong:{service_process:'1. 상담\n\n2. 피드백',common_curriculum:['회차 1\n리듬','회차 2\n녹음'],common_preparation:'준비물 안내',public_location:['오프라인','서울대']}};
+   const content={lesson:{title:'가져온 레슨',platform_source:source,packages:[{title:'첫 상품'},{title:'둘째 상품'}]}};
+   await start('#/lessons/'+uuid(10),{lessons:[lesson(10,{latest:content})]});await seen('.ed-section');
+   const procedure=field('lesson.platformSource.kmong.service_process')+' textarea';
+   assert.equal(await page.run(s=>document.querySelector(s).value,procedure),source.kmong.service_process);
+   assert.match(await text('[aria-label="크몽에서 불러온 공통 정보"]'),/서울대/);
+   await type(procedure,'수정한 절차\n원문 보존');
+   await press('저장');await until('edited common source stored',async()=>called('L05')===1&&t.server.state.lessons[0].latest.lesson.platform_source.kmong.service_process==='수정한 절차\n원문 보존');
+   const row=t.server.state.lessons[0];
+   assert.deepEqual(row.latest.lesson.platform_source,{kmong:{...source.kmong,service_process:'수정한 절차\n원문 보존'}});
+   assert.deepEqual(row.latest.lesson.packages,content.lesson.packages);
+   await page.go(t.server.origin+'/?kmong-source-check#/lessons/'+row.lesson_id);await seen('.ed-section');
+   assert.equal(await page.run(s=>document.querySelector(s).value,procedure),'수정한 절차\n원문 보존');
+   clean();
+ });
 });

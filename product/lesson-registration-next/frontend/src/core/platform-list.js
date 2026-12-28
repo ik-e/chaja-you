@@ -35,3 +35,16 @@ export function platformState(listings, { looked = null, failedAt = null, now = 
   if (checked) return { kind: 'ok', line: `등록 기록 ${n}건 · 마지막 확인 ${clock(checked, now)}` };
   return { kind: 'before', line: n > 0 ? `연결된 등록물 ${n}건 · 지금 상태는 확인한 적이 없어요.` : '확인한 기록이 없어요.' };
 }
+
+/** A list read never expands into linked details. An explicit exact detail read
+ * requires a single stored linkage for the selected lesson. */
+export function lookupTargets(platformId, listings, lessonId = null) {
+  if (lessonId === null) return [{platform_id:platformId}];
+  return listings.filter((x) => x.lessonId === lessonId).length === 1 ? [{platform_id:platformId, lesson_id:lessonId}] : null;
+}
+/** Items omitted from this list response are merely unobserved, not missing.
+ * Preserve their original row and timestamp; do not put them in I01 candidates. */
+export function omittedListings(listings, items) {
+  const urls = new Set(items.map((x) => x.url));
+  return listings.filter((x) => !urls.has(x.url));
+}

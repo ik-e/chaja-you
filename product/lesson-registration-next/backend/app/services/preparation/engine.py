@@ -135,6 +135,8 @@ def _join_lines(values: list[Any]) -> str:
 
 def _kmong_preparation_lines(values: list[Any]) -> str:
     entries = values[0] if values else None
+    if not entries and len(values)>2 and isinstance(values[2],str) and values[2].strip():
+        return values[2]
     if not entries and len(values)>1 and isinstance(values[1],str):
         import json
         label="공통 수업 준비: "
@@ -284,7 +286,64 @@ def _kmong_summary_type(values: list[Any]) -> str:
     return _kmong_summary_scalar(values, "제공 방식")
 
 
+def _legacy_kmong_service_process(summary: Any) -> str | None:
+    """Read old imported multiline procedure, without consuming later facts."""
+    if not isinstance(summary, str):
+        return None
+    prefix = "서비스 제공 절차: "
+    lines = summary.split("\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    if not starts:
+        return None
+    if len(starts) != 1:
+        raise UnresolvedMapping("ambiguous legacy service process")
+    index = starts[0]
+    # Only headings emitted by the legacy import projector after this fact.
+    boundaries = ("장소 공개 정보: ", "공통 장소 정보: ", "공통 커리큘럼: ",
+                  "플랫폼 공통 가능 시간: ", "공통 수업 준비: ",
+                  "크몽 대표 이미지 참조: ", "크몽 상세 이미지 참조: ", "크몽 동영상 참조: ")
+    end = next((i for i in range(index+1,len(lines)) if lines[i].startswith(boundaries)),len(lines))
+    result = "\n".join([lines[index][len(prefix):], *lines[index+1:end]])
+    if not result.strip():
+        raise UnresolvedMapping("empty legacy service process")
+    # The legacy format had no escaping; a heading-looking line within the
+    # procedure is indistinguishable from a genuine later fact. Refuse malformed
+    # boundary data rather than silently truncate it.
+    seen = set()
+    for line in lines[end:]:
+        heading = next((prefix for prefix in boundaries if line.startswith(prefix)), None)
+        if heading is None or heading in seen:
+            raise UnresolvedMapping("ambiguous legacy service process boundary")
+        seen.add(heading)
+        encoded = line[len(heading):]
+        if not encoded.strip():
+            raise UnresolvedMapping("empty legacy service process boundary")
+        json_types = {
+            "공통 장소 정보: ": dict,
+            "공통 커리큘럼: ": list,
+            "공통 수업 준비: ": str,
+            "크몽 대표 이미지 참조: ": list,
+            "크몽 상세 이미지 참조: ": list,
+            "크몽 동영상 참조: ": list,
+        }
+        if heading in json_types:
+            import json
+            try:
+                value = json.loads(encoded)
+                if not isinstance(value, json_types[heading]):
+                    raise ValueError("unexpected boundary value type")
+            except (TypeError,ValueError):
+                raise UnresolvedMapping("ambiguous legacy service process boundary") from None
+    return result
+
+
 def _kmong_service_process(values: list[Any]) -> str:
+    exact = values[2] if len(values)>2 else None
+    if isinstance(exact,str) and exact.strip():
+        return exact
+    legacy = _legacy_kmong_service_process(values[1] if len(values)>1 else None)
+    if legacy is not None:
+        return legacy
     # Describe only the actual curriculum sequence, not a fabricated booking process
     # or a notice (which is semantically unrelated).
     packages = values[0] if values else None
@@ -385,7 +444,7 @@ def _kmong_classroom_included(values: list[Any]) -> list[bool]:
 
 
 def _package_curriculum(values: list[Any]) -> list[str]:
-    packages = values[0]
+    packages = values[0] or []
     if not isinstance(packages, list) or not all(
         isinstance(package, dict) for package in packages
     ):
@@ -433,6 +492,8 @@ def _package_curriculum(values: list[Any]) -> list[str]:
                 ):
                     result.append(group["title"].strip())
                     seen.add(group["title"].strip())
+    if not result and len(values)>2 and isinstance(values[2],list) and values[2]:
+        return values[2]
     if not result and len(values)>1 and isinstance(values[1],str):
         import json
         matches=[line[len("공통 커리큘럼: "):] for line in values[1].splitlines() if line.startswith("공통 커리큘럼: ")]
@@ -1334,39 +1395,49 @@ def _kmong_unused_input(locator: str, request: ConversionRequest | FormConversio
     )
 
 
+def _kmong_common_location_value(facts: Any, public: Any, field: str) -> Any:
+    """Resolve literal common editor/public facts without inventing package links."""
+    if isinstance(facts,dict):
+        if field in {"offline","online"} and type(facts.get(field)) is bool:
+            return True if facts[field] else _MISSING
+        if field=="address" and facts.get("negotiable") is True:return _MISSING
+        if field=="negotiable" and type(facts.get(field)) is bool:return facts[field]
+        if field in {"region","detail","address"} and isinstance(facts.get(field),str) and facts[field].strip():return facts[field]
+    if isinstance(public,list) and public:
+        if public[0]=="오프라인":
+            if field=="offline":return True
+            if field=="online":return _MISSING
+            if field=="negotiable" and "상세한 진행 장소는 협의를 통해 정해요" in public:return True
+            if field=="address" and "상세한 진행 장소는 협의를 통해 정해요" in public:return _MISSING
+            if "서울대" in public:
+                if field=="detail":return "서울대"
+                # Pinned Kmong district choice observed on the existing verified rap form.
+                if field=="region":return "관악/동작"
+        if public[0]=="온라인":
+            if field=="online":return True
+            if field=="offline":return _MISSING
+    raise UnresolvedMapping("public location fields are insufficient")
+
+
 def _kmong_location_value(values: list[Any], field: str) -> Any:
     locations = values[0] if values else []
-    if not locations and len(values)>1 and isinstance(values[1],str):
-        # The owner editor provides common location fields, not a package schedule.
-        import json
-        prefix="공통 장소 정보: "
-        common=[line[len(prefix):] for line in values[1].splitlines() if line.startswith(prefix)]
-        if len(common)==1:
-            try: facts=json.loads(common[0])
-            except (ValueError,TypeError):facts={}
-            if isinstance(facts,dict):
-                if field in {"offline","online"} and type(facts.get(field)) is bool:
-                    return True if facts[field] else _MISSING
-                if field=="address" and facts.get("negotiable") is True:return _MISSING
-                if field=="negotiable" and type(facts.get(field)) is bool:return facts[field]
-                if field in {"region","detail","address"} and isinstance(facts.get(field),str) and facts[field].strip():return facts[field]
-        # The public listing exposes one common location, not a schedule per package.
-        lines=[line[len("장소 공개 정보: "):] for line in values[1].splitlines() if line.startswith("장소 공개 정보: ")]
-        if len(lines)==1:
-            facts=lines[0].split(" | ")
-            if facts and facts[0]=="오프라인":
-                if field=="offline":return True
-                if field=="online":return _MISSING
-                if field=="negotiable" and "상세한 진행 장소는 협의를 통해 정해요" in facts:return True
-                if field=="address" and "상세한 진행 장소는 협의를 통해 정해요" in facts:return _MISSING
-                if "서울대" in facts:
-                    if field=="detail":return "서울대"
-                    # Pinned Kmong district choice observed on the existing verified rap form.
-                    if field=="region":return "관악/동작"
-            if facts and facts[0]=="온라인":
-                if field=="online":return True
-                if field=="offline":return _MISSING
-        raise UnresolvedMapping("public location fields are insufficient")
+    if not locations:
+        common = values[2] if len(values)>2 else None
+        public = values[3] if len(values)>3 else None
+        if common or public:
+            return _kmong_common_location_value(common, public, field)
+        if len(values)>1 and isinstance(values[1],str):
+            # Backwards compatible reader for the old import summary.
+            import json
+            prefix="공통 장소 정보: "
+            matches=[line[len(prefix):] for line in values[1].splitlines() if line.startswith(prefix)]
+            if len(matches)==1:
+                try: common=json.loads(matches[0])
+                except (ValueError,TypeError):common=None
+            lines=[line[len("장소 공개 정보: "):] for line in values[1].splitlines() if line.startswith("장소 공개 정보: ")]
+            if len(lines)==1:
+                public=lines[0].split(" | ")
+            return _kmong_common_location_value(common, public, field)
     if not locations or any(
         not isinstance(location, dict) or location != locations[0]
         for location in locations

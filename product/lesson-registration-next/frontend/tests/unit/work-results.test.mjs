@@ -37,3 +37,30 @@ test('이후 확인된 삭제 정합화는 현재 완료를 보여주되 과거 
   assert.equal(currentResolution(r, [{ ...c, reconciled: false }], 'DELETE'), null);
   assert.equal(currentResolution(r, [c], 'CREATE'), null);
 });
+
+test('QA #781 브라우저 경로 중단은 확인된 단계와 사유를 설명하고 실제 네트워크 장애로 단정하지 않는다', () => {
+  const r = result('not_reached', 'not_required', 'EXTERNAL_EFFECT_NOT_REACHED', { execution_diagnostic: { stage: 'browser_creation', reason_code: 'platform_unreachable' } });
+  const v = readResult(r, 'UPDATE');
+  assert.equal(v.next, 'retry');
+  assert.deepEqual(v.facts.slice(-2), [['중단 단계', '브라우저 실행 및 작업 경로 준비'], ['확인된 사유', '플랫폼에 접근하거나 작업 경로를 준비하지 못했습니다.']]);
+  assert.match(v.guidance, /다시 준비 검사/);
+});
+test('QA #866 저장 불확실 진단은 상세 조회를 안내하고 승인 재실행을 절대로 노출하지 않는다', () => {
+  const r = result('unknown', 'not_required', 'EXTERNAL_EFFECT_UNKNOWN', { execution_diagnostic: { stage: 'save', reason_code: 'response_lost' } });
+  const v = readResult(r, 'UPDATE');
+  assert.equal(v.next, 'look'); assert.equal(retryTargets([r], 'UPDATE').length, 0);
+  assert.deepEqual(v.facts.slice(-2), [['중단 단계', '임시저장 및 저장 후 확인'], ['확인된 사유', '외부 입력 또는 저장 과정의 응답·확인 증거를 얻지 못했습니다.']]);
+  assert.match(v.guidance, /다시 실행하지 않습니다/);
+  const malformed = readResult({...r, execution_diagnostic:{stage:'constructor',reason_code:'https://secret.invalid'}} ,'UPDATE');
+  assert.deepEqual(malformed.facts.slice(-2), [['중단 단계','중단 지점 확인 못함'],['확인된 사유','정확한 중단 원인을 확인하지 못했습니다.']]);
+});
+
+
+test('현재 값 일치와 과거 업무 효과 미확인을 분리해 표시한다', () => {
+  const r = result('unknown', 'not_required', 'EXTERNAL_EFFECT_UNKNOWN', { execution_diagnostic: { stage: 'save', reason_code: 'current_values_match_effect_unknown' } });
+  const v = readResult(r, 'UPDATE');
+  assert.equal(v.tone, 'warn'); assert.equal(v.next, 'look');
+  assert.match(v.facts.at(-1)[1], /현재 값은 승인값과 일치하지만/);
+  assert.match(v.guidance, /다시 실행하지 마세요/);
+  assert.equal(retryTargets([r], 'UPDATE').length, 0);
+});

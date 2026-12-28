@@ -142,3 +142,28 @@ test('form serializer carries original_filename but never persists display fallb
   assert.ok(!('name' in result.links[0]));
   assert.ok(!('original_filename' in result.links[1]));
 });
+
+test('크몽 공통 관측값은 상품에 복제하지 않고 저장하며 입력한 값만 수정한다', () => {
+  const shared = {
+    service_process: '상담\n\n연습 및 피드백',
+    common_curriculum: ['1회차\n리듬 연습', '2회차\n녹음'],
+    common_preparation: '연습할 음악\n기존 장비',
+    common_location: {offline: true, negotiable: true, region:'관악/동작', detail:'서울대'},
+    public_location: ['오프라인', '서울대'],
+  };
+  const original = { lesson: { title:'테스트 레슨', platform_source:{kmong:shared}, packages:[{title:'첫 상품'},{title:'다음 상품'}] } };
+  const form = toForm(original);
+  const untouched = readForm(form);
+  assert.equal(untouched.errors.size, 0);
+  assert.deepEqual(untouched.content,original);
+  valid(untouched.content);
+  form.lesson.platformSource.kmong.service_process = '변경한 제공 절차';
+  form.lesson.platformSource.kmong.common_curriculum[1]='';
+  const updated = readForm(form);
+  assert.equal(updated.errors.size,0);
+  assert.equal(updated.content.lesson.platform_source.kmong.service_process,'변경한 제공 절차');
+  assert.deepEqual(updated.content.lesson.platform_source.kmong.common_curriculum,['1회차\n리듬 연습']);
+  assert.deepEqual(updated.content.lesson.platform_source.kmong.common_location,shared.common_location);
+  assert.deepEqual(updated.content.lesson.packages, original.lesson.packages);
+  valid(updated.content);
+});

@@ -30,6 +30,8 @@ export function createDesk(store, onWorks = () => {}) {
     fix: null,
     /** 결과가 불명이라 조회하러 갈 플랫폼. 플랫폼 화면이 열리면 바로 조회하고 지운다. */
     look: null,
+    /** 기존 대상만 확인할 때의 상세 조회. { platform_id, lesson_id } */
+    detailLook: null,
     get session() { return session; }, get prep() { return prep; }, get works() { return works; }, get lostPrep() { return lostPrep; },
     // 접수 여부를 모르는 승인이 있으면 새로 시작하지 않는다. 번호를 되찾을 길이 이 기록뿐이다.
     fromLesson(id) { if (session?.submit) return; if (session && !session.work && session.from.lesson_id === id) return; if (session && !session.work && this.fix?.lesson_id === id && session.lessons.includes(id)) return; begin({ from: { lesson_id: id }, lessons: [id] }); },

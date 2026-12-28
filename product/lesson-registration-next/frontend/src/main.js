@@ -59,7 +59,7 @@ function pageFor(route, entry) {
   if (entry.kind === 'failed') return failedPage(entry.failure, () => render());
   if (entry.kind === 'guest') return onboardingPage('guest');
   if (route === 'settings') return settingsPage({ api, settings: entry.settings, theme, toast, onLogout: logout, onRetired: retired });
-  if (route === 'platforms' || route === 'platform') { const lookNow = desk.look !== null && desk.look === platformIdOf(location.hash); desk.look = null; return platformsPage({ lookNow, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => go(`#/platforms/${id}`) }); }
+  if (route === 'platforms' || route === 'platform') { const id = platformIdOf(location.hash); const lookNow = desk.look !== null && desk.look === id; const detailTarget = desk.detailLook?.platform_id === id ? desk.detailLook.lesson_id : null; desk.look = null; desk.detailLook = null; return platformsPage({ lookNow, detailTarget, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => go(`#/platforms/${id}`) }); }
   if (route === 'entry' && entry.kind === 'first') return onboardingPage('first');
   if (route === 'home') return onboardingPage(entry.kind === 'first' ? 'first' : 'member');
   if (route === 'works') return workRunPage({ api, desk, toast, workId: workIdOf(location.hash), lessons: entry.lessons ?? [], go });

@@ -68,10 +68,11 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
     elif tags:
         lesson["keywords"] = list(dict.fromkeys(tags))
     service_process=get("KMONG-P08.2-F06")
-    # A selling-platform delivery process is not the instructor's announcement.
-    # Retain its actual wording separately in the human-readable summary.
-    if isinstance(service_process,str) and service_process:
-        limitations.append("PLATFORM_SERVICE_PROCESS_NO_COMMON_FIELD")
+    # A platform-wide delivery process is neither notice nor package curriculum.
+    # Keep the exact editable common fact independently of those fields.
+    source={}
+    if isinstance(service_process,str) and service_process.strip():
+        source["service_process"]=service_process
     questions=texts("KMONG-P08.4-F02");answers=texts("KMONG-P08.4-F03")
     if questions and answers and len(questions)==len(answers):lesson["faq"]=[{"question":q,"answer":a} for q,a in zip(questions,answers,strict=True)]
     elif questions or answers:limitations.append("FAQ_PAIR_UNCONFIRMED")
@@ -83,15 +84,11 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
     types=texts("KMONG-P08.4-F06")
     if types and len(set(types))==1:lines.append("작업 전 질문 답변 유형: "+types[0])
     elif types:limitations.append("MIXED_QUESTION_TYPES")
-    if isinstance(service_process,str) and service_process:
-        lines.append("서비스 제공 절차: "+service_process)
     public_location=texts("PUBLIC_LOCATION")
-    if public_location:lines.append("장소 공개 정보: "+" | ".join(public_location))
-    common_location={name:get(key) for name,key in {"offline":"KMONG-P08.2.1-F01","online":"KMONG-P08.2.1-F01-ONLINE","negotiable":"KMONG-P08.2.1-F02","region":"KMONG-P08.2.1-F03","detail":"KMONG-P08.2.1-F04","address":"KMONG-P08.2.1-F05"}.items() if get(key) is not None}
-    if not public_location and common_location:
-        lines.append("공통 장소 정보: "+json.dumps(common_location,ensure_ascii=False,separators=(",",":")))
-    if public_location and (common:=texts("KMONG-P08.5-F04")):
-        lines.append("공통 커리큘럼: "+json.dumps(common,ensure_ascii=False,separators=(",",":")))
+    if public_location:source["public_location"]=public_location
+    common_location={name:get(key) for name,key in {"offline":"KMONG-P08.2.1-F01","online":"KMONG-P08.2.1-F01-ONLINE","negotiable":"KMONG-P08.2.1-F02","region":"KMONG-P08.2.1-F03","detail":"KMONG-P08.2.1-F04","address":"KMONG-P08.2.1-F05"}.items() if type(get(key)) is bool or (isinstance(get(key),str) and get(key).strip())}
+    if common_location:
+        source["common_location"]=common_location
     if lines:lesson["summary"]="\n".join(lines)
     ids={"title":"F02","description":"F03","amount":"F04","work_days":"F05","revisions":"F06","duration":"F07","count":"F08","classroom":"F10"}
     arrays={k:get("KMONG-P08.3.1-"+v) for k,v in ids.items()}
@@ -127,7 +124,7 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
             elif kind=="그룹교육":
                 limitations.append("GROUP_SIZE_UNVERIFIED")
             if curriculum:packages[0]["curriculum"]={"items":[{"title":v} for v in curriculum]}
-            if isinstance(preparation,str) and preparation:packages[0]["preparations"]=preparation.splitlines()
+            if isinstance(preparation,str) and preparation.strip():packages[0]["preparations"]=preparation.splitlines()
         else:
             supplements=[]
             if slots:
@@ -135,15 +132,25 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
                 supplements.append("플랫폼 공통 가능 시간: "+", ".join(f"{slot['day']} {slot['start']}–{slot['end']}" for slot in slots))
             if curriculum:
                 limitations.append("CURRICULUM_PACKAGE_ASSOCIATION_LOST")
-                if not public_location:supplements.append("공통 커리큘럼: "+json.dumps(curriculum,ensure_ascii=False,separators=(",",":")))
-            if isinstance(preparation,str) and preparation:
+                source["common_curriculum"]=curriculum
+            if isinstance(preparation,str) and preparation.strip():
                 limitations.append("PREPARATION_PACKAGE_ASSOCIATION_LOST")
-                supplements.append("공통 수업 준비: "+json.dumps(preparation,ensure_ascii=False))
+                source["common_preparation"]=preparation
             if supplements:lesson["summary"]="\n".join(filter(None,[lesson.get("summary"),*supplements]))
         if get("KMONG-P08.2.1-F01") is True or get("KMONG-P08.2.1-F01-ONLINE") is True:
             limitations.append("LOCATION_PACKAGE_ASSOCIATION_LOST")
         lesson["packages"]=packages
-    elif any(v is not None for v in arrays.values()):limitations.append("PACKAGE_ROWS_UNCONFIRMED")
+    else:
+        if any(v is not None for v in arrays.values()):limitations.append("PACKAGE_ROWS_UNCONFIRMED")
+        if curriculum:=texts("KMONG-P08.5-F04"):
+            source["common_curriculum"]=curriculum
+            limitations.append("CURRICULUM_PACKAGE_ASSOCIATION_LOST")
+        preparation=get("KMONG-P08.2-F07")
+        if isinstance(preparation,str) and preparation.strip():
+            source["common_preparation"]=preparation
+            limitations.append("PREPARATION_PACKAGE_ASSOCIATION_LOST")
+    if source:
+        lesson["platform_source"]={"kmong":source}
     from app.services.lesson.materials import media_reference
     media_urls=[];media_roles={}
     for key,kind in (("KMONG-P08.2-F03","image"),("KMONG-P08.2-F04","image"),("KMONG-P08.2-F05","video")):

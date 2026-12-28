@@ -22,13 +22,13 @@ export function listingReview(url, observation) {
     const value = registered.value === '판매중' ? '승인됨' : registered.value === '승인 전' ? '승인 전' : null;
     if (value) return { ...registered, value };
   }
-  return review ?? { state: 'unknown' };
+  return /^https:\/\/kmong\.com\/gig\/\d+$/.test(url) && review?.state === 'unsupported' ? { state:'unknown' } : review ?? { state: 'unknown' };
 }
 /** canonical identity는 그대로 둔다. 소유 목록에서 관측된 크몽 편집 경로만 별도 표시 링크로 사용한다. */
 export function listingDestination(url, observation) {
   const href = externalUrl(url); if (!href) return null;
   const match = /^https:\/\/kmong\.com\/gig\/(\d+)$/.exec(href);
-  if (!match) return { href, kind: 'listing' };
+  if (!match) return { href, kind: /^https:\/\/prompie\.com\/partners\/profile\/me\/lesson\/[a-z0-9]+\/$/.test(href) ? 'edit' : 'listing' };
   const review = listingReview(href, observation);
   const registration = observation?.registration_status;
   if (registration?.state === 'absent') return null;
@@ -36,18 +36,43 @@ export function listingDestination(url, observation) {
   if (review.state === 'present' && ['승인','승인됨','심사완료','판매중'].includes(review.value)) return { href, kind: 'listing' };
   return null; // 승인 여부가 확인되지 않으면 공개 주소로 보내지 않는다.
 }
-function observedLink(x) {
+function observedLink(x, platformName) {
   const dest = listingDestination(x.url, x.observation);
   if (!dest) return el('span', { class: 'ui-sub' }, '조회 후 등록물 열기');
-  return el('a', { class: 'ui-btn ui-btn--link', href: dest.href, target: '_blank', rel: 'noopener noreferrer' }, dest.kind === 'edit' ? '편집 페이지 열기 ↗' : '등록물 열기 ↗');
+  const label = platformName === '숨고' ? '프로필 열기 ↗' : platformName === '프람피' && dest.kind === 'edit' ? '커리큘럼 편집 열기 ↗' : ['힙합플레이야','힙합LE','뮬'].includes(platformName) ? '게시글 열기 ↗' : dest.kind === 'edit' ? '편집 페이지 열기 ↗' : '등록물 열기 ↗';
+  return el('a', { class: 'ui-btn ui-btn--link', href: dest.href, target: '_blank', rel: 'noopener noreferrer' }, label);
+}
+// Source: Kmong list_roles reads the seller status; the remaining own-list readers
+// expose only identity/title/registration (Soomgo public profile, Prompie curriculum,
+// and Hiphop board posts). Mule own-list support is not observed in read_roles.
+const TARGET_FIELDS = {'숨고':'프로필 확인 상태','프람피':'커리큘럼 확인 상태','힙합플레이야':'게시글 확인 상태','힙합LE':'게시글 확인 상태','뮬':'게시글 확인 상태'};
+export function listingFields(platformName, url, observation) {
+  const o = observation ?? {};
+  if (platformName === '크몽' || /^https:\/\/kmong\.com\/gig\/\d+$/.test(url)) {
+    const baseReview = listingReview(url,o);
+    const review = ['unsupported','not_applicable'].includes(baseReview.state) ? {state:'unknown'} : baseReview;
+    const fields = [[review.state !== 'present' && o.registration_status?.state === 'present' ? '판매 상태' : '심사 상태', 'review', review.state !== 'present' && o.registration_status?.state === 'present' ? o.registration_status : review]];
+    // No list role reads student requests. Display only an actually observed count,
+    // not legacy unknown placeholders masquerading as support.
+    if (o.student_requests?.state === 'present') fields.push(['수강 요청','student_requests',o.student_requests]);
+    return fields;
+  }
+  if (TARGET_FIELDS[platformName]) {
+    const f = o.registration_status ?? {state:'unknown'};
+    if (f.state === 'unsupported' || f.state === 'not_applicable') return [];
+    const observed = f.value === 'registered' ? {...f,value:'등록 확인됨'} : f;
+    return [[TARGET_FIELDS[platformName], 'registration_status', observed]];
+  }
+  // An unrecognised platform gets only genuinely observed values, not a Kmong status template.
+  return [['심사 상태','review',o.review],['수강 요청','student_requests',o.student_requests]].filter(([, ,f]) => f && f.state === 'present');
 }
 /** 저장된 목록과 조회 결과가 공유하는 카드. 연결된 레슨만 수정/삭제할 수 있다. */
-export function listingCard(x, { onUpdate, onDelete, pick = null, issue = null, note = null, locked = false } = {}) {
+export function listingCard(x, { platformName, onUpdate, onDelete, onDetail, pick = null, issue = null, note = null, locked = false } = {}) {
   const o = x.observation; const failure = o && failureText(o);
   const missing = x.missing || o?.registration_status?.state === 'absent'; const unsafe = missing || x.conflict || locked;
   const value = (name, f) => [fieldText(name, f), f.changed && el('b', { class: 'ui-badge ui-badge--accent' }, '직전 확인과 달라짐'), f.observed_at && el('span', { class: 'ui-sub' }, clock(f.observed_at))];
-  const rows = [['연결된 레슨', x.lessonId ? el('a', { class:'pick__lesson-link', href: `#/lessons/${encodeURIComponent(x.lessonId)}` }, x.lessonTitle ?? '레슨 열기') : el('span', { class:'ui-sub' }, '—')], ['심사 상태', value('review', listingReview(x.url, o))], ['수강 요청', value('student_requests', o?.student_requests ?? {state:'unknown'})]];
-  return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, pick && el('label',{class:'listing__pick'},pick,el('span',{class:'ui-hidden'},'불러오기 선택')), el('h2', {}, x.title ?? NO_TITLE), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && !x.conflict && observedLink(x)),
+  const rows = [['연결된 레슨', x.lessonId ? el('a', { class:'pick__lesson-link', href: `#/lessons/${encodeURIComponent(x.lessonId)}` }, x.lessonTitle ?? '레슨 열기') : el('span', { class:'ui-sub' }, '—')], ...listingFields(platformName, x.url, o).map(([label,name,field]) => [label,value(name,field)])];
+  return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, pick && el('label',{class:'listing__pick'},pick,el('span',{class:'ui-hidden'},'불러오기 선택')), el('h2', {}, x.title ?? NO_TITLE), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && !x.conflict && observedLink(x, platformName)),
     failure && el('div', { class: 'ui-alert ui-alert--warn' }, failure), el('dl', { class: 'facts' }, rows.flatMap(([name, v]) => [el('dt', {}, name), el('dd', {}, v)])), !o && el('p', { class: 'ui-sub' }, '아직 상태를 조회하지 않았습니다.'), issue && el('p', {class:'ui-sub'}, issue), note,
-    x.lessonId && onUpdate && onDelete && el('div', { class: 'ui-row' }, button('수정', { grade: 'tertiary', disabled: !x.hasLatest || unsafe, onClick: onUpdate }), button('외부 등록물 삭제', { grade: 'danger-entry', disabled: unsafe, onClick: onDelete }), missing && el('span', { class: 'ui-sub' }, '외부 등록물이 없어 수정·삭제할 수 없습니다. 연결 기록 확인이 필요합니다.'), !x.hasLatest && el('span', { class: 'ui-sub' }, '수정하려면 레슨을 먼저 저장해 주세요.')));
+    onDetail && button('상세 확인', {grade:'tertiary',onClick:onDetail}), x.lessonId && onUpdate && onDelete && el('div', { class: 'ui-row' }, button('수정', { grade: 'tertiary', disabled: !x.hasLatest || unsafe, onClick: onUpdate }), button('외부 등록물 삭제', { grade: 'danger-entry', disabled: unsafe, onClick: onDelete }), missing && el('span', { class: 'ui-sub' }, '외부 등록물이 없어 수정·삭제할 수 없습니다. 연결 기록 확인이 필요합니다.'), !x.hasLatest && el('span', { class: 'ui-sub' }, '수정하려면 레슨을 먼저 저장해 주세요.')));
 }

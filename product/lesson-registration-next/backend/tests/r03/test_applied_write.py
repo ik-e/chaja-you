@@ -187,6 +187,78 @@ def test_w03_records_worker_failure_with_pinned_materials():
     assert len(calls) == 1
 
 
+
+@pytest.mark.parametrize("binding", ["same", "wrong_claim", "wrong_target"])
+def test_w03_current_value_match_diagnostic_preserves_unknown_history(binding):
+    harness, client, csrf, account, browser, lesson_id, body = write_fixture("UPDATE")
+    original = harness.db.lessons.get(lesson_id, account)
+    calls = []
+    def execute(command, reference):
+        calls.append(command)
+        return AttemptEvidence(
+            EffectState.UNKNOWN,
+            command.claim_record_id + (1 if binding == "wrong_claim" else 0),
+            "https://kmong.com/gig/999" if binding == "wrong_target" else command.target.url,
+            reason_code="current_values_match_effect_unknown",
+            failure_stage=WriteFailureStage.SAVE,
+        )
+    browser.execute = execute
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202
+    result = client.get(response.headers["location"])
+    assert result.status_code == 200
+    conforms("W04", result)
+    (wire,) = result.json()["data"]["results"]
+    assert wire["external_effect"] == "unknown"
+    assert wire["applied_update"] == "not_required"
+    assert wire["execution_diagnostic"] == {
+        "reason_code": "current_values_match_effect_unknown" if binding == "same" else "worker_failure",
+        "stage": "save",
+    }
+    assert harness.db.lessons.get(lesson_id, account) == original
+    assert len(calls) == 1
+
+
+
+@pytest.mark.parametrize("prior_difference,external_effect,applied_update", [
+    (True, "confirmed", "confirmed"),
+    (False, "unknown", "not_required"),
+])
+def test_w03_save_receipt_loss_actual_writer_boundary_to_w04(
+    monkeypatch, prior_difference, external_effect, applied_update
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from playwright.sync_api import Error
+    from app.adapters.browser.writer import ReferenceBrowserWriter
+
+    harness, client, csrf, account, browser, lesson_id, body = write_fixture("UPDATE")
+    original = harness.db.lessons.get(lesson_id, account)
+    calls = []
+    effect, saved, context = Mock(), Mock(), Mock()
+    saved.wait_for.side_effect = Error("missing receipt")
+    native = ReferenceBrowserWriter({}, None, SimpleNamespace(navigation_timeout_ms=1))
+    readback = Mock(return_value=True)
+    monkeypatch.setattr(native, "_kmong_independent_readback", readback)
+    def execute(command, reference):
+        calls.append(command)
+        return native._save_edit_once(context, effect, saved, command,
+            SimpleNamespace(origin="https://kmong.com"), reference, Mock(), ({}, {}), {},
+            prior_difference)
+    browser.execute = execute
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202
+    result = client.get(response.headers["location"])
+    conforms("W04", result)
+    (wire,) = result.json()["data"]["results"]
+    assert wire["external_effect"] == external_effect
+    assert wire["applied_update"] == applied_update
+    if not prior_difference:
+        assert wire["execution_diagnostic"]["reason_code"] == "current_values_match_effect_unknown"
+        assert harness.db.lessons.get(lesson_id, account) == original
+    assert len(calls) == effect.click.call_count == readback.call_count == 1
+
+
 def test_w03_without_text_projection_records_not_reached_even_with_materials():
     harness, client, csrf, account, browser, _lesson_id, body = write_fixture(
         "CREATE", mapping=False, internal_material=True

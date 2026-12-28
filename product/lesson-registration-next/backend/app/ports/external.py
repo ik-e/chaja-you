@@ -102,6 +102,7 @@ SAFE_WRITE_FAILURE_CODES = frozenset({
     "reference_pages_missing", "reference_plan_rejected", "reference_result_check_missing",
     "reference_result_readback_missing", "reference_result_url_invalid", "reference_url_outside_platform",
     "reference_version_mismatch", "required_create_input_missing", "response_lost", "save_unconfirmed",
+    "current_values_match_effect_unknown",
     "structure_changed", "worker_failure", "worker_unavailable", "access_unknown", "access_unavailable",
     "precondition_failed",
 })

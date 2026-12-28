@@ -1019,7 +1019,64 @@ def _open_kmong_edit_sections(page, reference, plan, timeout_ms):
     return False
 
 
-def _wait_edit_fields(page, command, plan, contract, filenames, timeout_ms):
+def _kmong_scalar_difference(page, command, plan, contract):
+    """Positive evidence of a differing, readable scalar on the original edit page.
+
+    Missing controls, unrendered empty values, galleries and arrays are not
+    evidence that an update changed anything. The result contains no actual
+    business values outside the local stack.
+    """
+    explicit, file_roles = contract
+    for row in command.inputs:
+        field = row["field_id"]
+        items = [item for item in plan.inputs if item.field_id == field]
+        if field in file_roles or not items:
+            continue
+        for index, item in enumerate(items):
+            expected = item.value
+            if type(expected) not in (str, int) or item.kind in ("tags", "string[]", "file[]"):
+                continue
+            try:
+                if field in explicit:
+                    controls = page.locator(explicit[field])
+                    if controls.count() != len(items):
+                        continue
+                    control = controls.nth(index)
+                else:
+                    control = page.locator(item.selector)
+                if control.count() != 1 or not control.is_visible():
+                    continue
+                is_combo = control.get_attribute("role") == "combobox"
+                actual = _selected_combobox(control) if is_combo else _value(control)
+                if not isinstance(actual, str) or not actual.strip():
+                    continue
+                if type(expected) is int:
+                    unit = _KMONG_NUMERIC_OPTION_UNITS.get(field, "") if is_combo else ""
+                    if unit and not actual.endswith(unit):
+                        continue
+                    raw = actual[:-len(unit)].strip() if unit else actual
+                    if not re.fullmatch(r"[0-9]+(?:,[0-9]{3})*", raw):
+                        continue
+                    differs = not _matches_numeric(actual, expected, unit)
+                else:
+                    differs = actual != expected
+                if differs:
+                    return (field, index, actual)
+            except (PlaywrightError, ValueError, TypeError):
+                continue
+    return None
+
+
+def _kmong_observed_change(page, command, plan, contract):
+    first = _kmong_scalar_difference(page, command, plan, contract)
+    if first is None:
+        return False
+    page.wait_for_timeout(150)
+    return first == _kmong_scalar_difference(page, command, plan, contract)
+
+
+
+def _wait_edit_fields(page, command, plan, contract, filenames, timeout_ms, *, phase="verification"):
     """Require stable, full form evidence (including asynchronously rendered upload previews)."""
     deadline = time.monotonic() + timeout_ms / 1000
     while time.monotonic() < deadline:
@@ -1036,8 +1093,10 @@ def _wait_edit_fields(page, command, plan, contract, filenames, timeout_ms):
         _verify_edit_fields(page, command, plan, contract, filenames, failed_fields=failed)
     except (PlaywrightError, ValueError, TypeError):
         pass
-    logging.getLogger(__name__).warning("Kmong edit input/readback not stable work=%s field=%s",
-                                       command.work_record_id, failed[0] if failed else "unknown")
+    logging.getLogger(__name__).warning(
+        "Kmong edit fields not stable work=%s claim=%s phase=%s field=%s",
+        command.work_record_id, command.claim_record_id, phase, failed[0] if failed else "unknown",
+    )
     return False
 
 
@@ -1153,6 +1212,79 @@ class ReferenceBrowserWriter:
         guard = install_read_only_guard(context, allowed_hosts, log)
         if self._borrowed_context is not None:
             self._scoped_guards.append(guard)
+
+    def _save_edit_once(self, context, effect, saved, command, profile, reference,
+                        plan, contract, filenames, prior_difference):
+        """Send the native save exactly once, optionally do a read-only recovery."""
+        click_completed = False
+        try:
+            effect.click()
+            click_completed = True
+            saved.wait_for(state="visible", timeout=self.settings.navigation_timeout_ms)
+            return None  # normal receipt, caller performs normal persisted verification
+        except PlaywrightError:
+            if profile.origin != "https://kmong.com":
+                raise
+        logging.getLogger(__name__).warning(
+            "Kmong save indication missing work=%s claim=%s",
+            command.work_record_id, command.claim_record_id,
+        )
+        exact = self._kmong_independent_readback(
+            context, command, profile, reference, plan, contract, filenames
+        )
+        logging.getLogger(__name__).info(
+            "Kmong independent save readback work=%s claim=%s matched=%s prior_difference=%s click_completed=%s",
+            command.work_record_id, command.claim_record_id, exact, bool(prior_difference), click_completed,
+        )
+        if not exact or not prior_difference or not click_completed:
+            return AttemptEvidence(
+                EffectState.UNKNOWN, command.claim_record_id, url=command.target.url,
+                reason_code="current_values_match_effect_unknown" if exact else "response_lost",
+                failure_stage=WriteFailureStage.SAVE,
+            )
+        # The native click returned and the current owner-linked persisted
+        # projection changed from a stable differing field to the full
+        # approved form. Equality alone never qualifies.
+        return AttemptEvidence(
+            EffectState.CONFIRMED, command.claim_record_id, url=command.target.url,
+            effects=tuple(command.expected_effects),
+            observed=tuple(
+                ObservedField(row["field_id"], FieldState.PRESENT, row["value"],
+                              f"browser:{command.target.platform_id}:{command.claim_record_id}:reload:{row['field_id']}")
+                for row in command.inputs
+            ),
+        )
+
+    def _kmong_independent_readback(self, context, command, profile, reference, plan, contract, filenames):
+        """One bounded, read-only fresh edit page and authenticated owner-list check."""
+        self._read_guard(context, profile.allowed_hosts, GuardLog())
+        readback = context.new_page()
+        try:
+            response = readback.goto(plan.page_url, wait_until="domcontentloaded")
+            if (
+                response is None or response.status != 200 or readback.url != plan.page_url
+                or not _open_kmong_edit_sections(readback, reference, plan, self.settings.settle_timeout_ms)
+                or not _wait_edit_fields(readback, command, plan, contract, filenames,
+                    self.settings.navigation_timeout_ms if contract[1] else self.settings.settle_timeout_ms,
+                    phase="independent_readback")
+            ):
+                return False
+            owner_response = readback.goto(profile.list_path, wait_until="domcontentloaded")
+            if owner_response is None or owner_response.status != 200 or readback.url != profile.list_path:
+                return False
+            readback.locator(profile.logged_in_selector).wait_for(
+                state="visible", timeout=self.settings.settle_timeout_ms)
+            gid = command.target.url.rsplit("/", 1)[1]
+            deadline = time.monotonic() + self.settings.settle_timeout_ms / 1000
+            while time.monotonic() < deadline:
+                if _own_list_row(readback, profile, command.target.url, gid) is not None:
+                    return True
+                readback.wait_for_timeout(100)
+            return False
+        except (PlaywrightError, ValueError, TypeError):
+            return False
+        finally:
+            readback.close()
 
     def _preview(self, page, stage):
         if self.preview is not None:
@@ -1293,7 +1425,9 @@ class ReferenceBrowserWriter:
             # The new ID is verified, but the user's full registration was not.
             # Returning UNKNOWN prevents blind replay and preserves the created ID.
             return AttemptEvidence(EffectState.UNKNOWN, command.claim_record_id, url=created.url,
-                                   observed=created.observed, reason_code=edited.reason_code or "response_lost",
+                                   observed=created.observed,
+                                   reason_code=("response_lost" if edited.reason_code == "current_values_match_effect_unknown"
+                                                else edited.reason_code or "response_lost"),
                                    failure_stage=edited.failure_stage or WriteFailureStage.SAVE)
         try:
             facts = self._category_observations(replace(command, target=linked), profile, new_inputs,
@@ -1396,7 +1530,8 @@ class ReferenceBrowserWriter:
             return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id, reason_code="structure_changed",
                                    failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
         edited = self.execute(replace(command, inputs=detail_inputs), reference, title_change=title_change) if title_change else self.execute(replace(command, inputs=detail_inputs), reference)
-        if edited.effect is not EffectState.CONFIRMED:
+        current_match_only = edited.reason_code == "current_values_match_effect_unknown"
+        if edited.effect is not EffectState.CONFIRMED and not current_match_only:
             return edited
         try:
             confirmed_title = next(i["value"] for i in new_inputs if i["field_id"] == "KMONG-P07-F01")
@@ -1406,6 +1541,8 @@ class ReferenceBrowserWriter:
         if facts is None:
             return AttemptEvidence(EffectState.UNKNOWN, command.claim_record_id, url=command.target.url,
                                    reason_code="response_lost", failure_stage=WriteFailureStage.SAVE)
+        if current_match_only:
+            return edited  # Current comparison does not settle historical effect or applied update.
         title_observation = (replace(facts[0], field_id="KMONG-EDIT-TITLE"),) if detail_title is not None else ()
         return replace(edited, observed=(*facts, *title_observation, *edited.observed))
 
@@ -1791,6 +1928,11 @@ class ReferenceBrowserWriter:
                     self._preview(page, "edit_sections_ready")
                 fields = []
                 uploaded_names = {}
+                kmong_prewrite_difference = (
+                    plan.saved_selector and profile.origin == "https://kmong.com"
+                    and isinstance(command.target, LinkedDetail) and not title_change
+                    and _kmong_observed_change(page, command, plan, edit_readback)
+                )
 
                 def load_approved_file(url):
                     payload = _pinned_file_payload(command, url, self.load_file)
@@ -1825,6 +1967,10 @@ class ReferenceBrowserWriter:
                                 timeout=self.settings.settle_timeout_ms,
                             )
                     except PlaywrightError:
+                        logging.getLogger(__name__).warning(
+                            "Approved field control unavailable work=%s claim=%s stage=input_element_check field=%s",
+                            command.work_record_id, command.claim_record_id, item.field_id,
+                        )
                         return AttemptEvidence(
                             EffectState.UNKNOWN if effect_sent else EffectState.NOT_REACHED,
                             command.claim_record_id,
@@ -1847,7 +1993,8 @@ class ReferenceBrowserWriter:
                     if not input_ok:
                         self._preview(page, "input_unconfirmed_" + item.field_id)
                         logging.getLogger(__name__).warning(
-                            "Approved field input unconfirmed field=%s kind=%s", item.field_id, item.kind
+                            "Approved field input unconfirmed work=%s claim=%s stage=input field=%s kind=%s",
+                            command.work_record_id, command.claim_record_id, item.field_id, item.kind
                         )
                         return AttemptEvidence(
                             EffectState.UNKNOWN if effect_sent else EffectState.NOT_REACHED,
@@ -1869,7 +2016,8 @@ class ReferenceBrowserWriter:
                     # later dependent fields may reset prior values. Recheck
                     # the complete approved projection, without sending another input.
                     if not _wait_edit_fields(page, command, plan, edit_readback, uploaded_names,
-                                             self.settings.navigation_timeout_ms if edit_readback[1] else self.settings.settle_timeout_ms):
+                                             self.settings.navigation_timeout_ms if edit_readback[1] else self.settings.settle_timeout_ms,
+                                             phase="pre_save"):
                         self._preview(page, "edit_inputs_unconfirmed")
                         return AttemptEvidence(EffectState.UNKNOWN if effect_sent else EffectState.NOT_REACHED,
                                                command.claim_record_id, url=command.target.url,
@@ -1900,14 +2048,19 @@ class ReferenceBrowserWriter:
                         if not self._save_kmong_changed_title(page,command,reference,*title_change):
                             return AttemptEvidence(EffectState.UNKNOWN,command.claim_record_id,url=command.target.url,reason_code="response_lost",failure_stage=WriteFailureStage.SAVE)
                     else:
-                        effect.click()
-                        saved.wait_for(state="visible", timeout=self.settings.navigation_timeout_ms)
+                        uncertain = self._save_edit_once(
+                            context, effect, saved, command, profile, reference,
+                            plan, edit_readback, uploaded_names, kmong_prewrite_difference,
+                        )
+                        if uncertain is not None:
+                            return uncertain
                     response = page.goto(plan.page_url, wait_until="domcontentloaded")
                     if (
                         response is None or response.status != 200 or page.url != plan.page_url
                         or not _open_kmong_edit_sections(page, reference, plan, self.settings.settle_timeout_ms)
                         or not _wait_edit_fields(page, command, plan, edit_readback, uploaded_names,
-                                                   self.settings.navigation_timeout_ms if edit_readback[1] else self.settings.settle_timeout_ms)
+                                                   self.settings.navigation_timeout_ms if edit_readback[1] else self.settings.settle_timeout_ms,
+                                                   phase="receipt_reload")
                     ):
                         return AttemptEvidence(EffectState.UNKNOWN, command.claim_record_id,
                                            url=command.target.url, reason_code="response_lost",

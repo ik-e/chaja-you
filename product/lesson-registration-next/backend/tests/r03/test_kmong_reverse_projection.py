@@ -17,10 +17,14 @@ def test_reverse_does_not_invent_lost_package_associations():
     for key in ('title','description','keywords','faq'):assert lesson[key]==original[key]
     assert lesson['summary'].startswith(original['summary'])
     assert 'notice' not in lesson
-    assert 'PLATFORM_SERVICE_PROCESS_NO_COMMON_FIELD' in result.limitations
-    assert next(r['value'] for r in converted.items if r['field_id']=='KMONG-P08.2-F06') in lesson['summary']
-    assert '공통 커리큘럼: ' in lesson['summary']
-    assert '공통 수업 준비: ' in lesson['summary']
+    assert 'PLATFORM_SERVICE_PROCESS_NO_COMMON_FIELD' not in result.limitations
+    source=lesson['platform_source']['kmong']
+    assert source['service_process']==fields['KMONG-P08.2-F06']['value']
+    assert source['common_curriculum']==fields['KMONG-P08.5-F04']['value']
+    assert source['common_preparation']==fields['KMONG-P08.2-F07']['value']
+    assert '서비스 제공 절차: ' not in lesson['summary']
+    assert '공통 커리큘럼: ' not in lesson['summary']
+    assert '공통 수업 준비: ' not in lesson['summary']
     assert [p['pricing']['amount'] for p in lesson['packages']]==[p['pricing']['amount'] for p in original['packages']]
     assert 'CURRICULUM_PACKAGE_ASSOCIATION_LOST' in result.limitations
     assert 'EXTERNAL_IMAGES_NOT_IMPORTED_TO_PRIVATE_STORAGE' in result.limitations
@@ -148,3 +152,126 @@ def test_import_materializes_image_roles_in_order_without_fetching_video():
     assert fields["KMONG-P08.2-F04"]["value"]==[result.media_urls[2]]
     assert fields["KMONG-P08.2-F05"]["status"]=="NOT_CONVERTED"
     assert not any(u["target"] in {"KMONG-P08.2-F03","KMONG-P08.2-F04","KMONG-P08.2-F05"} for u in converted.unresolved)
+
+
+def test_public_kmong_multirate_import_save_prepare_preserves_exact_observed_fields(monkeypatch):
+    """I01 -> L latest save -> real W01, using only a synthetic browser observation."""
+    from copy import deepcopy
+    from io import BytesIO
+    from PIL import Image
+    from app.adapters.mock.services import MockObjectStorage
+    from app.config import load_settings
+    from app.main import compose_write_projection
+    from app.ports.external import FieldState,ObservedField,ObservationEvidence,ObservationScope,ObservationStatus
+    from app.services.import_projection import VerifiedDetailImportProjector
+    from app.services.lesson.files import FileService
+    from tests.r03.support import ENV,Harness,NOW,mutate
+    from tests.r03.test_external_read import Browser,ReadSupport,accept
+    from tests.r03.test_preparation import prepare
+    monkeypatch.setattr("app.adapters.mock.in_memory._now",lambda:NOW)
+    seed=_seed("kmong")
+    engine=ConversionEngine(StaticRules(list(candidate_rule_sets())))
+    fixture=json.loads((Path(__file__).resolve().parents[1]/"fixtures/kmong-lesson-fixture.json").read_text())
+    cover="https://static.cdn.kmong.com/gigs/qa-synthetic.jpg"
+    req=_request(seed,latest=fixture,materials=[{"url":cover,"targets":["/latest/lesson"],"media_type":"image/jpeg","size_bytes":1000,"width":652,"height":488}])
+    before=engine.convert_form(fixture,1,snapshot=req.snapshot,materials=req.materials)
+    form={row["field_id"]:{"state":"present","value":row["value"]} for row in before.items if row["status"]=="READY"}
+    def present(key,value):form[key]={"state":"present","value":value}
+    process="서비스 제공 절차\n1. 상담 및 목표 확인과 일정 조율을 진행합니다.\n\n2. 연습 과정에서 맞춤형 피드백을 제공합니다.\n3. 최종 작업물과 연습 방향을 전달합니다."
+    common=[f"{name} 회차\n\n{topic}을 반복하고 실전에서 활용하는 방법과 연습 과제를 정리합니다." for name,topic in [("첫","리듬 연습"),("둘째","가사 작성"),("셋째","녹음"),("넷째","피드백")]]
+    present("KMONG-P08.2-F06",process)
+    present("KMONG-P08.5-F04",common)
+    preparation="연습할 음악과 가사를 준비하고 희망하는 스타일을 전달해 주세요.\n별도 장비가 없어도 준비물을 안내해 드립니다."
+    present("KMONG-P08.2-F07",preparation)
+    present("PUBLIC_LOCATION",["오프라인","서울대","상세한 진행 장소는 협의를 통해 정해요"])
+    for key in ("KMONG-P08.2.1-F01","KMONG-P08.2.1-F01-ONLINE","KMONG-P08.2.1-F02","KMONG-P08.2.1-F03","KMONG-P08.2.1-F04","KMONG-P08.2.1-F05"):
+        form.pop(key,None)
+    for key,values in {
+        "F02":["기본","중간","심화"],"F03":["설명 A","설명 B","설명 C"],
+        "F04":[150000,250000,350000],"F05":[30,30,30],"F06":[0,1,2],
+        "F07":[60,120,180],"F08":[4,4,4],"F10":[True,True,True]
+    }.items():present("KMONG-P08.3.1-"+key,values)
+    cover_urls=[cover]+[f"https://static.cdn.kmong.com/gigs/qa-cover-{i}.jpg" for i in range(3)]
+    detail_url="https://static.cdn.kmong.com/gigs/qa-detail.jpg"
+    present("KMONG-P08.2-F03",[{"url":u} for u in cover_urls])
+    present("KMONG-P08.2-F04",[{"url":detail_url}])
+    present("KMONG-P08.2-F05",[{"url":f"https://player.vimeo.com/video/{i}"} for i in range(100,106)])
+    browser=Browser()
+    storage=MockObjectStorage()
+    env={"EXTERNAL_EXECUTION_ENABLED":"true","MATERIALS_BASE_URL":"https://materials.chaja-you.local"}
+    h=Harness(env=env,storage=storage,converter=engine,external_access=browser,external_commands=browser,
+        support_policy=ReadSupport(),import_projector=VerifiedDetailImportProjector())
+    compose_write_projection(h.app.state.services)
+    buf=BytesIO();Image.new("RGB",(652,488),"blue").save(buf,format="JPEG");payload=buf.getvalue()
+    class Reply(BytesIO):
+        status=200
+        headers={"content-length":str(len(payload))}
+    class Opener:
+        def open(self,req,timeout):
+            assert req.full_url in [*cover_urls,detail_url]
+            return Reply(payload)
+    monkeypatch.setattr("urllib.request.build_opener",lambda *_:Opener())
+    h.app.state.services.import_image=FileService(h.app.state.services,load_settings({**ENV,**env})).import_kmong_image
+    h.db.platforms.seed("Kmong","https://kmong.com",seed["reference"])
+    client,csrf,account=h.sign_in()
+    url="https://kmong.com/gig/1002"
+    title=form["KMONG-P07-F01"]["value"]
+    browser.items=[{"url":url,"title":title,"observation":{"registration_status":{"state":"present","value":"등록","observed_at":NOW.isoformat()},"exposure_status":{"state":"unsupported"},"review":{"state":"unsupported"},"student_requests":{"state":"unsupported"}}}]
+    original=browser.observe
+    def observe(owner,target,scope,reference,work):
+        if scope is ObservationScope.LIST:return original(owner,target,scope,reference,work)
+        return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,items=[{"url":url,"title":title}],fields=(ObservedField("kmong_form",FieldState.PRESENT,form,"fixture:form"),),observed_at=NOW)
+    browser.observe=observe
+    browser.execute=lambda *a:pytest.fail("External write not permitted")
+    source=accept(client,csrf).json()["data"]["work_id"]
+    imported=mutate(client,"POST","/imports",csrf,json={"work_id":source,"targets":[{"platform_id":1,"url":url,"lesson_id":None}]})
+    assert imported.status_code==202,imported.text
+    result=client.get(imported.headers["location"]).json()["data"]["results"][0]
+    assert result["result"]=="confirmed",result
+    row,=h.db.lessons.list_active(account);latest=deepcopy(row.draft)
+    exact=latest["lesson"]["platform_source"]["kmong"]
+    assert exact["service_process"]==process and exact["common_curriculum"]==common
+    assert exact["common_preparation"]==preparation
+    assert exact["public_location"]==form["PUBLIC_LOCATION"]["value"]
+    packages=latest["lesson"]["packages"]
+    assert [p["pricing"]["minutes_per_class"] for p in packages]==[60,120,180]
+    assert all("curriculum" not in p and "schedule" not in p for p in packages)
+    assert len(row.materials)==11
+    assert sum(m.get("purpose")=="cover_image" for m in row.materials)==4
+    assert sum(m.get("purpose")=="detail_image" for m in row.materials)==1
+    # Edit only actual package pricing, leave unrelated common procedure unchanged.
+    packages[0]["pricing"]["amount"]=160000
+    materials=[{**m,"targets":["/latest/lesson"]} for m in row.materials]
+    saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,json={"content":latest,"materials":materials})
+    assert saved.status_code==200,saved.text
+    target=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]["targets"][0]
+    fields={r["field_id"]:r for r in target["inputs"]}
+    assert "KMONG-P08.2-F06" in fields, json.dumps(target["errors"],ensure_ascii=False)
+    assert fields["KMONG-P08.2-F06"]["value"]==process
+    assert fields["KMONG-P08.5-F04"]["value"]==common
+    assert fields["KMONG-P08.2.1-F04"]["value"]=="서울대"
+    assert fields["KMONG-P08.2-F07"]["value"]==exact["common_preparation"]
+    assert fields["KMONG-P08.3.1-F04"]["value"]==[160000,250000,350000]
+    assert target["executable"],target
+    legacy=deepcopy(latest);legacy_lesson=legacy["lesson"]
+    legacy_lesson.pop("platform_source")
+    legacy_lesson["summary"] += "\n서비스 제공 절차: "+process+"\n장소 공개 정보: "+" | ".join(exact["public_location"])+"\n공통 커리큘럼: "+json.dumps(common,ensure_ascii=False)+"\n공통 수업 준비: "+json.dumps(preparation,ensure_ascii=False)
+    # Reproduce the old dump ordering: media markers occur after the procedure.
+    lines=legacy_lesson["summary"].splitlines()
+    legacy_lesson["summary"]="\n".join([line for line in lines if not line.startswith("크몽 ")]+[line for line in lines if line.startswith("크몽 ")])
+    saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,json={"content":legacy,"materials":materials})
+    assert saved.status_code==200,saved.text
+    legacy_target=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]["targets"][0]
+    assert legacy_target["executable"],legacy_target
+    assert next(r["value"] for r in legacy_target["inputs"] if r["field_id"]=="KMONG-P08.2-F06")==process
+
+
+def test_legacy_multiline_service_process_exact_and_ambiguous_boundaries():
+    from app.services.preparation.engine import _kmong_service_process,UnresolvedMapping
+    procedure="절차 제목\n1. 상담\n\n2. 작업"
+    summary="제공 방식: 개인레슨\n서비스 제공 절차: "+procedure+"\n장소 공개 정보: 오프라인 | 서울대\n공통 커리큘럼: [\"회차 1\"]\n공통 수업 준비: \"준비물\""
+    assert _kmong_service_process([[],summary,None])==procedure
+    with pytest.raises(UnresolvedMapping):
+        _kmong_service_process([[],summary+"\n서비스 제공 절차: 중복",None])
+    with pytest.raises(UnresolvedMapping):
+        _kmong_service_process([[],"서비스 제공 절차: 절차\n공통 수업 준비: 잘못된 형식",None])

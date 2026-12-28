@@ -16,9 +16,14 @@ def test_reverse_does_not_invent_lost_package_associations():
     lesson=result.content['lesson'];original=fixture['lesson']
     for key in ('title','description','keywords','faq'):assert lesson[key]==original[key]
     assert lesson['summary'].startswith(original['summary'])
-    assert 'notice' not in lesson and '서비스 제공 절차: ' in lesson['summary']
-    assert '공통 커리큘럼: ' in lesson['summary']
-    assert '공통 수업 준비: ' in lesson['summary']
+    assert 'notice' not in lesson
+    source=lesson['platform_source']['kmong']
+    assert source['service_process']==fields['KMONG-P08.2-F06']['value']
+    assert source['common_curriculum']==fields['KMONG-P08.5-F04']['value']
+    assert source['common_preparation']==fields['KMONG-P08.2-F07']['value']
+    assert '서비스 제공 절차: ' not in lesson['summary']
+    assert '공통 커리큘럼: ' not in lesson['summary']
+    assert '공통 수업 준비: ' not in lesson['summary']
     assert [p['pricing']['amount'] for p in lesson['packages']]==[p['pricing']['amount'] for p in original['packages']]
     assert 'CURRICULUM_PACKAGE_ASSOCIATION_LOST' in result.limitations
     assert 'EXTERNAL_IMAGES_NOT_IMPORTED_TO_PRIVATE_STORAGE' in result.limitations

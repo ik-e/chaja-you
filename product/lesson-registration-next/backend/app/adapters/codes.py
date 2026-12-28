@@ -85,6 +85,7 @@ class ReasonCode(str, Enum):
     REFERENCE_VERSION_MISMATCH = "reference_version_mismatch"
     REQUIRED_CREATE_INPUT_MISSING = "required_create_input_missing"
     SAVE_UNCONFIRMED = "save_unconfirmed"
+    CURRENT_VALUES_MATCH_EFFECT_UNKNOWN = "current_values_match_effect_unknown"
     VIEWER_SESSION_UNAVAILABLE = "viewer_session_unavailable"
     WORKER_FAILURE = "worker_failure"
     WORKER_UNAVAILABLE = "worker_unavailable"

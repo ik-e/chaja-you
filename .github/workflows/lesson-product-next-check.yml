@@ -59,6 +59,13 @@ jobs:
           test -f package-lock.json
           node --test tests/unit/*.test.mjs
           grep -F './src/main.js' index.html
+      - name: W-series browser regression (isolated fixtures)
+        run: |
+          CHROME_PATH=$(cd backend && uv run --locked python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')
+          test -x "$CHROME_PATH"
+          export CHROME_PATH
+          cd frontend
+          node --test --test-concurrency=1 tests/e2e/platforms.test.mjs tests/e2e/work-run.test.mjs tests/e2e/lesson-schema-additions.test.mjs
       - name: CDK offline synthesis
         run: |
           cd infra

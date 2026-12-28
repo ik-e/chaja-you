@@ -137,13 +137,29 @@ export function readForm(form, links = []) {
   });
   if (form.lesson.adding !== '') fail('lesson.keywords', '적은 키워드를 추가하거나 지워 주세요.');
   const line = (part, key) => text(form[part][key], `${part}.${key}`);
+  const platformSource = form.lesson.platformSource === undefined ? undefined : structuredClone(form.lesson.platformSource);
+  const kmong = platformSource?.kmong;
+  if (kmong) {
+    for (const key of ['service_process','common_preparation']) {
+      if (kmong[key] !== undefined) {
+        text(kmong[key], `lesson.platformSource.kmong.${key}`);
+        if (kmong[key] === '') delete kmong[key];
+      }
+    }
+    if (Array.isArray(kmong.common_curriculum)) {
+      const entries = kmong.common_curriculum.map((value,i) => text(value, `lesson.platformSource.kmong.common_curriculum.${i}`)).filter(value => value !== '');
+      if (entries.length) kmong.common_curriculum = entries;
+      else delete kmong.common_curriculum;
+    }
+    if (!Object.keys(kmong).length) delete platformSource.kmong;
+  }
   const content = pack({
     profile: pack({ description: line('profile', 'description'),
       summary: form.profile.summary === form.profile.introInitial ? form.profile.originalSummary : line('profile', 'summary'),
       credentials: credentials.kept, contacts: contacts.kept, public_links: publicLinks.kept, activity_name: line('profile', 'activity_name'),
       headline: form.profile.summary === form.profile.introInitial ? form.profile.originalHeadline :
         (form.profile.originalSummary && form.profile.originalHeadline !== form.profile.originalSummary ? form.profile.originalHeadline : '') }),
-    lesson: pack({ title: line('lesson', 'title'), subject: line('lesson','subject'), platform_source: form.lesson.platformSource === undefined ? undefined : structuredClone(form.lesson.platformSource), description: line('lesson', 'description'), summary: line('lesson', 'summary'), keywords: [...form.lesson.keywords], packages: packages.kept, faq: faq.kept, notice: line('lesson', 'notice') }),
+    lesson: pack({ title: line('lesson', 'title'), subject: line('lesson','subject'), platform_source: platformSource && Object.keys(platformSource).length ? platformSource : undefined, description: line('lesson', 'description'), summary: line('lesson', 'summary'), keywords: [...form.lesson.keywords], packages: packages.kept, faq: faq.kept, notice: line('lesson', 'notice') }),
   }) ?? {};
 
   // Unlike the other optional arrays, explicit [] suppresses legacy public-link fallback.
@@ -189,6 +205,8 @@ const PACKAGE_FIELDS = { '': 'title', title: 'title', description: 'description'
   'pricing/minutes_per_class': 'minutes', 'pricing/class_count': 'count', 'pricing/tax_included': 'tax', 'pricing/classroom_included':'classroomIncluded','pricing/materials_included':'materialsIncluded', 'pricing/price_group_scope': 'scope', 'pricing/note': 'note', curriculum: 'items', schedule: 'places.0.mode' };
 const PLACE_FIELDS = { '': 'mode', mode: 'mode', venue_type: 'venue', region: 'region', address: 'address', address_visibility: 'visibility', negotiable: 'negotiable', online_meeting_place: 'online' };
 const ROWS = [
+  [/^\/lesson\/platform_source\/kmong\/(service_process|common_preparation)$/, (m) => `lesson.platformSource.kmong.${m[1]}`],
+  [/^\/lesson\/platform_source\/kmong\/common_curriculum(?:\/(\d+))?$/, (m) => `lesson.platformSource.kmong.common_curriculum.${m[1] ?? 0}`],
   [/^\/lesson(?:\/(title|subject|summary|description|notice|keywords)(?:\/\d+)?)?$/, (m) => `lesson.${m[1] ?? 'title'}`],
   [/^\/profile(?:\/(activity_name|headline|summary|description))?$/, (m) => `profile.${m[1] === 'headline' ? 'summary' : m[1] ?? 'activity_name'}`],
   [/^\/lesson\/faq(?:\/(\d+)(?:\/(question|answer))?)?$/, (m) => `faq.${m[1] ?? 0}.${m[2] ?? 'question'}`],

@@ -5462,6 +5462,72 @@
           "platform_source": {
             "type": "object",
             "properties": {
+              "kmong": {
+                "type": "object",
+                "properties": {
+                  "service_process": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "common_curriculum": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1
+                  },
+                  "common_preparation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "common_location": {
+                    "type": "object",
+                    "properties": {
+                      "offline": {
+                        "type": "boolean"
+                      },
+                      "online": {
+                        "type": "boolean"
+                      },
+                      "negotiable": {
+                        "type": "boolean"
+                      },
+                      "region": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "detail": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "\\S"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  },
+                  "public_location": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "\\S"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              },
               "prompie": {
                 "type": "object",
                 "properties": {
@@ -8815,6 +8881,7 @@
                   "required_create_input_missing",
                   "response_lost",
                   "save_unconfirmed",
+                  "current_values_match_effect_unknown",
                   "structure_changed",
                   "worker_failure",
                   "worker_unavailable"

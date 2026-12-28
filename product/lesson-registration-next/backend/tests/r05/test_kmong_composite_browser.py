@@ -18,7 +18,7 @@ from app.ports.types import CreateTarget, LinkedDetail, Purpose
 
 
 @pytest.mark.parametrize("borrowed", [False, True])
-@pytest.mark.parametrize("mode", ["create", "update", "partial", "readback_lost", "no_proof", "detail_reset", "recovery"])
+@pytest.mark.parametrize("mode", ["create", "update", "partial", "readback_lost", "no_proof", "detail_reset", "recovery", "missing_toast", "preexisting_match", "readback_mismatch", "wrong_target"])
 def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borrowed):
     if mode=="recovery" and not borrowed:pytest.skip("recovery requires owner context")
     channel=os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
@@ -39,8 +39,9 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
     inputs=tuple({"field_id":i,"destination":"title" if i=="KMONG-P07-F01" else "fixture:"+i,
                  "value":v,"binding":rules[i].binding} for i,v in zip(ids,values,strict=True))
     lesson=UUID("11111111-1111-4111-8111-111111111111")
-    target=LinkedDetail(1,lesson,"https://kmong.com/gig/123") if mode=="update" else CreateTarget(1,lesson)
-    purpose=Purpose.UPDATE if mode=="update" else Purpose.CREATE
+    is_update = mode in {"update", "missing_toast", "preexisting_match", "readback_mismatch", "wrong_target"}
+    target=LinkedDetail(1,lesson,"https://kmong.com/gig/123") if is_update else CreateTarget(1,lesson)
+    purpose=Purpose.UPDATE if is_update else Purpose.CREATE
     command=WriteCommand(41,9,3,target,purpose,ref["version"],inputs=inputs,expected_effects=("EXTERNAL_"+purpose.value,))
     result_url="https://kmong.com/my-gigs/edit/123?rootCategoryId=15&subCategoryId=1507&thirdCategoryId=150702"
     labels=[rules[i].binding["locator"].split("=",1)[1] for i in ids[1:4]]
@@ -74,7 +75,7 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
     # Use exact observed role label change; the DOM id and native handler remain native.
     if mode=="recovery":new_html=new_html.replace("textContent='다음'","textContent='Next step'")
     writes=[]
-    state={"new": mode=="update", "title": values[0], "description": "", "list_reads": 0}
+    state={"new": is_update, "title": values[0], "description": values[-1] if mode=="preexisting_match" else "original description" if is_update else "", "list_reads": 0, "edit_reads": 0}
     def fixture(context,_):
         def handle(route):
             req=route.request; parts=urlsplit(req.url)
@@ -88,7 +89,7 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
                 writes.append("edit")
                 if mode=="partial":
                     route.abort();return
-                state.update(json.loads(req.post_data))
+                if mode != "readback_mismatch": state.update(json.loads(req.post_data))
                 route.fulfill(status=200,body="ok");return
             if req.method!="GET":route.abort();return
             if parts.path=="/my-gigs/new": body=new_html
@@ -108,6 +109,9 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
                     if state["new"]:rows+=f'<div class="py-6"><h3>{html.escape(state["title"])}</h3><nav aria-label="{row_label}">{cats}</nav><span>#123</span><span class="font-bold typo-14">TEMP</span><a href="{result_url}">edit</a></div>'
                     body=f'<div id="owner">Signed in</div><nav aria-label="{total_label}"><a href="?statusType=ALL">{1+int(state["new"])}</a></nav><main>{rows}</main><script>fetch("https://api.kmong.com/gig-app/seller/seller-dashboard/v1/gigs/registration-status-counts").then(r=>r.json())</script>'
             elif parts.path=="/my-gigs/edit/123":
+                state["edit_reads"]+=1
+                if mode=="wrong_target" and writes:
+                    route.fulfill(status=302, headers={"location":"/my-gigs/edit/999"});return
                 payload=json.dumps({"title":state["title"],"description":state["description"]})
                 body=f"""<!doctype html><meta charset=utf-8>{edit_input}
                 <div id="DESCRIPTION"><div class="tiptap" contenteditable="true"></div></div>
@@ -117,6 +121,8 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
                 document.querySelector('#save').onclick=async()=>{{await fetch('/mock-save',{{method:'POST',body:JSON.stringify({{title:document.querySelector('#edit-title').value,description:document.querySelector('.tiptap').textContent}})}});document.querySelector('#saved').hidden=false}};
                 </script>"""
             else:route.abort();return
+            if mode in {"missing_toast", "preexisting_match", "readback_mismatch", "wrong_target"} and parts.path=="/my-gigs/edit/123":
+                body=body.replace("document.querySelector('#saved').hidden=false", "")
             if mode=="detail_reset" and parts.path=="/my-gigs/edit/123":
                 body += "<script>document.querySelector('.tiptap').addEventListener('input',()=>setTimeout(()=>document.querySelector('.tiptap').textContent='',30));</script>"
             route.fulfill(status=200,content_type="text/html; charset=utf-8",body=body)
@@ -174,7 +180,17 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
         assert result.url == "https://kmong.com/gig/123"
         assert not result.observed
         return
-    assert writes==(["edit"] if mode=="update" else ["create","edit"]), (result.reason_code,result.failure_stage,writes)
+    assert writes==(["edit"] if is_update else ["create","edit"]), (result.reason_code,result.failure_stage,writes)
+    if mode in {"preexisting_match", "readback_mismatch", "wrong_target"}:
+        assert result.effect is EffectState.UNKNOWN
+        assert state["edit_reads"]==2
+        assert result.reason_code==("current_values_match_effect_unknown" if mode=="preexisting_match" else "response_lost")
+        assert result.claim_record_id==command.claim_record_id
+        assert not result.effects
+        return
+    if mode=="missing_toast":
+        assert state["edit_reads"]==2
+        assert result.claim_record_id==command.claim_record_id
     if mode=="partial":
         assert result.effect is EffectState.UNKNOWN
         assert result.url=="https://kmong.com/gig/123"

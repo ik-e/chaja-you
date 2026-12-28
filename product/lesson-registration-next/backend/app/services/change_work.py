@@ -931,6 +931,17 @@ class ChangeWorkService:
                                         effect = EffectState.NOT_REACHED
                         if effect is not EffectState.CONFIRMED:
                             reason = getattr(attempt, "reason_code", None)
+                            # A current-value comparison is meaningful only for the
+                            # exact approved UPDATE claim and target. It never
+                            # authorizes a historical effect or replay.
+                            if reason == "current_values_match_effect_unknown" and (
+                                purpose is not Purpose.UPDATE
+                                or getattr(attempt, "claim_record_id", None) != claim
+                                or getattr(attempt, "url", None) != getattr(target, "url", None)
+                                or getattr(attempt, "effect", None) is not EffectState.UNKNOWN
+                                or getattr(attempt, "effects", ())
+                            ):
+                                reason = "worker_failure"
                             reason_code = reason if reason in SAFE_WRITE_FAILURE_CODES else "worker_failure"
                             failure_stage = getattr(attempt, "failure_stage", None)
                             stage = (
