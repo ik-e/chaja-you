@@ -110,6 +110,58 @@ class ReviewedPurposeSupport(SupportPolicy):
 
 
 
+class DevelopmentQASupport(SupportPolicy):
+    """Admit implemented, pinned QA paths without altering production evidence.
+
+    This policy is only composed for an explicitly identified development
+    deployment. It does not enable write admission or bypass preparation,
+    approval, account ownership, host or external-effect checks.
+    """
+    def __init__(self, ordinary, references):
+        self._ordinary = ordinary
+        self._reviewed = {}
+        purposes = {
+            "https://kmong.com": (14, frozenset(Purpose)),
+            "https://prompie.com": (3, frozenset(Purpose)),
+            "https://hiphopplaya.com": (3, frozenset(Purpose)),
+            # All five have synthetic end-to-end/browser evidence; real-site
+            # access and write verification remain development QA tasks.
+            "https://hiphople.com": (3, frozenset(Purpose)),
+            "https://soomgo.com": (4, frozenset({Purpose.READ, Purpose.IMPORT, Purpose.UPDATE})),
+        }
+        for origin, (version, allowed) in purposes.items():
+            reference = references.get(origin)
+            if isinstance(reference, dict) and reference.get("version") == version:
+                self._reviewed[(origin, version, canonical_digest(reference))] = allowed
+
+    def facts(self, anchor, row, purpose, target=None):
+        if row.homepage_url == "https://soomgo.com" and purpose in {Purpose.CREATE, Purpose.DELETE}:
+            return SupportFacts("unsupported", "profile_has_no_listing_create_delete")
+        version = _version(row)
+        if version is not None and purpose in self._reviewed.get(
+            (row.homepage_url, version, canonical_digest(row.reference)), frozenset()
+        ):
+            return SupportFacts("supported", "development_qa_only")
+        return self._ordinary.facts(anchor, row, purpose, target)
+
+
+def development_qa_enabled(env, origins):
+    """Require an explicit dev deployment identity and the exact trusted HTTPS origin."""
+    from urllib.parse import urlsplit
+    if (env.get("CHAJAYOU_DEPLOYMENT_ENV") != "development"
+            or env.get("CHAJAYOU_DEV_QA_ENABLED", "false").lower() != "true"):
+        return False
+    origin = env.get("CHAJAYOU_DEV_QA_ORIGIN", "")
+    try:
+        parsed = urlsplit(origin)
+        return (bool(origin) and tuple(origins) == (origin,)
+                and parsed.scheme == "https" and bool(parsed.hostname)
+                and parsed.username is None and parsed.password is None
+                and parsed.path == "" and not parsed.query and not parsed.fragment)
+    except ValueError:
+        return False
+
+
 class LocalPlayaValidationSupport(SupportPolicy):
     """Only the explicitly enabled loopback workbench can exercise an unproven V3.
     Persistent platform flags and production policy remain unchanged.

@@ -435,6 +435,12 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         from app.adapters.browser.soomgo_services import SOOMGO_WRITE_ROUTES
         services.support_policy=LocalSoomgoValidationSupport(services.support_policy,soomgo_reference,
             allow_write=bool(SOOMGO_WRITE_ROUTES) and env.get("CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED", "false").lower() == "true")
+    from app.services.reference.service import DevelopmentQASupport, development_qa_enabled
+    if development_qa_enabled(env, settings.trusted_origins):
+        from app.adapters.platform_seed import load_seeds
+        services.support_policy = DevelopmentQASupport(
+            services.support_policy, {seed.homepage_url: seed.reference for seed in load_seeds()}
+        )
     from app.services.reference.revision_support import VerifiedRevisionSupport
     services.support_policy = VerifiedRevisionSupport(services.support_policy, services.uow_factory)
     compose_import_projector(services)
