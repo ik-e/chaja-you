@@ -1,0 +1,12 @@
+[Unit]
+Description=Chaja-you optional private Alertmanager
+After=docker.service chaja-alert-publisher.service
+Requires=docker.service chaja-alert-publisher.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/docker compose -f /opt/chaja-you/compose.notifications.yaml up -d --remove-orphans
+ExecStop=/usr/bin/docker compose -f /opt/chaja-you/compose.notifications.yaml stop
+TimeoutStartSec=180
+[Install]
+WantedBy=multi-user.target

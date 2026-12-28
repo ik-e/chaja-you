@@ -1,0 +1,23 @@
+name: chaja-you-dev-notifications
+services:
+  alertmanager:
+    image: prom/alertmanager@sha256:220da6995a919b9ee6e0d3da7ca5f09802f3088007af56be22160314d2485b54
+    network_mode: host
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 64
+    restart: "on-failure:5"
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --data.retention=120h
+      - --web.listen-address=127.0.0.1:9093
+      - --cluster.listen-address=
+    volumes:
+      - /opt/chaja-you/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - /var/lib/chaja-you-dev/monitoring-secrets/alert-webhook:/run/secrets/alert-webhook:ro
+      - /var/lib/chaja-you-dev/alertmanager:/alertmanager:rw

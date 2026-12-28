@@ -1,0 +1,33 @@
+[Unit]
+Description=Chaja-you constrained development SNS publisher
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+[Service]
+Type=simple
+DynamicUser=true
+StateDirectory=chaja-alert-publisher
+StateDirectoryMode=0700
+LoadCredential=webhook:/var/lib/chaja-you-dev/monitoring-secrets/alert-webhook
+ExecStart=/usr/bin/python3 /opt/chaja-you/bin/publish_monitoring_alerts.py
+Environment=AWS_REGION=ap-northeast-2
+Environment=AWS_DEFAULT_REGION=ap-northeast-2
+Environment=AWS_MAX_ATTEMPTS=1
+Environment=AWS_RETRY_MODE=standard
+Environment=AWS_EC2_METADATA_DISABLED=false
+Environment=AWS_CONFIG_FILE=/dev/null
+Environment=AWS_SHARED_CREDENTIALS_FILE=/dev/null
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+MemoryMax=96M
+TasksMax=32
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
