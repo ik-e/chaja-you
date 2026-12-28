@@ -37,17 +37,29 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   test('등록물 조회: 플랫폼 목록과 연결된 등록물을 한 번에 묻고, 가져올 수 있는 것만 고르게 한다 (S32)', async () => {
     await open(); await press('로그인 요청'); await main(/방금 조회한 결과입니다\. (\d+\/\d+ )?\d\d:\d\d/); assert.deepEqual(sent('W02'), [{ targets: [{ platform_id: 1 }, { platform_id: 1, lesson_id: uuid(1) }, { platform_id: 1, lesson_id: uuid(5) }] }]);
     const rows = await page.run(() => [...document.querySelectorAll('.pick .listing')].map((r) => [r.innerText, r.querySelector('input')?.disabled ?? true])); assert.deepEqual(rows.map(([, off]) => off), [false, false, true, true]);
-    assert.match(rows[2][0], /힙합 기초 1:1 레슨/); assert.doesNotMatch(rows[2][0], /연결됨|이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.app-main'), /일부를 확인하지 못했습니다/); assert.equal(await count('.platform-item__state'), 0);
+    assert.match(rows[2][0], /힙합 기초 1:1 레슨/); assert.doesNotMatch(rows[2][0], /연결됨|이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.app-main'), /일부를 확인하지 못했습니다/); assert.equal(await count('.platform-item__state'), 3);
     assert.equal(await page.run(() => document.querySelector('.app-foot .ui-btn--primary').disabled), true); await press('가져올 수 있는 항목 모두 선택'); assert.match(await foot(), /선택한 2건 불러오기/); assert.match(await text('.app-main'), /2건 선택/);
     await press('미연결 2'); assert.equal(await count('.pick .listing'), 2); await press('전체 4'); assert.equal(await count('.pick .listing'), 4); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []); clean();
   });
   test('플랫폼 선택으로 원격 조회를 시작하지 않고 로그인 요청을 누른 경우만 시작한다', async () => {
-    await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.equal(await count('.platform-item__state'), 0); assert.equal(await count('.platform-item button'), 0);
-    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고', '.panel--left'); await main(/로그인 상태가 확인되지 않았습니다/); assert.equal(called('W02'),0); assert.equal(await count('.app-foot:not([hidden])'),0); await press('로그인 요청'); await main(/숨고 로그인이 필요합니다/); assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:check']); assert.match(await text('.platform-item[data-auth-required=true]'), /숨고\s*로그인 필요/); assert.equal(await count('.platform-item__state'), 1); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|등록물 없음|아직 확인 전|확인하기/); assert.deepEqual(await lowContrast(), []);
+    await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.equal(await count('.platform-item__state'), 3); assert.equal(await count('.platform-item button'), 0);
+    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고', '.panel--left'); await main(/로그인 상태가 확인되지 않았습니다/); assert.equal(called('W02'),0); assert.equal(await count('.app-foot:not([hidden])'),0); await press('로그인 요청'); await main(/숨고 로그인이 필요합니다/); assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:check']); assert.match(await text('.platform-item[data-auth-required=true]'), /숨고\s*로그인 필요/); assert.equal(await count('.platform-item__state'), 3); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|확인하기/); assert.deepEqual(await lowContrast(), []);
     await page.run(() => { location.hash = '#/platforms/1'; }); await seen('.listing'); assert.equal((await groups())[2], '숨고:check', '다른 플랫폼을 봐도 실패를 잊지 않는다');
-    works().readErrors = {}; works().listings[3] = []; await press('숨고', '.panel--left'); await main(/마지막 조회에서 로그인이 필요했습니다/); assert.equal(called('W02'),1); await press('로그인 요청'); await main(/등록물을 찾지 못했습니다/); assert.equal(await count('.app-foot:not([hidden])'),1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); assert.equal(await count('.platform-item__state'), 0); clean();
+    works().readErrors = {}; works().listings[3] = []; await press('숨고', '.panel--left'); await main(/마지막 조회에서 로그인이 필요했습니다/); assert.equal(called('W02'),1); await press('로그인 요청'); await main(/등록물을 찾지 못했습니다/); assert.equal(await count('.app-foot:not([hidden])'),1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); assert.equal(await count('.platform-item__state'), 3); clean();
   });
-  test('등록물이 없다는 결과가 나오면 레슨을 다시 읽지 못해도 목록이 본문과 같은 상태를 보인다', async () => {
+  test('조회 실패와 정상 빈 결과는 플랫폼 전환 후에도 다르고, 실패가 현재 로그인 성공을 뜻하지 않는다', async () => {
+    await open('#/platforms/3'); works().readErrors[3] = 'OBSERVATION_UNKNOWN';
+    const state = () => text('.platform-item:has(a[href="#/platforms/3"])');
+    await press('로그인 요청'); await main(/조회를 끝내지 못했습니다/);
+    assert.match(await state(), /조회 실패/); assert.doesNotMatch(await state(), /등록물 없음/);
+    await press('크몽','.panel--left'); await until('크몽',async()=> (await at()).endsWith('/1'));
+    assert.match(await state(), /조회 실패/); const n=called('W02');
+    await press('숨고','.panel--left'); await main(/마지막 조회에 실패했습니다/); assert.equal(called('W02'),n);
+    works().readErrors={}; works().listings[3]=[]; await press('로그인 요청'); await main(/등록물을 찾지 못했습니다/);
+    await press('크몽','.panel--left'); await until('크몽',async()=> (await at()).endsWith('/1'));
+    assert.match(await state(), /조회 결과 등록물 없음[\s\S]*마지막 확인/); assert.doesNotMatch(await state(),/로그인 성공/);
+    clean();
+  });  test('등록물이 없다는 결과가 나오면 레슨을 다시 읽지 못해도 목록이 본문과 같은 상태를 보인다', async () => {
     await open('#/platforms/3'); works().listings[3] = []; t.server.fail('L02', 'before', 'UNAVAILABLE'); await press('로그인 요청', '.platform-login-actions'); await main(/등록물을 찾지 못했습니다/); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); await until('다시 읽기', async () => called('L02') >= 2); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); page.errors.length = 0; clean();
   });
   test('연결이 둘인 레슨은 빼고 묻는다. 서버가 요청 전체를 거절하기 때문이다', async () => {
@@ -82,7 +94,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await open('#/platforms/1',{lessons: []}); works().hold = 'login'; await press('로그인 요청'); await main(/크몽 로그인이 필요합니다/); assert.equal(await count('.modal--login iframe'),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe');
     await press('닫기','.modal__foot'); await page.run(() => location.hash='#/platforms/2'); await main(/아직 이 플랫폼을 조회하지 않았습니다|플랫폼에서 직접/);
     await press('로그인 요청'); await main(/크몽의 로그인 대기 중인 조회가 있습니다/); assert.equal(called('W02'),1);
-    await press('크몽 조회 보기'); await seen('.platform-login-actions'); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe'); works().hold=null;
+    await press('크몽 조회 보기'); await until('로그인 열기',async()=> /크몽 로그인 열기/.test(await text('.platform-login-actions'))); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe'); works().hold=null;
     await press('지금 상태 확인','.modal--login'); await main(/방금 조회한 결과/);
     await page.run(() => location.hash='#/platforms/2'); await main(/아직 이 플랫폼을 조회하지 않았습니다|플랫폼에서 직접/);
     await press('로그인 요청'); await main(/방금 조회한 결과|방금 조회/); assert.equal(called('W02'),2); clean();

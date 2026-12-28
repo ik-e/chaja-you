@@ -29,8 +29,8 @@ export function platformState(listings, { looked = null, failedAt = null, now = 
   const missing = listings.filter((x) => x.observation?.registration_status?.state === 'absent').length;
   const failures = listings.map((x) => x.observation && failureOf(x.observation)?.at).filter(Boolean); const failed = latest([failedAt, ...failures]); const checked = lastChecked(listings); const n = listings.length;
   // 몇 건만 확인하지 못했으면 플랫폼 전체의 조회가 실패한 것처럼 적지 않는다.
-  if (failed && !failedAt && failures.length < n) return { kind: 'check', line: `등록물 ${n}건 가운데 ${failures.length}건을 확인하지 못했어요. 마지막 확인 시도 ${clock(failed, now)}` };
-  if (failed) return { kind: 'check', line: `조회에 실패해 등록 여부를 확인하지 못했어요. ${n > 0 ? `전에 연결한 등록물 ${n}건 · ` : ''}마지막 확인 시도 ${clock(failed, now)}` };
+  if (failed && !failedAt && failures.length < n) return { kind: 'check', label: '일부 조회 실패', line: `등록물 ${n}건 가운데 ${failures.length}건을 확인하지 못했어요. 마지막 확인 시도 ${clock(failed, now)}` };
+  if (failed) return { kind: 'check', label: '조회 실패', line: `조회에 실패해 등록 여부를 확인하지 못했어요. ${n > 0 ? `전에 연결한 등록물 ${n}건 · ` : ''}마지막 확인 시도 ${clock(failed, now)}` };
   if (missing) return { kind: 'check', line: `연결 기록 ${n}건 중 외부에 없는 등록물 ${missing}건 · 마지막 확인 ${clock(checked, now)}` };
   if (checked) return { kind: 'ok', line: `등록 기록 ${n}건 · 마지막 확인 ${clock(checked, now)}` };
   return { kind: 'before', line: n > 0 ? `연결된 등록물 ${n}건 · 지금 상태는 확인한 적이 없어요.` : '확인한 기록이 없어요.' };

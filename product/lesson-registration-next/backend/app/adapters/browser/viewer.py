@@ -41,6 +41,14 @@ logger.setLevel(logging.INFO)  # Uvicorn's default app logger level otherwise hi
 login_diagnostics = logging.getLogger("uvicorn.error")
 
 
+def _soomgo_login_response(response) -> bool:
+    """A known login POST is a hint to re-probe D8, never authentication evidence."""
+    parts = urlsplit(response.url)
+    return (parts.scheme == "https" and parts.hostname == "api.soomgo.com"
+            and parts.path == "/api2/auth/login" and response.request.method == "POST"
+            and 200 <= response.status < 300)
+
+
 def _playa_login_response(response) -> tuple[str, int] | None:
     """Classify only the observed login POST; never inspect payloads, headers or URL queries."""
     parts = urlsplit(response.url)
@@ -182,6 +190,8 @@ class LoginSession:
         self._probing = False
         self._changed, self._last_probe, self._last_seen = True, 0.0, None
         self._last_login_signals: tuple[bool, bool, int] | None = None
+        self._login_probe_after = 0.0
+        self._login_probe_until = 0.0
         self._last_d8_result: tuple[str, str, str, str, str | None] | None = None
         self._judged = False                                # D8 saw the current logged-in look and said "not finished"
         self._authenticated_platforms: set[int] = set()
@@ -373,6 +383,8 @@ class LoginSession:
             self.profile = profile
             self._hosts = self._login_hosts(profile)
         self._last_seen = None  # never authorize a new work from a previous D8 result
+        self._login_probe_after = self._login_probe_until = 0.0
+        self._last_login_signals = self._last_d8_result = None
         self.session_id = secrets.token_urlsafe(32)
         duration = self._settings.work_timeout_s if self._settings.account_scoped else self._settings.retained_idle_s
         self._deadline = min(self._retention_deadline, time.monotonic() + duration)
@@ -383,6 +395,7 @@ class LoginSession:
             return False
         self._last_seen = None
         self._judged, self._changed, self._last_probe = False, True, 0.0
+        self._login_probe_after = self._login_probe_until = 0.0
         self._hosts = self._login_hosts(self.profile)
         self.expires_at = expires_at
         self._deadline = min(self._retention_deadline, time.monotonic() + (expires_at-datetime.now(UTC)).total_seconds())
@@ -472,6 +485,9 @@ class LoginSession:
                 return
             page.on("filechooser", lambda _: None)         # intercepted and ignored: no file transfer
             page.on("framenavigated", lambda frame: self._navigated(page, frame))
+            # A retained account browser reuses the same anchor across platform changes.
+            # Register once, then inspect only the current work's known login endpoint.
+            page.on("response", self._observe_login_response)
             if urlsplit(self.profile.origin).hostname == "hiphopplaya.com":
                 page.on("response", self._log_playa_response)
                 page.on("dialog", self._log_playa_dialog)
@@ -484,6 +500,19 @@ class LoginSession:
             self._cast(page)
         except PlaywrightError:                             # the window is already gone again
             self._dropped(page)
+
+    def _observe_login_response(self, response) -> None:
+        if (self.profile.origin != "https://soomgo.com" or self._automation_only
+                or self._probing or not self._input_open.is_set()):
+            return
+        if _soomgo_login_response(response):
+            now = time.monotonic()
+            # Cookies may already be accepted while the old SPA form stays visible.
+            # Give the page a moment to settle and bound the number of fresh reads.
+            self._login_probe_after = now + self._settings.min_recheck_s
+            self._login_probe_until = now + 20.0
+            login_diagnostics.info("platform login work=%s platform=%s login_response_status=%s",
+                                   self.work_id, self.profile.platform_id, response.status)
 
     def _log_playa_response(self, response) -> None:
         result = _playa_login_response(response)
@@ -700,15 +729,22 @@ class LoginSession:
         login_control_visible = self._has_visible_login_control()
         signals = (marker_visible, login_control_visible, len(self._pages))
         if signals != self._last_login_signals:
-            logger.info("remote viewer login signals work_id=%s marker_visible=%s login_control_visible=%s pages=%s",
+            login_diagnostics.info("remote viewer login signals work_id=%s marker_visible=%s login_control_visible=%s pages=%s",
                         self.work_id, marker_visible, login_control_visible, len(self._pages))
             self._last_login_signals = signals
+        now = time.monotonic()
         if not marker_visible and login_control_visible:
+            # No network hammering while credentials are entered. A successful known
+            # Soomgo login response merely allows a bounded independent D8 check.
+            # Neither response success nor a visible header authorizes work itself.
+            if not self._login_probe_after <= now < self._login_probe_until:
+                return self._waiting()
+            interval = self._settings.recheck_s
+        else:
+            interval = self._settings.min_recheck_s if self._changed else self._settings.recheck_s
+        if now - self._last_probe < interval:
             return self._waiting()
-        since = time.monotonic() - self._last_probe
-        if since < (self._settings.min_recheck_s if self._changed else self._settings.recheck_s):
-            return self._waiting()
-        self._probing, self._changed, self._last_probe = True, False, time.monotonic()
+        self._probing, self._changed, self._last_probe = True, False, now
         try:
             page = context.new_page()
             try:
@@ -720,7 +756,7 @@ class LoginSession:
         d8_result = (seen.login_required.value, seen.login_reachable.value, seen.account_matches.value,
                      seen.permission.value, seen.reason_code)
         if d8_result != self._last_d8_result:
-            logger.info("remote viewer D8 result work_id=%s login_required=%s login_reachable=%s "
+            login_diagnostics.info("remote viewer D8 result work_id=%s login_required=%s login_reachable=%s "
                         "account_matches=%s permission=%s reason=%s", self.work_id, *d8_result)
             self._last_d8_result = d8_result
         if seen.login_required is not Tri.NO:

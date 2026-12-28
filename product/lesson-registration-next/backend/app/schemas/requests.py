@@ -31,6 +31,7 @@ class A05Request(StrictModel):
 class MaterialIn(StrictModel):
     url: str
     targets: list[str]
+    original_filename: str | None = None
     purpose: Literal["cover_image", "detail_image", "intro_video", "curriculum_image"] | None = None
 
 

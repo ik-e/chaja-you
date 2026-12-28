@@ -28,7 +28,7 @@ def lessons(request: Request, file_service: FileService = Depends(files)) -> Les
 
 
 def _materials(items) -> list[dict]:
-    return [{"url": m.url, "targets": list(m.targets), **({"purpose": m.purpose} if m.purpose is not None else {})} for m in items]
+    return [{"url": m.url, "targets": list(m.targets), **({"purpose": m.purpose} if m.purpose is not None else {}), **({"original_filename": m.original_filename} if m.original_filename is not None else {})} for m in items]
 
 
 @router.post("/lessons")

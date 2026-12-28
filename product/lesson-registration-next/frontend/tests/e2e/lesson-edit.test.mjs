@@ -24,8 +24,8 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     assert.match(await page.run((s) => document.querySelector(s).getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(''), field('lesson.title')), /준비 검사에서 확인합니다/); clean();
   });
   test('최신본이 없으면 다른 저장본을 자동으로 열지 않는다', async () => {
-    await edit(3); await seen('.option-list'); assert.equal(await count('.ed-section'), 0); assert.match(await text('.app-main'), /아직 저장한 레슨이 없습니다/); assert.equal(await text('.app-main .ui-btn--primary'), '작성 중이던 레슨 가져오기');
-    await press('작성 중이던 레슨 가져오기'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '랩 메이킹 클래스'); assert.match(await text('.ui-badge--accent'), /편집 중: 작성 중이던 레슨/);
+    await edit(3); await seen('.option-list'); assert.equal(await count('.ed-section'), 0); assert.match(await text('.app-main'), /작성 중인 레슨이 있습니다/); assert.equal(await text('.app-main .ui-btn--primary'), '이어서 작성하기');
+    await press('이어서 작성하기'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '랩 메이킹 클래스'); assert.match(await text('.ui-badge--accent'), /편집 중: 작성 중이던 레슨/);
     await edit(5); await seen('.option-list'); assert.equal(await text('.app-main .ui-btn--primary'), '크몽에 올린 레슨 가져오기'); await press('빈 칸에 새로 작성'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), ''); clean();
   });
   test('저장된 내용 가져오기: 내용을 골라 바꾸고, 쓰던 내용이 있으면 먼저 묻는다', async () => {
@@ -124,7 +124,7 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     }
     const small = await page.run(() => [...document.querySelectorAll('button, input:not([type=checkbox]):not([hidden]), select, summary, .ui-check, .app-back')].filter((e) => e.checkVisibility()).map((e) => [e.getAttribute('aria-label') ?? e.textContent.slice(0, 20), Math.round(e.getBoundingClientRect().height), Math.round(e.getBoundingClientRect().width)]).filter(([, h, w]) => h < 44 || w < 44)); assert.deepEqual(small, []);
     assert.equal(await count('.panel--left .panel__body'), 0); await page.click('.app-back'); await seen('.lesson-list'); assert.match(await at(), /#\/lessons$/); assert.equal(await count('.app-main h1'), 0); assert.deepEqual(await lowContrast(), []);
-    await page.click('.list-item'); await seen('.ed-section'); await page.click('.app-guide'); await seen('dialog.sheet .guide-box'); assert.match(await text('dialog.sheet'), /막혔을 때/); clean();
+    await page.click('.list-item'); await seen('.ed-section'); await page.click('.app-guide'); await seen('dialog.sheet .guide-box'); assert.match(await text('dialog.sheet'), /자세한 안내/); assert.doesNotMatch(await text('dialog.sheet'), /막혔을 때/); await page.click('dialog.sheet details.guide-box summary'); assert.match(await text('dialog.sheet'), /막혔을 때/); clean();
   });
   test('S52 레슨 화면에서도 패널과 단계 카드를 접고 새로고침해도 접힌 채로 연다', async () => {
     await edit(2); await seen('.ed-section'); await type(field('lesson.title'), '쓰던 제목'); for (const s of ['.panel--left .panel__toggle', '.panel--right .panel__toggle', '[aria-label="단계 카드 접기"]']) { await page.run((q) => document.querySelector(q).focus(), s); await page.key('Enter'); } assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목');

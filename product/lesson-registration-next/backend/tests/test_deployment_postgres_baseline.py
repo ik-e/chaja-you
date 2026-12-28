@@ -84,3 +84,43 @@ def test_purpose_migration_rejects_modified_bytes(monkeypatch):
     monkeypatch.setattr(migrate, "MATERIAL_PURPOSE_SHA256", "0" * 64)
     with pytest.raises(RuntimeError, match="digest"):
         migrate._material_purpose_ddl()
+
+def test_filename_migration_is_pinned_and_preserves_v13_constraints(monkeypatch):
+    import pytest
+
+    ddl = migrate._material_filename_ddl()
+    assert migrate.MATERIAL_FILENAME_VERSION == 14
+    assert "CREATE OR REPLACE FUNCTION valid_material_targets" in ddl
+    assert "cover_image" in ddl and "curriculum_image" in ddl
+    assert "original_filename" in ddl
+    assert "material filename migration did not preserve existing lessons" in ddl
+    assert "CREATE TABLE" not in ddl
+    monkeypatch.setattr(migrate, "MATERIAL_FILENAME_SHA256", "0" * 64)
+    with pytest.raises(RuntimeError, match="digest"):
+        migrate._material_filename_ddl()
+
+
+def test_v13_database_is_upgraded_to_v14_without_reapplying_v13(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    conn = MagicMock()
+    conn.execute.side_effect = [
+        None,
+        SimpleNamespace(fetchone=lambda: ("chajayou.schema_migrations",)),
+        None,
+        SimpleNamespace(fetchall=lambda: [
+            (12, migrate.SCHEMA_SHA256),
+            (13, migrate.MATERIAL_PURPOSE_SHA256),
+        ]),
+        None, None, None,
+    ]
+    manager = MagicMock()
+    manager.__enter__.return_value = conn
+    monkeypatch.setattr(migrate.psycopg, "connect", lambda *args, **kwargs: manager)
+    monkeypatch.setattr(migrate, "_ensure_app_role", lambda *args: None)
+    settings = SimpleNamespace(conninfo="postgresql://celladmin:synthetic@db/postgres", sslmode=None,
+                               sslrootcert=None, connect_timeout_s=1)
+    assert migrate.apply_baseline(settings, "not-used") == "upgrade-material-filename"
+    assert conn.execute.call_args_list[-2].args[0] == migrate._material_filename_ddl()
+    assert conn.execute.call_args_list[-1].args[1] == (14, migrate.MATERIAL_FILENAME_SHA256)

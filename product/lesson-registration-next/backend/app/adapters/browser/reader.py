@@ -8,6 +8,7 @@ Safety (enforced in the browser, not by convention):
 Only observed facts cross the port: no cookies, credentials, HTML or screenshots.
 """
 import hashlib
+import logging
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -155,8 +156,19 @@ class PlaywrightReadAdapter:
                    for node in page.query_selector_all(profile.login_form_selector))
 
     # ------------------------------------------------------------ D8
-    def _read_access(self, page: Page, profile: ReadProfile, account_id: int) -> AccessObservation:
-        status = self._goto(page, profile.url(profile.account_path))
+    def _read_access(self, page: Page, profile: ReadProfile, account_id: int,
+                     work_record_id: int | None = None) -> AccessObservation:
+        try:
+            status = self._goto(page, profile.url(profile.account_path))
+        except PlaywrightError as exc:
+            logging.getLogger("uvicorn.error").info(
+                "browser D8 navigation platform=%s work=%s result=%s",
+                profile.platform_id, work_record_id, type(exc).__name__)
+            raise
+        # Numeric status only: no raw URLs, query, credentials, headers, or account data.
+        logging.getLogger("uvicorn.error").info(
+            "browser D8 navigation platform=%s work=%s http_status=%s",
+            profile.platform_id, work_record_id, status)
         # Access denial is not a login form or a selector change. Do not wait
         # for selectors or request a login when the platform rejects navigation.
         if status in (403, 429) or (status is not None and status >= 500):
@@ -204,10 +216,10 @@ class PlaywrightReadAdapter:
         if self.live is not None and (not existing_only or claimed):
             def check(page):
                 if not claimed:
-                    return self._read_access(page, profile, account_id)
+                    return self._read_access(page, profile, account_id, work_record_id)
                 guard = install_read_only_guard(page.context, profile.allowed_hosts, self.last_guard)
                 try:
-                    return self._read_access(page, profile, account_id)
+                    return self._read_access(page, profile, account_id, work_record_id)
                 finally:
                     page.context.unroute("**/*", guard)
             seen = self.live.observe_login(account_id, target.platform_id, work_record_id, check)
@@ -222,7 +234,7 @@ class PlaywrightReadAdapter:
         except ProfileStoreError:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "profile_busy")
         try:
-            return self._read_access(context.new_page(), profile, account_id)
+            return self._read_access(context.new_page(), profile, account_id, work_record_id)
         except PlaywrightError:
             return AccessObservation(Tri.UNKNOWN, Tri.NO, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_unreachable")
         finally:

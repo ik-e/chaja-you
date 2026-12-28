@@ -999,6 +999,72 @@ def _prompie_intro(values: list[Any]) -> str:
     return _prompie_composition(values, details=False)
 
 
+def _prompie_without_empty_arrays(value: Any) -> Any:
+    """UI save omits empty optional arrays; never conflate null/false/zero with absent."""
+    if isinstance(value, dict):
+        return {k: _prompie_without_empty_arrays(v) for k, v in value.items() if v != []}
+    if isinstance(value, list):
+        return [_prompie_without_empty_arrays(v) for v in value]
+    return value
+
+
+def _prompie_body_facts(package: Json) -> Json:
+    result = {k: v for k, v in package.items() if k not in ("title", "platform_options")}
+    participants = {k: v for k, v in (result.get("participants") or {}).items()
+                    if k not in ("purposes", "levels")}
+    if participants:
+        result["participants"] = participants
+    else:
+        result.pop("participants", None)
+    return _prompie_without_empty_arrays(result)
+
+
+def _prompie_preserved_fields(request: ConversionRequest, previous: Json) -> Json:
+    """Use only same-target, independently pinned applied facts, and only when
+    their typed common-lesson dependencies still match the original projection.
+    No inference of unknown tax, group size, venue or class count is performed.
+    """
+    from app.adapters.browser.prompie_lesson import ID_RE
+    from app.services.import_projection import project_prompie_form
+
+    if not request.target_url or not ID_RE.fullmatch(request.target_url):
+        return {}
+    if (request.applied or {}).get("url") != request.target_url:
+        return {}
+    source = project_prompie_form(previous)
+    current = (request.latest or {}).get("lesson", {})
+    current_source = (current.get("platform_source") or {}).get("prompie")
+    if source is None or not isinstance(current_source, dict):
+        return {}
+    original = source.content["lesson"]
+    packages = current.get("packages", [])
+    if len(packages) != 1:
+        return {}
+    a = _prompie_without_empty_arrays(packages[0])
+    b = _prompie_without_empty_arrays(original["packages"][0])
+    a_people, b_people = a.get("participants", {}), b.get("participants", {})
+    a_price, b_price = a.get("pricing", {}), b.get("pricing", {})
+    same_people = all(a_people.get(k) == b_people.get(k) for k in ("min", "max"))
+    # Explicit null is semantically different from an absent count/size.
+    same_people = same_people and all((k in a_people) == (k in b_people) for k in ("min", "max"))
+    checks = {
+        "F02": a_people.get("purposes") == b_people.get("purposes"),
+        "F03": a_people.get("levels") == b_people.get("levels"),
+        "F04": a.get("schedule") == b.get("schedule"),
+        "F05": {k: a_price[k] for k in ("class_count",) if k in a_price}
+               == {k: b_price[k] for k in ("class_count",) if k in b_price},
+        "F06": same_people,
+        "F08": same_people and bool(b_price) and
+               {k: v for k, v in a_price.items() if k != "class_count"}
+               == {k: v for k, v in b_price.items() if k != "class_count"},
+        "F10": current.get("description") == original.get("description")
+               and _prompie_body_facts(a) == _prompie_body_facts(b),
+    }
+    return {"PROMPIE-P18-" + k: previous["PROMPIE-P18-" + k] for k, unchanged in checks.items()
+            if unchanged and isinstance(previous.get("PROMPIE-P18-" + k), str)
+            and current_source.get("PROMPIE-P18-" + k) == previous["PROMPIE-P18-" + k]}
+
+
 def _prompie_details(values: list[Any]) -> str:
     packages, description = values[:2]
     summary = values[2] if len(values)>2 else None
@@ -1016,15 +1082,7 @@ def _prompie_details(values: list[Any]) -> str:
             if isinstance(current,dict) and current.get("description")==previous.get("description"):
                 # A source body already contains the rendered lesson sections.
                 # Reuse it only while the body-relevant facts remain unchanged.
-                def body_facts(pkg):
-                    # Purpose and level have their own independently approved inputs;
-                    # changing those must not rewrite the original imported lesson body.
-                    result={k:v for k,v in pkg.items() if k not in ("title","platform_options")}
-                    participants={k:v for k,v in (result.get("participants") or {}).items() if k not in ("purposes","levels")}
-                    if participants: result["participants"]=participants
-                    else: result.pop("participants",None)
-                    return result
-                if body_facts(current)==body_facts(previous):
+                if _prompie_body_facts(current) == _prompie_body_facts(previous) and description == source.content["lesson"]["description"]:
                     return previous["description"]
                 raise UnresolvedMapping("imported description must be reviewed after changing package facts")
     return _prompie_composition([packages,description], details=True)
@@ -1619,6 +1677,14 @@ class _Item:
         elif code == "NUMBER_OUT_OF_RANGE" and constraint and constraint.get("kind") == "number_limits":
             spec = constraint.get("value", {})
             bounds = [f"최소 {spec['min']}" for _ in [0] if type(spec.get("min")) in (int, float)] + [f"최대 {spec['max']}" for _ in [0] if type(spec.get("max")) in (int, float)]
+            if type(spec.get("step")) in (int, float):
+                step = spec["step"]
+                base = spec.get("base", spec.get("min"))
+                unit = {"minutes": "분", "days": "일", "KRW": "원"}.get(spec.get("unit"), "")
+                if type(base) in (int, float):
+                    bounds.append(f"{base}{unit}부터 {step}{unit} 단위")
+                else:
+                    bounds.append(f"{step}{unit} 단위")
             if bounds: entry["detail"] = " · ".join(bounds) + " 조건에 맞춰 입력해 주세요."
         elif code == "COUNT_EXCEEDED" and constraint and constraint.get("kind") == "array_count":
             spec = constraint.get("value", {})
@@ -1818,15 +1884,16 @@ class ConversionEngine:
             return ConversionResult(status, readiness, items, unresolved, form.pins, resolved_target_url=request.target_url)
         if getattr(request.snapshot, "homepage_url", None) == "https://prompie.com" and request.purpose is Purpose.UPDATE:
             from app.adapters.browser.prompie_lesson import ADD, EDIT, PROMPIE_PREFIX, PROMPIE_IDS, _has
-            form = self.convert_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot,
-                                     materials=request.materials, supplement=request.supplement)
-            if form.error or form.readiness != "READY_FOR_APPROVAL": return form
             prior_lesson = (request.applied or {}).get("content",{}).get("lesson",{})
             prior = prior_lesson.get("summary", "")
             previous = (prior_lesson.get("platform_source") or {}).get("prompie", {})
             if not previous and isinstance(prior,str) and prior.startswith("Prompie fields: "):
                 try: previous=json.loads(prior.removeprefix("Prompie fields: "))
                 except ValueError: pass
+            preserved = _prompie_preserved_fields(request, previous) if isinstance(previous, dict) else {}
+            form = self._convert(FormConversionInput(request.latest, request.snapshot.platform_id,
+                request.snapshot, list(request.materials), supplement=request.supplement, preserved_form=preserved))
+            if form.error or form.readiness != "READY_FOR_APPROVAL": return form
             expected_ids = {PROMPIE_PREFIX + f for f in PROMPIE_IDS.values()}
             rows = [r for r in form.items if r.get("form_page") == ADD]
             relevant = {r["field_id"] for r in rows}
@@ -2150,7 +2217,12 @@ class ConversionEngine:
                 if online_only and item.rule.field_id in {"KMONG-P08.2.1-F01", "KMONG-P08.2.1-F02", "KMONG-P08.2.1-F03", "KMONG-P08.2.1-F04", "KMONG-P08.2.1-F05"}:
                     item.status = "NOT_CONVERTED"
                 else:
-                    self._run_code(item, request)
+                    preserved = getattr(request, "preserved_form", {})
+                    if item.rule.field_id in preserved:
+                        item.value = preserved[item.rule.field_id]
+                        item.sources = [{"pointer": "/latest/lesson/platform_source/prompie/" + item.rule.field_id}]
+                    else:
+                        self._run_code(item, request)
             else:
                 # A legacy AI rule has no executable authority. Preserve the
                 # input field but require a human-provided value.
@@ -2160,6 +2232,9 @@ class ConversionEngine:
         for item in items:
             if item.value is not None and item.status in ("READY", "NEEDS_CONFIRM"):
                 self._check_value(item)
+                preserved = getattr(request, "preserved_form", {})
+                if item.rule.field_id in preserved and item.value != preserved[item.rule.field_id]:
+                    item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
 
         supplement = getattr(request, "supplement", {})
         eligible = {}

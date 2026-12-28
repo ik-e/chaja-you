@@ -325,3 +325,50 @@ def test_f02_native_media_read_bypasses_only_release_header_not_authorization(st
     assert other.get(path).status_code == 404
     assert user[0].post("/materials/uploads").status_code == 409
     assert user[0].delete(path).status_code == 409
+
+def test_original_filename_survives_upload_save_reopen_and_snapshot_edits(h, user, storage):
+    client, csrf, account_id = user
+    cover, file_id = uploaded(h, user, storage)
+    detail, _ = uploaded(h, user, storage, JPEG, "image/jpeg")
+    video, _ = uploaded(h, user, storage, MP4, "video/mp4")
+    draft = {"lesson": {"title": "t"}}
+    assets = [
+        {"url": cover, "targets": ["/draft/lesson"], "purpose": "cover_image", "original_filename": "poster_updated.png"},
+        {"url": detail, "targets": ["/draft/lesson"], "purpose": "detail_image"},
+        {"url": video, "targets": ["/draft/lesson"], "purpose": "intro_video", "original_filename": "Dokdo.mp4"},
+    ]
+    result = mutate(client, "POST", "/lessons", csrf, json={"snapshot_type": "draft", "content": draft, "materials": assets})
+    assert result.status_code == 201, result.text
+    lesson_id = result.json()["data"]["lesson_id"]
+    assert (account_id, file_id) in storage.final
+    read = client.get(f"/lessons/{lesson_id}")
+    conforms("L03", read)
+    assert read.json()["data"]["materials"] == assets
+    latest = [{**m, "targets": ["/latest/lesson"]} for m in assets]
+    save = mutate(client, "PUT", f"/lessons/{lesson_id}/latest", csrf, json={"content": draft, "materials": latest})
+    assert save.status_code == 200, save.text
+    # A legacy client omits the metadata during a later save; do not erase the known name.
+    old_payload = [{k: v for k, v in m.items() if k != "original_filename"} for m in latest]
+    save = mutate(client, "PUT", f"/lessons/{lesson_id}/latest", csrf, json={"content": draft, "materials": old_payload})
+    assert save.status_code == 200, save.text
+    actual = client.get(f"/lessons/{lesson_id}").json()["data"]["materials"]
+    assert actual == [{**m, "targets": ["/draft/lesson", "/latest/lesson"]} for m in assets]
+    other = h.sign_in(h.new_client(), sub="other-name-test")
+    assert other[0].get(f"/lessons/{lesson_id}").status_code == 404
+
+
+@pytest.mark.parametrize("bad_name", ["../poster.png", r"C:\fakepath\poster.png", "poster\n.png", ".", "..", "", "x"*256])
+def test_invalid_original_filename_is_rejected_before_save(h, user, storage, bad_name):
+    client, csrf, _ = user
+    url, _ = uploaded(h, user, storage)
+    material = {"url": url, "targets": ["/draft/lesson"], "purpose": "cover_image", "original_filename": bad_name}
+    r = mutate(client, "POST", "/lessons", csrf, json={"snapshot_type": "draft", "content": {"lesson": {"title": "t"}}, "materials": [material]})
+    assert r.status_code == 400, r.text
+    assert not storage.final
+
+
+def test_original_filename_cannot_be_asserted_for_an_external_url(h, user, storage):
+    client, csrf, _ = user
+    material = {"url": "https://cdn.example/remote.png", "targets": ["/draft/lesson"], "original_filename": "guessed.png"}
+    r = mutate(client, "POST", "/lessons", csrf, json={"snapshot_type": "draft", "content": {"lesson": {"title": "t"}}, "materials": [material]})
+    assert r.status_code == 422, r.text

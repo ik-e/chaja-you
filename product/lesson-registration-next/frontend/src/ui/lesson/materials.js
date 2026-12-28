@@ -16,6 +16,7 @@ export function viewOfFile(m) {
   return { image: m.type === 'video/mp4' || m.purpose === 'intro_video' ? null : m.preview ?? (id && !m.fresh ? materialUrl(id) : null), open: id ? m.preview ?? (m.fresh ? null : materialUrl(id)) : externalUrl(m.url), outside: !id };
 }
 /** 이 자료의 저장 상태. 바깥 주소는 올린 파일이 아니므로 업로드라고 적지 않는다. */
+const validFilename = (name) => !!name && [...name].length <= 255 && !name.includes("/") && !name.includes("\\") && ![...name].some((c) => c.codePointAt(0) < 32 || (c.codePointAt(0) >= 127 && c.codePointAt(0) <= 159)) && ![".", ".."].includes(name);
 export const savedState = (m) => (!m.fresh ? (m.purpose === 'intro_video' && !internalFileId(m.url) ? '주소 저장됨' : '저장됨') : internalFileId(m.url) ? '업로드 완료' : '저장 전');
 const videoName = (url) => { const video = youtubeUrl(url); const vimeo = /^https:\/\/player\.vimeo\.com\/video\/(\d+)$/.exec(url); return video ? `유튜브 영상 ${video.slice(-11)}` : vimeo ? `Vimeo 영상 주소 ${vimeo[1]}` : null; };
 export const fileFacts = (m) => [m.size && fileSize(m.size), TYPE_NAMES[m.type], m.width && `${m.width}×${m.height}px`].filter(Boolean).join(' · ');
@@ -25,7 +26,7 @@ export function createMaterials({ links, form, api, onChange, onUnlink }) {
   const uploads = []; const panels = new Map(); let named = 0; let gone = false; let serial = 0; let uploadSerial=0;
   const panelKey = (target, purpose) => `${purpose}:${target}`;
   const legacyAreas = new Map();
-  for (const m of links) { named += 1; m.name ??= videoName(m.url) ?? `사진·자료 ${named}`; }
+  for (const m of links) { named += 1; m.name ??= m.original_filename ?? videoName(m.url) ?? `사진·자료 ${named}`; }
   const thumb = (src, text = '사진', onSize) => { const box = el('span', { class: 'file-row__thumb', 'aria-hidden': 'true' }, text); if (src) { const img = el('img', { src, alt: '', on: { error: () => img.replaceWith(text), load: () => onSize?.(img.naturalWidth, img.naturalHeight) } }); box.replaceChildren(img); } return box; };
   function linkRow(m, target, legacy = false) {
     const remove = button('삭제', { grade: 'danger-entry', onClick: () => unlink({ url: m.url, targets: [target] }) }); remove.setAttribute('aria-label', `${m.name}${legacy ? ' · '+placeName(target) : ''} 삭제`);remove.dataset.materialFocus=m.uiFocusId??JSON.stringify([m.url,target]);
@@ -119,7 +120,7 @@ export function createMaterials({ links, form, api, onChange, onUnlink }) {
     const show = (sent, all) => { const p = Math.min(100, Math.round((sent / all) * 100)); u.bar.set(p, 100); u.text.textContent = `${fileSize(u.file.size)} 중 ${fileSize(Math.min(u.file.size, sent))} · ${p}%`; }; show(0, 1); draw(); onChange();
     const problem = problemFor(u); const r = problem ? { ok: false, message: problem } : await uploadFile(u.file, { api, onProgress: show, signal: stop.signal });
     if (gone || stop.signal.aborted) return;
-    if (r.ok) { uploads.splice(uploads.indexOf(u), 1); links.push({ url: r.url, targets: [u.target], purpose: u.purpose, name: u.file.name, size: u.file.size, type: u.file.type, preview: u.preview, fresh: true,uiFocusId:u.focusId }); } else u.failed = r.message;
+    if (r.ok) { uploads.splice(uploads.indexOf(u), 1); links.push({ url: r.url, targets: [u.target], purpose: u.purpose, name: u.file.name, ...(validFilename(u.file.name) ? { original_filename: u.file.name } : {}), size: u.file.size, type: u.file.type, preview: u.preview, fresh: true,uiFocusId:u.focusId }); } else u.failed = r.message;
     draw(); onChange();
   }
   function unlink({ url, targets }) {

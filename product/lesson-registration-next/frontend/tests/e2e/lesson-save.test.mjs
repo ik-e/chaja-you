@@ -33,13 +33,39 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
     const need = { field_id: 'test-title', label: '레슨 제목', lesson_path: '/latest/lesson/title', required: true };
     t.server.state.works.prep.missing = { 1: [need], 2: [need], 3: [{ field_id: 'test-desc', label: '상세 소개', lesson_path: '/latest/lesson/description', required: true }] };
     await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
-    assert.match(await text('dialog'), /여러 플랫폼에서 필요한 입력[\s\S]*레슨 제목[\s\S]*크몽[\s\S]*탈잉[\s\S]*플랫폼별 필요한 입력[\s\S]*상세 소개/);
+    assert.match(await text('dialog'), /지금 레슨에서 보완하기[\s\S]*레슨 제목[\s\S]*크몽[\s\S]*탈잉[\s\S]*상세 소개/);
     assert.equal(called('W03'), 0); assert.ok(called('W01') > 0); assert.ok((await at()).endsWith(uuid(2)));
     await press('레슨 보완하기', 'dialog'); await until('점검 창 닫힘', async () => await count('dialog') === 0);
     await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/); await press('플랫폼 고르기', 'dialog');
     await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(called('W03'), 0); clean();
   });
-  test('등록 전 점검 응답 실패도 저장 완료와 구분하고 플랫폼 선택을 허용한다', async () => {
+  test('커리큘럼 이동은 상품명 대신 해당 상품의 항목 추가 버튼에 초점을 둔다', async () => {
+    await edit(); await press('저장'); await saved();
+    for (const p of t.server.state.platforms) p.operations.CREATE = 'supported';
+    t.server.state.works.prep.missing = { 1: [
+      {field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:'/latest/lesson/packages',required:true},
+      {field_id:'KMONG-P08.3.1-F05',label:'패키지 작업 기간',required:true}
+    ]};
+    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
+    assert.match(await text('dialog'), /지금 레슨에서 보완하기[\s\S]*커리큘럼/);
+    assert.equal(await page.run(() => document.querySelector('dialog details').open), false);
+    await press('커리큘럼 추가','dialog');
+    await until('커리큘럼 초점', async () => await page.run(() => document.activeElement.closest('[data-field]')?.dataset.field === 'packages.0.items' && document.activeElement.tagName==='BUTTON'));
+    assert.match(await focused(), /항목 추가/); assert.equal(called('W03'),0); clean();
+  });  test('상품이 여러 개면 일반 커리큘럼 누락과 명시된 상품 경로를 각각 정확히 이동한다', async () => {
+    await edit(1,''); t.server.state.works.prep.materialsSupported={1:true,2:true,3:true};
+    for (const p of t.server.state.platforms) {p.operations.CREATE='supported'; p.operations.UPDATE='supported';}
+    t.server.state.works.prep.missing = { 1: [
+      {field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:'/latest/lesson/packages',required:true},
+    ]};
+    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
+    await press('커리큘럼 추가 (온라인반)','dialog');
+    await until('두 번째 상품', async()=> page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field==='packages.1.items'));
+    t.server.state.works.prep.missing[1][0].lesson_path='/latest/lesson/packages/1/curriculum';
+    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
+    await press('커리큘럼 추가','dialog');
+    assert.equal(await page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field),'packages.1.items'); clean();
+  });  test('등록 전 점검 응답 실패도 저장 완료와 구분하고 플랫폼 선택을 허용한다', async () => {
     await edit(); await press('저장'); await saved();
     t.server.fail('W01', 'before', 'UNAVAILABLE');
     await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);

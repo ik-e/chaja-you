@@ -257,6 +257,7 @@ class ReadWorkService:
             return _links(lessons, anchors, goal["platform_id"]), allowed
 
         snapshot = None
+        blocked_reason = None
         if self._enabled and target is not None:
             try:
                 links, background_allowed = run_read(self._factory, context)
@@ -270,6 +271,9 @@ class ReadWorkService:
                     candidate, support = reference.snapshot(goal["platform_id"], Purpose.READ, target)
                     if support.availability == "supported":
                         snapshot = candidate
+                    else:
+                        blocked_reason = ("read_support_unverified" if support.availability == "unverified"
+                                          else "read_support_unsupported")
             except (AccountRetired, ReferenceMissing):
                 pass
 
@@ -299,7 +303,10 @@ class ReadWorkService:
         task_id = run_transaction(self._factory, start, locks=locks, reconcile=reconcile)
         if not task_id:
             return
-        observation = ReadObservation(ObservationStatus.BLOCKED)
+        observation = ReadObservation(ObservationStatus.BLOCKED, reason_code=blocked_reason)
+        if snapshot is None and blocked_reason:
+            logger.warning("external read admission work=%s platform=%s reason=%s",
+                           request.id, goal["platform_id"], blocked_reason)
         if snapshot is not None:
             observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline,
                                       existing_profile_only=self._action == "S06")

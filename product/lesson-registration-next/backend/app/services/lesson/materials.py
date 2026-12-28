@@ -197,11 +197,21 @@ def remove_snapshot_pointers(materials: list[dict[str, Any]], snapshot: str) -> 
     return [{**m, "targets": [t for t in m["targets"] if not t.startswith(prefix)]} for m in materials]
 
 
+def _validate_original_filename(material: dict[str, Any]) -> None:
+    if "original_filename" not in material:
+        return
+    name = material["original_filename"]
+    if (not isinstance(name, str) or not 1 <= len(name) <= 255 or name in (".", "..")
+            or "/" in name or chr(92) in name or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in name)):
+        raise MaterialError("invalid original filename")
+
+
 def merge_snapshot_materials(existing: list[dict[str, Any]], requested: list[dict[str, Any]],
                              snapshot: str) -> list[dict[str, Any]]:
     prefix = _prefix(snapshot)
     seen: set[str] = set()
     for material in requested:
+        _validate_original_filename(material)
         if material["url"] in seen:
             raise MaterialError("duplicate material url")
         seen.add(material["url"])
@@ -219,12 +229,17 @@ def merge_snapshot_materials(existing: list[dict[str, Any]], requested: list[dic
             by_url[entry["url"]] = entry
         elif entry.get("purpose") != material.get("purpose"):
             raise MaterialError("material purpose is immutable; upload a new file")
+        if "original_filename" in material:
+            if entry.get("original_filename", material["original_filename"]) != material["original_filename"]:
+                raise MaterialError("original filename is immutable")
+            entry["original_filename"] = material["original_filename"]
         entry["targets"].extend(t for t in material["targets"] if t not in entry["targets"])
     return merged
 
 
 def validate_material_targets(materials: list[dict[str, Any]], row: dict[str, Any]) -> None:
     for material in materials:
+        _validate_original_filename(material)
         if "purpose" in material and (material["purpose"] not in MATERIAL_PURPOSES or any(not purpose_target_matches(material["purpose"], t) for t in material["targets"])):
             raise MaterialError("material purpose or target mismatch")
         for target in material["targets"]:

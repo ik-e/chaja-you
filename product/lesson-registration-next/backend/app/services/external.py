@@ -141,6 +141,10 @@ class ReadObservation:
             code, message = "EXTERNAL_AUTH_REQUIRED", "사용자가 로그인을 취소했습니다. 다시 조회하려면 로그인해 주세요."
         elif self.reason_code == "profile_busy":
             message = "다른 외부 플랫폼 조회 또는 로그인·대행 작업에서 브라우저를 사용하고 있습니다. 진행 중인 업무를 마친 뒤 다시 조회해 주세요."
+        elif self.reason_code == "read_support_unverified":
+            message = "이 플랫폼의 등록물 조회 경로가 아직 검증되지 않았습니다. 로그인 요청은 시작하지 않았습니다."
+        elif self.reason_code == "read_support_unsupported":
+            message = "이 플랫폼은 현재 등록물 조회를 지원하지 않습니다. 로그인 요청은 시작하지 않았습니다."
         elif self.reason_code == "platform_unreachable":
             message = "외부 플랫폼에 접근하지 못했습니다. 로그인 상태를 확인할 수 없어 재로그인을 요청하지 않았습니다."
         elif self.reason_code == "login_state_unclear":

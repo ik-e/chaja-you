@@ -196,3 +196,25 @@ def test_l04_postgres_commit_failure_preserves_existing_snapshot(lesson_api):
     finally:
         with psycopg.connect(factory.settings.conninfo, autocommit=True) as connection:
             connection.execute("DROP TRIGGER IF EXISTS lesson_api_fail_update ON chajayou.lessons")
+
+
+def test_material_filename_migration_accepts_existing_and_named_records_only(pg_conninfo):
+    from psycopg.types.json import Jsonb
+    from app.adapters.postgres import migrate
+
+    # Disposable DB fixture, transaction rolled back so other V12 tests remain independent.
+    with psycopg.connect(pg_conninfo, autocommit=False) as conn:
+        conn.execute("SET LOCAL search_path=chajayou,pg_catalog")
+        conn.execute(migrate._material_purpose_ddl(), prepare=False)
+        row = {"draft": {"lesson": {}}, "latest": None, "applied": None}
+        old = {"url": "https://app.example/materials/1", "targets": ["/draft/lesson"], "purpose": "cover_image"}
+        def check(m):
+            return conn.execute('SELECT valid_material_targets(%s,%s)', (Jsonb([m]), Jsonb(row))).fetchone()[0]
+        assert check(old) is True
+        conn.execute(migrate._material_filename_ddl(), prepare=False)
+        assert check(old) is True
+        assert check({**old, "original_filename": "poster_updated.png"}) is True
+        for bad in ["", ".", "..", "../poster.png", r"C:\fakepath\poster.png", "poster\n.png", "x"*256]:
+            assert check({**old, "original_filename": bad}) is False
+        assert check({**old, "original_filename": "poster.png", "targets": ["/latest/lesson"]}) is False
+        conn.rollback()

@@ -85,6 +85,8 @@ class LessonService:
         for material in requested:
             file_id = self._files.internal_file_id(material["url"])
             if file_id is None:
+                if "original_filename" in material:
+                    raise Unprocessable("Original filename is available only for uploaded files.")
                 if material.get("purpose") is not None and not (material["purpose"] == "intro_video" and (youtube_reference(material["url"]) or (material["url"] in attached and media_reference(material["url"], "video") == material["url"]))):
                     raise Unprocessable("Invalid material source for purpose.")
                 continue

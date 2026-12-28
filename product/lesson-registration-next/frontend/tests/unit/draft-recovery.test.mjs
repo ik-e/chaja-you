@@ -38,3 +38,17 @@ test('계약의 어떤 값이 달라도 비교표에 나타난다', () => {
     assert.ok(compareRows({ content: FULL, links: [] }, { content: other, links: [] }).some((r) => r.differs), path.join('/')); }
   assert.ok(describe({ content: {}, links: [{ url: materialAt(1), targets: ['/lesson'] }] }).length === 1);
 });
+
+
+test('uploaded original filename survives draft view, save and equality comparison; legacy stays unknown', () => {
+  const original = {url: materialAt(1), targets: ['/draft/lesson'], purpose: 'cover_image', original_filename: 'poster_updated.png'};
+  const legacy = {url: materialAt(2), targets: ['/draft/lesson'], purpose: 'detail_image'};
+  const lesson = {draft: {lesson:{title:'test'}}, latest:null, applied:null, materials:[original, legacy]};
+  const draft = viewOf(lesson,'draft');
+  assert.equal(draft.links[0].original_filename, 'poster_updated.png');
+  assert.ok(!('original_filename' in draft.links[1]));
+  const latest = withSaved(lesson,'latest',draft);
+  assert.deepEqual(latest.materials[0], {...original, targets:['/draft/lesson','/latest/lesson']});
+  assert.equal(sameView(draft,viewOf(latest,'latest')),true);
+  assert.equal(sameView(draft,{...draft,links:[{...draft.links[0], original_filename:'different.png'},draft.links[1]]}),false);
+});

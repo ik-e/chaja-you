@@ -158,7 +158,7 @@ export function readForm(form, links = []) {
     if (!resolves(content, at)) fail(fieldForPointer(target) ?? 'lesson.title', '자료를 연결한 항목의 내용을 적거나 자료 연결을 해제해 주세요.');
     return at;
   };
-  return { content, errors, pending, links: links.map(({ url, targets, purpose }) => ({ url, targets: [...new Set(targets.map(settle))], ...(purpose ? { purpose } : {}) })) };
+  return { content, errors, pending, links: links.map(({ url, targets, purpose, original_filename }) => ({ url, targets: [...new Set(targets.map(settle))], ...(purpose ? { purpose } : {}), ...(original_filename ? { original_filename } : {}) })) };
 }
 
 function resolves(content, pointer) {

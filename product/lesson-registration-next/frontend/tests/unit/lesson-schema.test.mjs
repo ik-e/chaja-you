@@ -132,3 +132,13 @@ test('공개 링크 명시 빈 배열은 기존 설명의 대체 추출을 막�
  clear.publicLinks=[];assert.deepEqual(readForm(clear).content,{profile:{...legacy.profile,public_links:[]}});
  const explicit=toForm({profile:{public_links:[]}});assert.deepEqual(readForm(explicit).content,{profile:{public_links:[]}});
 });
+
+
+test('form serializer carries original_filename but never persists display fallback', () => {
+  const known = {url:'https://app.example/materials/123',targets:['/lesson'],purpose:'cover_image',original_filename:'poster_updated.png',name:'poster_updated.png'};
+  const unknown = {url:'https://app.example/materials/456',targets:['/lesson'],purpose:'detail_image',name:'display fallback'};
+  const result = readForm(toForm(FULL),[known,unknown]);
+  assert.equal(result.links[0].original_filename,'poster_updated.png');
+  assert.ok(!('name' in result.links[0]));
+  assert.ok(!('original_filename' in result.links[1]));
+});

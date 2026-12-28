@@ -1600,3 +1600,17 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
         for unresolved in result.unresolved
         if unresolved["target"] == "PROMPIE-P15-F01"
     ] == ["REFERENCE_BINDING_MISSING"]
+
+def test_kmong_duration_step_rejection_explains_reference_minutes():
+    seed = _seed("kmong")
+    engine = ConversionEngine(StaticRules(list(candidate_rule_sets())))
+    fixture = json.loads((ROOT / "tests" / "fixtures" / "kmong-lesson-fixture.json").read_text(encoding="utf8"))
+    fixture["lesson"]["packages"][0]["pricing"]["minutes_per_class"] = 50
+    req = _request(seed, latest=fixture, purpose=Purpose.CREATE)
+    result = engine.convert_form(fixture, 1, snapshot=req.snapshot)
+    errors = [e for e in result.unresolved if e["target"] == "KMONG-P08.3.1-F07"]
+    assert errors and errors[0]["reason_code"] == "NUMBER_OUT_OF_RANGE"
+    assert "15\ubd84 \ub2e8\uc704" in errors[0]["detail"], errors
+    fixture["lesson"]["packages"][0]["pricing"]["minutes_per_class"] = 45
+    valid = engine.convert_form(fixture, 1, snapshot=req.snapshot)
+    assert not any(e["target"] == "KMONG-P08.3.1-F07" for e in valid.unresolved)

@@ -133,3 +133,103 @@ def test_prompie_price_display_normalizes_only_valid_grouping():
     assert canonical_price_input('65000')=='65000'
     for bad in ('65,00','65.000','65,000\uac19\uc740','-1','1,000,000,000,000'):
         with pytest.raises(WritePlanRejected): canonical_price_input(bad)
+
+def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypatch):
+    """Exercise W02/I01/L05/W01 using the real routers, projector and converter.
+    Browser reads are a synthetic observed fixture; no external writes occur.
+    """
+    from copy import deepcopy
+    monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW)
+    h, client, csrf, account, browser = setup()
+    h.db.platforms.seed(SEED["name"], SEED["homepage_url"], SEED["reference"])
+    svc = h.app.state.services
+    svc.converter = ConversionEngine(StaticRules(list(candidate_rule_sets())))
+    compose_write_projection(svc)
+    compose_import_projector(svc)
+    svc.write_admission = lambda uow, target, purpose: True
+    values = {
+        "F01": "Fixture curriculum", "F02": "Custom purpose text", "F03": "Any skill level",
+        "F04": "Venue by agreement", "F05": "4-8 weeks",
+        "F06": "private", "F07": "90\ubd84", "F08": "65000",
+        "F10": "An existing observed lesson description.",
+        "F11": ["A", "B", "C"], "F12": ["First", "Second", "Third"],
+    }
+    facts = {PROMPIE_PREFIX + k: v for k, v in values.items()}
+    def observe(owner, target, scope, reference, work):
+        assert owner == account
+        if scope is ObservationScope.LIST:
+            return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, observed_at=NOW, items=[
+                {"url": IMPORT_URL, "title": values["F01"], "observation": {
+                    "registration_status": {"state": "present", "value": "registered", "observed_at": NOW.isoformat()},
+                    "exposure_status": {"state": "unsupported"}, "review": {"state": "unsupported"},
+                    "student_requests": {"state": "unsupported"}}}])
+        return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, observed_at=NOW,
+            fields=(ObservedField("prompie_form", FieldState.PRESENT, facts, "fixture-form"),
+                    ObservedField("registration_status", FieldState.PRESENT, "registered", "fixture-registration"),
+                    *(ObservedField(k, FieldState.UNSUPPORTED, None, None)
+                      for k in ("exposure_status", "review", "student_requests"))),
+            items=({"url": target.url, "title": values["F01"]},))
+    browser.observe = observe
+    browser.execute = lambda *args: pytest.fail("No external write allowed in this test")
+    observed = accept(client, csrf, [{"platform_id": 2}])
+    assert observed.status_code == 202
+    imported = mutate(client, "POST", "/imports", csrf, json={
+        "work_id": observed.json()["data"]["work_id"],
+        "targets": [{"platform_id": 2, "url": IMPORT_URL, "lesson_id": None}]})
+    assert imported.status_code == 202
+    end = client.get(imported.headers["location"]).json()["data"]["results"][0]
+    assert end["result"] == "confirmed", end
+    lid = UUID(end["lesson_id"])
+    original = deepcopy(h.db.lessons.get(lid, account).draft)
+    assert original["lesson"]["packages"][0]["pricing"] == {
+        "amount": 65000, "price_time_unit": "PER_CLASS", "minutes_per_class": 90}
+    def save_and_prepare(content, operation):
+        saved = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
+                       json={"content": content, "materials": []})
+        assert saved.status_code == 200, saved.text
+        res = prepare((client, csrf, account), operation, (lid, 2))
+        assert res.status_code == 200, res.text
+        return res.json()["data"]["targets"][0]
+
+    changed = deepcopy(original)
+    pkg = changed["lesson"]["packages"][0]
+    # Simulate a save that includes empty optional arrays and changes the title only.
+    pkg["preparations"] = []
+    pkg["schedule"] = []
+    pkg["curriculum"]["classes"] = []
+    pkg["title"] = "New fixture title"
+    target = save_and_prepare(changed, "UPDATE")
+    assert target["executable"], json.dumps(target, ensure_ascii=True)
+    assert {i["field_id"]: i["value"] for i in target["inputs"] if i["field_id"] in facts} == {
+        **{k:v for k,v in facts.items() if k != PROMPIE_PREFIX+"F06"},
+        PROMPIE_PREFIX+"F01": "New fixture title"}
+    assert "tax_included" not in pkg["pricing"] and "price_group_scope" not in pkg["pricing"]
+    unchanged = save_and_prepare(original, "UPDATE")
+    assert not unchanged["executable"] and not unchanged["missing"], unchanged
+    assert all(e.get("field_id") == "PROMPIE_NO_CHANGES" for e in unchanged["errors"]), unchanged
+    altered_price = deepcopy(changed)
+    altered_price["lesson"]["packages"][0]["pricing"]["amount"] = 70000
+    assert not save_and_prepare(altered_price, "UPDATE")["executable"]
+
+    # Same-target preservation does not make a new listing from unverified price facts.
+    from app.services.preparation.conversion import ConversionRequest
+    from tests.test_backend_candidate_conversion import _request
+    req = _request(SEED, latest=changed, purpose=Purpose.CREATE)
+    assert svc.converter.convert(req).readiness != "READY_FOR_APPROVAL"
+    # A source copied to a different target URL or edited by the client is not trusted.
+    applied = h.db.lessons.get(lid, account).applied[0]
+    update = replace(req, purpose=Purpose.UPDATE, applied=applied, target_url=URL)
+    assert svc.converter.convert(update).readiness != "READY_FOR_APPROVAL"
+    bad = deepcopy(changed)
+    bad["lesson"]["platform_source"]["prompie"][PROMPIE_PREFIX+"F08"] = "1"
+    assert svc.converter.convert(replace(update, latest=bad, target_url=IMPORT_URL)).readiness != "READY_FOR_APPROVAL"
+
+    # A later pure title correction has a new applied title but the same
+    # independently observed per-field source values for price/body/etc.
+    next_applied = deepcopy(applied)
+    next_applied["content"]["lesson"]["platform_source"]["prompie"][PROMPIE_PREFIX+"F01"] = "New fixture title"
+    next_latest = deepcopy(changed)
+    next_latest["lesson"]["packages"][0]["title"] = "Another title"
+    following = svc.converter.convert(replace(update, latest=next_latest, target_url=IMPORT_URL,
+                                               applied=next_applied))
+    assert following.readiness == "READY_FOR_APPROVAL", following.unresolved

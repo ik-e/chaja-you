@@ -59,6 +59,6 @@ const box = (title, list, items, now = false) => el('section', { class: `guide-b
 
 export function guideContent(id) {
   const { now, tips, notes, stuck } = GUIDES[id];
-  return [box('지금 할 일', 'ol', now, true), box('추천', 'ul', tips), box('알아 두세요', 'ul', notes),
-    stuck && el('section', { class: 'guide-box' }, el('h3', {}, '막혔을 때'), stuck.map(([ask, answer]) => el('details', {}, el('summary', {}, ask), el('p', {}, answer))))].filter(Boolean);
+  return [box('지금 할 일', 'ol', now, true), el('details', { class: 'guide-box' }, el('summary', {}, '자세한 안내'), box('추천', 'ul', tips), box('알아 두세요', 'ul', notes),
+    stuck && el('section', { class: 'guide-box' }, el('h3', {}, '막혔을 때'), stuck.map(([ask, answer]) => el('details', {}, el('summary', {}, ask), el('p', {}, answer)))) )].filter(Boolean);
 }

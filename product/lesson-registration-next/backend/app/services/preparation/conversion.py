@@ -38,6 +38,8 @@ class FormConversionInput:
     materials: list[Json] = field(default_factory=list)
     profile_only: bool = False  # internal diagnostic scope; not a business input
     supplement: Json = field(default_factory=dict)
+    # Server-derived observed values for an unchanged, exact linked Prompie UPDATE.
+    preserved_form: Json = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

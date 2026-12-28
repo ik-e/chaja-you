@@ -50,7 +50,7 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
     const now = current(); const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
     for (const b of saves) b.disabled = busy || Boolean(blocked);
     nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix && !fix.beforeSelection ? '다시 준비' : '등록할 플랫폼 고르기'}`; side.syncAction(nextButton);
-    const other = base?.draft && source.kind !== 'draft'; if (!other) banner.replaceChildren(); else if (!banner.firstChild) banner.append(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '작성 중이던 레슨이 따로 있습니다. 임시저장하면 그 내용이 바뀝니다.'), el('div', { class: 'ui-row' }, button('작성 중이던 레슨 가져오기', { grade: 'tertiary', onClick: () => load({ kind: 'draft' }) }), button('작성 중이던 레슨 삭제', { grade: 'danger-entry', onClick: () => askDeleteDraft(deleteDraft) }))));
+    const other = base?.draft && source.kind !== 'draft'; if (!other) banner.replaceChildren(); else if (!banner.firstChild) banner.append(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '작성 중이던 레슨이 따로 있습니다. 임시저장하면 그 내용이 바뀝니다.'), el('div', { class: 'ui-row' }, button('이어서 작성하기', { grade: 'secondary', onClick: () => load({ kind: 'draft' }) }), button('작성 중이던 레슨 삭제', { grade: 'danger-entry', onClick: () => askDeleteDraft(deleteDraft) }))));
     onProgress(editor.progress());
   }
   const changed = () => { if (editor) refresh(); };
@@ -61,9 +61,9 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   const viewFor = (s) => (s.kind === 'new' ? EMPTY : viewOf(base, s.kind, s.index) ?? EMPTY);
   /** 저장한 레슨이 없으면 다른 저장본을 대신 열지 않고 고르게 한다. */
   function openChoice() {
-    editor?.materials.dispose(); editor = null; const groups = sources(); const [first] = groups[0].options; const name = (v) => `${sourceName(JSON.parse(v))} 가져오기`;
+    editor?.materials.dispose(); editor = null; const groups = sources(); const [first] = groups[0].options; const name = (v) => JSON.parse(v).kind === 'draft' ? '이어서 작성하기' : `${sourceName(JSON.parse(v))} 가져오기`;
     const pick = button(name(first.value), { grade: 'primary', onClick: () => load(JSON.parse(list.value)) }); const list = optionList({ label: '가져올 내용', groups, value: first.value, onPick: (v) => { pick.textContent = name(v); } });
-    body.replaceChildren(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '아직 저장한 레슨이 없습니다. 아래 내용을 가져와 이어서 작성하세요.')), list.element, el('div', { class: 'choice-actions' }, pick, button('빈 칸에 새로 작성', { grade: 'secondary', onClick: () => { source = { kind: 'new' }; open(EMPTY); editor.focusField('lesson.title'); } })), el('p', { class: 'ui-sub' }, '다른 내용을 자동으로 보여 주지 않습니다.')); refresh();
+    body.replaceChildren(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, base.draft ? '작성 중인 레슨이 있습니다. 이어서 작성하기를 눌러 임시저장한 내용을 불러오세요.' : '아직 저장한 레슨이 없습니다. 아래 내용을 가져와 이어서 작성하세요.')), list.element, el('div', { class: 'choice-actions' }, pick, button('빈 칸에 새로 작성', { grade: 'secondary', onClick: () => { source = { kind: 'new' }; open(EMPTY); editor.focusField('lesson.title'); } })), el('p', { class: 'ui-sub' }, '다른 내용을 자동으로 보여 주지 않습니다.')); refresh();
   }
   /** pending: 등록을 요청했지만 올라갔는지 아직 모르는 플랫폼 번호. 확인 전에는 가져올 수 없다. */
   function sources() {
@@ -167,64 +167,91 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
         rows.push({ name: t.name, operation, result: result || null });
       }
     }
-    return { rows };
+    return { rows, unavailable: rows.length > 0 && rows.every(({result}) => !result) };
   }
   function displayPrecheck({ rows, unavailable }) {
     const problems = rows.filter(({ result }) => !result?.executable || readPrepared(result, 'CREATE').state !== 'ready');
     if (!unavailable && problems.length === 0) { enterPlatforms(); return; }
-    const needs = new Map();
-    for (const { name, result } of problems) {
-      for (const item of result?.missing ?? []) {
-        if (!item.required) continue;
-        const key = JSON.stringify([item.label, item.lesson_path ?? null]);
-        const row = needs.get(key) ?? { label: item.label, path: item.lesson_path, names: [] };
-        row.names.push(name); needs.set(key, row);
+    // W01 lesson_path is a provenance path, not necessarily the specific editor control.
+    // The Kmong curriculum rule names the parent packages pointer; resolve it by the rule/label.
+    function focusFor(path, label, fieldId) {
+      if (/대표 이미지|썸네일|메인 이미지/.test(label ?? '')) return ['material:cover_image'];
+      if (/상세 이미지/.test(label ?? '')) return ['material:detail_image'];
+      if (!path) return [];
+      const curriculum = fieldId === 'KMONG-P08.5-F04' || /커리큘럼/.test(label ?? '');
+      const packagePath = /\/lesson\/packages(?:\[\]|\/\d+)?(?:\/|$)/.test(path);
+      if (curriculum && packagePath && !/\/curriculum\//.test(path)) {
+        const index = path.match(/\/packages\/(\d+)/);
+        return index ? [`packages.${index[1]}.items`] : form.packages.map((_, i) => `packages.${i}.items`);
+      }
+      if (path.includes('/packages[]') && form.packages.length > 1) {
+        return form.packages.map((_, i) => fieldForPointer(path.replace('/packages[]', '/packages/' + i).replace(/\[\]$/, ''))).filter(Boolean);
+      }
+      const exact = path.replace('/packages[]', '/packages/0').replace(/\[\]$/, '');
+      const field = fieldForPointer(exact);
+      return field ? [field] : [];
+    }
+    const hints = {
+      'KMONG-P08.5-F03': '/latest/lesson/packages[]/preparations',
+      'KMONG-P08.2-F01': '/latest/lesson/description',
+      'KMONG-P08.2-F07': '/latest/lesson/packages[]/preparations[]',
+      'PROMPIE-P18-F02': '/latest/lesson/packages[]/participants/purposes',
+      'PROMPIE-P18-F03': '/latest/lesson/packages[]/participants/levels',
+    };
+    const common = new Map();
+    const specific = new Map();
+    function add(name, row, path, fieldId, detail = '') {
+      const fields = focusFor(path, row.label, fieldId);
+      const label = row.label;
+      if (fields.length) {
+        const key = JSON.stringify(fields);
+        const entry = common.get(key) ?? { label, fields, names: new Set(), details: new Set() };
+        entry.names.add(name); if (detail) entry.details.add(detail);
+        common.set(key, entry);
+      } else {
+        const group = specific.get(name) ?? new Map();
+        group.set(label, detail || group.get(label) || '');
+        specific.set(name, group);
       }
     }
-    const common = [...needs.values()].filter((x) => x.names.length > 1);
-    const specific = [...needs.values()].filter((x) => x.names.length === 1);
-    function focusFor(path) {
-      if (!path) return null;
-      // Never silently choose among multiple packages.
-      const exact = (form.packages.length === 1 ? path.replace('/packages[]', '/packages/0') : path).replace(/\[\]$/, '');
-      return fieldForPointer(exact);
+    for (const { name, result } of problems) {
+      const missing = (result?.missing ?? []).filter((m) => m.required);
+      const supplements = result?.supplement_fields ?? [];
+      for (const m of missing) add(name, m, m.lesson_path ?? hints[m.field_id], m.field_id);
+      for (const f of supplements) {
+        if (!missing.some((m) => (m.field_id && m.field_id === f.field_id) || m.label === f.label))
+          add(name, f, hints[f.field_id], f.field_id);
+      }
+      const reported = [...missing, ...supplements];
+      for (const error of result?.errors ?? []) {
+        const row = reported.find((x) => x.field_id && x.field_id === error.field_id);
+        if (row) {
+          // Keep specific constraint messages on their corresponding row; duplicate missing labels are not a second task.
+          const detail = [row.label, row.label + ' 입력이 필요합니다.'].includes(error.message) ? '' : error.message;
+          add(name, row, row.lesson_path ?? error.lesson_path ?? hints[row.field_id], row.field_id, detail);
+        } else if (!reported.some(({label}) => error.message === label || error.message === label + ' 입력이 필요합니다.')) {
+          add(name, { label: error.message }, error.lesson_path, error.field_id);
+        }
+      }
+      if (!result || (!missing.length && !supplements.length && !result.errors.length))
+        add(name, { label: result ? '선택 후 이 플랫폼에서 준비 완료할 수 없습니다.' : '준비 검사를 마치지 못했습니다.' }, null, null);
     }
     let modal;
-    const item = (row) => {
-      const field = focusFor(row.path);
-      return el('li', {}, el('strong', {}, row.label), el('span', { class: 'ui-sub' }, ' · ' + row.names.join(' · ')),
-        field && button('입력란으로 이동', { grade: 'tertiary', onClick: () => { modal.close('done'); editor.focusField(field); } }));
-    };
-    // Presentation hints only. Eligibility and value constraints are always from W01.
-    const hints = {
-      'KMONG-P08.5-F03': ['/latest/lesson/packages[]/preparations', '수업 구성 → 준비물(각 항목의 길이 확인)'],
-      'KMONG-P08.2-F01': ['/latest/lesson/description', '레슨 소개 → 상세 소개'],
-      'KMONG-P08.2-F07': ['/latest/lesson/packages[]/preparations[]', '수업 구성의 수업 준비 및 준비물'],
-      'KMONG-P08.3.1-F05': ['/latest/lesson/packages[]/platform_options/kmong/work_days', '가격 → 크몽 추가 조건 → 작업 기간 입력'],
-      'KMONG-P08.3.1-F06': ['/latest/lesson/packages[]/platform_options/kmong/revision_count', '가격 → 크몽 추가 조건 → 수정 횟수 입력'],
-      'KMONG-P08.3.1-F10': ['/latest/lesson/packages[]/pricing/classroom_included', '가격 → 강의실 제공 여부 선택'],
-      'PROMPIE-P18-F02': ['/latest/lesson/packages[]/participants/purposes', '상품 기본 정보 → 수강 목적 선택'],
-      'PROMPIE-P18-F03': ['/latest/lesson/packages[]/participants/levels', '상품 기본 정보 → 수강 수준 선택'],
-    };
-    const extra = problems.map(({name,result}) => {
-      const supplements = result?.supplement_fields ?? [];
-      const messages = result ? result.errors.map((e) => e.message) : ['점검 결과를 받지 못했습니다.'];
-      if (!messages.length && !supplements.length && !result?.missing?.some((m) => m.required)) messages.push('현재 이 대상의 준비를 완료할 수 없습니다.');
-      if (!messages.length && !supplements.length) return null;
-      return el('li', {}, el('strong', {}, name),
-        supplements.length > 0 && el('ul', { class: 'ui-list' }, supplements.map((f) => {
-          const hint = hints[f.field_id]; const field = focusFor(hint?.[0]);
-          return el('li', {}, el('strong', {}, f.label), el('span', { class:'ui-sub' }, ' · ' + (hint?.[1] ?? '플랫폼 선택 후 준비 단계에서 추가 입력 가능')),
-            field && button('입력란으로 이동', { grade:'tertiary', onClick: () => { modal.close('done'); editor.focusField(field); } }));
-        })),
-        messages.length > 0 && el('ul', {}, [...new Set(messages)].map((m) => el('li', {}, m))));
-    }).filter(Boolean);
+    const actionLabel = (label, field) => field === 'lesson.keywords' || /키워드/.test(label) ? '키워드 입력' : /커리큘럼/.test(label) ? '커리큘럼 추가' : /이미지/.test(label) ? '이미지 추가' : label + ' 입력';
+    const item = (row) => el('li', {}, el('strong', {}, row.label), el('span', { class: 'ui-sub' }, ' · ' + [...row.names].join(' · ')),
+      row.details.size > 0 && el('ul', {class:'ui-sub'}, [...row.details].map((detail) => el('li', {}, detail))),
+      ...row.fields.map((field) => {
+        const index = field.match(/^packages\.(\d+)\./)?.[1];
+        const suffix = row.fields.length > 1 && index !== undefined ? ` (${form.packages[Number(index)]?.title || '상품 ' + (Number(index) + 1)})` : '';
+        return button(actionLabel(row.label, field) + suffix, { grade: 'tertiary', onClick: () => { modal.close('done'); if (field.startsWith('material:')) { const p = body.querySelector('[data-material-purpose="' + field.slice(9) + '"]'); if (p) { for (let n=p;n;n=n.parentElement) if (n.tagName==='DETAILS') n.open=true; const control=p.querySelector('button'); control?.focus(); control?.scrollIntoView({block:'center'}); } } else editor.focusField(field); } });
+      }));
+    const extra = [...specific].map(([name, group]) => el('details', {}, el('summary', {}, `${name}을 고른 뒤 입력·확인하기 (${group.size}개)`),
+      el('ul', { class: 'ui-list' }, [...group].map(([label, detail]) => el('li', {}, label, detail && el('span', { class: 'ui-sub' }, detail))))));
     modal = openModal({ title: '등록 전 입력 확인', size: 'lg', focusCancel: true,
       body: [el('p', {}, '저장된 최신본의 사전 점검 결과입니다. 입력을 보완하거나 그대로 플랫폼을 고를 수 있습니다.'),
         unavailable && el('p', { class: 'ui-alert ui-alert--warn' }, '사전 점검 결과를 받지 못했습니다. 플랫폼 선택 후 다시 준비 검사할 수 있습니다.'),
-        common.length > 0 && el('div', {}, el('h3', {}, '여러 플랫폼에서 필요한 입력'), el('ul', { class: 'ui-list' }, common.map(item))),
-        specific.length > 0 && el('div', {}, el('h3', {}, '플랫폼별 필요한 입력'), el('ul', { class: 'ui-list' }, specific.map(item))),
-        extra.length > 0 && el('div', {}, el('h3', {}, '추가 확인이 필요한 사항'), el('ul', { class: 'ui-list' }, extra)),
+        common.size > 0 && el('div', {}, el('h3', {}, '지금 레슨에서 보완하기'), el('ul', { class: 'ui-list' }, [...common.values()].map(item))),
+        extra.length > 0 && el('div', {}, extra),
         rows.some((r) => r.result?.executable) && el('p', { class:'ui-sub' }, '현재 준비 가능: ' + rows.filter((r) => r.result?.executable).map((r) => r.name).join(' · ')),
         el('p', { class: 'ui-sub' }, '이 점검은 외부 플랫폼에 접속하거나 변경하지 않습니다. 선택 후 최신 기준으로 준비 검사를 다시 수행합니다.')],
       actions: [{ label: '레슨 보완하기', grade: 'secondary', cancel: true }, { label: '플랫폼 고르기', grade: 'primary', onClick: (m) => { m.close('done'); enterPlatforms(); } }] });

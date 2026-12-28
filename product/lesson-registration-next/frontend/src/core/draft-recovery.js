@@ -5,12 +5,12 @@ export function viewOf(lesson, kind, index = null) {
   const content = kind === 'applied' ? lesson.applied?.[index]?.content : lesson[kind];
   if (!content) return null;
   const name = kind === 'applied' ? `applied/${index}/content` : kind;
-  const links = lesson.materials.map(({ url, targets, purpose }) => ({ url, targets: targets.map((t) => stripSnapshot(t, name)).filter((t) => t !== null), ...(purpose ? { purpose } : {}) })).filter((m) => m.targets.length > 0);
+  const links = lesson.materials.map(({ url, targets, purpose, original_filename }) => ({ url, targets: targets.map((t) => stripSnapshot(t, name)).filter((t) => t !== null), ...(purpose ? { purpose } : {}), ...(original_filename ? { original_filename } : {}) })).filter((m) => m.targets.length > 0);
   return { content, links };
 }
 // 서버는 JSON을 저장하면서 키 순서를 바꿀 수 있다. 배열 순서는 뜻이 있으므로 그대로 비교한다.
 export const stable = (v) => (Array.isArray(v) ? v.map(stable) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, stable(v[k])])) : v);
-const print = ({ content, links }) => JSON.stringify([stable(content), links.map(({ url, targets, purpose }) => [url, [...targets].sort(), purpose ?? null]).sort(([a], [b]) => (a < b ? -1 : 1))]);
+const print = ({ content, links }) => JSON.stringify([stable(content), links.map(({ url, targets, purpose, original_filename }) => [url, [...targets].sort(), purpose ?? null, original_filename ?? null]).sort(([a], [b]) => (a < b ? -1 : 1))]);
 export const sameView = (a, b) => (a === null || b === null ? a === b : print(a) === print(b));
 /** I01로 만든 편집본과 반영본이 내용·자료까지 같으면 선택할 이유가 없다. */
 export function identicalImportedDraft(lesson) {
@@ -29,11 +29,11 @@ export function saveDecision({ kind, base, now, mine, draftKnown }) {
   if (!sameView(theirs, viewOf(base, kind))) return 'conflict';
   return kind === 'draft' && !draftKnown ? 'overwrite' : 'write';
 }
-export const linksFor = (links, kind) => links.map(({ url, targets, purpose }) => ({ url, targets: targets.map((t) => `/${kind}${t}`), ...(purpose ? { purpose } : {}) }));
+export const linksFor = (links, kind) => links.map(({ url, targets, purpose, original_filename }) => ({ url, targets: targets.map((t) => `/${kind}${t}`), ...(purpose ? { purpose } : {}), ...(original_filename ? { original_filename } : {}) }));
 /** 저장 뒤 서버에 있을 모습. 서버와 같은 규칙으로 이 저장본의 연결만 바꾼다. */
 export function withSaved(lesson, kind, { content, links }) {
-  const materials = lesson.materials.map(({ url, targets, purpose }) => ({ url, targets: targets.filter((t) => !t.startsWith(`/${kind}/`)), ...(purpose ? { purpose } : {}) }));
-  for (const { url, targets, purpose } of linksFor(links, kind)) { const had = materials.find((m) => m.url === url); if (had) had.targets.push(...targets); else materials.push({ url, targets, ...(purpose ? { purpose } : {}) }); }
+  const materials = lesson.materials.map(({ url, targets, purpose, original_filename }) => ({ url, targets: targets.filter((t) => !t.startsWith(`/${kind}/`)), ...(purpose ? { purpose } : {}), ...(original_filename ? { original_filename } : {}) }));
+  for (const { url, targets, purpose, original_filename } of linksFor(links, kind)) { const had = materials.find((m) => m.url === url); if (had) { had.targets.push(...targets); if (original_filename) had.original_filename = original_filename; } else materials.push({ url, targets, ...(purpose ? { purpose } : {}), ...(original_filename ? { original_filename } : {}) }); }
   return { ...lesson, [kind]: content, materials };
 }
 
@@ -60,7 +60,7 @@ export function describe({ content: { lesson = {}, profile = {} }, links }) {
   add('활동명', profile.activity_name); add('강사 한 줄 소개', profile.summary ?? profile.headline); if (profile.summary && profile.headline && profile.summary !== profile.headline) add('기존 별도 한 줄 소개', profile.headline); add('강사 설명', profile.description);
   add('경력', profile.credentials?.map((c) => [c.type, c.description, [c.start_month, c.ongoing ? '진행 중' : c.end_month].filter(Boolean).join(' ~ ')].filter(Boolean).join(' · ')).join('\n'));
   add('공개 링크',profile.public_links?.length===0 ? '공개 링크 없음 (명시)' : profile.public_links?.map(x=>`${label(PUBLIC_LINKS,x.kind)}: ${x.url}`).join('\n')); add('연락처', profile.contacts?.map((c) => `${label(CONTACTS, c.type)} ${c.value} (${c.public ? '공개' : '비공개'})`).join('\n')); add('자주 묻는 질문', lesson.faq?.map((f) => `${f.question} → ${f.answer}`).join('\n')); add('공지', lesson.notice);
-  add('사진·자료', links.map((m) => `…${m.url.slice(-6)} (${m.targets.map(placeName).join(', ')}${m.purpose ? ` · ${m.purpose}` : ' · 용도 미확인'})`).sort().join('\n'));
+  add('사진·자료', links.map((m) => `${m.original_filename ? m.original_filename + " · " : ""}…${m.url.slice(-6)} (${m.targets.map(placeName).join(', ')}${m.purpose ? ` · ${m.purpose}` : ' · 용도 미확인'})`).sort().join('\n'));
   return rows;
 }
 export const slotText = (t) => `${label(DAYS, t.day)} ${t.start}~${t.end}`;

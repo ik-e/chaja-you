@@ -76,3 +76,21 @@ def test_p01_qa_discovery_and_w01_missing_execution_gate():
         target = res.json()["data"]["targets"][0]
         assert not target["executable"], target
         assert any(e["code"] == expected for e in target["errors"]), target
+
+
+def test_mule_w02_unverified_support_does_not_open_login_or_browser():
+    from tests.r03.test_external_read import accept, records
+    h, client, csrf, account, browser = setup()
+    seeds = load_seeds()
+    seed = next(s for s in seeds if s.key == "mule")
+    h.db.platforms.seed(seed.name, seed.homepage_url, seed.reference)
+    row = next(r for r in h.db.platforms.list_all() if r.homepage_url == seed.homepage_url)
+    h.app.state.services.support_policy = DevelopmentQASupport(NoEvidenceSupport(), {s.homepage_url: s.reference for s in seeds})
+    response = accept(client, csrf, [{"platform_id": row.id}])
+    assert response.status_code == 202
+    end, goals = records(h, account, response.json()["data"]["work_id"])
+    assert end.data["result"]["read_status"] == "blocked"
+    error = goals[0].data["result"]["result"]["error"]
+    assert error["code"] == "OBSERVATION_BLOCKED"
+    assert not browser.probes and not browser.reads
+    assert error["message"] == "이 플랫폼의 등록물 조회 경로가 아직 검증되지 않았습니다. 로그인 요청은 시작하지 않았습니다."

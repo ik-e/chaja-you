@@ -18,6 +18,9 @@ SCHEMA_SHA256 = "9be988bf0cce2c91f2324407ce45488cfee6d8649aba45bbd1882ebf481c713
 MATERIAL_PURPOSE_VERSION = 13
 MATERIAL_PURPOSE_FILE = Path(__file__).with_name("schema_v13_material_purpose.sql")
 MATERIAL_PURPOSE_SHA256 = "60ac6c8ca4a32b788b73e74fcfee7d3165a4c7edd2a378cb6a62ab8bc4dc90b3"
+MATERIAL_FILENAME_VERSION = 14
+MATERIAL_FILENAME_FILE = Path(__file__).with_name("schema_v14_material_filename.sql")
+MATERIAL_FILENAME_SHA256 = "afc16138e36710bdbfbfce752f2afab29cd779d8912744fa8784c27fc40bae9a"
 SCHEMA_NAME = "chajayou"
 _ROLE = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
@@ -36,6 +39,13 @@ def _material_purpose_ddl() -> str:
     raw = MATERIAL_PURPOSE_FILE.read_bytes()
     if hashlib.sha256(raw).hexdigest() != MATERIAL_PURPOSE_SHA256:
         raise RuntimeError("pinned material purpose migration digest does not match")
+    return raw.decode("utf-8")
+
+
+def _material_filename_ddl() -> str:
+    raw = MATERIAL_FILENAME_FILE.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != MATERIAL_FILENAME_SHA256:
+        raise RuntimeError("pinned material filename migration digest does not match")
     return raw.decode("utf-8")
 
 
@@ -108,9 +118,11 @@ def apply_baseline(settings: PostgresSettings, app_dsn: str) -> str:
                 ).fetchall()
                 baseline = [(SCHEMA_VERSION, SCHEMA_SHA256)]
                 current = baseline + [(MATERIAL_PURPOSE_VERSION, MATERIAL_PURPOSE_SHA256)]
-                if versions not in (baseline, current):
+                latest = current + [(MATERIAL_FILENAME_VERSION, MATERIAL_FILENAME_SHA256)]
+                if versions not in (baseline, current, latest):
                     raise RuntimeError("database migration history differs from the pinned migration sequence")
-                result = "already-current" if versions == current else "upgrade-material-purpose"
+                result = ("already-current" if versions == latest else
+                          "upgrade-material-filename" if versions == current else "upgrade-material-purpose")
             else:
                 result = None
 
@@ -139,6 +151,13 @@ def apply_baseline(settings: PostgresSettings, app_dsn: str) -> str:
                 conn.execute(
                     "INSERT INTO chajayou.schema_migrations(version,sha256) VALUES (%s,%s)",
                     (MATERIAL_PURPOSE_VERSION, MATERIAL_PURPOSE_SHA256),
+                )
+            if result != "already-current":
+                conn.execute(f"SET LOCAL search_path={SCHEMA_NAME},pg_catalog")
+                conn.execute(_material_filename_ddl(), prepare=False)
+                conn.execute(
+                    "INSERT INTO chajayou.schema_migrations(version,sha256) VALUES (%s,%s)",
+                    (MATERIAL_FILENAME_VERSION, MATERIAL_FILENAME_SHA256),
                 )
     _ensure_app_role(settings, app_dsn)
     return result
