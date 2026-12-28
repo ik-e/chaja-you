@@ -132,6 +132,7 @@ class CellRuntimeTests(unittest.TestCase):
         self.assertIn(sha, serialized)
         self.assertIn("docker-compose-linux-x86_64", serialized)
         self.assertIn("sha256sum -c", serialized)
+        self.assertIn("install -d -o 10001 -g 10001 -m 0700 /var/lib/caddy", serialized)
         policies = [r["Properties"]["PolicyDocument"] for r in self.resources("AWS::IAM::Policy")]
         statements = [s for p in policies for s in p["Statement"]]
         bootstrap = [s for s in statements if sha in str(s["Resource"])]

@@ -303,7 +303,7 @@ class CellRuntimeStack(Stack):
             "install -d -o root -g root -m 0755 /etc/chaja-you-dev /opt/chaja-you/bin",
             "install -d -o root -g root -m 0700 /run/chaja-you-dev /run/chaja-you-dev/credentials",
             "install -d -o root -g 10001 -m 0770 /var/lib/chaja-you-dev/ai-budget",
-            "install -d -o caddy -g caddy -m 0700 /var/lib/caddy /var/lib/caddy-config",
+            "install -d -o 10001 -g 10001 -m 0700 /var/lib/caddy /var/lib/caddy-config",
             "BOOTSTRAP_TMP=$(mktemp -d)",
             f'aws s3api get-object --bucket "{materials_bucket_name}" --key "{bootstrap_key}" "$BOOTSTRAP_TMP/runtime.tar.gz" >/dev/null',
             f'printf "%s  %s\\n" "{bootstrap_sha}" "$BOOTSTRAP_TMP/runtime.tar.gz" | sha256sum -c -',
