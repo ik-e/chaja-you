@@ -125,6 +125,13 @@ class CellRuntimeTests(unittest.TestCase):
         with tarfile.open(fileobj=io.BytesIO(content), mode="r:gz") as archive:
             self.assertEqual(set(archive.getnames()), set(_BOOTSTRAP_FILES))
             self.assertTrue(all(item.isfile() for item in archive))
+            caddy_unit = archive.extractfile("chaja-caddy.service").read().decode()
+            for setting in ("User=10003", "Group=10003", "AmbientCapabilities=CAP_NET_BIND_SERVICE",
+                            "CapabilityBoundingSet=CAP_NET_BIND_SERVICE", "NoNewPrivileges=true",
+                            "ProtectSystem=strict", "StateDirectory=caddy caddy-config",
+                            "ExecStart=/opt/chaja-you/bin/caddy run"):
+                self.assertIn(setting, caddy_unit)
+            self.assertNotIn("docker run", caddy_unit)
             scope = json.loads(archive.extractfile("reference_scope.json").read())
             hosts, writes, pages = reference_allowlists()
             self.assertEqual(scope, {"hosts": sorted(hosts), "write_hosts": sorted(writes), "public_pages": sorted(pages)})
@@ -137,7 +144,7 @@ class CellRuntimeTests(unittest.TestCase):
         self.assertIn(sha, serialized)
         self.assertIn("docker-compose-linux-x86_64", serialized)
         self.assertIn("sha256sum -c", serialized)
-        self.assertIn("install -d -o 10001 -g 10001 -m 0700 /var/lib/caddy", serialized)
+        self.assertIn("install -d -o 10003 -g 10003 -m 0700 /var/lib/caddy", serialized)
         self.assertIn("install -d -o root -g 10002 -m 0750 /run/chaja-you-dev/credentials", serialized)
         policies = [r["Properties"]["PolicyDocument"] for r in self.resources("AWS::IAM::Policy")]
         statements = [s for p in policies for s in p["Statement"]]
