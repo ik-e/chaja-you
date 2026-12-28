@@ -1,4 +1,4 @@
-import { linksFor, sameView, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
+import { identicalImportedDraft, linksFor, sameView, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
 import { platformName } from '../../core/lesson-list.js';
 import { idsOf, targetState } from '../../core/work-targets.js';
 import { readPrepared } from '../../core/preparation.js';
@@ -266,7 +266,8 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   function draftGone() { base = { ...base, draft: null, materials: base.materials.map((m) => ({ ...m, targets: m.targets.filter((t) => !t.startsWith('/draft/')) })) }; draftKnown = false; toast.show('작성 중이던 레슨을 삭제했습니다.', 'ok'); changed(); onSaved(base); }
 
   title.tabIndex = -1;
-  if (lesson && !lesson.latest) openChoice(); else open(viewFor(source));
+  if (identicalImportedDraft(lesson)) { source = { kind: 'draft' }; draftKnown = true; open(viewFor(source)); }
+  else if (lesson && !lesson.latest) openChoice(); else open(viewFor(source));
   return {
     main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), loadButton), el('p', {}, '플랫폼에 올린 내용은 여기서 저장해도 바뀌지 않습니다. 플랫폼 반영은 준비 검사와 승인을 거칩니다.')), chips, alertBox, banner, body],
     footStart: [remove], footEnd: [footEnd], next: () => nextButton.click(),
