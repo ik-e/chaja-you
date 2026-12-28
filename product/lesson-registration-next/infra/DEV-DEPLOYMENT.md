@@ -100,9 +100,12 @@ After `DevCell01Ingress` exists, get its `DistributionDomainName` output and
 use exactly `https://<distribution-domain>` (no path or trailing slash) as the
 dev public origin. Create a separate OAuth 2.0 Web application client in the
 dev Google Cloud project. Add that exact origin under **Authorized JavaScript
-origins**. The Google Identity Services credential is posted back to the
-application's same-origin `/auth/google` endpoint, so this flow does not use a
-Google redirect URI. Do not add the production origin or wildcard origins.
+origins**, and add `https://<distribution-domain>/auth/google` under
+**Authorized redirect URIs**. Google Identity Services redirect UX posts the
+credential to `login_uri`; Google requires that login endpoint as an authorized
+redirect URI. Do not add the production origin or wildcard origins. See
+[GIS redirect UX](https://developers.google.com/identity/gsi/web/guides/display-google-one-tap#redirect)
+and [server-side token verification](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
 
 Set the public client ID as GitHub Environment variable
 `DEV_GOOGLE_CLIENT_ID` in `dev-deployment`, and set the identical value in the
@@ -180,8 +183,9 @@ needed by the selected Reference/login flow. External writes remain disabled.
   profile persistence on EC2, and real external platform pages require a
   provisioned dev stack and authorized live test accounts.
 - API/Worker/frontend release matching, durable-work blocking and previous-pair
-  rollback are implemented in the host path. Linux host rollback has not been
-  exercised in this Windows workspace; it remains a required CI evidence item.
+  rollback have synthetic Linux host-adapter tests in WSL2, including a failed
+  candidate restoring the prior image pair and release ID. EC2/SSM/CDN rollback
+  and concurrent live deployment behavior still require a provisioned dev cell.
 - The V12 migration and Reference seed are offline/testable against a disposable
   PostgreSQL database. No new RDS has been provisioned or initialized.
 - No deployment runs from pull requests. The workflow has not been run against
