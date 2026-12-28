@@ -198,7 +198,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const go = button('', { grade: 'primary', onClick: () => { if (targets) send(null); } });
     const lessonNames = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)]));
     const again = lookButton('다시 조회', 'secondary');
-    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
+    const table = createResults({ items, platformId: id, availability: platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onUpdate: (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }), onDelete: (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }), onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
     /** 기존 업무를 되찾을 수 있도록 보내기 전에 무엇을 보내는지 적어 둔다. */
     async function send(modal) {
       const lookup = { op: 'IMPORT', source, targets, id: null }; keepLookup(store, id, lookup); modal?.setBusy(true, '불러오기를 요청하고 있습니다.'); table.lock(true); again.disabled = true; setButtonBusy(go, true);

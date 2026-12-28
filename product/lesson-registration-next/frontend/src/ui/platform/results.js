@@ -1,20 +1,22 @@
 import { checkPicks, importState } from '../../core/import-validator.js';
 import { button } from '../button.js';
 import { el } from '../dom.js';
-import { NO_TITLE, listingLink } from './listings.js';
+import { NO_TITLE, listingLink, listingCard } from './listings.js';
 
 /** 연결된 레슨은 바로 열고, 연결되지 않은 등록물은 새 편집본으로만 불러온다. */
-export function createResults({ items, platformId, lessonName, availability, nameOf, onChange }) {
-  let onlyFree = false; const body = el('tbody'); const counter = el('span', { class: 'ui-sub', role: 'status' });
+export function createResults({ items, platformId, lessonName, savedFor, onUpdate, onDelete, availability, nameOf, onChange }) {
+  let onlyFree = false; const body = el('div', {class:'pick-cards'}); const counter = el('span', { class: 'ui-sub', role: 'status' });
   const rows = items.map((item) => {
-    const state = importState(item, availability); const name = nameOf(item) ?? NO_TITLE; const note = el('span', { class: 'ui-field__error' });
+    const saved = savedFor(item.url);
+    const state = importState(saved && !item.lesson_id ? {...item, lesson_id:saved.lessonId} : item, availability); const name = nameOf(item) ?? NO_TITLE; const note = el('span', { class: 'ui-field__error' });
     const box = el('input', { type: 'checkbox', 'aria-label': `${name} 가져오기`, disabled: !state.can, on: { change: changed } });
-    const linked = item.lesson_id ? el('a', { class: 'pick__lesson-link', href: `#/lessons/${encodeURIComponent(item.lesson_id)}` }, lessonName(item.lesson_id) ?? '레슨 열기') : null;
+    const lessonId = item.lesson_id ?? saved?.lessonId; const linked = Boolean(lessonId);
     const issue = !state.can && (!linked || item.missing || item.conflict) ? state.reason : null;
-    const element = el('tr', {}, el('td', { class: 'pick__box' }, el('label', {}, box)), el('td', {}, el('strong', {}, name), listingLink(item.url)), el('td', { 'data-label': '연결된 레슨' }, linked || el('span', { class: 'ui-sub' }, '—'), issue && el('span', { class: 'ui-sub pick__reason' }, issue), note));
-    return { item, state, box, note, element };
+    const x = { ...saved, url:item.url, title:name, lessonId, lessonTitle:lessonId ? lessonName(lessonId) ?? saved?.lessonTitle : null, observation:item.observation, missing:item.missing, conflict:item.conflict };
+    const element = listingCard(x, {pick: linked ? null : box, issue, note, onUpdate: linked ? () => onUpdate(lessonId) : null, onDelete: linked ? () => onDelete(lessonId) : null, locked: linked && !saved});
+    return { item, state, box, note, element, linked };
   });
-  const free = rows.filter((r) => r.state.can); const unlinked = rows.filter((r) => r.item.lesson_id === null);
+  const free = rows.filter((r) => r.state.can); const unlinked = rows.filter((r) => r.item.lesson_id === null && !r.linked);
   const every = button('가져올 수 있는 항목 모두 선택', { grade: 'tertiary', disabled: free.length === 0, onClick: () => { const on = free.some((r) => !r.box.checked); free.forEach((r) => { r.box.checked = on; }); changed(); } });
   const chip = (label, only) => el('button', { type: 'button', class: 'ui-filter', on: { click: () => { onlyFree = only; draw(); } } }, label);
   const chips = [chip(`미연결 ${unlinked.length}`, true), chip(`전체 ${rows.length}`, false)];
@@ -28,8 +30,8 @@ export function createResults({ items, platformId, lessonName, availability, nam
   draw(); changed();
   return {
     element: el('div', { class: 'pick-area' }, el('div', { class: 'ui-row' }, every, el('div', { class: 'ui-row', role: 'group', 'aria-label': '등록물 거르기' }, chips), el('span', { class: 'ui-push' }), counter),
-      el('table', { class: 'pick' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, el('span', { class: 'ui-hidden' }, '선택')), ['등록물', '연결된 레슨'].map((x) => el('th', { scope: 'col' }, x)))), body)),
-    lock(on) { for (const r of free) { r.box.disabled = on; } every.disabled = on || free.length === 0; },
+      el('div', { class: 'pick pick--cards' }, body)),
+    lock(on) { for (const r of rows) { r.box.disabled = on || !r.state.can; for (const b of r.element.querySelectorAll('button')) { if (on) { if (!b.disabled) b.dataset.importLocked = 'true'; b.disabled = true; } else if (b.dataset.importLocked) { b.disabled = false; delete b.dataset.importLocked; } } } every.disabled = on || free.length === 0; },
   };
 }
 /** 불러온 결과. entries: { title, target, result } */

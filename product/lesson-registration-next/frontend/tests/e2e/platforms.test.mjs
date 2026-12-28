@@ -11,15 +11,24 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   const shows = (selector, pattern) => until(`${selector} ${pattern}`, async () => pattern.test(await text(selector))); const main = (pattern) => shows('.app-main', pattern); const foot = () => text('.app-foot'); const primaries = () => count('.app-foot .ui-btn--primary');
   const clean = () => { assert.deepEqual(page.errors, []); assert.deepEqual(t.server.contractErrors, []); };
 
-  test('연결된 등록물: 플랫폼별로 묶고 네 상태와 확인 시각, 연결된 레슨을 함께 보인다', async () => {
+  test('연결된 등록물: 플랫폼별로 묶고 심사, 수강 요청과 확인 시각, 연결된 레슨을 함께 보인다', async () => {
     const lessons = [lesson(1, { latest: short('힙합 기초 1:1 레슨'), applied: [applied(1, short('힙합 크몽판'))], observations: [watch(1, { registration_status: PRESENT('등록됨'), exposure_status: PRESENT('비공개'), review: PRESENT('심사중', { changed: true }), student_requests: { state: 'unsupported' } })] }),
       lesson(5, { applied: [applied(1, short('보컬 코칭'), 5)], observations: [{ ...watch(1, { registration_status: PRESENT('등록됨'), student_requests: PRESENT(3) }), url: urlAt(1, 5), error: { code: 'OBSERVATION_UNKNOWN', message: 'x' }, attempted_at: '2026-12-21T05:10:00Z' }] })];
     await open('#/platforms/1', { lessons }); assert.equal(await count('.listing'), 2); assert.doesNotMatch(await text('.panel--left'), /확인하기|아직 확인 전|확인 필요|등록 확인됨/); assert.equal(await count('.platform-item'), 3);
     const [first, second] = await page.run(() => [...document.querySelectorAll('.listing')].map((e) => e.innerText));
-    assert.match(first, /힙합 크몽판[\s\S]*힙합 기초 1:1 레슨[\s\S]*등록됨[\s\S]*비공개[\s\S]*심사중[\s\S]*직전 확인과 달라짐[\s\S]*확인할 수 없는 항목/); assert.doesNotMatch(first, /실패/);
+    assert.match(first, /힙합 크몽판[\s\S]*힙합 기초 1:1 레슨[\s\S]*심사중[\s\S]*직전 확인과 달라짐[\s\S]*확인할 수 없는 항목/); assert.doesNotMatch(first, /실패|등록됨|비공개/);
     assert.match(second, /최근 조회 실패 12\/21 \d\d:\d\d\. 아래는 12\/20 \d\d:\d\d에 확인한 값입니다/); assert.match(second, /3건/); assert.match(second, /레슨을 먼저 저장해 주세요/);
     assert.deepEqual(await page.run(() => [...document.querySelectorAll('.listing')].map((e) => [...e.querySelectorAll('button')].map((b) => b.disabled))), [[false, false], [true, false]]);
     assert.deepEqual(await page.run(() => { const a = document.querySelector('.listing a[target]'); return [a.href, a.rel]; }), [urlAt(1, 1), 'noopener noreferrer']); assert.match(await foot(), /저장된 정보입니다. 마지막 확인/); assert.equal(await primaries(), 1); assert.equal(called('W02'), 0); assert.deepEqual(await lowContrast(), []); clean();
+  });
+  test('동일 카드에서 크몽 승인 전과 판매중의 링크 및 심사 상태를 구분한다', async () => {
+    const draftUrl = 'https://kmong.com/gig/1003605'; const publicUrl = 'https://kmong.com/gig/775029';
+    const observation = (status) => ({ ...observed(), registration_status: PRESENT(status), review: { state:'unsupported' }, exposure_status:{state:'unsupported'} });
+    const make = (n, url, status) => lesson(n, { latest:short(`레슨 ${n}`), applied:[{...applied(1,short(`등록물 ${n}`)),url}], observations:[{...observation(status),platform_id:1,url}] });
+    await open('#/platforms/1',{lessons:[make(1,draftUrl,'승인 전'),make(2,publicUrl,'판매중')]});
+    const cards = () => page.run(() => [...document.querySelectorAll('.listing')].filter((e)=>e.checkVisibility()).map((card)=>({labels:[...card.querySelectorAll('dt')].map((n)=>n.textContent),review:card.querySelectorAll('dd')[1].textContent,href:card.querySelector('a[target]')?.href})));
+    const check = (rows) => {assert.ok(rows.every((r)=>JSON.stringify(r.labels)===JSON.stringify(['연결된 레슨','심사 상태','수강 요청']))); assert.ok(rows.some((r)=>r.review.includes('승인 전')&&r.href==='https://kmong.com/my-gigs/edit/1003605')); assert.ok(rows.some((r)=>r.review.includes('승인됨')&&r.href===publicUrl));};
+    await seen('.listing'); check(await cards()); works().listings[1]=[{url:draftUrl,title:'등록물 1',observation:observation('승인 전')},{url:publicUrl,title:'등록물 2',observation:observation('판매중')}]; await press('등록물 조회'); await main(/방금 조회한/); check(await cards()); assert.equal(await count('.pick table'),0); assert.equal(await count('.pick .listing'),2); clean();
   });
   test('조회 전에는 등록물이 없다고 말하지 않는다. 주소에 번호가 없으면 첫 플랫폼을 보인다', async () => {
     await open('#/platforms/2', { lessons: [] }); await main(/아직 이 플랫폼을 조회하지 않았습니다/); assert.doesNotMatch(await text('#root'), /등록물이? ?없/); assert.match(await foot(), /레슨 등록[\s\S]*등록물 조회/);
@@ -27,10 +36,10 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('등록물 조회: 플랫폼 목록과 연결된 등록물을 한 번에 묻고, 가져올 수 있는 것만 고르게 한다 (S32)', async () => {
     await open(); await press('등록물 조회'); await main(/방금 조회한 결과입니다\. (\d+\/\d+ )?\d\d:\d\d/); assert.deepEqual(sent('W02'), [{ targets: [{ platform_id: 1 }, { platform_id: 1, lesson_id: uuid(1) }, { platform_id: 1, lesson_id: uuid(5) }] }]);
-    const rows = await page.run(() => [...document.querySelectorAll('.pick tbody tr')].map((r) => [r.innerText, r.querySelector('input').disabled])); assert.deepEqual(rows.map(([, off]) => off), [false, false, true, true]);
+    const rows = await page.run(() => [...document.querySelectorAll('.pick .listing')].map((r) => [r.innerText, r.querySelector('input')?.disabled ?? true])); assert.deepEqual(rows.map(([, off]) => off), [false, false, true, true]);
     assert.match(rows[2][0], /힙합 기초 1:1 레슨/); assert.doesNotMatch(rows[2][0], /연결됨|이미 연결된 등록물/); assert.match(rows[3][0], /제목을 확인하지 못함[\s\S]*가져올 수 없습니다/); assert.match(await text('.app-main'), /일부를 확인하지 못했습니다/); assert.equal(await count('.platform-item__state'), 0);
     assert.equal(await page.run(() => document.querySelector('.app-foot .ui-btn--primary').disabled), true); await press('가져올 수 있는 항목 모두 선택'); assert.match(await foot(), /선택한 2건 불러오기/); assert.match(await text('.app-main'), /2건 선택/);
-    await press('미연결 2'); assert.equal(await count('.pick tbody tr'), 2); await press('전체 4'); assert.equal(await count('.pick tbody tr'), 4); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []); clean();
+    await press('미연결 2'); assert.equal(await count('.pick .listing'), 2); await press('전체 4'); assert.equal(await count('.pick .listing'), 4); assert.equal(await primaries(), 1); assert.deepEqual(await lowContrast(), []); clean();
   });
   test('플랫폼 목록: 이름을 누르면 조회하며 로그인 필요만 표시한다', async () => {
     await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.equal(await count('.platform-item__state'), 0); assert.equal(await count('.platform-item button'), 0);
@@ -50,7 +59,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await press('등록물 조회'); await main(/크몽 로그인이 필요합니다/); works().readErrors = {}; await press('다시 조회'); await main(/방금 조회한 결과/); assert.equal(called('W02'), 3); clean();
   });
   test('플랫폼에 없는 것이 확인된 등록물과 확인하지 못한 등록물을 나눠 보인다', async () => {
-    await open(); works().missing.add(urlAt(1, 1)); await press('등록물 조회'); await main(/방금 조회한/); assert.match(await page.run(() => [...document.querySelectorAll('.pick tbody tr')].at(-1).innerText), /힙합 기초 크몽판[\s\S]*찾을 수 없습니다/); await main(/일부를 확인하지 못했습니다/);
+    await open(); works().missing.add(urlAt(1, 1)); await press('등록물 조회'); await main(/방금 조회한/); assert.match(await page.run(() => [...document.querySelectorAll('.pick .listing')].at(-1).innerText), /힙합 기초 크몽판[\s\S]*찾을 수 없습니다/); await main(/일부를 확인하지 못했습니다/);
     works().missing.clear(); works().listings[1] = []; t.server.state.lessons = []; await press('다시 조회'); await main(/조회를 시작하지 못했습니다[\s\S]*레슨 연결을 찾을 수 없습니다/); await press('다시 조회'); await main(/이 플랫폼에서 등록물을 찾지 못했습니다/); assert.equal(await count('.pick'), 0); assert.equal(await primaries(), 1); page.errors.length = 0; clean();
   });
   test('로그인이 필요하면 남은 시간과 로그인 창을 열며, 닫으면 주소가 화면과 저장소에 남지 않는다', async () => {
@@ -109,7 +118,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await fail('L02', /레슨 목록을 불러오지 못했습니다/); assert.equal(await primaries(), 0); await press('다시 조회'); await seen('.listing');
     await fail('P01', /플랫폼 목록을 불러오지 못했습니다/); await press('다시 조회'); await seen('.listing'); await fail('L03', /레슨 1개의 연결 정보를 읽지 못했습니다/); assert.equal(await count('.listing'), 1); clean();
   });
-  test('모바일: 목록과 내용이 한 화면씩 바뀌고 표는 카드가 되며 가로로 넘치지 않는다', async () => {
+  test('모바일: 목록과 내용이 한 화면씩 바뀌고 조회 카드가 가로로 넘치지 않는다', async () => {
     const fits = async () => { assert.equal(await page.run(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepEqual(await page.run(() => [...document.querySelectorAll('#root button, #root a, #root select')].filter((e) => e.checkVisibility() && !e.closest('p, .skip-link, .guide-box') && !e.matches('.skip-link, .logo, .facts a') && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim())), []); assert.deepEqual(await lowContrast(), []); };
     await open('#/platforms', { size: [360, 740] }); assert.equal(await count('.app-main'), 0); assert.equal(await count('.app-foot'), 0); assert.equal(await count('.panel--left .list-item'), 3); await fits(); works().hold = 'login'; await press('크몽', '.panel--left'); await main(/로그인이 필요/); assert.ok((await at()).endsWith('#/platforms/1')); await fits();
     await fits(); works().hold = null; await press('지금 상태 확인', '.modal--login'); await seen('.pick'); await press('가져올 수 있는 항목 모두 선택'); await fits(); await press('플랫폼 목록으로'); await until('목록', async () => (await count('.app-main')) === 0); clean();
