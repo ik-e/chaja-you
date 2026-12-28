@@ -1,6 +1,7 @@
 name: chajayou-next
 services:
   backend:
+    image: chajayou-next-backend
     build: ./backend
     ports:
       - '127.0.0.1:18000:8000'
@@ -72,7 +73,13 @@ services:
       - browser-profiles:/var/lib/chajayou/browser-profiles
     networks: [browser-rpc, browser-egress]
     healthcheck:
-      test: ['CMD','python','-c','import urllib.request; r=urllib.request.Request("http://127.0.0.1:8100/internal/v1/health",headers={"Authorization":"Bearer "+__import__("os").environ["BROWSER_WORKER_TOKEN"]}); urllib.request.urlopen(r,timeout=2)']
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          'import urllib.request; r=urllib.request.Request("http://127.0.0.1:8100/internal/v1/health",headers={"Authorization":"Bearer "+__import__("os").environ["BROWSER_WORKER_TOKEN"]}); urllib.request.urlopen(r,timeout=2)',
+        ]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -94,7 +101,7 @@ services:
     volumes:
       - ./database/schema:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ['CMD-SHELL','pg_isready -U next_bootstrap -d next_bootstrap']
+      test: ['CMD-SHELL', 'pg_isready -U next_bootstrap -d next_bootstrap']
       interval: 5s
       timeout: 3s
       retries: 12
@@ -109,12 +116,19 @@ services:
     volumes:
       - local-s3-data:/var/lib/localstack
     healthcheck:
-      test: ['CMD','python','-c','import urllib.request; urllib.request.urlopen("http://127.0.0.1:4566/_localstack/health", timeout=2)']
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          'import urllib.request; urllib.request.urlopen("http://127.0.0.1:4566/_localstack/health", timeout=2)',
+        ]
       interval: 5s
       timeout: 3s
       retries: 30
   file-store-init:
     image: chajayou-next-backend
+    pull_policy: never
     depends_on:
       local-s3:
         condition: service_healthy
@@ -126,7 +140,7 @@ services:
       S3_ENDPOINT_URL: http://local-s3:4566
     volumes:
       - ./storage/init_s3.py:/tmp/init_s3.py:ro
-    entrypoint: ['uv','run','--locked','--no-dev','python','/tmp/init_s3.py']
+    entrypoint: ['uv', 'run', '--locked', '--no-dev', 'python', '/tmp/init_s3.py']
   prometheus:
     image: prom/prometheus:v3.5.0
     volumes:

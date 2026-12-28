@@ -11,6 +11,18 @@ workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { pag
     await press('가능한 곳 모두 선택'); assert.deepEqual(await primary(), [['2곳 준비 검사', false]]); assert.match(await text('.step-card.is-now'), /입력 21\/\d+ · 2곳 선택|2곳 선택/); await press('모두 해제'); assert.deepEqual(await primary(), [['준비 검사', true]]); assert.equal(called('W01') + called('W03'), 0);
     await press('수정으로 바꾸기'); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.targets input')].map((x) => [x.checked, x.disabled])), [[true, false], [false, true], [false, true]]); assert.match(await text('.targets'), /연결된 등록물이 없음[\s\S]*등록으로 바꾸기/); assert.equal(await page.run(() => document.querySelector('.ui-choice[aria-pressed="true"]').textContent), '수정'); assert.deepEqual(await lowContrast(), []); clean();
   });
+  test('개발 QA 대상은 미검증 플랫폼도 선택하고 준비 결과에서 차단된다', async () => {
+    for (const p of t.server.state.platforms) p.qa_enabled = true;
+    try {
+      await open(2, {ready: {...SUPPORTED, CREATE:'unverified'}});
+      assert.match(await text('.targets'), /개발 QA 대상/);
+      await pick('숨고'); await press('1곳 준비 검사', '.app-foot'); await heading(/확인하고 승인/);
+      await main(/지원이 아직 확인되지 않았습니다/);
+      assert.equal(called('W03'), 0);
+      assert.deepEqual(await primary(), [['다시 준비', false]]);
+      clean();
+    } finally { for (const p of t.server.state.platforms) delete p.qa_enabled; }
+  });
   test('크몽 가격 조건 안내에서 편집 후 선택 화면으로 돌아와도 자동 준비 요청하지 않는다', async () => {
     await open(); await press('수정으로 바꾸기');
     assert.match(await text('.targets'), /가격 > 크몽 추가 조건/);

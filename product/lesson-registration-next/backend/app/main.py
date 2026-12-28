@@ -424,29 +424,24 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     from app.services.operations.digest import canonical_digest
     from pathlib import Path
     import json
+    kmong_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/kmong.json").read_text(encoding="utf-8"))["reference"]
+    services.support_policy = ReviewedPurposeSupport({
+        ("https://kmong.com", 14, canonical_digest(kmong_reference)): frozenset(Purpose),
+    })
     dev_qa_policy = env.get("DEV_QA_REFERENCE_POLICY_ENABLED", "false") == "true"
     if dev_qa_policy:
         origin = env.get("PUBLIC_ORIGIN", "")
         parts = urlsplit(origin)
-        if (not env.get("EXTERNAL_EXECUTION_ENABLED") == "true"
-                or not env.get("BROWSER_EXTERNAL_WRITES_ENABLED") == "true"
+        from app.services.reference.service import development_qa_enabled
+        if (env.get("EXTERNAL_EXECUTION_ENABLED") != "true"
+                or env.get("BROWSER_EXTERNAL_WRITES_ENABLED") != "true"
                 or env.get("DEV_QA_CELL_NAME") != "DevCell01"
-                or len(settings.trusted_origins) != 1
-                or settings.trusted_origins[0] != origin
+                or not development_qa_enabled(env, settings.trusted_origins)
+                or env.get("CHAJAYOU_DEV_QA_ORIGIN") != origin
                 or env.get("REMOTE_VIEWER_BASE_URL") != origin
                 or parts.scheme != "https" or not parts.hostname
                 or not parts.hostname.endswith(".cloudfront.net") or parts.path or parts.query or parts.fragment):
             raise ValueError("development QA Reference policy requires the exact isolated DevCell01 HTTPS origin and Worker")
-        from app.adapters.platform_seed import load_seeds
-        from app.services.reference.service import DevelopmentQAPurposeSupport
-        services.support_policy = DevelopmentQAPurposeSupport(load_seeds())
-    else:
-        kmong_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/kmong.json").read_text(encoding="utf-8"))["reference"]
-        # V11 is the currently reviewed Kmong draft workflow. Granular field and
-        # effect admission remain independently enforced by W01/W03.
-        services.support_policy = ReviewedPurposeSupport({
-            ("https://kmong.com", 14, canonical_digest(kmong_reference)): frozenset({Purpose.CREATE, Purpose.READ, Purpose.UPDATE, Purpose.DELETE, Purpose.IMPORT}),
-        })
     from app.services.reference.service import LocalPlayaValidationSupport,local_playa_validation_enabled
     if local_playa_validation_enabled(env,settings.trusted_origins):
         playa_reference=json.loads((Path(__file__).parent / "adapters/platform_seed/references/hiphopplaya.json").read_text(encoding="utf8"))["reference"]
@@ -466,6 +461,12 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         from app.adapters.browser.soomgo_services import SOOMGO_WRITE_ROUTES
         services.support_policy=LocalSoomgoValidationSupport(services.support_policy,soomgo_reference,
             allow_write=bool(SOOMGO_WRITE_ROUTES) and env.get("CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED", "false").lower() == "true")
+    from app.services.reference.service import DevelopmentQASupport, development_qa_enabled
+    if dev_qa_policy and development_qa_enabled(env, settings.trusted_origins):
+        from app.adapters.platform_seed import load_seeds
+        services.support_policy = DevelopmentQASupport(
+            services.support_policy, {seed.homepage_url: seed.reference for seed in load_seeds()}
+        )
     from app.services.reference.revision_support import VerifiedRevisionSupport
     services.support_policy = VerifiedRevisionSupport(services.support_policy, services.uow_factory)
     compose_import_projector(services)

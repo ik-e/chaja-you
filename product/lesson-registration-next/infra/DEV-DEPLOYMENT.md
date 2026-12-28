@@ -142,11 +142,12 @@ The Worker login wildcard remains false. `BROWSER_REFERENCE_PUBLIC_PAGES` is
 the 13 exact public Reference routes in the fixed config; public assets are an
 empty exact list. `REFERENCE_OBSERVATION_ENABLED=false` keeps the automatic
 daily observer off while preserving the explicit public observation scope for
-manual QA. The dev-only policy admits READ and IMPORT for the six exact seeded
-Reference generations; CREATE/UPDATE/DELETE are admitted only for pinned
-Kmong, Hiphopplaya and Prompie generations, and UPDATE only for the pinned
-Soomgo generation. Hiphople and Mule remain read/import only. A digest or
-version mismatch is unverified. Every write still needs the user's normal
+manual QA. All six exact seeded Reference generations are discoverable for development QA
+via P01 qa_enabled. Kmong, Hiphopplaya, Prompie and Hiphople admit the five
+implemented operations for QA; Soomgo admits READ/IMPORT/UPDATE only. Mule
+remains unverified, and Soomgo CREATE/DELETE remains unsupported: the UI permits
+test entry, but W01/W02/I01 and execution still enforce actual support.
+A digest or version mismatch is unverified. Every write still needs the user's normal
 explicit approval and the existing effect readback/reconciliation.
 
 The approved development QA AI transfer notice is

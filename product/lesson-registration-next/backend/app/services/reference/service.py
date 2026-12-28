@@ -109,38 +109,66 @@ class ReviewedPurposeSupport(SupportPolicy):
         return SupportFacts("supported", None)
 
 
-class DevelopmentQAPurposeSupport(SupportPolicy):
-    """Exact, image-pinned development QA purposes; never used without the dev SSM gate."""
+class DevelopmentQASupport(SupportPolicy):
+    """Admit implemented, pinned QA paths without altering production evidence.
 
-    _WRITE_PURPOSES = {
-        "https://kmong.com": frozenset({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}),
-        "https://hiphopplaya.com": frozenset({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}),
-        "https://prompie.com": frozenset({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}),
-        "https://soomgo.com": frozenset({Purpose.UPDATE}),
-    }
-
-    def __init__(self, seeds) -> None:
-        from app.adapters.platform_seed import PlatformSeed
-
+    This policy is only composed for an explicitly identified development
+    deployment. It does not enable write admission or bypass preparation,
+    approval, account ownership, host or external-effect checks.
+    """
+    def __init__(self, ordinary, references):
+        self._ordinary = ordinary
         self._reviewed = {}
-        for seed in seeds:
-            if not isinstance(seed, PlatformSeed):
-                raise TypeError("development QA policy requires pinned platform seeds")
-            version = _reference_version(seed.reference)
-            if version is None:
-                continue
-            purposes = {Purpose.READ, Purpose.IMPORT}
-            purposes.update(self._WRITE_PURPOSES.get(seed.homepage_url, ()))
-            self._reviewed[(seed.homepage_url, version, canonical_digest(seed.reference))] = frozenset(purposes)
+        self._qa_seeds = {
+            (origin, reference["version"], canonical_digest(reference))
+            for origin, reference in references.items()
+            if isinstance(reference, dict) and type(reference.get("version")) is int
+        }
+        purposes = {
+            "https://kmong.com": (14, frozenset(Purpose)),
+            "https://prompie.com": (3, frozenset(Purpose)),
+            "https://hiphopplaya.com": (3, frozenset(Purpose)),
+            # All five have synthetic end-to-end/browser evidence; real-site
+            # access and write verification remain development QA tasks.
+            "https://hiphople.com": (3, frozenset(Purpose)),
+            "https://soomgo.com": (4, frozenset({Purpose.READ, Purpose.IMPORT, Purpose.UPDATE})),
+        }
+        for origin, (version, allowed) in purposes.items():
+            reference = references.get(origin)
+            if isinstance(reference, dict) and reference.get("version") == version:
+                self._reviewed[(origin, version, canonical_digest(reference))] = allowed
 
-    def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+    def qa_candidate(self, row):
+        """Permit entering a dev test, not executing an unimplemented operation."""
+        return (_version(row) is not None and
+                (row.homepage_url, _version(row), canonical_digest(row.reference)) in self._qa_seeds)
+
+    def facts(self, anchor, row, purpose, target=None):
+        if row.homepage_url == "https://soomgo.com" and purpose in {Purpose.CREATE, Purpose.DELETE}:
+            return SupportFacts("unsupported", "profile_has_no_listing_create_delete")
         version = _version(row)
-        if version is None:
-            return SupportFacts("unverified", "support_evidence_missing")
-        allowed = self._reviewed.get((row.homepage_url, version, canonical_digest(row.reference)), frozenset())
-        return (SupportFacts("supported", "development_qa_exact_reference") if purpose in allowed
-                else SupportFacts("unverified", "support_evidence_missing"))
+        if version is not None and purpose in self._reviewed.get(
+            (row.homepage_url, version, canonical_digest(row.reference)), frozenset()
+        ):
+            return SupportFacts("supported", "development_qa_only")
+        return self._ordinary.facts(anchor, row, purpose, target)
 
+
+def development_qa_enabled(env, origins):
+    """Require an explicit dev deployment identity and the exact trusted HTTPS origin."""
+    from urllib.parse import urlsplit
+    if (env.get("CHAJAYOU_DEPLOYMENT_ENV") != "development"
+            or env.get("CHAJAYOU_DEV_QA_ENABLED", "false").lower() != "true"):
+        return False
+    origin = env.get("CHAJAYOU_DEV_QA_ORIGIN", "")
+    try:
+        parsed = urlsplit(origin)
+        return (bool(origin) and tuple(origins) == (origin,)
+                and parsed.scheme == "https" and bool(parsed.hostname)
+                and parsed.username is None and parsed.password is None
+                and parsed.path == "" and not parsed.query and not parsed.fragment)
+    except ValueError:
+        return False
 
 
 class LocalPlayaValidationSupport(SupportPolicy):
@@ -228,11 +256,6 @@ def _version(row: PlatformRow) -> int | None:
     return version if isinstance(version, int) and not isinstance(version, bool) and version >= 1 else None
 
 
-def _reference_version(reference: dict[str, Any]) -> int | None:
-    version = reference.get("version") if isinstance(reference, dict) else None
-    return version if isinstance(version, int) and not isinstance(version, bool) and version >= 1 else None
-
-
 def group_platforms(rows: Iterable[PlatformRow]) -> list[PlatformGroup]:
     by_url: dict[str, list[PlatformRow]] = defaultdict(list)
     for row in rows:
@@ -273,8 +296,11 @@ class ReferenceService:
 
     # ---------- P1 ----------
     def list_platforms(self) -> list[dict[str, Any]]:
+        qa_candidate = getattr(self._support, "qa_candidate", None)
         return [{"platform_id": g.anchor_id, "name": g.name,
-                 "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES}}
+                 "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES},
+                 **({"qa_enabled": True} if g.current is not None and callable(qa_candidate)
+                     and qa_candidate(g.current) else {})}
                 for g in self.groups()]
 
     # ---------- P2 + getSupport ----------

@@ -51,8 +51,13 @@ jobs:
         run: |
           uv sync --project product/lesson-registration-next/backend --locked --group dev
           uv run --project product/lesson-registration-next/backend --locked python -m pytest -q product/lesson-registration-next/backend/tests/test_deployment_release_fence.py product/lesson-registration-next/backend/tests/test_deployment_postgres_baseline.py product/lesson-registration-next/backend/tests/test_deployment_egress_proxy.py product/lesson-registration-next/backend/tests/test_deployment_openai_budget.py product/lesson-registration-next/backend/tests/test_deployment_qa_policy.py product/lesson-registration-next/backend/tests/test_backend_runtime_composition.py
-      - name: Validate frontend API release header
-        run: node --test product/lesson-registration-next/frontend/tests/unit/api-client.test.mjs
+      - name: Validate frontend unit tests, lint and formatting
+        working-directory: product/lesson-registration-next/frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run format:check
+          node --test tests/unit/*.test.mjs
       - name: Compose config parse with synthetic host files
         working-directory: product/lesson-registration-next
         run: |
