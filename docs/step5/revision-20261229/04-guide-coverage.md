@@ -28,6 +28,42 @@
 | 배포 설계 8. 배포 절차 | [03 §8](03-deployment-architecture.md#8-배포-절차) | workflow source and successful runs | rollback/delete not run |
 | 배포 설계 9. 장애 및 보안 운영 | [03 §9](03-deployment-architecture.md#9-장애-및-보안-운영) | compose hardening, OIDC, secrets paths, monitoring files | implementation configuration is not equivalent to complete operational drill |
 
+## 세부 평가 기준 대조
+
+### 기능 설명서 평가 관점
+
+| 가이드 세부 기준 | 문서 위치와 현재 반영 | 남은 판단 |
+|---|---|---|
+| 사용자 경험: 화면을 업무 순서로, 표시 요소/버튼 동작/대기·오류 상태까지 구체화 | [01 §§1,6](01-web-application-features.md)에서 UI-01..05, L/W API 연결과 QA 결과 | 실제 screen capture는 없음. `UI-01` 등은 업무 화면군 ID이며 route 개수 주장이 아님 |
+| Streaming: endpoint/transport, event types+fields, first response latency, disconnect/reconnect | [01 §2](01-web-application-features.md#2-스트리밍-구현-결과)에 실제 `GET /works/{work_id}` W04, immediate first call, 1.5–5s/15s polling, 12 consecutive failure pause/manual check와 상태 응답 fields 기재 | LLM token SSE/WebSocket 없음. W04 latency 및 사용자가 보는 첫 상태 시간은 미측정. 재시작 후 복원은 E2E-08 미실행 |
+| 정보 전달: agent/work 단계, Tool·근거·시간, 사용자에게 숨기는 내용 | [01 §3](01-web-application-features.md#3-가시화-구현-기록), [05](05-implementation-test-trace.md)에서 status/effect separation | same work ID의 상세 per-stage elapsed/tool artifact가 fixed QA에 없으므로 시간·추론 문장을 만들지 않음 |
+| 운영 안정성: 배포 주소·버전, real/mock model, p95/errors/completion, raw result, cost | [01 head/§5](01-web-application-features.md) 및 [05](05-implementation-test-trace.md) | D20_LONG fail 유지. W03 model cost estimate는 별도 `ddffd7...` evidence이며 billed cost/current `acdf...` 비용 아님 |
+| 사용자 화면·시연·캡처 ID | UI-01..05, E2E-01..07 및 CAP-UI-01..05 in 01/02/05 | final-deploy capture 미촬영. 실패 화면도 after fix 같은 ID 재촬영해야 함 |
+
+### 통합 테스트 평가 관점
+
+| 가이드 세부 기준 | 문서 위치와 현재 반영 | 남은 판단 |
+|---|---|---|
+| 실행 시점/배포·local 환경/browser/tool/version/test period | [02 head](02-integration-test-result.md), [05 trace](05-implementation-test-trace.md) | per-case evidence 환경은 표에 분리. source baseline `ddffd7...`, `5bb1dd1...`, deployed `acdf410...` are not interchangeable |
+| 재현 가능한 case ID/preconditions/action/observable expected+actual/evidence | [02 §§1,4](02-integration-test-result.md) 및 [05](05-implementation-test-trace.md) | 고정 QA 보고서 원문 links, fixtures/CI run links 일부. 신규 E2E-08/09 are definitions only |
+| edge case coverage: auth, input, concurrency, tools, LLM output, guardrails, streaming, cost | [02 §1 exception map](02-integration-test-result.md#1-예외-테스트-결과) | 실제/fixture/미실행을 줄별 분리. SSE edge N/A; restart test pending; guardrail evidence earlier AI baseline |
+| defect lifecycle: observed symptom→cause→action/SHA→same case re-run | [02 §§2,5](02-integration-test-result.md) | no fixed post-fix deployment rerun; defects remain Open. severity/owner not assigned without source evidence |
+| E2E smoke has screen evidence and failure scenario; summary uses honest denominator | [01 §7](01-web-application-features.md#7-시연-시나리오), [02 §§4,6](02-integration-test-result.md) | E2E-01..07 observed/mapped, E2E-08/09 NOT RUN; do not express one aggregate pass rate |
+| same ID joins API/UI/test/defect/evidence | [05 ID table](05-implementation-test-trace.md) | stable screen IDs UI-01..05; QA IDs fixed; new restart IDs E2E-08/09 |
+
+### 배포 아키텍처 평가 관점
+
+| 가이드 세부 기준 | 문서 위치와 현재 반영 | 남은 판단 |
+|---|---|---|
+| version/environment and `[구현]`/`[설계]` labels | [03 head/§1/§2/§7](03-deployment-architecture.md) labels actual deployed/configured/candidate areas | concrete ECR digest string unavailable; show immutable resolution and source SHA, no fabricated digest |
+| request-path diagram, AWS/VPC/external boundary, direction, names, ports, telemetry | [03 §1](03-deployment-architecture.md#1-aws-배포-구성) Mermaid and roles | ports/physical boundary labels beyond fixed evidence are not invented. CDK infra is offline candidate, not provisioned by this CI run |
+| why deployment service is appropriate by load/cost/operations | [03 §1 selection rationale](03-deployment-architecture.md#1-aws-배포-구성) | workload facts summarized; actual monthly cost and original architecture decision are absent |
+| container image/tag/role/health and secrets | [03 §§2,7](03-deployment-architecture.md) | API/worker digest pinning, health paths, host Caddy distinguished from container. Caddy image publication does not mean runtime container |
+| CI/Build/CD trigger/file, run evidence, failure/rollback | [03 §§3,5,8](03-deployment-architecture.md) | one publish and one deploy success evidence. Failed/rollback run not in fixed evidence; code path exists but not recorded as exercised |
+| autoscale metrics/threshold/duration/min/max/cooldown/rate/cost | [03 §4](03-deployment-architecture.md#4-오토스케일링-정책) explicitly says no active policy/values | no capacity policy to invent. scale-up/out/cell-out unverified |
+| stage transition gates and operator recovery | [03 §§8,9](03-deployment-architecture.md) | release gate and candidate stop path documented; active in-memory work/viewer restart tests absent |
+| shared IDs and lifecycle records | [03 §6](03-deployment-architecture.md#6-공통-식별자--팀별-적용), [05](05-implementation-test-trace.md) | UI/API/QA/E2E/DEP/LOAD/AI prefixes glossary aligns across this set |
+
 ## 공통 가이드 조건 체크
 
 | 공통 조건 | 반영 위치 | 확인 상태 |
@@ -38,6 +74,9 @@
 | platform 조회·상세·import·create/update/delete support 및 실검증 구분 | 02 §§1,3~6; 05 | QA별 확인 범위와 외부 effect 분리; CRUD 전면 검증 주장 없음 |
 | 외부 게시글형 역변환 제외 | 02 §6; 05 | 제외 범위로 명시 |
 | 20VU가 실제 browser 20개가 아님 | 01 §5; 02 §4; 05 | 반복 명시 |
+| W04 first/foreground/background/failure behavior | 01 §2; 05 W04 code mapping | source-derived cadence stated; not confused with token stream |
+| process-local work/viewer lifecycle and restart gates | 03 §§2,8,9; 02 E2E-08/09 | transient-vs-durable boundary documented; restart cases not run |
+| exact API/source/evidence baselines and shared test ID vocabulary | 05 glossary; 06 version consistency checklist | acdf runtime; 5bb1 load; ddffd AI provider test remain separated |
 | 실제/합성/미검증 시험 및 코드 SHA 구분 | 02 §§3,4; 05 | 각 증거 행에 분류/환경/SHA |
 | 실제 QA 정상·오류·미확인 포함 | 01, 02, 05 | QA-01~31 중 주요 범위, 실패/blocked/unknown을 포함 |
 | 캡처에 화면 ID/test ID/release/time, 민감값 차단 | 01 §8; 06 | 증거 없는 이미지는 생성하지 않고 캡처 목록 제공 |
