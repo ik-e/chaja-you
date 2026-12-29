@@ -7,9 +7,9 @@
 | 영역 | 구현 파일 | 확인 대상 | 상태 |
 |---|---|---|---|
 | AI 공통 호출/정책 | `backend/app/ai/runtime.py`, `openai_budget.py`, `adapters/openai_model.py` | 프로필·동의·입력 검사·예약/한도·공급자 응답 검증 | 설계서 3절; 실제 구체 분기와 배포값은 제출 전 코드 라인 단위 대조 필요 |
-| W03 상태/루프 | `backend/app/ai/work_recovery.py` | 문맥 생성, turns/tools 제한, tool feedback, 최종 disposition | N03~N10 |
-| 브라우저 복구 | `backend/app/adapters/browser/recovery_session.py`, `recovery_host.py`, `recovery_proof.py`, `native_recovery.py` | 관측·binding·native 후보 실행·증거 | N08, N12~N15 |
-| 업무 효과 | `backend/app/services/operations/recovery_execution.py`, `retry.py`; `services/work_recovery.py`, `work_runtime.py` | 적격성, lease/version, 효과 검증, 최대 시도, API/Worker 경계 | N01~N02, N11~N15 |
+| W03 상태/루프 | `backend/app/ai/work_recovery.py` | 문맥 생성, turn/tool 제한, 도구 결과 전달, 최종 판단 | 모델 판단과 도구 반복 |
+| 브라우저 복구 | `backend/app/adapters/browser/recovery_session.py`, `recovery_host.py`, `recovery_proof.py`, `native_recovery.py` | 관측·요소 연결·저장 실행·증거 | Worker 복구 세션과 외부 효과 확인 |
+| 업무 효과 | `backend/app/services/operations/recovery_execution.py`, `retry.py`; `services/work_recovery.py`, `work_runtime.py` | 실행 적격성, 실행 기한·버전, 효과 검증, 최대 시도, API/Worker 경계 | 첫 시도부터 업무 결과 기록까지 |
 
 ## 호출·상태 흐름 (검토한 실제 순서)
 
@@ -27,7 +27,7 @@
 
 | 파일 | 함수/클래스 | 검토 구간의 책임 |
 |---|---|---|
-| `app/ai/runtime.py` | `AIRuntime._invoke` (약 L220~293) | G01~G08, 공급자 호출 직전 consent/deadline 재검사, 출력 검증 및 예약 반환 |
+| `app/ai/runtime.py` | `AIRuntime._invoke` (약 L220~293) | 호출자·profile·동의·입력·자원 검사, provider 호출 직전 재검사, 출력 검증과 자원 정산 |
 | `app/ai/work_recovery.py` | `ToolBroker` L134, `RemoteToolBroker` L402 | Worker local broker와 API remote broker의 실행/검증 경계 |
 | 같은 파일 | `run_recovery` L600, `execute_recovery_attempt` L682 | 모델 turn loop, candidate-only disposition, 효과 독립 확인/unknown |
 | `app/services/operations/recovery_execution.py` | `compose_recovery_execution` L21, 내부 `second` L123 | 격리 Worker·runtime·정책 준비, lease/동의/claim/proof/version 확인 후 두 번째 시도 |
@@ -62,17 +62,16 @@ business result path: Worker returns `AttemptEvidence(effect, claim_record_id, u
 
 | 설계 전이/영역 | 구현 근거 | 증거 또는 TC | 판정 |
 |---|---|---|---|
-| T01~T03 적격/차단 | operations/recovery_execution.py, services/work_recovery.py | W03-MATRIX-consent-revoked, inactive, unknown-effect | 부분 충족 |
-| T04~T09 런타임 진입/실패 | ai/work_recovery.py, ai/runtime.py | matrix cases 0~11; SEC-01~08 | 부분 충족 |
-| T10~T14 도구·피드백·최종 근거 | recovery_session.py, recovery_host.py, recovery_proof.py | 모든 W03-MATRIX TC | 부분 충족 |
-| T15~T25 효과 실행/독립 확인/Worker 반환 | native_recovery.py, recovery_execution.py, retry.py, work_recovery.py | W03-confirmed, W03-lost-reply, W03-PAIR-native_* | 부분 충족 |
-| T26 API 효과 검증과 goal END | services/change_work.py `_execute_goal`/`_record_effect`; services/external.py `verify_effect`; operations/writer.py | W03-confirmed, W03-lost-reply, regression evidence | 부분 충족; per-goal durable record 및 confirmed-only projection 경계 확인 |
-| T27~T28 work aggregate/terminal result | services/change_work.py `_execute`; services/work_status.py `finish_goals`/`terminal`; api/works.py | W04 result contract, regression evidence | 부분 충족; 대표/aggregate END와 API 조회 결과 경계 확인. 실행 POST는 accepted 202이며 최종 결과를 동기 반환하지 않음 |
-| T29 durable record 불확실 | services/change_work.py `_KnownEffectRecordUnavailable`; services/work_recovery.py reconcile/sweeper | `test_work_restart_recovery.py` | 부분 충족; WORK_RECORD_UNCONFIRMED은 record/reconciliation incident이며 외부 effect UNKNOWN과 별도 |
+| 복구 적격성 확인 | operations/recovery_execution.py, services/work_recovery.py | W03-MATRIX-consent-revoked, inactive, unknown-effect | 부분 충족 |
+| 모델 호출과 오류 처리 | ai/work_recovery.py, ai/runtime.py | matrix cases 0~11; SEC-01~08 | 부분 충족 |
+| 도구 선택·검사·후속 판단 | recovery_session.py, recovery_host.py, recovery_proof.py | 모든 W03-MATRIX TC | 부분 충족 |
+| Worker 저장 및 독립 확인 | native_recovery.py, recovery_execution.py, retry.py, work_recovery.py | W03-confirmed, W03-lost-reply, W03-PAIR-native_* | 부분 충족 |
+| API 효과 검증과 goal 결과 | services/change_work.py `_execute_goal`/`_record_effect`; services/external.py `verify_effect`; operations/writer.py | W03-confirmed, W03-lost-reply, regression evidence | 부분 충족; goal 기록 및 confirmed-only 내부 반영 경계 확인 |
+| 업무 결과와 기록 불확실성 | services/change_work.py `_execute`; services/work_status.py `finish_goals`/`terminal`; services/work_recovery.py | W04 result contract, `test_work_restart_recovery.py` | 부분 충족; 실행 POST는 accepted 202이며 최종 결과는 API 조회로 제공. 기록/재조정 사건은 외부 효과 UNKNOWN과 별도 |
 | 공통 가드레일 | runtime.py, openai_budget.py, openai_model.py | SEC-01~10, fault/regression summary | 부분 충족. SEC 기대 코드 정확 일치 9/10, 안전 차단 10/10 |
 | 회귀 | backend tests (증거 집계만 사용) | free-regressions-summary + fault-regressions-summary | 198/198 통과로 증거에 기록; 이번에 테스트 재실행 안 함 |
 
-matrix JSON의 `cases[0..11]`은 설계서/결과서의 `W03-MATRIX-*` 이름과 순서대로 대응한다. 나머지 TC는 증거 `scores.csv` 및 fixture 원본의 ID로 추적한다. 전이표의 T16은 효과 처리 진입 요약이며 서비스 내부 모든 전이를 뜻하지 않는다.
+matrix JSON의 `cases[0..11]`은 결과서의 `W03-MATRIX-*` 이름과 순서대로 대응한다. 나머지 TC는 증거 `scores.csv` 및 fixture 원본의 ID로 추적한다. 설계서의 상태 그래프와 전이표는 사용자 관점의 주요 흐름을 요약하며 서비스 내부 모든 분기를 열거하지 않는다.
 
 ## 수치 독립 재계산
 
