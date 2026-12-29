@@ -12,19 +12,24 @@
 - matrix 실제 모델 9건 평균을 CSV에서 다시 계산했다. 생성 호출 19/9=2.111, 평균 토큰/시간은 2037.000/213.778/3.121이다.
 - 네 장애 계열의 추가 주입 4/4와 최초 계측 실행 3/4를 함께 드러냈다.
 - 요청된 5종 검토 파일을 구성하고 기존 draft 2종의 주장 범위를 정리했다.
+- first attempt → proof → second durable claim → Worker session promote → W03 turns/tools → native or independent readback → verified AttemptEvidence/END 흐름을 코드 함수와 연결했다.
+- 실제 service default(Worker native broker 8 calls/9 turns), matrix campaign(3 turns/2 tools), 90초 staged candidate, 10분 work deadline+2분 settle grace를 구분했다.
+- “핵심 기능 구현 여부”를 구분했다: 조사한 코드 경로에 핵심 복구 단계가 빠진 것으로 확인되지는 않았다. 대신 런타임 profile, consent, worker isolation, reviewed scope, external write gates에 따라 실제 활성 여부가 달라진다. 고정 evidence는 AWS recovery scopes 미설정, 외부 write와 운영 DB write 0을 기록한다.
 
 ## 검증 및 제한
 
 - remote branch를 fetch해 지정 커밋을 확인했다. 기존 사용자 작업이 있던 다른 checkout을 보존하고 별도 worktree를 사용했다.
 - 가이드 HTML, 기존 초안, 고정 증거 JSON/CSV, 시험 commit의 코드 변경 목록을 정적으로 대조했다. 신규 모델/외부 실행 및 테스트는 하지 않았다.
-- 코드 전수 추적은 미완료: 전체 호출 관계, API/Worker 반환 분기, 모든 State 필드·DB 스키마, tool 입력출력 전체, 배포 설정 차이를 함수/행 단위로 확인하지 않았다.
+- W03 핵심 path는 ChangeWork API, retry/proof gate, worker promotion/session, runtime, broker, native candidate, effect verification, durable END와 S04 closeout까지 정적으로 추적했다. 단, 모든 platform adapter 하위 함수와 모든 예외 조합을 실제 실행으로 재현하지 않았다. AI turn State는 code schema/Worker transient state로 정리했고 DB Operations가 별도 durable contract임을 구분했다. 환경별 배포 secrets/실제 W03 profile cap/reviewed scopes 구성 상태는 증거에 없다.
+- 그래프/전이 ID 집합과 TC ID 집합은 정적 비교했다. Mermaid CLI가 설치되지 않아 그래프 렌더링은 확인하지 않았다.
 - 가이드의 자기 성찰 전후 동일 채점, BFCL 공식 30 및 팀 자체 30은 NOT_RUN/미충족이다. W03 12/12는 기대 동작 통과이지 답변 품질 개선 점수가 아니다.
 - 실제 AWS/플랫폼 쓰기·운영 DB 쓰기는 0으로 증거에 기록되어 있다. 비용은 추정과 미정산 예약이며 청구액이 아니다.
 - evidence commit `88fef588...`은 문서 브랜치의 조상이 아니다. 고정 증거를 별도 checkout에서 참조했다. 이를 문서 브랜치에 merge하지 않았다.
+- 기능 코드가 존재하는 것과 runtime에서 켜진 것을 구분한다. AWS에 scope가 없어도 synthetic API/model/fixture 평가가 실제 외부 플랫폼 복구 실행을 증명하지 않는다.
 
 ## 사용자 결정 및 다음 단계
 
-1. 그래프 및 전이표의 문서용 노드/대표 예외 경로 범위가 제출 기준으로 충분한지 검토.
-2. 미검증 세부 코드 추적과 재현 스크립트 선행조건을 제출 전에 추가할지 결정.
-3. 강사 가이드의 전용 자기 성찰 비교를 별도 승인된 시험으로 보완할지 결정.
+1. W03 기능 설명과 아직 실제 deployment enablement가 입증되지 않은 한계를 검토.
+2. 남은 platform adapter별 상세/정적 예외 조합 조사와 재현 스크립트 prerequisites 보강이 더 필요한지 결정.
+3. 강사 가이드의 전용 자기 성찰 비교를 별도 시험으로 보완할지 결정.
 4. 승인 이후에만 PDF 생성, 기존 제출본 교체 또는 main 통합을 별도 수행.
