@@ -33,11 +33,31 @@ flowchart TD
  N14 --> N15
  N15 -->|아니오| E05
  N15 -->|예| E04[AttemptEvidence 반환]
+ N02 -.->|승격·문맥 구성 예외| E05
+ N03 -.->|실행 예외| E05
+ N05 -.->|실행 예외| E05
+ N08 -.->|실행 예외| E05
+ N13 -.->|실행 예외| E05
+ N14 -.->|실행 예외| E05
 ```
-N01~N15는 문서용 식별자이며 코드 열거형이 아니다. N03~N10이 에이전트 경계이며 N11 이후는 업무 처리다. 예외는 N11 이후 unknown으로 처리한다. N01~N03의 모든 예외 경로는 추가 정적 확인 대상이다.
+N01~N15는 문서용 식별자이며 코드 열거형이 아니다. N03~N10이 에이전트 경계이며 N11 이후는 업무 처리다. admitted 내부 조회 예외는 부적격으로 처리한다. 적격 판정 이후 Worker 승격·문맥 구성·실행 예외는 second 또는 execute_recovery_attempt에서 unknown으로 처리한다. 점선은 대표 예외 경로이며 모든 Python 명령별 예외 간선은 아니다.
 
 ## 3. LLM 및 프롬프트 정책
 OpenAI Responses API, 시험 모델 gpt-6-luna, strict agent_w03, store=false, 공급자 도구 없음. 모델은 한 번에 tool_call 또는 final_disposition 하나만 반환한다. 관측은 신뢰하지 않는 데이터이며 승인된 불투명 참조만 사용한다. 인증값·업무값·원시 DOM·URL을 추론하거나 제공하지 않는다. AIRuntime이 입력·출력 및 정책·자원 제한을 검사한다. 시험 설정 medium, 최대 출력 1500 토큰, 3턴/2도구; 운영 설정값으로 단정하지 않는다.
+
+### 공통 런타임 제어
+| 단계 | 책임 |
+|---|---|
+| G01 | 프로필 및 호출자 허용 검사 |
+| G02 | 선행 조건 및 AI 전송 동의 |
+| G03 | 입력 스키마·안전성·보수적 크기 제한 |
+| G04 | 동시 실행·토큰 예약·중복 호출 제한 |
+| G05 | 공급자 호출 직전 동의·기한 재검사 |
+| G06 | 응답 상태·기한·스키마·민감 정보 검증 |
+| G07 | 후보 결과 반환 |
+| G08 | 자원 반환 또는 불확실 예약 유지 |
+
+코드 기본값과 실제 배포 설정은 구분한다. second의 모델 턴 상한은 min(16, broker.max_calls + 1)이다. 기한은 Worker 기한과 업무 lease 기한 중 이른 값이다.
 
 ## 4. CoT·ReAct 매핑
 판단(N05)→행동 요청(N07)→독립 관측/검증(N08)→피드백(N09)→후속 판단. 내부 추론 원문이 아니라 구조화된 결정과 도구 결과만 증빙한다. ambiguous 시험에서 observe→preflight_rejected→needs_user가 관찰되었다.
@@ -109,8 +129,8 @@ bindings, consumed, candidate_only는 Worker 측 상태이며 API mirror에 동�
 | T22 | N14→N15 | verify_attempt 결과 |
 | T23 | N15→E05 | 타입/claim 불일치 또는 독립 확인 경로에서 부분효과 미확인 |
 | T24 | N15→E04 | 유효 증거 |
-| T25 | N11~N15→E05 | 예외 |
+| T25 | N02/N03/N05/N08/N13/N14→E05 | 적격 판정 이후 승격·실행 예외 (대표 경로) |
 구현 위치: product/lesson-registration-next/backend/app/ai/work_recovery.py, ai/runtime.py, services/operations/recovery_execution.py, adapters/openai_model.py, adapters/browser/recovery_host.py, adapters/browser/native_recovery.py.
 
 ## 9. 종료 조건
-AI 판단 candidate_complete/hold/needs_user와 업무 효과 confirmed/failed/not_reached/unknown은 별개다. 모델 턴·도구 한도 코드 허용 범위 1~16, 시험 3/2. 최초 외부 시도 포함 최대 2회, 미발생 증명 없이 재시도 금지. unknown은 재실행 금지. 시험 대응은 동봉 결과서 참조. 전체 진입 예외 및 런타임 자원 분기 전수 검증은 미완료.
+AI 판단 candidate_complete/hold/needs_user와 업무 효과 confirmed/failed/not_reached/unknown은 별개다. 모델 턴·도구 한도 코드 허용 범위 1~16, 시험 3/2. 최초 외부 시도 포함 최대 2회, 미발생 증명 없이 재시도 금지. unknown은 재실행 금지. 시험 대응은 동봉 결과서 참조. 런타임 자원 분기 및 Worker 내부 전이 전수 검증은 미완료.
