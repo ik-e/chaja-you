@@ -18,6 +18,7 @@
 - 실제 service default(Worker native broker 8 calls/9 turns), matrix campaign(3 turns/2 tools), 90초 staged candidate, 10분 work deadline+2분 settle grace를 구분했다.
 - 강사 설계 가이드 재대조 뒤 도구별 상황/입력/제한/실패 처리, 정확한 입력·출력 schema 필드와 타입·범위, 모델 State와 Worker 내부 State 소유·갱신 관계, 무checkpoint 정책 및 종료 분류를 설계서 본문에 보강했다.
 - 실제 W03 system instruction 원문, 합성 ref를 쓴 전체 요청 JSON, `tool_call`/`final_disposition` 실제 wrapper 형태와 candidate completion 예시를 별도 한 turn 계약으로 추가했다.
+- 설계서 본문에서 시험 ID, 결과/증거 문서 링크, 코드 함수 경로, 검토 상태 표현을 덜어내고 구현 추적 및 가이드 판정은 보조 문서에 남겼다. 그래프·모델 계약·도구·State·수명·종료 조건은 설계 본문에 유지했다.
 - 그림 노드명과 전이표 양쪽 이름을 맞추고 23개 graph edge와 23개 표 행을 다시 세어 확인했다. 최종 결과서의 17 TC ID 집합은 시나리오/증빙/실행기록/추적샘플 4곳에서 동일하다.
 - “핵심 기능 구현 여부”를 구분했다: 조사한 코드 경로에 핵심 복구 단계가 빠진 것으로 확인되지는 않았다. 대신 런타임 profile, consent, worker isolation, reviewed scope, external write gates에 따라 실제 활성 여부가 달라진다. 고정 evidence는 AWS recovery scopes 미설정, 외부 write와 운영 DB write 0을 기록한다.
 
