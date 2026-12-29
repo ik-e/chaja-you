@@ -38,7 +38,6 @@ jobs:
       CHAJA_DB_REQUIRED: '1'
       CHAJA_FIXTURE_LOAD: '1'
       CHAJA_FIXTURE_STAGE: ${{ inputs.stage || 'SMOKE' }}
-      CHAJA_FIXTURE_ARTIFACT: ${{ runner.temp }}/chaja-fixture-load
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -46,6 +45,8 @@ jobs:
           version: '0.10.0'
           python-version: '3.12'
       - name: Fixture load only (no real provider adapters)
+        env:
+          CHAJA_FIXTURE_ARTIFACT: ${{ runner.temp }}/chaja-fixture-load
         run: |
           uv sync --locked
           env -u OPENAI_API_KEY -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN uv run --locked python -m pytest -p no:cacheprovider devtools/fixture_load_pg.py -v
