@@ -111,7 +111,8 @@ class CellIngressTests(unittest.TestCase):
             )
 
     def test_all_openapi_operations_and_health_checks_reach_api_origin(self):
-        paths = {item["PathPattern"] for item in self.distribution["CacheBehaviors"]}
+        behaviors = self.distribution["CacheBehaviors"]
+        paths = {item["PathPattern"] for item in behaviors}
         spec_path = Path(__file__).parents[1] / "backend" / "app" / "schemas" / "openapi-v17.5.json"
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
         operations = [
@@ -120,13 +121,16 @@ class CellIngressTests(unittest.TestCase):
             for method in methods
             if method in {"get", "post", "put", "patch", "delete"}
         ]
-        self.assertEqual(len(operations), 21)
-        for _, path in operations:
-            self.assertTrue(
-                any(path == pattern or (pattern.endswith("/*") and path.startswith(pattern[:-1]))
-                    for pattern in paths),
-                f"OpenAPI path is not routed to the API origin: {path}",
-            )
+        self.assertTrue(operations, "OpenAPI must contain product operations")
+        self.assertIn(("post", "/works/{work_id}/targets/{goal_index}/cancel-login"), operations)
+        for method, path in operations:
+            behavior = next((item for item in behaviors
+                if path == item["PathPattern"] or (item["PathPattern"].endswith("/*")
+                    and path.startswith(item["PathPattern"][:-1]))), None)
+            with self.subTest(method=method, path=path):
+                self.assertIsNotNone(behavior, f"OpenAPI path is not routed to the API origin: {path}")
+                self.assertEqual(behavior["TargetOriginId"], "trusted-caddy-origin")
+                self.assertIn(method.upper(), behavior["AllowedMethods"])
         self.assertIn("/health", paths)
         self.assertIn("/ready", paths)
 
