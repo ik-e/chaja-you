@@ -3,7 +3,7 @@
 기준 구현 acdf410cc1db2abccd405c3567b98e41eeef00bd, 시험 구현 ddffd7f0be379a2f7935f0e2a38746e406645160, 가이드 5f45ac51257f2111c3293ebcc66c2eca934d05f5. 기존 제출본은 보존한다. 지정 핵심 AI 파일 비교에서 `services/work_recovery.py` 변경을 확인했다. 다른 의존·배포 설정 전체가 두 기준에서 동일하다고 간주하지 않는다.
 
 ## 1. 목적과 범위
-규칙 기반 외부 업무 실행 중 화면 구조가 달라 첫 시도가 `NOT_REACHED`인 경우에만, 독립 no-effect proof와 재접근/동의/claim 검증을 거쳐 W03가 저장 컨트롤의 제한된 후보 binding을 제시한다. Worker의 code-owned native writer와 독립 readback이 실제 효과를 결정한다. A2·MA는 범위 밖이다. 사용자 요청→업무 수락→첫 시도는 바깥 경계이고, 이 문서의 그래프는 첫 시도 결과가 복구 후보 조건을 만족한 지점부터 최종 effect/AttemptEvidence 반환까지 다룬다.
+규칙 기반 외부 업무 실행 중 화면 구조가 달라 첫 시도가 `NOT_REACHED`인 경우에만, 독립 no-effect proof와 재접근/동의/claim 검증을 거쳐 W03가 저장 컨트롤의 제한된 후보 binding을 제시한다. Worker의 code-owned native writer와 독립 readback이 실제 효과를 결정한다. A2·MA는 범위 밖이다. 사용자 요청→업무 수락→첫 시도는 바깥 경계이고, 그래프는 복구 후보 조건 확인부터 final `AttemptEvidence`, per-goal END, work aggregate END/결과 반환까지 다룬다.
 
 ## 2. 상태·노드·전이
 ```mermaid
@@ -33,13 +33,18 @@ flowchart TD
  N14 -->|T22 결과| N15
  N15 -->|T23 무효/미확인| E05
  N15 -->|T24 유효| E04[AttemptEvidence 반환]
+ E04 -->|T26| N16[API effect 검증 및 goal END 기록]
+ N16 -->|T27 정상 기록| N17[내부 projection 및 aggregate 결과 구성]
+ N17 -->|T28 terminal END commit| E06[work 결과 조회 가능]
+ N16 -.->|T29 기록 불확실| E07[WORK_RECORD_UNCONFIRMED]
+ N17 -.->|T29 기록 불확실| E07
  N03 -.->|T25 예외| E05
  N05 -.->|T25 예외| E05
  N08 -.->|T25 예외| E05
  N13 -.->|T25 예외| E05
  N14 -.->|T25 예외| E05
 ```
-N01~N15 및 E01~E05는 문서용 식별자이며 코드 enum이 아니다. 이 흐름은 W03 진입 전 1차 외부 시도에서 `reason_code=structure_changed`, `failure_stage=input_element_check`, `effect=not_reached`가 확인되고 Worker가 완전 범위 no-effect proof를 보관한 경우에만 시작한다. T01~T03은 proof·접근성·동의·version·소유권 확인과 2차 claim 기록을 나타낸다. T04부터 Worker 세션 승격과 모델 루프가 이어진다. N04~N10은 AI 판단/도구 루프, N11 이후는 업무 효과 판정 경계다. T25는 여러 지점의 대표 예외 묶음이며 개별 예외를 한 간선으로 구현했다는 뜻은 아니다. S04 만료 업무 봉합은 별도 경로다.
+N01~N17 및 E01~E07은 문서용 식별자이며 코드 enum이 아니다. 이 흐름은 W03 진입 전 1차 외부 시도에서 `reason_code=structure_changed`, `failure_stage=input_element_check`, `effect=not_reached`가 확인되고 Worker가 완전 범위 no-effect proof를 보관한 경우에만 시작한다. T01~T03은 proof·접근성·동의·version·소유권 확인과 2차 claim 기록을 나타낸다. T04부터 Worker 세션 승격과 모델 루프가 이어진다. N04~N10은 AI 판단/도구 루프, N11~N15는 effect evidence 판정, N16~N17은 API persistence/aggregate 결과 경계다. T25는 W03/Worker 실행 예외의 대표 묶음이다. T29는 외부 효과 불명과 구별되는 durable work-record 문제다. S04 만료 업무 봉합은 W03 복원 경로와 별도다.
 
 첫 시도의 proof는 Worker의 same-owner-thread native staging이 만든다. complete before/after snapshot digest 일치, complete scope, effect gate never opened, dispatch count 0 및 exact command digest/claim이 필요하다. API는 이 Worker proof를 다시 검증하고 access를 재조회한 뒤 first claim END와 attempt 2 TASK를 트랜잭션에 기록한다. second call은 consent, live lease, owner, operation, first/second claim chain, no END, goal/reference pin, lesson version을 재검증한 뒤 Worker가 보유한 staged opportunity를 promote한다. 구성할 수 있는 native operation 코드는 Kmong CREATE, HiphoPle CREATE, HiphopPlaya CREATE, Prompie CREATE, Soomgo UPDATE의 reviewed save path다. 실제 플랫폼 활성 상태는 별도며 W03 evidence에서 AWS recovery scope configured는 false다.
 
@@ -47,8 +52,6 @@ N01~N15 및 E01~E05는 문서용 식별자이며 코드 enum이 아니다. 이 �
 OpenAI Responses API, 시험 모델 gpt-6-luna, strict `agent_w03`, `store=false`, provider tool 없음. 모델은 한 번에 `tool_call` 또는 `final_disposition` 하나만 반환한다. 관측은 신뢰하지 않는 데이터이며 승인된 불투명 ref만 사용한다. 인증값·업무값·원시 DOM·URL은 model payload/tool arguments로 전달하지 않는다. AIRuntime이 입력/출력과 정책/자원 guard를 적용한다. evidence matrix의 호출은 reasoning effort medium, output cap 1500, 최대 3 model turns/2 tool calls 조건이다. 이 campaign 설정을 profile env 또는 배포값으로 단정하지 않는다.
 
 ### 공통 런타임 제어
-| 단계 | 책임 |
-|---|---|
 | 단계 | 실제 guard 및 실패 결과 |
 |---|---|
 | G01 | profile 존재, agent 일치, caller 허용 확인; 실패 `policy_denied/caller_not_allowed` |
@@ -161,8 +164,12 @@ bindings, consumed, candidate_only는 Worker 측 상태이며 API mirror에 동�
 | T21 | N13→N15 | native 결과 |
 | T22 | N14→N15 | verify_attempt 결과 |
 | T23 | N15→E05 | 타입/claim 불일치 또는 독립 확인 경로에서 부분효과 미확인 |
-| T24 | N15→E04 | 유효 증거 |
+| T24 | N15→E04 | Worker 반환 AttemptEvidence type/claim 일치, partial effect이면 independently confirmed 필요 |
 | T25 | N03/N05/N08/N13/N14→E05 | Worker promotion 이후 모델·tool·native·independent verification 예외/유실은 effect UNKNOWN (대표 경로) |
+| T26 | E04→N16 | API `verify_effect`에서 claim/url/expected effects를 검사하고 per-goal END 저장 |
+| T27 | N16→N17 | 정상 durable goal END; confirmed만 승인 version/value 확인 후 internal lesson projection 적용 |
+| T28 | N17→E06 | representative/aggregate END commit; accepted work 결과는 API 조회로 제공 |
+| T29 | N16/N17→E07 | DB 기록/재조정 불확실; WORK_RECORD_UNCONFIRMED 경계, 외부 command replay 금지 |
 구현 위치: product/lesson-registration-next/backend/app/ai/work_recovery.py, ai/runtime.py, services/operations/recovery_execution.py, adapters/openai_model.py, adapters/browser/recovery_host.py, adapters/browser/native_recovery.py.
 
 ## 9. 종료 조건

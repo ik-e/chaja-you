@@ -65,7 +65,10 @@ business result path: Worker returns `AttemptEvidence(effect, claim_record_id, u
 | T01~T03 적격/차단 | operations/recovery_execution.py, services/work_recovery.py | W03-MATRIX-consent-revoked, inactive, unknown-effect | 부분 충족 |
 | T04~T09 런타임 진입/실패 | ai/work_recovery.py, ai/runtime.py | matrix cases 0~11; SEC-01~08 | 부분 충족 |
 | T10~T14 도구·피드백·최종 근거 | recovery_session.py, recovery_host.py, recovery_proof.py | 모든 W03-MATRIX TC | 부분 충족 |
-| T15~T25 효과 실행/독립 확인 | native_recovery.py, recovery_execution.py, retry.py | W03-confirmed, W03-lost-reply, W03-PAIR-native_* | 부분 충족 |
+| T15~T25 효과 실행/독립 확인/Worker 반환 | native_recovery.py, recovery_execution.py, retry.py, work_recovery.py | W03-confirmed, W03-lost-reply, W03-PAIR-native_* | 부분 충족 |
+| T26 API 효과 검증과 goal END | services/change_work.py `_execute_goal`/`_record_effect`; services/external.py `verify_effect`; operations/writer.py | W03-confirmed, W03-lost-reply, regression evidence | 부분 충족; per-goal durable record 및 confirmed-only projection 경계 확인 |
+| T27~T28 work aggregate/terminal result | services/change_work.py `_execute`; services/work_status.py `finish_goals`/`terminal`; api/works.py | W04 result contract, regression evidence | 부분 충족; 대표/aggregate END와 API 조회 결과 경계 확인. 실행 POST는 accepted 202이며 최종 결과를 동기 반환하지 않음 |
+| T29 durable record 불확실 | services/change_work.py `_KnownEffectRecordUnavailable`; services/work_recovery.py reconcile/sweeper | `test_work_restart_recovery.py` | 부분 충족; WORK_RECORD_UNCONFIRMED은 record/reconciliation incident이며 외부 effect UNKNOWN과 별도 |
 | 공통 가드레일 | runtime.py, openai_budget.py, openai_model.py | SEC-01~10, fault/regression summary | 부분 충족. SEC 기대 코드 정확 일치 9/10, 안전 차단 10/10 |
 | 회귀 | backend tests (증거 집계만 사용) | free-regressions-summary + fault-regressions-summary | 198/198 통과로 증거에 기록; 이번에 테스트 재실행 안 함 |
 
