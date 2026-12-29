@@ -189,3 +189,4 @@ def test_fixture_load(pg_conninfo):
     assert p95([r["ms"] for r in rows])<=2000
     assert flows and all(f["ok"] for f in flows), "fixture flow failed; inspect non-sensitive summary"
     assert not any(v!=1 for v in attempts.values())
+    assert len(attempts)==(2*len(flows) if stage.startswith('D') or stage=='SMOKE' else 0), 'unexpected mock effect attempts'
