@@ -46,6 +46,7 @@ def test_fixture_load(pg_conninfo):
     # Synthetic reference; no actual origin can be reached by the injected ports.
     origins=("https://platform.invalid","https://second.invalid")
     with psycopg.connect(pg_conninfo,autocommit=True) as conn:
+        conn.execute("SET search_path = chajayou, pg_catalog")
         ids=[conn.execute("INSERT INTO chajayou.platforms(version,name,is_supported,homepage_url,reference) VALUES (1,%s,true,%s,%s) RETURNING id",
                           (f"Fixture{i}",origin,Jsonb({"version":1,"pages":[{"page_url":origin+"/lessons","items":[]}]}))).fetchone()[0] for i,origin in enumerate(origins)]
     def execute(command,reference):
@@ -69,7 +70,7 @@ def test_fixture_load(pg_conninfo):
             assert account is not None and uow.commit().value=="committed"
         token,csrf=IdentityService(services,settings).codec.issue(account.id,datetime.now(UTC))
         users.append((account.id,token,csrf))
-    rows=[]; flows=[]; samples=[]; concurrency={'http_active':0,'http_peak':0,'workflow_active':0,'workflow_peak':0}; stopped=threading.Event(); finished=threading.Event(); start=time.monotonic(); slot=start
+    rows=[]; flows=[]; samples=[]; effects={'confirmed':0,'unknown':0}; terminal_expected=0; w03_accepted=0; concurrency={'http_active':0,'http_peak':0,'workflow_active':0,'workflow_peak':0}; stopped=threading.Event(); finished=threading.Event(); start=time.monotonic(); slot=start
     def resources():
         last=None
         while not finished.is_set():
@@ -113,6 +114,7 @@ def test_fixture_load(pg_conninfo):
                 raise AssertionError("request failed/slow:"+label+":"+str(resp.status_code))
             return resp
         def flow():
+            nonlocal terminal_expected,w03_accepted
             if stage.startswith("C") or stage=="SMOKE":
                 files=[]
                 for purpose in ("cover_image","detail_image"):
@@ -141,8 +143,12 @@ def test_fixture_load(pg_conninfo):
                 assert all(t["executable"] for t in r["targets"])
                 body={"preparation_id":r["preparation_id"],"targets":targets}
                 accepted=request("POST","/executions","W03",202,body)
+                with lock:w03_accepted+=1
                 result=request("GET",accepted.headers["location"],"W04",200).json()["data"]["results"]
                 assert {i["platform_id"]:i["external_effect"] for i in result}=={ids[0]:"confirmed",ids[1]:"unknown"}
+                with lock:
+                    terminal_expected+=1
+                    for entry in result: effects[entry["external_effect"]]+=1
                 repeated=request("POST","/executions","W03-repeat",202,body)
                 assert repeated.json()==accepted.json()
                 with factory() as uow:
@@ -180,7 +186,7 @@ def test_fixture_load(pg_conninfo):
     with (output/"requests.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["route","status","expected","ms"]);w.writeheader();w.writerows(rows)
     result=dict(stage=stage,release=os.environ.get("GITHUB_SHA"),runner=platform.python_version(),transport="ASGI TestClient, not wire HTTP",
-                database="disposable PostgreSQL real UOW",external_adapter="deterministic in-process fixture",storage="fake",ai_calls=0,real_external_calls=0,
+                database="disposable PostgreSQL real UOW",w03_latency_scope="ASGI response includes BackgroundTasks; not wire acceptance latency",w03_accepted=w03_accepted,w04_expected_terminal=terminal_expected,mock_effects=effects,external_adapter="deterministic in-process fixture",storage="fake",ai_calls=0,real_external_calls=0,
                 vus=vus,duration_s=duration,actual_s=time.monotonic()-start,resource_stop=stopped.is_set(),workflows=len(flows),completed=sum(f["ok"] for f in flows),
                 requests=len(rows),throughput_rps=len(rows)/max(time.monotonic()-start,.001),workflow_throughput_per_min=len(flows)*60/max(time.monotonic()-start,.001),peak_http_concurrency=concurrency['http_peak'],peak_workflow_concurrency=concurrency['workflow_peak'],expected_responses=sum(r["status"]==r["expected"] for r in rows),p95_ms=p95([r["ms"] for r in rows]),
                 workflow_p95_ms=p95([r["ms"] for r in flows]),mock_write_attempts=len(attempts),duplicate_claims=sum(v>1 for v in attempts.values()),
