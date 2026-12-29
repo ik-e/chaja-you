@@ -150,14 +150,17 @@ def test_fixture_load(pg_conninfo):
                 read=request("POST","/external-targets/observe","W02",202,{"targets":[{"platform_id":ids[0]}]})
                 read_result=request("GET",read.headers["location"],"W04-read",200).json()["data"]
                 assert read_result.get("status")=="ended"
+        next_due=start
         try:
             while not stopped.is_set():
                 if rate:
                     with lock: due=max(slot,time.monotonic());slot=due+60/rate
-                else:due=time.monotonic()
+                else:due=max(next_due,time.monotonic())
                 if due>=start+duration and stage!="SMOKE":break
                 if stopped.wait(max(0,due-time.monotonic())):break
                 t=time.monotonic()
+                # Schedule from actual start, never catch up missed slots.
+                if not rate: next_due=t+60
                 with lock:
                     concurrency['workflow_active']+=1
                     concurrency['workflow_peak']=max(concurrency['workflow_peak'],concurrency['workflow_active'])
@@ -170,7 +173,6 @@ def test_fixture_load(pg_conninfo):
                 finally:
                     with lock:concurrency['workflow_active']-=1
                 if stage=="SMOKE":break
-                if not rate and stopped.wait(max(0,min(60-(time.monotonic()-t),start+duration-time.monotonic()))):break
         finally:client.close()
     with ThreadPoolExecutor(max_workers=vus) as pool:list(pool.map(worker,range(vus)))
     finished.set();resource_thread.join(timeout=5)
