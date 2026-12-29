@@ -69,7 +69,7 @@ def test_fixture_load(pg_conninfo):
             assert account is not None and uow.commit().value=="committed"
         token,csrf=IdentityService(services,settings).codec.issue(account.id,datetime.now(UTC))
         users.append((account.id,token,csrf))
-    rows=[]; flows=[]; samples=[]; stopped=threading.Event(); finished=threading.Event(); start=time.monotonic(); slot=start
+    rows=[]; flows=[]; samples=[]; concurrency={'http_active':0,'http_peak':0,'workflow_active':0,'workflow_peak':0}; stopped=threading.Event(); finished=threading.Event(); start=time.monotonic(); slot=start
     def resources():
         last=None
         while not finished.is_set():
@@ -101,7 +101,12 @@ def test_fixture_load(pg_conninfo):
         headers={"Origin":ORIGIN,"X-CSRF-Token":csrf}
         def request(method,path,label,expected,body=None):
             t=time.monotonic()
-            resp=client.request(method,path,headers=headers,**({"json":body} if body is not None else {}))
+            with lock:
+                concurrency["http_active"]+=1
+                concurrency["http_peak"]=max(concurrency["http_peak"],concurrency["http_active"])
+            try:resp=client.request(method,path,headers=headers,**({"json":body} if body is not None else {}))
+            finally:
+                with lock:concurrency["http_active"]-=1
             ms=(time.monotonic()-t)*1000
             with lock: rows.append(dict(route=label,status=resp.status_code,expected=expected,ms=round(ms,3)))
             if resp.status_code!=expected or ms>5000:
@@ -143,7 +148,8 @@ def test_fixture_load(pg_conninfo):
                 with factory() as uow:
                     row=uow.lessons.get(UUID(lid),account);assert len(row.applied)==1 and row.applied[0]["platform_id"]==ids[0]
                 read=request("POST","/external-targets/observe","W02",202,{"targets":[{"platform_id":ids[0]}]})
-                request("GET",read.headers["location"],"W04-read",200)
+                read_result=request("GET",read.headers["location"],"W04-read",200).json()["data"]
+                assert read_result.get("status")=="ended"
         try:
             while not stopped.is_set():
                 if rate:
@@ -152,12 +158,17 @@ def test_fixture_load(pg_conninfo):
                 if due>=start+duration and stage!="SMOKE":break
                 if stopped.wait(max(0,due-time.monotonic())):break
                 t=time.monotonic()
+                with lock:
+                    concurrency['workflow_active']+=1
+                    concurrency['workflow_peak']=max(concurrency['workflow_peak'],concurrency['workflow_active'])
                 try:
                     flow()
                     with lock:flows.append(dict(ms=round((time.monotonic()-t)*1000,3),ok=True))
                 except Exception as exc:
                     with lock:flows.append(dict(ms=round((time.monotonic()-t)*1000,3),ok=False,reason=type(exc).__name__))
                     stopped.set();break
+                finally:
+                    with lock:concurrency['workflow_active']-=1
                 if stage=="SMOKE":break
                 if not rate and stopped.wait(max(0,min(60-(time.monotonic()-t),start+duration-time.monotonic()))):break
         finally:client.close()
@@ -169,7 +180,7 @@ def test_fixture_load(pg_conninfo):
     result=dict(stage=stage,release=os.environ.get("GITHUB_SHA"),runner=platform.python_version(),transport="ASGI TestClient, not wire HTTP",
                 database="disposable PostgreSQL real UOW",external_adapter="deterministic in-process fixture",storage="fake",ai_calls=0,real_external_calls=0,
                 vus=vus,duration_s=duration,actual_s=time.monotonic()-start,resource_stop=stopped.is_set(),workflows=len(flows),completed=sum(f["ok"] for f in flows),
-                requests=len(rows),expected_responses=sum(r["status"]==r["expected"] for r in rows),p95_ms=p95([r["ms"] for r in rows]),
+                requests=len(rows),throughput_rps=len(rows)/max(time.monotonic()-start,.001),workflow_throughput_per_min=len(flows)*60/max(time.monotonic()-start,.001),peak_http_concurrency=concurrency['http_peak'],peak_workflow_concurrency=concurrency['workflow_peak'],expected_responses=sum(r["status"]==r["expected"] for r in rows),p95_ms=p95([r["ms"] for r in rows]),
                 workflow_p95_ms=p95([r["ms"] for r in flows]),mock_write_attempts=len(attempts),duplicate_claims=sum(v>1 for v in attempts.values()),
                 routes={k:dict(count=len(g),p95_ms=p95([r["ms"] for r in g])) for k in sorted({r["route"] for r in rows}) for g in [[r for r in rows if r["route"]==k]]})
     (output/"summary.json").write_text(json.dumps(result,indent=2))

@@ -1,8 +1,5 @@
 name: dev-fixture-load
 on:
-  push:
-    branches: [codex/r01-fixture-load-1229]
-    paths: ['.github/workflows/dev-fixture-load.yml', 'product/lesson-registration-next/backend/devtools/fixture_load_pg.py']
   workflow_dispatch:
     inputs:
       stage:
@@ -36,7 +33,7 @@ jobs:
       CHAJA_DB_TEST_DSN: host=127.0.0.1 port=5432 user=fixture password=fixture-only dbname=fixture
       CHAJA_DB_REQUIRED: '1'
       CHAJA_FIXTURE_LOAD: '1'
-      CHAJA_FIXTURE_STAGE: ${{ inputs.stage || 'SMOKE' }}
+      CHAJA_FIXTURE_STAGE: ${{ inputs.stage }}
       CHAJA_FIXTURE_ARTIFACT: ${{ runner.temp }}/chaja-fixture-load
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +48,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fixture-load-${{ inputs.stage || 'SMOKE' }}-${{ github.sha }}
+          name: fixture-load-${{ inputs.stage }}-${{ github.sha }}
           path: ${{ runner.temp }}/chaja-fixture-load
           if-no-files-found: warn
