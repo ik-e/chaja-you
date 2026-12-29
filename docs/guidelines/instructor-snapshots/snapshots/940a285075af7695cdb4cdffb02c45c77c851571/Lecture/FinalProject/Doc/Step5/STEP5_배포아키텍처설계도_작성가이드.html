@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP 5 ③ 배포 아키텍처 설계도 — 작성 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --navy:#14213D;
+  --ink:#1F2A44;
+  --body:#4A5568;
+  --light:#F7F8F5;
+  --paper:#FDFDFB;
+  --line:#D9DEE5;
+  --teal:#17736A;
+  --teal-lt:#5CC2B5;
+  --teal-soft:#E3F1EE;
+  --amber:#A4541A;
+  --amber-soft:#FBEFE3;
+  --codebg:#0F1A30;
+  --codefg:#CFE8E4;
+  --on-dark:#F2F4EF;
+  --on-dark-body:#BFD8D5;
+}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--navy);color:var(--on-dark)}
+.eyebrow{font-size:24px;font-weight:700;color:var(--teal);letter-spacing:0.04em;margin:0 0 16px}
+.dark .eyebrow{color:var(--teal-lt)}
+h1{font-size:80px;font-weight:900;line-height:1.2;margin:0;color:var(--navy)}
+.dark h1{color:var(--on-dark)}
+h2{font-size:56px;font-weight:700;line-height:1.25;margin:0 0 48px;color:var(--navy)}
+.dark h2{color:var(--on-dark)}
+.lead{font-size:32px;line-height:1.5;color:var(--body);margin:0}
+.dark .lead{color:var(--on-dark-body)}
+.small{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.dark .small{color:var(--on-dark-body)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+
+/* cover */
+.cover-bar{width:120px;height:10px;background:var(--teal-lt);margin:0 0 40px}
+.cover-body{display:flex;flex-direction:column;justify-content:center;flex:1;gap:32px}
+
+/* statement cards on dark */
+.trio{display:flex;gap:32px;margin-top:24px}
+.trio-c{flex:1;background:#1C2B4D;border-top:6px solid var(--teal-lt);border-radius:12px;padding:40px 40px 48px}
+.trio-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 16px}
+.trio-p{font-size:28px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio-c{display:flex;flex-direction:column}
+.trio-s{font-size:24px;line-height:1.5;font-weight:700;color:var(--teal-lt);margin:auto 0 8px;padding-top:28px;border-top:1px solid #34456B}
+.trio-l{font-size:24px;line-height:1.7;font-weight:500;color:var(--on-dark);margin:0}
+.trio{flex:1;margin-bottom:24px}
+
+/* three-stage flow */
+.stages{display:flex;gap:24px;align-items:stretch}
+.stage{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:32px}
+.stage-n{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 8px}
+.stage-t{font-size:32px;font-weight:700;color:var(--navy);margin:0 0 16px}
+.stage-p{font-size:24px;line-height:1.55;color:var(--body);margin:0}
+.stage-arrow{font-size:32px;color:var(--teal);align-self:center;margin:0}
+.callout{margin-top:40px;background:var(--teal-soft);border-left:6px solid var(--teal);padding:24px 32px;border-radius:8px}
+.callout-p{font-size:28px;line-height:1.5;color:var(--ink);margin:0}
+
+/* 12-tile map */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+.tile-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0}
+.tile-t{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 6px}
+.tile-q{font-size:24px;line-height:1.4;color:var(--body);margin:0}
+
+/* how-to template: two columns */
+.cols{display:flex;gap:64px;flex:1}
+.col-l{width:860px;display:flex;flex-direction:column;gap:28px}
+.col-r{width:740px;display:flex;flex-direction:column;gap:16px}
+.label{font-size:24px;font-weight:700;color:var(--teal);margin:0}
+.must{font-size:26px;line-height:1.5;color:var(--ink);margin:0;padding-left:36px}
+.must li{margin-bottom:12px}
+.warn{background:var(--amber-soft);border-left:6px solid var(--amber);padding:24px 32px;border-radius:8px}
+.warn-t{font-size:24px;font-weight:700;color:var(--amber);margin:0 0 8px}
+.warn-p{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+.mock{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mock-t{font-size:24px;font-weight:700;color:var(--navy);margin:0}
+
+/* tables */
+table.tbl{border-collapse:collapse;width:100%;font-size:24px}
+.tbl th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.4}
+
+.tbl .nw{white-space:nowrap}
+
+/* code */
+.code{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;background:var(--codebg);color:var(--codefg);padding:24px 28px;border-radius:12px;margin:0}
+
+/* mini diagram */
+.node{background:var(--teal-soft);border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:24px;font-weight:700;color:var(--navy);text-align:center}
+.node.sup{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+.node.ext{background:var(--paper);border:2px dashed #8A94A6;font-weight:500}
+.arrow{font-size:24px;color:var(--body);text-align:center;margin:0}
+.row{display:flex;gap:12px}
+.row .node{flex:1}
+
+/* numbered steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:center}
+.step-n{width:44px;height:44px;border-radius:22px;background:var(--navy);color:var(--on-dark);font-size:24px;font-weight:700;text-align:center;line-height:44px;margin:0}
+.step-p{font-size:24px;line-height:1.4;color:var(--ink);margin:0}
+.step-p .mono{color:var(--teal);font-size:24px}
+
+/* principle cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px 32px}
+.card-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0 0 6px}
+.card-t{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 10px;line-height:1.35}
+.card-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+
+/* before / after */
+.ba{display:flex;gap:48px;flex:1}
+.ba-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.ba-tag{font-size:24px;font-weight:700;margin:0}
+.ba-tag.bad{color:var(--amber)}
+.ba-tag.good{color:var(--teal)}
+.slide-mock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.slide-mock.bad{border-color:var(--amber)}
+.slide-mock.good{border-color:var(--teal)}
+.sm-title{font-size:32px;font-weight:700;color:var(--navy);margin:0;line-height:1.35}
+.sm-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.why{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+
+/* checklist */
+.checks{display:flex;gap:64px}
+.check-col{flex:1;font-size:28px;line-height:1.5;color:var(--ink);margin:0;padding-left:48px}
+.check-col li{margin-bottom:20px}
+
+/* end */
+.next{display:flex;gap:32px;margin-top:48px}
+.next-c{flex:1;border:2px solid var(--teal-lt);border-radius:16px;padding:32px}
+.next-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 12px}
+.next-p{font-size:24px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio.four .trio-c{padding:36px 32px 40px}
+.trio.four .trio-p{font-size:26px}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#2B3348}
+section{width:1920px;height:1080px;overflow:hidden;position:relative}
+section, section *{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.mono, .code, .tile-n, .card-n, .mono *{font-family:'JetBrains Mono','Noto Sans Mono','Courier New','Noto Sans CJK KR',monospace !important}
+ul,ol{margin-top:0}
+.stage{position:relative}
+.slide-wrap{margin:0 auto 24px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.slide-wrap > .scaler{transform-origin:0 0;width:1920px;height:1080px}
+.bar{color:#F2F4EF;font:500 15px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;padding:16px 24px;text-align:center}
+.num{color:#BFD8D5;font:13px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;text-align:center;margin:-16px 0 24px}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{background:none}
+  .bar,.num{display:none}
+  .slide-wrap{margin:0;box-shadow:none;width:1920px!important;height:1080px!important;page-break-after:always;break-after:page}
+  .slide-wrap > .scaler{transform:none!important}
+}
+</style>
+</head><body>
+<div class="bar">STEP 5 ③ 배포 아키텍처 설계도 — 작성 가이드 · 인쇄(Ctrl/Cmd+P) 시 한 장에 슬라이드 하나로 출력됩니다</div>
+<div class="slide-wrap"><div class="scaler"><section id="cover" class="dark">
+<div class="cover-body">
+<div class="cover-bar"></div>
+<p class="eyebrow">최종 프로젝트 · STEP 5 산출물 ③</p>
+<h1>배포 아키텍처 설계도<br>잘 작성하는 법</h1>
+<p class="lead">예시 목차 9개 절별 작성법 · 구성도 그리는 법 · 배포 방식 고르기 · 구현과 설계 구분 · 제출 전 체크리스트</p>
+<p class="small">목차와 예시는 매니저 제공 「최종프로젝트 주요 산출물」 12번(1팀 InfraCare AI, 교육용 가상 샘플)을 따릅니다. 예시의 서비스 구성 · 수치는 모두 가상이며, 제출본에는 팀이 실제로 올린 구성과 직접 확인한 결과만 씁니다.</p>
+</div>
+</section></div></div><p class="num">1 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="why" class="dark">
+<p class="eyebrow">이 산출물이 증명해야 하는 것</p>
+<h2>“AWS에 올렸다”가 아니라, 무엇을 어떻게 올렸고<br>왜 그렇게 골랐으며, 실제로 그렇게 돌고 있다는 것</h2>
+<div class="trio">
+<div class="trio-c"><p class="trio-t">어떻게 생겼나</p><p class="trio-p">사용자 요청이 어느 서비스 · 어느 컨테이너를 거쳐 데이터까지 가는지 그림 한 장으로 보이나</p><p class="trio-s">답하는 절</p><p class="trio-l">1 AWS 배포 구성<br>2 컨테이너 구성<br>7 배포 구성 요소</p></div>
+<div class="trio-c"><p class="trio-t">왜 이렇게 골랐나</p><p class="trio-p">컨테이너 · 서버리스, 서버 대수, 확장 방식이 우리 서비스의 부하 · 비용 · 운영 여건에 맞나</p><p class="trio-s">답하는 절</p><p class="trio-l">4 오토스케일링 정책<br>6 공통 식별자 · 팀별 적용<br>+ 선택 근거(덧붙임)</p></div>
+<div class="trio-c"><p class="trio-t">정말 그렇게 도나</p><p class="trio-p">자동 배포 · 헬스체크 · 롤백 · 비밀키 관리가 실제로 동작하고 확인한 기록이 있나</p><p class="trio-s">답하는 절</p><p class="trio-l">3 GitHub Actions CI/CD<br>5 배포 검증 결과<br>8 배포 절차 · 9 장애 · 보안</p></div>
+</div>
+</section></div></div><p class="num">2 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="eval">
+<p class="eyebrow">평가 관점 · STEP 5 산출물 평가서</p>
+<h2>평가 요소 두 가지가 그대로 이 문서의 뼈대입니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">요소 1 · 구성 문서화</p><p class="stage-t">사용 서비스 · 컨테이너 구성도</p><p class="stage-p">AWS 배포 아키텍처가 구성도로 문서화되어, 실제 배포 구조를 명확히 파악할 수 있는가</p></div>
+<p class="stage-arrow">+</p>
+<div class="stage"><p class="stage-n">요소 2 · 선택의 적절성</p><p class="stage-t">배포 방식 · 서비스 선택 근거</p><p class="stage-p">선택한 배포 방식(컨테이너 · 서버리스)과 사용 서비스가 서비스 요구사항(부하 · 비용 · 운영)에 비추어 적절한가</p></div>
+</div>
+<div class="callout"><p class="callout-p"><b>크고 화려한 구성이 높은 점수가 아닙니다.</b> 동시 사용자 20명 서비스에 쿠버네티스 클러스터를 그리면 오히려 “요구사항에 비추어 적절한가”에서 설명이 필요합니다. 평가자가 보는 것은 <b>실제 구조와 그림이 같은지</b>, 그리고 <b>그 선택에 이유가 있는지</b>입니다.</p></div>
+</section></div></div><p class="num">3 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="structure">
+<p class="eyebrow">장표 구성 · 예시 문서 12번 목차</p>
+<h2>문서명 「배포 아키텍처 및 운영 설계서」, 목차 9개 절을 순서 그대로</h2>
+<div class="grid3" style="gap:20px">
+<div class="card" style="padding:20px 28px"><p class="card-n">1</p><p class="card-t">AWS 배포 구성</p><p class="card-p">구성도 + 계층 · 구성 · 연결</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">2</p><p class="card-t">컨테이너 구성</p><p class="card-p">이미지 · 역할 · 헬스체크</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">3</p><p class="card-t">GitHub Actions CI/CD</p><p class="card-p">CI · Build · CD 자동화 단계</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">4</p><p class="card-t">오토스케일링 정책</p><p class="card-p">무엇을 보고 몇 개까지 늘리나</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">5</p><p class="card-t">배포 검증 결과</p><p class="card-p">헬스체크 · 무중단 · 확장 · 롤백 확인</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">6</p><p class="card-t">공통 식별자 · 팀별 적용</p><p class="card-p">다른 문서와 같은 이름 · 우리 팀 주제</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">7</p><p class="card-t">배포 구성 요소</p><p class="card-p">계층별 역할과 운영 고려</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">8</p><p class="card-t">배포 절차</p><p class="card-p">순서와 단계별 검증 항목</p></div>
+<div class="card" style="padding:20px 28px"><p class="card-n">9</p><p class="card-t">장애 및 보안 운영</p><p class="card-p">비밀키 · 롤백 · 알림</p></div>
+</div>
+<p class="small" style="margin-top:24px">1 · 7절은 같은 구성을 <b>연결</b>과 <b>운영</b> 두 관점으로, 3 · 8절은 같은 배포를 <b>자동화</b>와 <b>사람이 확인할 순서</b>로 봅니다. 같은 말을 반복하지 말고 관점만 바꿔 씁니다. 배포 방식 선택 근거처럼 목차에 없는 내용은 9절 뒤에 덧붙입니다.</p>
+</section></div></div><p class="num">4 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="header">
+<p class="eyebrow">머리말 · 기준 버전과 표시 규칙</p>
+<h2>어느 시점의 구조인지, 무엇이 실제이고 무엇이 계획인지 먼저 밝힙니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">머리말에 넣을 것</p>
+<ul class="must">
+<li>문서명 · 프로젝트(팀 / 서비스) · 문서 버전 · 작성 상태</li>
+<li>배포 URL · AWS 리전 · 확인 일시</li>
+<li>기준 커밋 · 배포된 이미지 태그</li>
+<li><b>표시 규칙</b>: 모든 항목에 <b>[구현]</b> 또는 <b>[설계]</b></li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">해 보지 않은 ALB · 오토스케일링을 구현된 것처럼 그림 · 문서의 이미지 태그와 실제 실행 중인 태그가 다름</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>항목</th><th>값</th></tr>
+<tr><td class="nw">프로젝트</td><td>1팀 / InfraCare AI · v1.0</td></tr>
+<tr><td class="nw">배포 URL</td><td class="mono">https://example.invalid</td></tr>
+<tr><td class="nw">리전</td><td class="mono">ap-northeast-2 (서울)</td></tr>
+<tr><td class="nw">기준 버전</td><td class="mono">commit a1b2c3d<br>app-api:v1.2</td></tr>
+<tr><td class="nw">표시</td><td>[구현] 실제 동작 · 증빙 있음<br>[설계] 계획 · 개념만</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">5 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="choose">
+<p class="eyebrow">배포 방식 고르기 · 덧붙임 절의 재료</p>
+<h2>AI 에이전트 서비스에 맞는 선택지는 대체로 넷입니다</h2>
+<table class="tbl">
+<tr><th style="width:20%">방식</th><th style="width:24%">이럴 때 맞음</th><th style="width:28%">주의할 점</th><th>무중단 · 확장</th></tr>
+<tr><td><b>EC2 + Docker Compose</b></td><td>교육 · 소규모, 구조를 직접 이해하며 운영</td><td>서버 한 대가 곧 단일 장애점, 패치 · 디스크 관리는 팀 몫</td><td>헬스체크 후 교체 스크립트, 확장은 수동 · 설계 위주</td></tr>
+<tr><td><b>ECS Fargate</b> (+ ALB)</td><td>컨테이너를 서버 관리 없이, 확장 정책까지</td><td>설정 항목이 많음(VPC · 보안그룹 · IAM), 상시 비용</td><td>롤링 배포 · 서비스 오토스케일링 기본 지원</td></tr>
+<tr><td><b>Lightsail · App Runner</b></td><td>설정을 줄이고 빨리 올리고 싶을 때</td><td>워커 · 큐처럼 여러 컨테이너 구성은 제약이 있음</td><td>서비스가 제공하는 범위 안에서</td></tr>
+<tr><td><b>Lambda</b> (서버리스)</td><td>짧은 요청 · 이벤트 처리, 사용량이 들쭉날쭉</td><td>실행 시간 제한(최대 15분) · 긴 SSE 연결 · 오래 걸리는 에이전트 실행에 불리</td><td>자동, 대신 콜드 스타트</td></tr>
+</table>
+<div class="callout"><p class="callout-p">정답은 없습니다. <b>EC2 한 대 + Compose도 충분히 좋은 선택</b>일 수 있습니다. 다만 평가 요소에 무중단 · 확장이 있으므로, 실제로 못 한 부분은 “어떻게 할 것인가”를 [설계]로 구체적으로 적습니다. 요금 · 제한은 제출 시점의 AWS 공식 문서로 확인합니다.</p></div>
+</section></div></div><p class="num">6 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="reason">
+<p class="eyebrow">선택 근거 · 평가 요소 2</p>
+<h2>부하 · 비용 · 운영 세 줄로 “왜 이 구성인가”에 답합니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">부하</p><p class="stage-t">얼마나 쓰나</p><p class="stage-p">예상 동시 사용자 · 요청 하나의 처리 시간(LLM 대기 포함) · 몰리는 시간대<br><br><b>예:</b> 동시 20명, 진단 1건 평균 25초 → API는 가볍고 워커가 병목 → 워커만 늘릴 수 있게 분리</p></div>
+<div class="stage"><p class="stage-n">비용</p><p class="stage-t">얼마나 드나</p><p class="stage-p">서버 · DB · 트래픽 월 예상, <b>LLM API 비용</b>, 남은 크레딧 · 예산 한도<br><br><b>예:</b> 상시 2대 대신 1대 + 필요 시 증설, 예산 알림 설정</p></div>
+<div class="stage"><p class="stage-n">운영</p><p class="stage-t">누가 어떻게 돌보나</p><p class="stage-p">팀 인원 · 경험, 발표 후 유지 기간, 장애 시 누가 무엇을 하나<br><br><b>예:</b> 운영 경험 없음 → 관리형 DB(Supabase) · 관리형 컨테이너 선택</p></div>
+</div>
+<div class="callout"><p class="callout-p">숫자는 대략이어도 됩니다. 중요한 것은 <b>요구사항 → 결정</b>이 화살표로 이어지는 것입니다. “많이들 써서”, “최신이라서”는 근거가 아닙니다. (위 예시 값은 설명용 가상 값)</p></div>
+</section></div></div><p class="num">7 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s1">
+<p class="eyebrow">1절 · AWS 배포 구성</p>
+<h2>구성도 한 장 + 계층별 표 한 장으로 요청의 길을 보여 줍니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>구성도: 사용자부터 데이터 · 외부 서비스까지 화살표로</li>
+<li>계층 · 구성 · 연결 표 (예시 표 3칸 그대로)</li>
+<li>AWS 밖의 서비스(Supabase, LLM API, 외부 API)도 경계 밖에 표시</li>
+<li>관측: 로그 · 지표가 어디로 모이나</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">AWS 아이콘만 나열하고 화살표가 없음 · 워커 · 큐가 빠져 API가 LLM을 직접 기다리는 것처럼 보임 · LLM API를 그리지 않음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>계층</th><th>구성</th><th>연결</th></tr>
+<tr><td class="nw">클라이언트</td><td>브라우저 / HTTPS</td><td>ALB</td></tr>
+<tr><td class="nw">진입</td><td>Application Load Balancer</td><td>API Docker 서비스</td></tr>
+<tr><td class="nw">서비스</td><td>ECS Fargate: API 2 tasks / Worker 1 task</td><td>Supabase, Redis, MCP Tool</td></tr>
+<tr><td class="nw">데이터</td><td>Supabase PostgreSQL + pgvector</td><td>문서 · 사건 · 청크 저장</td></tr>
+<tr><td class="nw">관측</td><td>CloudWatch Logs / Metrics</td><td>알람 · 배포 검증</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">8 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s1b">
+<p class="eyebrow">1절 보충 · 구성도 그리는 법</p>
+<h2>경계 · 방향 · 이름 · 포트, 네 가지만 지키면 읽히는 그림이 됩니다</h2>
+<div class="cols">
+<div class="col-l" style="gap:14px">
+<div class="node ext">사용자 브라우저</div>
+<p class="arrow">↓ HTTPS 443</p>
+<div class="node sup">ALB · 도메인 · 인증서</div>
+<p class="arrow">↓ 8000</p>
+<div style="border:3px dashed var(--teal);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<p class="small" style="margin:0"><b>AWS VPC (서울 리전)</b></p>
+<div class="row"><div class="node">api ×2<br><span class="mono" style="font-size:20px">REST · SSE</span></div><div class="node">Redis<br><span class="mono" style="font-size:20px">큐 · 상태</span></div><div class="node">worker ×1<br><span class="mono" style="font-size:20px">에이전트</span></div><div class="node">mcp-tools</div></div>
+</div>
+<p class="arrow">↓ VPC 밖 서비스 (점선)</p>
+<div class="row"><div class="node ext">Supabase DB</div><div class="node ext">LLM API</div><div class="node ext">CloudWatch</div></div>
+</div>
+<div class="col-r">
+<p class="label">그리는 규칙</p>
+<ul class="must">
+<li><b>경계</b>: AWS · VPC · 외부 서비스를 박스로 나눔</li>
+<li><b>방향</b>: 화살표는 요청이 가는 쪽, 비동기는 점선</li>
+<li><b>이름</b>: 아이콘 아래 실제 리소스 · 컨테이너 이름</li>
+<li><b>포트</b>: 밖에서 열린 포트는 443 하나가 원칙</li>
+</ul>
+<div class="callout" style="margin-top:8px"><p class="callout-p">draw.io · Mermaid · AWS 아키텍처 아이콘 무엇이든 됩니다. 제출물에는 그림 원본 파일도 함께 둡니다. (그림은 1팀 가상 예시)</p></div>
+</div>
+</div>
+</section></div></div><p class="num">9 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s2">
+<p class="eyebrow">2절 · 컨테이너 구성</p>
+<h2>컨테이너마다 이미지 태그 · 역할 · 헬스체크, 셋을 한 줄에</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>컨테이너 · 이미지:태그 · 역할 · 헬스체크 (예시 표 그대로)</li>
+<li>태그는 <span class="mono">latest</span>가 아닌 버전 · 커밋 해시</li>
+<li>환경변수 · 비밀키를 어디서 주입하나 (값은 적지 않음)</li>
+<li>워커처럼 HTTP가 없는 컨테이너는 무엇으로 살아 있음을 확인하나</li>
+</ul>
+<div class="mock" style="margin-top:4px">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>컨테이너</th><th>이미지 / 역할</th><th>헬스체크</th></tr>
+<tr><td class="mono">api</td><td><span class="mono">app-api:v1.2</span> / REST · SSE</td><td class="mono">GET /health</td></tr>
+<tr><td class="mono">worker</td><td><span class="mono">app-worker:v1.2</span> / 에이전트 실행</td><td>작업 큐 소비</td></tr>
+<tr><td class="mono">mcp-tools</td><td><span class="mono">infra-mcp:v1.0</span> / 허용 Tool 실행</td><td class="mono">GET /health</td></tr>
+</table>
+</div>
+</div>
+<div class="col-r">
+<p class="small"><b>Compose 팀의 예</b> (가상)</p>
+<p class="code">services:<br>&nbsp;&nbsp;api:<br>&nbsp;&nbsp;&nbsp;&nbsp;image: app-api:a1b2c3d<br>&nbsp;&nbsp;&nbsp;&nbsp;env_file: .env&nbsp;&nbsp;# 저장소에 없음<br>&nbsp;&nbsp;&nbsp;&nbsp;healthcheck:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;test: ["CMD","curl","-f",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"http://localhost:8000/health"]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interval: 10s<br>&nbsp;&nbsp;&nbsp;&nbsp;restart: unless-stopped<br>&nbsp;&nbsp;worker:<br>&nbsp;&nbsp;&nbsp;&nbsp;image: app-worker:a1b2c3d<br>&nbsp;&nbsp;&nbsp;&nbsp;deploy: { replicas: 1 }</p>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p"><span class="mono">/health</span>가 DB 연결과 무관하게 항상 200 · 컨테이너 재시작을 “Auto-Healing”이라고 부름</p></div>
+</div>
+</div>
+</section></div></div><p class="num">10 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s3">
+<p class="eyebrow">3절 · GitHub Actions CI/CD</p>
+<h2>CI · Build · CD 세 단계가 실제로 몇 번 돌았는지까지</h2>
+<div class="cols">
+<div class="col-l">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th style="width:22%">단계</th><th>자동화</th></tr>
+<tr><td>CI</td><td>push → 의존성 설치 → lint → unit / integration test</td></tr>
+<tr><td>Build</td><td>Docker image 빌드 → 취약점 검사 → ECR push</td></tr>
+<tr><td>CD</td><td>승인 후 ECS 새 task 배포 → healthcheck → ALB 전환 → 실패 시 rollback</td></tr>
+</table>
+</div>
+<div class="callout" style="margin-top:8px"><p class="callout-p">워크플로 작성 · 실패 복귀는 「최종프로젝트 CI/CD 따라가기」를 따릅니다. 이 절에는 <b>우리 팀 파이프라인이 무엇을 하는지</b>와 <b>실행 기록</b>만 씁니다.</p></div>
+</div>
+<div class="col-r">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>워크플로 파일 경로 (<span class="mono">.github/workflows/deploy.yml</span>)</li>
+<li>무엇이 트리거인가 (main 병합 · 태그 · 수동)</li>
+<li>이미지 태그를 어떻게 붙이나 (커밋 해시 권장)</li>
+<li>비밀키를 GitHub Secrets 등에서 어떻게 넘기나</li>
+<li>최근 실행 기록 캡처: 성공 1건 + 실패 · 롤백 1건</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">CD는 손으로 SSH 접속해 배포하면서 표에는 자동 배포로 적음 · 테스트 단계가 비어 있어 항상 통과</p></div>
+</div>
+</div>
+</section></div></div><p class="num">11 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s4">
+<p class="eyebrow">4절 · 오토스케일링 정책</p>
+<h2>지표 · 임계값 · 최소 / 최대 · 쿨다운. 그리고 해 봤는지</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>무엇을 늘리나: API인가 워커인가 (보통 병목은 워커)</li>
+<li>기준 지표와 임계값 · 지속 시간, 최소 · 최대 개수</li>
+<li>배포 중에도 최소 몇 개를 유지하나</li>
+<li>LLM API 요청 한도(rate limit) · 비용 한도와 충돌하지 않나</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">CPU 기준으로 워커를 늘리는데, 워커는 LLM 응답을 기다리느라 CPU가 거의 안 오름 → 대기 작업 수(큐 길이) 기준이 더 맞음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상 설계)</p>
+<p class="small">ECS 서비스 desired_count <b>최소 2 / 최대 4</b>. CPU 70% 이상 5분이면 확장, 30% 이하 15분이면 축소. 배포 중 최소 정상 task 2개 유지.</p>
+</div>
+<div class="mock">
+<p class="mock-t">EC2 + Compose 팀이라면</p>
+<p class="small">[구현] <span class="mono">docker compose up --scale worker=3</span>로 수동 확장해 본 기록<br>[설계] 큐 대기 10건 이상 3분 → 워커 +1 스크립트 · ECS 이전 계획</p>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">12 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s5">
+<p class="eyebrow">5절 · 배포 검증 결과</p>
+<h2>무중단 · 확장 · 롤백을 “어떻게 확인했는지”가 결과보다 중요합니다</h2>
+<div class="cols">
+<div class="col-l">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>TC</th><th>검증</th><th>결과</th></tr>
+<tr><td class="mono">DEP-01</td><td>새 task /health 통과</td><td>통과</td></tr>
+<tr><td class="mono">DEP-02</td><td>배포 중 요청 지속</td><td>5xx 0건</td></tr>
+<tr><td class="mono">DEP-03</td><td>CPU 부하 증가</td><td>2→3 tasks</td></tr>
+<tr><td class="mono">DEP-04</td><td>비정상 새 버전</td><td>롤백 완료</td></tr>
+</table>
+</div>
+<p class="small">DEP 케이스는 통합 테스트 결과서와 같은 형식 · 같은 ID 규칙으로, 결과서에도 한 줄씩 남깁니다.</p>
+</div>
+<div class="col-r">
+<p class="label">검증 방법을 함께 적기</p>
+<ul class="must">
+<li><b>DEP-02</b>: 부하 도구로 1초마다 요청을 보내면서 배포 → 응답 코드 집계</li>
+<li><b>DEP-03</b>: 부하를 몇 분 걸었고 몇 분 뒤 몇 개가 됐나</li>
+<li><b>DEP-04</b>: 일부러 헬스체크가 실패하는 버전을 배포 → 이전 태그 복귀까지 걸린 시간</li>
+<li>각 줄에 실행 일시 · 증빙(로그 · 캡처) 파일명</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“무중단 배포 적용”만 있고 배포 중 요청 기록이 없음 · 롤백을 한 번도 해 보지 않음</p></div>
+</div>
+</div>
+</section></div></div><p class="num">13 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s6">
+<p class="eyebrow">6절 · 문서 간 공통 식별자 · 팀별 적용</p>
+<h2>운영 로그에서도 같은 ID로 한 건을 따라갈 수 있어야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>서비스명 · 상태 이름 · 공통 ID (다른 산출물과 동일)</li>
+<li>로그 한 줄에 어떤 ID가 찍히나 (<span class="mono">request_id</span> · <span class="mono">incident_id</span>)</li>
+<li>이미지 태그 ↔ 커밋 ↔ 문서 버전의 대응</li>
+<li>1팀 예시에서 우리 팀 주제로 바꾼 항목</li>
+</ul>
+<div class="callout" style="margin-top:0"><p class="callout-p"><b>유지할 공통 흐름:</b> 감지 → 자동 조치 → 재검증 → 종료, 재시도 초과 시 사람 이관.</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>항목</th><th>값</th></tr>
+<tr><td class="nw">서비스</td><td>InfraCare AI</td></tr>
+<tr><td class="nw">공통 ID</td><td class="mono">incident_id=inc-001<br>request_id=req-001<br>approval_id=apr-001</td></tr>
+<tr><td class="nw">Tool</td><td class="mono">restart_service</td></tr>
+<tr><td class="nw">상태</td><td>detected → diagnosing → awaiting_approval → recovering → verifying → resolved / handed_off</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">14 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s7">
+<p class="eyebrow">7절 · 배포 구성 요소</p>
+<h2>1절이 “어떻게 연결되나”라면, 7절은 “무엇을 돌봐야 하나”</h2>
+<table class="tbl">
+<tr><th>계층</th><th>구성 요소</th><th>역할</th><th>운영 고려</th><th style="width:16%">표시</th></tr>
+<tr><td>사용자 접점</td><td>HTTPS + 도메인</td><td>암호화 통신</td><td>TLS 인증서 갱신</td><td>[구현]</td></tr>
+<tr><td>애플리케이션</td><td>AWS 컨테이너 + FastAPI</td><td>REST API 및 Agent 실행</td><td>헬스체크 · 재시작</td><td>[구현]</td></tr>
+<tr><td>데이터</td><td>Supabase PostgreSQL</td><td>업무 데이터 저장</td><td>RLS · 백업</td><td>[구현] / 백업 [설계]</td></tr>
+<tr><td>캐시</td><td>Redis</td><td>세션 · 작업 상태</td><td>TTL · 메모리 제한</td><td>[구현]</td></tr>
+<tr><td>관측</td><td>CloudWatch (예시)</td><td>로그 · 알림</td><td>오류율 · 지연 시간</td><td>[설계]</td></tr>
+</table>
+<div class="callout"><p class="callout-p">1팀 예시 표에 <b>표시 칸</b>을 더한 형태입니다. “운영 고려”에는 할 일만이 아니라 <b>누가 · 언제 · 무엇을 보고</b> 하는지를 적으면 더 좋습니다. 예: 인증서 만료 30일 전 알림. (표시 값은 설명용 가상 값)</p></div>
+</section></div></div><p class="num">15 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s8">
+<p class="eyebrow">8절 · 배포 절차</p>
+<h2>순서마다 “다음 단계로 넘어가도 되는 조건”을 적습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">1팀 예시 (가상)</p>
+<div class="steps" style="gap:18px">
+<div class="step"><p class="step-n">1</p><p class="step-p"><b>main 브랜치 병합</b> — 테스트 통과</p></div>
+<div class="step"><p class="step-n">2</p><p class="step-p"><b>Docker 이미지 빌드</b> — 취약점 · 빌드 오류 점검</p></div>
+<div class="step"><p class="step-n">3</p><p class="step-p"><b>이미지 레지스트리 푸시</b> — 태그 확인</p></div>
+<div class="step"><p class="step-n">4</p><p class="step-p"><b>서비스 배포</b> — 헬스체크 정상</p></div>
+<div class="step"><p class="step-n">5</p><p class="step-p"><b>스모크 테스트</b> — 로그인 · 진단 · 조회 확인</p></div>
+</div>
+</div>
+<div class="col-r">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>단계마다 검증 항목과 실패 시 멈추는 지점</li>
+<li>스모크 테스트가 무엇을 몇 개 확인하나 (통합 테스트 E2E 중 핵심 2~3개)</li>
+<li>자동 단계와 사람이 하는 단계 구분 (승인 · 확인)</li>
+<li>롤백할 때의 절차도 같은 형식으로</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">3절 표를 그대로 복사 · 스모크 테스트가 “접속 확인”뿐이라 에이전트가 죽어 있어도 통과</p></div>
+</div>
+</div>
+</section></div></div><p class="num">16 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s9">
+<p class="eyebrow">9절 · 장애 및 보안 운영</p>
+<h2>비밀키 · 롤백 · 알림에, 접근 통제 · AI 비용 · 복구 계층을 더합니다</h2>
+<div class="grid3">
+<div class="card"><p class="card-n">비밀키</p><p class="card-t">저장소에 두지 않고 주입</p><p class="card-p">GitHub Secrets · AWS Secrets Manager · SSM 등에서 주입, <span class="mono">.env</span>는 <span class="mono">.gitignore</span></p></div>
+<div class="card"><p class="card-n">롤백</p><p class="card-t">이전 이미지 태그로</p><p class="card-p">명령 · 소요 시간, 누가 판단하나. DB 마이그레이션이 있으면 되돌리는 방법도</p></div>
+<div class="card"><p class="card-n">알림</p><p class="card-t">오류율 · 헬스체크 실패</p><p class="card-p">기준값 · 받는 곳(Discord · 메일) · 받은 뒤 할 일</p></div>
+<div class="card"><p class="card-n">접근 통제</p><p class="card-t">최소 권한 · 최소 포트</p><p class="card-p">배포용 IAM 권한 범위, 보안그룹은 443만 공개, DB는 외부 직접 접근 차단</p></div>
+<div class="card"><p class="card-n">AI 비용</p><p class="card-t">LLM 비용 · 요청 한도</p><p class="card-p">사용자별 · 일별 호출 상한, AWS 예산 알림, 한도 초과 시 화면 안내</p></div>
+<div class="card"><p class="card-n">인프라 vs 에이전트</p><p class="card-t">복구 계층 구분</p><p class="card-p">컨테이너 재시작은 인프라 복구, STEP 4 Auto-Healing은 에이전트 복구. 둘을 섞어 적지 않음</p></div>
+</div>
+<p class="small" style="margin-top:24px">STEP 4 「AI 보안 가드레일 설계 문서」의 통제가 운영 환경에서 어디에 적용되는지(입력 필터 위치 · 키 보관 위치)를 이 절에서 연결합니다.</p>
+</section></div></div><p class="num">17 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="impl">
+<p class="eyebrow">구현과 설계 구분표 · 덧붙임 권장</p>
+<h2>“실제로 된 것”과 “계획인 것”을 한 장으로 먼저 보여 줍니다</h2>
+<table class="tbl">
+<tr><th>항목</th><th>상태</th><th>증빙 또는 계획</th></tr>
+<tr><td>도메인 · HTTPS</td><td><b>[구현]</b></td><td>브라우저 주소창 캡처, 인증서 만료일</td></tr>
+<tr><td>컨테이너 배포 (api · worker · redis)</td><td><b>[구현]</b></td><td><span class="mono">docker ps</span> 또는 ECS 서비스 화면 캡처, 이미지 태그</td></tr>
+<tr><td>GitHub Actions 자동 배포</td><td><b>[구현]</b></td><td>실행 기록 링크 · 성공 / 실패 각 1건</td></tr>
+<tr><td>무중단 배포</td><td><b>[구현]</b> 또는 <b>[설계]</b></td><td>DEP-02 결과 / 아니면 헬스체크 후 교체 절차 설계</td></tr>
+<tr><td>오토스케일링</td><td><b>[설계]</b></td><td>지표 · 임계값 · 최소 / 최대, 수동 확장 기록 DEP-03</td></tr>
+<tr><td>롤백</td><td><b>[구현]</b></td><td>DEP-04 · 걸린 시간</td></tr>
+</table>
+<div class="callout"><p class="callout-p">[설계]가 있다고 감점되지 않습니다. <b>[설계]를 [구현]처럼 쓰는 것</b>이 신뢰를 잃게 만듭니다. (표의 상태는 EC2 + Compose 팀을 가정한 설명용 예)</p></div>
+</section></div></div><p class="num">18 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="trace">
+<p class="eyebrow">문서를 하나로 묶는 연결표</p>
+<h2>STEP 5 세 문서의 숫자와 이름이 서로 맞아야 합니다</h2>
+<table class="tbl">
+<tr><th style="width:22%">이 문서</th><th style="width:26%">웹 앱 기능 설명서</th><th style="width:24%">통합 테스트 결과서</th><th>다른 산출물</th></tr>
+<tr><td>1 · 7절 구성</td><td>4절 배포 구성</td><td>머리말 실행 환경</td><td>「API 서버 · 워커 구조」 구성 이름</td></tr>
+<tr><td>4절 확장 정책</td><td>4절 확장</td><td>—</td><td>기획서 비기능 요구사항(동시 사용자)</td></tr>
+<tr><td>5절 DEP 검증</td><td>5절 배포 · 성능 결과</td><td>DEP 케이스 · 요약</td><td>「CI/CD 따라가기」 실패 복귀</td></tr>
+<tr><td>8절 스모크 테스트</td><td>7절 시연 시나리오</td><td>핵심 E2E 2~3개</td><td>—</td></tr>
+<tr><td>9절 보안 운영</td><td>—</td><td>EDGE 인증 · 권한 케이스</td><td>STEP 4 가드레일 · Auto-Healing</td></tr>
+</table>
+<div class="callout"><p class="callout-p">이 표는 예시 문서의 목차에 없으므로 9절 뒤에 덧붙입니다. 특히 <b>배포 URL · 이미지 태그 · 동시 사용자 수 · 오류율</b>이 세 문서에서 같은 값인지 제출 전에 대조합니다.</p></div>
+</section></div></div><p class="num">19 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="adapt">
+<p class="eyebrow">우리 팀 주제로 바꿔 쓰기</p>
+<h2>1팀 예시의 칸은 그대로, 구성 요소는 우리가 실제로 쓰는 것으로</h2>
+<table class="tbl">
+<tr><th>1팀 예시</th><th>우리 팀에서 정할 것</th><th>바꾸는 예</th></tr>
+<tr><td>ECS Fargate · ALB</td><td>실제로 올린 방식</td><td>EC2 1대 + Compose + Nginx, Lightsail, App Runner</td></tr>
+<tr><td>Supabase + pgvector</td><td>데이터 · 벡터 저장 위치</td><td>RDS PostgreSQL, 컨테이너 안 ChromaDB, Supabase</td></tr>
+<tr><td>mcp-tools 컨테이너</td><td>에이전트가 부르는 외부 도구 · API</td><td>공공 데이터 API · 검색 API · 지도 API · 메일 발송</td></tr>
+<tr><td>CPU 70% 확장</td><td>우리 병목에 맞는 지표</td><td>큐 대기 작업 수, 동시 SSE 연결 수</td></tr>
+<tr><td>CloudWatch</td><td>로그 · 알림을 보는 곳</td><td>CloudWatch, 컨테이너 로그 + Discord 웹훅 알림</td></tr>
+</table>
+<div class="callout"><p class="callout-p">사용자 화면이 모바일 앱 중심인 팀은 백엔드 배포 구조를 이 문서의 중심으로 두고, 앱 배포 형태(설치 경로 · 테스트 배포)는 강사 · 매니저와 먼저 확인합니다.</p></div>
+</section></div></div><p class="num">20 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="ba">
+<p class="eyebrow">같은 절, 다른 품질</p>
+<h2>“적용했다”는 문장보다 확인할 수 있는 구성과 값 하나가 낫습니다</h2>
+<div class="ba">
+<div class="ba-col">
+<p class="ba-tag bad">고칠 것</p>
+<div class="slide-mock bad">
+<p class="sm-title">4절 오토스케일링 정책</p>
+<p class="sm-p">AWS 오토스케일링을 적용하여 트래픽 증가에도 안정적으로 서비스가 가능하도록 고가용성 아키텍처를 구성하였다.</p>
+</div>
+<p class="why">무엇을 · 어떤 기준으로 · 몇 개까지 늘리는지, 실제로 해 봤는지가 없습니다. “고가용성” 같은 말은 근거가 되지 않습니다.</p>
+</div>
+<div class="ba-col">
+<p class="ba-tag good">좋은 예</p>
+<div class="slide-mock good">
+<p class="sm-title">4절 오토스케일링 정책</p>
+<p class="sm-p">[구현] worker를 1→3개로 수동 확장해 큐 대기 20건이 ○분 안에 처리됨 확인 (DEP-03, ○/○).<br>[설계] 큐 대기 10건 이상 3분 지속 시 worker +1, 최대 4. LLM 분당 요청 한도 때문에 4개 이상은 늘리지 않음. API는 2개 고정.</p>
+</div>
+<p class="why">값은 팀이 확인한 결과로 채웁니다. 구현과 설계가 나뉘고, 상한에 이유가 있습니다.</p>
+</div>
+</div>
+</section></div></div><p class="num">21 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="checklist">
+<p class="eyebrow">제출 전 체크리스트</p>
+<h2>목차 9개 절과 전체 점검을 열 가지로 확인합니다</h2>
+<div class="checks">
+<ol class="check-col">
+<li>구성도에 화살표 · 경계 · 실제 이름이 있다</li>
+<li>워커 · 큐 · LLM API · 외부 서비스가 그려져 있다</li>
+<li>이미지 태그가 실제 실행 중인 것과 같다</li>
+<li>배포 방식 선택 근거(부하 · 비용 · 운영)가 있다</li>
+<li>모든 항목에 [구현] / [설계]가 표시돼 있다</li>
+</ol>
+<ol class="check-col" start="6">
+<li>CI/CD 실행 기록(성공 · 실패)이 있다</li>
+<li>DEP 검증마다 방법 · 일시 · 증빙이 있다</li>
+<li>롤백을 실제로 한 번 해 봤다</li>
+<li>값이 웹 앱 설명서 · 통합 테스트 결과서와 같다</li>
+<li>문서 · 그림에 키 · 계정 ID · 내부 IP가 없다</li>
+</ol>
+</div>
+</section></div></div><p class="num">22 / 23</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="end" class="dark">
+<p class="eyebrow">앞뒤 산출물과의 연결</p>
+<h2>STEP 5 세 문서는 같은 서비스를 세 방향에서 보여 줍니다</h2>
+<div class="next">
+<div class="next-c"><p class="next-t">← 웹 앱 기능 설명서</p><p class="next-p">4 · 5절에서 요약한 배포 · 성능 내용을 이 문서가 구성도 · 검증 결과로 자세히 뒷받침합니다.</p></div>
+<div class="next-c"><p class="next-t">← 통합 테스트 결과서</p><p class="next-p">배포 환경에서 돌린 E2E · DEP 결과가 “실제로 그렇게 돈다”의 증빙이 됩니다.</p></div>
+<div class="next-c"><p class="next-t">최종 발표 →</p><p class="next-p">구성도 한 장과 구현 / 설계 구분표가 발표의 운영 자동화 · 한계 설명으로 그대로 쓰입니다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px">그림과 실제가 같고, 고른 이유가 있고, 돌려 본 기록이 있다. 그것이 좋은 배포 설계도입니다.</p>
+</section></div></div><p class="num">23 / 23</p>
+
+
+<script>
+function fit(){
+  var w=Math.min(window.innerWidth-48,1600);
+  var s=w/1920;
+  document.querySelectorAll('.slide-wrap').forEach(function(el){
+    el.style.width=w+'px'; el.style.height=(1080*s)+'px';
+    el.firstElementChild.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+</script>
+
+</body></html>
