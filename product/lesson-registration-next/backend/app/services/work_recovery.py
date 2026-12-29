@@ -190,7 +190,7 @@ def _close_goal(writer: OperationWriter, request: OperationRow, index: int, targ
     data = {"goal_index": index}
     # Frozen request targets may also contain internal material pins. W04 and
     # recovery END carry only outcome identity, never execution input metadata.
-    result = {key: target[key] for key in ("platform_id", "lesson_id", "url") if key in target}
+    result = {key: target[key] for key in ("platform_id", "lesson_id", "url", "update_fields") if key in target}
     error = _INTERRUPTED
     outcome = Outcome.FAILED
     if operation == "READ":

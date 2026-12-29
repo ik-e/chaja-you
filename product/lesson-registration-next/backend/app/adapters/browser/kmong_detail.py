@@ -100,3 +100,57 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
                 else:present(key,v)
         except (PlaywrightError,ValueError,TypeError):absent(key,"unknown")
     return values
+
+
+def read_kmong_price_form(page, reference, title, categories, timeout_ms):
+    """Read only unique owner-editor package name and numeric amount.
+
+    Do not open unrelated sections or infer a missing value; the exact pinned
+    grade controls must have one visible first grade and no other grades.
+    Require a stable repeated observation to avoid early React hydration.
+    """
+    import time
+    from app.services.kmong_reconcile import PRICE, package_witness
+    rules={r.field_id:r for s in candidate_rule_sets() if s.platform_key=="https://kmong.com" for r in s.rules}
+    name="KMONG-P08.3.1-F02"
+    def read_once():
+        form={"KMONG-P07-F01":{"state":"present","value":title}}
+        for i in range(3):
+            form[f"KMONG-P07-F0{i+2}"] = (
+                {"state":"present","value":categories[i]} if len(categories)==3
+                else {"state":"unknown"})
+        for key,kind in ((name,"string"),(PRICE,"integer")):
+            binding=rules[key].binding
+            action=_reference_input_action(reference,binding)
+            raw=binding.get("locator","")
+            if (action is None or action.get("value_type")!=kind or "{grade}" not in raw):
+                form[key]={"state":"unknown"}
+                continue
+            try:
+                controls=[page.locator(execution_selector(raw.replace("{grade}",str(i)))) for i in range(3)]
+                # A second grade indicates multi-package (including unhydrated
+                # hidden template controls; fail closed, not guess its intent).
+                if controls[0].count()!=1 or not controls[0].is_visible() or any(c.count()!=0 for c in controls[1:]):
+                    form[key]={"state":"unknown"}
+                    continue
+                value=_control_value(controls[0],kind,key)
+                form[key]=({"state":"present","value":[value]} if value is not None else {"state":"unknown"})
+            except (PlaywrightError,ValueError,TypeError):
+                form[key]={"state":"unknown"}
+        return form
+    deadline=time.monotonic()+timeout_ms/1000
+    last=read_once()
+    while time.monotonic()<deadline:
+        if package_witness(last) is not None:
+            page.wait_for_timeout(150)
+            again=read_once()
+            if again==last:
+                return again
+            last=again
+        else:
+            page.wait_for_timeout(100)
+            last=read_once()
+    # Do not attest a transient but otherwise syntactically complete value.
+    if package_witness(last) is not None:
+        last[PRICE]={"state":"unknown"}
+    return last

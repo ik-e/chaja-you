@@ -7,6 +7,44 @@ export const operationName = (operation) => NAMES[operation];
 export const keyOf = (t) => `${t.lesson_id} ${t.platform_id}`;
 export const idsOf = ({ lesson_id, platform_id }) => ({ lesson_id, platform_id });
 
+export const KMONG_PRICE_FIELD = 'KMONG-P08.3.1-F04';
+export const hasUpdateFields = (target) => Object.hasOwn(target, 'update_fields');
+export const priceOnly = (target) => Array.isArray(target.update_fields) && target.update_fields.length === 1 && target.update_fields[0] === KMONG_PRICE_FIELD;
+export function pickOf(target) {
+  if (hasUpdateFields(target) && !priceOnly(target)) throw new TypeError('지원하지 않는 수정 범위입니다.');
+  return { ...idsOf(target), ...(priceOnly(target) ? {update_fields:[KMONG_PRICE_FIELD]} : {}) };
+}
+export const pickKey = (target) => keyOf(target) + (priceOnly(target) ? ' price-only' : '');
+/** Read the real linked Kmong identity and observed preapproval status, never
+ * a platform label or an unknown/cached absence alone. Backend rechecks on W01. */
+export function canPriceOnly(platform, url, observation) {
+  return platform.name === '크몽' && (!platform.homepage_url || /^https:\/\/kmong\.com\/?$/.test(platform.homepage_url)) &&
+    /^https:\/\/kmong\.com\/gig\/[0-9]+$/.test(url ?? '') &&
+    observation?.registration_status?.state === 'present' &&
+    observation.registration_status.value === '승인 전' &&
+    (!observation.review || observation.review.state !== 'present' || observation.review.value === '승인 전') &&
+    (platform.operations.UPDATE==='supported'||(platform.qa_enabled===true&&platform.operations.UPDATE!=='unsupported'));
+}
+export function priceOnlyState(platform, lesson) {
+  const links=(lesson.applied ?? []).filter((a)=>a.platform_id===platform.platform_id);
+  if (links.length !== 1 || lesson.latest === null) return false;
+  const observation=(lesson.observations ?? []).find((o)=>o.platform_id===platform.platform_id && o.url===links[0].url);
+  return canPriceOnly(platform,links[0].url,observation) && targetState('UPDATE',platform,lesson).can;
+}
+export function scopeResponseMatches(operation, picks, targets) {
+  if (!Array.isArray(targets)) return false;
+  const requested = new Map(picks.map((p)=>[keyOf(p),p]));
+  if (picks.some(priceOnly) && operation !== 'UPDATE') return false;
+  if (picks.some(priceOnly) && (targets.length!==picks.length || targets.some((t)=>!requested.has(keyOf(t))) || new Set(targets.map(keyOf)).size!==targets.length)) return false;
+  if (targets.some((t)=>hasUpdateFields(t) && (!priceOnly(t) || !priceOnly(requested.get(keyOf(t)) ?? {})))) return false;
+  return picks.filter(priceOnly).every((p)=>targets.filter((t)=>keyOf(t)===keyOf(p)).length===1 && targets.some((t)=>keyOf(t)===keyOf(p)&&priceOnly(t)));
+}
+/** W01 is the only wire command accepting scope. W03 consumes its pinned id. */
+export function preparationTarget(pick, supplement) {
+  if (priceOnly(pick)) return pickOf(pick);
+  return {...pickOf(pick), ...(supplement?.supplement ? {supplement:supplement.supplement} : {}), ...(supplement && Object.hasOwn(supplement,'omit_materials') ? {omit_materials:supplement.omit_materials} : {})};
+}
+
 /**
  * 이 업무로 이 대상을 고를 수 있는지. 화면의 안내일 뿐이고 최종 판단은 W01과 W03이 한다.
  * next: UPDATE | CREATE(업무 바꾸기) | manual(직접 등록용 작성안) | lesson(레슨 저장하기) | null
@@ -29,3 +67,23 @@ export const startOperation = (platforms, lesson) => (platforms.length > 0 && pl
 /** 준비에 쓰이는 내용만 비교한다. 임시저장이나 상태 조회로는 준비를 버리지 않는다. */
 export const fingerprint = ({ latest, applied, materials }) => JSON.stringify([stable(latest), stable(applied ?? []), materials.map((m) => [m.url, m.targets.filter((t) => t.startsWith('/latest/')).sort()]).filter(([, t]) => t.length > 0)]);
 export const hasFiles = (lesson) => lesson.materials.some((m) => m.targets.some((t) => t.startsWith('/latest/')));
+
+/** Retrying an already-scoped work must not silently become a full update.
+ * If neither the server nor our tab-local accepted record can establish the
+ * scope for a Kmong update, ask for the operation explicitly instead. */
+export function retrySelection(operation, targets, results, prior, nameOf) {
+  let explicit=false;
+  const picks=targets.map((target)=>{
+    const result=results.find((r)=>keyOf(r)===keyOf(target));
+    const previous=prior?.find((r)=>keyOf(r)===keyOf(target));
+    if (operation!=='UPDATE') return idsOf(target);
+    if (result&&hasUpdateFields(result)) {
+      if (!priceOnly(result) || nameOf(target.platform_id)!=='크몽' || (previous && !priceOnly(previous))) { explicit=true; return idsOf(target); }
+      return pickOf(result);
+    }
+    if (previous) return pickOf(previous);
+    if (nameOf(target.platform_id)==='크몽') explicit=true;
+    return idsOf(target);
+  });
+  return {targets:picks,explicit};
+}

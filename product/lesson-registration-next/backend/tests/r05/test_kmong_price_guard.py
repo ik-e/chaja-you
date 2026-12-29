@@ -14,19 +14,7 @@ from app.ports.types import LinkedDetail, Purpose
 from app.services.kmong_reconcile import PRICE, IDENTITY
 
 URL = "https://kmong.com/gig/1011531"
-VALUES = [
-    "title",
-    "category1",
-    "category2",
-    "category3",
-    ["package"],
-    ["details"],
-    [30],
-    [0],
-    [60],
-    [4],
-    [True],
-]
+VALUES = ["title", "category1", "category2", "category3", ["package"]]
 
 
 def make():
@@ -34,6 +22,7 @@ def make():
         "fields": dict(zip(IDENTITY, VALUES, strict=True)),
         "price": [120000],
         "observed_at": "2026-12-29T00:00:00+00:00",
+        "price_proof_version": 1,
     }
     row = {
         "field_id": PRICE,
@@ -83,7 +72,7 @@ def test_price_editor_rechecks_exact_package_before_and_after(monkeypatch, mode)
         values[PRICE] = [True]
     form = {key: {"state": "present", "value": value} for key, value in values.items()}
     read = Mock(return_value=form)
-    monkeypatch.setattr("app.adapters.browser.kmong_detail.read_kmong_form", read)
+    monkeypatch.setattr("app.adapters.browser.kmong_detail.read_kmong_price_form", read)
     executor = writer.ReferenceBrowserWriter(
         {}, None, SimpleNamespace(settle_timeout_ms=10)
     )
@@ -142,3 +131,73 @@ def test_price_capability_cannot_expand_into_unapproved_inputs_or_materials():
     ):
         with pytest.raises(WritePlanRejected):
             writer.ReferenceBrowserWriter._price_guard(altered)
+
+
+@pytest.mark.parametrize(
+    "mode", ["single", "multi", "no_price", "wrong_type", "unstable"]
+)
+def test_narrow_native_reader_uses_pinned_grade_controls_only(monkeypatch, mode):
+    import json
+    from pathlib import Path
+    from app.adapters.browser import kmong_detail
+    from app.adapters.browser.write_plan import execution_selector
+    from app.services.preparation.platform_rules import candidate_rule_sets
+    from app.services.kmong_reconcile import package_witness
+
+    seed = json.loads(
+        (
+            Path(__file__).resolve().parents[2]
+            / "app/adapters/platform_seed/references/kmong.json"
+        ).read_text(encoding="utf8")
+    )
+    rules = {
+        r.field_id: r
+        for s in candidate_rule_sets()
+        if s.platform_key == "https://kmong.com"
+        for r in s.rules
+    }
+    name = IDENTITY[-1]
+    locators = {}
+    for key in (name, PRICE):
+        for grade in range(3):
+            selector = execution_selector(
+                rules[key].binding["locator"].replace("{grade}", str(grade))
+            )
+            control = Mock()
+            control.count.return_value = 1 if grade == 0 else 0
+            control.is_visible.return_value = True
+            control.key = key
+            if mode == "multi" and grade == 1:
+                control.count.return_value = 1
+            if mode == "no_price" and key == PRICE and grade == 0:
+                control.count.return_value = 0
+            locators[selector] = control
+    page = Mock()
+    page.locator.side_effect = lambda selector: locators[selector]
+    seen = []
+
+    def observed(control, kind, key):
+        seen.append(key)
+        if key == name:
+            return "Package"
+        if mode == "wrong_type":
+            return "120000"
+        if mode == "unstable":
+            return 120000 + len(seen)
+        return 120000
+
+    monkeypatch.setattr(kmong_detail, "_control_value", observed)
+    # Deterministic bounded simulated hydration clock, no external site.
+    import time
+
+    tick = iter(i / 1000 for i in range(1000))
+    monkeypatch.setattr(time, "monotonic", lambda: next(tick))
+    form = kmong_detail.read_kmong_price_form(
+        page, seed["reference"], "Title", ["A", "B", "C"], 10
+    )
+    witness = package_witness(form)
+    assert (witness is not None) == (mode == "single")
+    if witness is not None:
+        assert witness["price"] == [120000]
+    assert set(seen) <= {name, PRICE}
+    assert page.locator.call_count > 0

@@ -534,8 +534,10 @@ class PlaywrightReadAdapter:
         def fact(key, state, value=None):
             return ObservedField(key, state, value, _evidence_ref(profile.platform_id,target.url,key,value,at))
         form = None
+        price_form = None
+        form_diagnostic = "editor_form_unavailable"
         if isinstance(reference, dict) and reference.get("version", 0) >= 5:
-            from app.adapters.browser.kmong_detail import read_kmong_form
+            from app.adapters.browser.kmong_detail import read_kmong_form, read_kmong_price_form
             from app.adapters.browser.write_plan import resolve_kmong_read_edit_url, WritePlanRejected
             try:
                 nav = row.locator('css=nav[aria-label="카테고리"]')
@@ -569,9 +571,20 @@ class PlaywrightReadAdapter:
                     url=resolve_kmong_read_edit_url(target.url,links)
                     edit=next((tab for tab in page.context.pages if tab.url==url),page)
                     if edit.url!=url:edit.goto(url,wait_until="domcontentloaded")
+                if is_draft:
+                    candidate_price=read_kmong_price_form(edit,reference,title,categories,self.settings.settle_timeout_ms)
+                    resolve_kmong_read_edit_url(target.url,[edit.url])
+                    price_form=candidate_price
+                # The independently observed narrow price remains usable even if
+                # unrelated detailed sections or media cannot be read.
                 form=read_kmong_form(edit,reference,title,categories,self.settings.settle_timeout_ms)
                 resolve_kmong_read_edit_url(target.url,[edit.url])
-            except (PlaywrightError,ValueError,TypeError):form=None
+            except WritePlanRejected:
+                form, form_diagnostic = None, "editor_link_unresolved"
+            except PlaywrightError:
+                form, form_diagnostic = None, "editor_navigation_failed"
+            except (ValueError,TypeError):
+                form, form_diagnostic = None, "editor_form_error"
         if not is_draft and (not form or form.get("KMONG-P08.2-F01",{}).get("state")!="present"):
             return None  # guarded public detail fallback
         description = (form or {}).get("KMONG-P08.2-F01",{})
@@ -579,10 +592,14 @@ class PlaywrightReadAdapter:
                   fact("registration_status", FieldState.PRESENT, registration_status)]
         if isinstance(reference, dict) and reference.get("version",0)>=5:
             fields.append(fact("kmong_form",FieldState.PRESENT,form) if form is not None else fact("kmong_form",FieldState.UNKNOWN))
-        if is_draft and form is not None:
+        if is_draft and price_form is not None:
+            fields.append(fact("kmong_price_form", FieldState.PRESENT, price_form))
+        if is_draft and price_form is not None:
             # Private W02 reconciliation capability: only an authenticated exact
             # owner-list/editor traversal may attest this (never public detail).
             fields.append(fact("kmong_owner_draft", FieldState.PRESENT, target.url))
+        elif is_draft:
+            fields.append(fact("kmong_owner_draft_diagnostic", FieldState.PRESENT, form_diagnostic))
         fields.extend(fact(k,FieldState.UNSUPPORTED) for k in STATUS_FIELDS if k != "registration_status")
         return ObservationEvidence(target, ObservationScope.DETAIL, ObservationStatus.CONFIRMED,
                                    items=[{"url":target.url,"title":title}], fields=tuple(fields), observed_at=at)

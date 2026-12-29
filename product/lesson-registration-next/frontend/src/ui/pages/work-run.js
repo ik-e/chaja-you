@@ -3,7 +3,7 @@ import { readPrepared } from '../../core/preparation.js';
 import { currentSummaryText } from '../../core/work-results.js';
 import { watchWork } from '../../core/work-state.js';
 import { stepStates } from '../../core/work-steps.js';
-import { idsOf, operationName } from '../../core/work-targets.js';
+import { idsOf, operationName, priceOnly, retrySelection } from '../../core/work-targets.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
 import { createLogin } from '../overlays/login.js';
@@ -63,13 +63,13 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
     const key = [view, stage, name, JSON.stringify(now.progress ?? [])].join('|'); if (key === drawn) return; drawn = key;
     const act = ended() ? button('결과 보기', { grade: 'primary', onClick: () => open('result') }) : name && login.button(name); const watching = !ended() && checkButton(); const toLogin = button('플랫폼 로그인으로 돌아가기', { grade: act ? 'secondary' : 'primary', onClick: () => open('login') });
     const put = (d) => { page.title = `${d.title} · 차자유 레슨`; if (frame.element.isConnected) document.title = page.title; frame.draw(d); };
-    if (view === 'write') put({ script: 'write', title: '등록할 플랫폼 고르기', lead: APPROVED, guide: 'work-login', content: [banner, el('section', { class: 'ui-card' }, el('h2', {}, `승인한 할 일: ${operation ? operationName(operation) : '확인 중'}`), el('ul', { class: 'ui-list' }, targets.map((t) => el('li', {}, `${lessonTitle(t.lesson_id)} → ${nameOf(t.platform_id)}`))))], end: [toLogin, act] });
+    if (view === 'write') put({ script: 'write', title: '등록할 플랫폼 고르기', lead: APPROVED, guide: 'work-login', content: [banner, el('section', { class: 'ui-card' }, el('h2', {}, `승인한 할 일: ${operation ? operationName(operation) : '확인 중'}`), el('ul', { class: 'ui-list' }, targets.map((t) => el('li', {}, `${lessonTitle(t.lesson_id)} → ${nameOf(t.platform_id)}${priceOnly(t)?' · 금액만 수정':''}`))))], end: [toLogin, act] });
     else if (view === 'approve') put({ script: 'approve', title: '승인한 내용', lead: APPROVED, guide: 'work-login', content: [banner, el('div', { class: 'review-grid' }, approved.targets.map((t) => reviewCard(readPrepared(t, operation), { name: nameOf(t.platform_id), title: lessonTitle(t.lesson_id), operation, approved: true }).element))], start: [button('레슨 작성 내용 보기', { grade: 'tertiary', onClick: () => open('write') })], end: [toLogin, act] });
     else if (view === 'login') put({ script: 'login', title: STEPS[2].name, guide: 'work-login', content: [banner, targetTable(), !ended() && el('p', { class: 'ui-sub' }, '다른 화면으로 가도 업무는 계속됩니다. 위쪽 [진행 중 업무]에서 다시 볼 수 있습니다.')], start: [watching, details('요청 번호 보기')], end: [prev(approved ? 'approve' : 'write'), act] });
     else showResult(put);
   }
   function showResult(put) {
-    const { results } = now.work; desk.seen(workId); const retry = (list) => { desk.retry({ from: from ?? { lesson_id: results[0].lesson_id }, operation, targets: list }); go('#/work'); };
+    const { results } = now.work; desk.seen(workId); const retry = (list) => { const selection=retrySelection(operation,list,results,record?.targets??approved?.targets,nameOf); desk.retry({from:from??{lesson_id:results[0].lesson_id},operation,...selection});go('#/work'); };
     const alive = from?.lesson_id && !results.some((r) => r.lesson_id === from.lesson_id && r.effects.includes('LESSON_RETIRE')); const home = from?.platform_id ? ['플랫폼으로 돌아가기', `#/platforms/${from.platform_id}`] : alive ? ['레슨으로 돌아가기', `#/lessons/${from.lesson_id}`] : ['레슨 목록 보기', '#/lessons'];
     put({ script: 'result', title: STEPS[3].name, lead: currentSummaryText(results, operation, now.work.current_checks ?? []), guide: 'work-result', content: resultCards({ results, currentChecks: now.work.current_checks ?? [], operation, nameOf, titleOf: lessonTitle, fresh: !arrived, onRetry: retry, onLook: (id, lessonId) => { desk.look = id; desk.detailLook = lessonId ? { platform_id: id, lesson_id: lessonId } : null; go(`#/platforms/${id}`); } }), start: [details('오류 상세와 요청 번호', results)], end: [prev('login'), linkButton(home[0], { grade: 'primary', href: home[1] })] }); arrived = true;
   }
@@ -83,7 +83,7 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
     // 조회나 불러오기의 업무 번호로 들어오면 여기서 보일 결과가 아니다.
     if (next.phase === 'gone' || (next.work && !['CREATE', 'UPDATE', 'DELETE'].includes(next.work.operation))) { watch?.stop(); showGone(); return; }
     now = next; if (next.phase !== 'lost') login.sync(next.interaction, waitingName());
-    if (next.work) { operation = next.work.operation; targets = next.work.results.map(idsOf); if (view === 'login') view = 'result'; }
+    if (next.work) { operation = next.work.operation; targets = next.work.results.map((r)=>priceOnly(r)?r:record?.targets.find((t)=>t.lesson_id===r.lesson_id&&t.platform_id===r.platform_id)??idsOf(r)); if (view === 'login') view = 'result'; }
     draw();
   } });
   page.dispose = () => { watch.stop(); login.close(); badge.stop(); };

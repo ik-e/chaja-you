@@ -1,14 +1,14 @@
-import { fingerprint, idsOf, keyOf } from './work-targets.js';
+import { fingerprint, hasUpdateFields, idsOf, keyOf, pickKey, pickOf, priceOnly } from './work-targets.js';
 
 const SESSION = 'cju.work'; const WORKS = 'cju.works';
 const isId = (v) => Number.isSafeInteger(v) && v > 0;
-const isTarget = (t) => t !== null && typeof t === 'object' && typeof t.lesson_id === 'string' && isId(t.platform_id);
+const isTarget = (t) => t !== null && typeof t === 'object' && typeof t.lesson_id === 'string' && isId(t.platform_id) && (!hasUpdateFields(t) || priceOnly(t));
 const isTargets = (v) => Array.isArray(v) && v.every(isTarget);
 const isOperation = (v) => ['CREATE', 'UPDATE', 'DELETE'].includes(v);
 const isFrom = (v) => v !== null && typeof v === 'object' && (typeof v.lesson_id === 'string' || isId(v.platform_id));
-const isSession = (s) => s !== null && typeof s === 'object' && isFrom(s.from) && (s.operation === null || isOperation(s.operation)) && Array.isArray(s.lessons) && s.lessons.every((x) => typeof x === 'string') && isTargets(s.picks) && (s.submit === undefined || (isId(s.submit?.preparation_id) && isTargets(s.submit.targets))) && (s.work === undefined || isId(s.work));
-const isWork = (w) => w !== null && typeof w === 'object' && isId(w.id) && isOperation(w.operation) && isTargets(w.targets) && isFrom(w.from);
-const same = (a, b) => JSON.stringify(a.map(keyOf).sort()) === JSON.stringify(b.map(keyOf).sort());
+const isSession = (s) => s !== null && typeof s === 'object' && isFrom(s.from) && (s.operation === null || isOperation(s.operation)) && Array.isArray(s.lessons) && s.lessons.every((x) => typeof x === 'string') && isTargets(s.picks) && (s.operation === 'UPDATE' || !s.picks.some(hasUpdateFields)) && (s.submit === undefined || (isId(s.submit?.preparation_id) && isTargets(s.submit.targets) && !s.submit.targets.some(hasUpdateFields))) && (s.work === undefined || isId(s.work));
+const isWork = (w) => w !== null && typeof w === 'object' && isId(w.id) && isOperation(w.operation) && isTargets(w.targets) && (w.operation==='UPDATE'||!w.targets.some(hasUpdateFields)) && isFrom(w.from);
+const same = (a, b) => JSON.stringify(a.map(pickKey).sort()) === JSON.stringify(b.map(pickKey).sort());
 
 /**
  * 대행 업무 한 건을 고르고 승인하는 동안의 기억. 탭에는 번호와 고른 대상만 두고(새로고침 복원용),
@@ -35,10 +35,10 @@ export function createDesk(store, onWorks = () => {}) {
     get session() { return session; }, get prep() { return prep; }, get works() { return works; }, get lostPrep() { return lostPrep; },
     // 접수 여부를 모르는 승인이 있으면 새로 시작하지 않는다. 번호를 되찾을 길이 이 기록뿐이다.
     fromLesson(id) { if (session?.submit) return; if (session && !session.work && session.from.lesson_id === id) return; if (session && !session.work && this.fix?.lesson_id === id && session.lessons.includes(id)) return; begin({ from: { lesson_id: id }, lessons: [id] }); },
-    fromPlatform({ operation, platform_id, lesson_id, lesson_ids }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; begin({ from: { platform_id }, operation, lessons, picks: lessons.map((id) => ({ lesson_id: id, platform_id })) }); },
-    retry({ from, operation, targets }) { begin({ from, operation, lessons: [...new Set(targets.map((t) => t.lesson_id))], picks: targets.map(idsOf) }); this.auto = true; },
+    fromPlatform({ operation, platform_id, lesson_id, lesson_ids, update_fields }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; const picks=lessons.map((id)=>pickOf({lesson_id:id,platform_id,...(update_fields!==undefined ? {update_fields} : {})})); if (picks.some(priceOnly) && operation!=='UPDATE') throw new TypeError('수정 범위는 수정 업무에만 적용됩니다.'); begin({ from:{platform_id},operation,lessons,picks }); },
+    retry({ from, operation, targets, explicit = false }) { begin({ from, operation, lessons:[...new Set(targets.map((t)=>t.lesson_id))], picks:explicit ? [] : targets.map(pickOf), ...(explicit?{reviewScope:true}:{}) }); this.auto = !explicit; },
     change(next) { session = { ...session, ...next }; save(); },
-    prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(idsOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; lostPrep = false; session = { ...session, prepared: true }; save(); },
+    prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(pickOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; lostPrep = false; session = { ...session, prepared: true }; save(); },
     reusable({ operation, picks, lessons }) { return Boolean(prep) && !prep.stale && prep.operation === operation && same(prep.picks, picks) && [...prep.marks].every(([id, mark]) => { const l = lessons.find((x) => x.lesson_id === id); return l && fingerprint(l) === mark; }); },
     drop() { prep = null; this.pendingPreparation = null; lostPrep = false; if (session) { session = { ...session }; delete session.prepared; save(); } },
     lessonSaved(lesson) { if (prep?.marks.has(lesson.lesson_id) && prep.marks.get(lesson.lesson_id) !== fingerprint(lesson)) this.drop(); },
@@ -50,7 +50,8 @@ export function createDesk(store, onWorks = () => {}) {
     accepted(id, requestId = null) {
       const { operation, from, submit } = session; const keys = new Set(submit.targets.map(keyOf));
       if (prep?.id === submit.preparation_id) approved.set(id, { operation, requestId, targets: prep.targets.filter((t) => keys.has(keyOf(t))) });
-      const record = { id, operation, targets: submit.targets, from }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: submit.targets, work: id }; delete session.submit; delete session.prepared; save();
+      const recordedTargets=submit.targets.map((t)=>pickOf(session.picks.find((p)=>keyOf(p)===keyOf(t)) ?? t));
+      const record = { id, operation, targets: recordedTargets, from }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; save();
     },
     approved: (id) => approved.get(id) ?? null,
     workOf: (id) => records.get(id) ?? null,

@@ -1,3 +1,4 @@
+import { priceOnly } from '../../core/work-targets.js';
 import { currentResolution, readResult, retryTargets } from '../../core/work-results.js';
 import { button } from '../button.js';
 import { el } from '../dom.js';
@@ -22,7 +23,7 @@ export function resultCards({ results, currentChecks = [], operation, nameOf, ti
       el('div', {}, el('strong', {}, '이후 조회한 현재 상태: ' + ({ present: '등록물 존재', not_found: '플랫폼에 등록물 없음', unknown: '현재도 확인 못함' }[check.presence] ?? '확인 필요')),
         el('p', { class: 'ui-sub' }, new Date(check.observed_at).toLocaleString('ko-KR') + (check.reconciled ? ' · 차자유 연결 정보도 정리됨' : check.presence === 'not_found' ? ' · 외부 존재 여부만 확인됨' : '')),
         el('p', { class: 'ui-sub' }, '위의 최초 업무 결과는 당시 증거를 나타내며, 이후 조회 결과와 구분합니다.')));
-    return el('article', { class: `ui-card result-card ${fresh ? 'is-new' : ''}` }, big, el('div', { class: 'ui-row' }, el('h2', {}, `${x.name} · ${x.lesson}`), !big && el('span', { class: `ui-badge ui-badge--${displayTone}` }, displayTitle), el('span', { class: 'ui-push' }), action),
+    return el('article', { class: `ui-card result-card ${fresh ? 'is-new' : ''}` }, big, el('div', { class: 'ui-row' }, el('h2', {}, `${x.name} · ${x.lesson}${priceOnly(x.r)?' · 금액만 수정':''}`), !big && el('span', { class: `ui-badge ui-badge--${displayTone}` }, displayTitle), el('span', { class: 'ui-push' }), action),
       x.resolution && el('p', { class: 'ui-sub' }, '최초 업무 결과 (응답 미확인)'),
       el('dl', { class: 'facts' }, facts(x.facts)), x.guidance && !x.resolution && el('p', { class: 'ui-sub' }, x.guidance), latest, x.next === 'look' && !check?.reconciled && el('p', { class: 'ui-sub' }, lookNote), x.retired && el('p', { class: 'ui-sub' }, '연결된 등록물이 이것뿐이어서 레슨도 차자유에서 함께 삭제했습니다.'));
   };

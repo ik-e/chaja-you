@@ -282,6 +282,7 @@ class ChangeWorkService:
         basis: JsonObject,
         *,
         expected_version: int | None = None,
+        current_work_id: int | None = None,
     ) -> JsonObject:
         stale = Conflict(
             "준비 이후 레슨 또는 플랫폼 기준이 변경되었습니다. 다시 준비해 주세요."
@@ -352,9 +353,14 @@ class ChangeWorkService:
                 for material in material_files
             ]
         if purpose is Purpose.UPDATE and pins.get("independent_update_basis") is not None:
-            from app.services.kmong_reconcile import recheck_price_basis
-            if not recheck_price_basis(uow,account_id,platform_id,lesson_id,url,self._s.clock(),basis,applied[0]):
+            from app.services.kmong_reconcile import SUPPORTED_UPDATE_FIELDS, recheck_price_basis
+            if (basis.get("update_fields")!=SUPPORTED_UPDATE_FIELDS or material_files
+                    or not recheck_price_basis(uow,account_id,platform_id,lesson_id,url,self._s.clock(),
+                        basis,applied[0],excluding_work=current_work_id)):
                 raise stale
+            goal["update_fields"]=SUPPORTED_UPDATE_FIELDS
+        elif basis.get("update_fields") is not None:
+            raise stale
         if purpose is Purpose.DELETE:
             recovery=basis["pins"].get("independent_delete_basis")
             if recovery is not None and independent_delete_basis(
@@ -648,7 +654,7 @@ class ChangeWorkService:
                 return None
             try:
                 current_goal = self._recheck_basis(
-                    uow, account_id, purpose, basis, expected_version=version
+                    uow, account_id, purpose, basis, expected_version=version, current_work_id=request.id
                 )
             except Conflict:
                 return None
@@ -673,11 +679,11 @@ class ChangeWorkService:
                     plan is None
                     or plan != approved_text_plan(basis, self._write_mappings(uow, basis))
                     or lesson is None
-                    or not approved_material_routes_match(
+                    or (not basis.get("update_fields") and not approved_material_routes_match(
                         lesson.materials, full_authority_basis(basis), purpose.value,
                         next((row.homepage_url for row in uow.platforms.list_all()
                               if row.id == basis["pins"]["reference_row_id"]), None)
-                    )
+                    ))
                 ):
                     return None
             return version
@@ -1151,7 +1157,7 @@ class ChangeWorkService:
                     )
 
             wire = {
-                **{key: goal[key] for key in ("lesson_id", "platform_id", "url") if key in goal},
+                **{key: goal[key] for key in ("lesson_id", "platform_id", "url", "update_fields") if key in goal},
                 "external_effect": effect.value,
                 "applied_update": applied,
                 "effects": effects,
@@ -1381,7 +1387,7 @@ class ChangeWorkService:
                 # durable result to the fields that the result schema accepts.
                 wire = {
                     key: target[key]
-                    for key in ("lesson_id", "platform_id", "url")
+                    for key in ("lesson_id", "platform_id", "url", "update_fields")
                     if key in target
                 }
                 wire["error"] = error

@@ -1271,7 +1271,7 @@ class ReferenceBrowserWriter:
             raise WritePlanRejected("approved_input_invalid")
         guard = rows[0]["kmong_price_guard"]
         fields = guard.get("fields")
-        if not isinstance(fields, dict) or package_witness({
+        if guard.get("price_proof_version") != 1 or not isinstance(fields, dict) or package_witness({
             **{key: {"state": "present", "value": value} for key, value in fields.items()},
             PRICE: {"state": "present", "value": guard["price"]},
         }) != {"fields": fields, "price": guard["price"]}:
@@ -1287,12 +1287,12 @@ class ReferenceBrowserWriter:
                     and _read_kmong_categories(row,[fields[f"KMONG-P07-F0{i}"] for i in (2,3,4)]) is not None)
 
     def _price_form_matches(self,page,command,reference,guard,*,after):
-        from app.adapters.browser.kmong_detail import read_kmong_form
+        from app.adapters.browser.kmong_detail import read_kmong_price_form
         from app.services.kmong_reconcile import package_witness
         fields=guard["fields"]
         price=command.inputs[0]["value"] if after else guard["price"]
         def observed():
-            return package_witness(read_kmong_form(page,reference,fields["KMONG-P07-F01"],
+            return package_witness(read_kmong_price_form(page,reference,fields["KMONG-P07-F01"],
                 [fields[f"KMONG-P07-F0{i}"] for i in (2,3,4)],self.settings.settle_timeout_ms))
         expected={"fields":fields,"price":price}
         if observed()!=expected:return False

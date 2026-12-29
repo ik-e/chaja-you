@@ -259,9 +259,16 @@ class PreparationService:
         operation: str,
         targets: list[tuple[UUID, int]],
         supplements=None,
+        update_fields=None,
     ) -> Json:
         purpose = Purpose(operation)
         supplements = supplements or {}
+        update_fields = update_fields or {}
+        from app.services.kmong_reconcile import SUPPORTED_UPDATE_FIELDS
+        if (set(update_fields)-set(targets) or (update_fields and purpose is not Purpose.UPDATE)
+                or any(fields!=SUPPORTED_UPDATE_FIELDS for fields in update_fields.values())
+                or set(update_fields)&set(supplements)):
+            raise Conflict("선택 수정 범위가 지원되지 않거나 다른 보완 입력과 함께 요청되었습니다.")
         if len(set(targets)) != len(targets) or set(supplements) - set(targets):
             raise Conflict("중복되거나 잘못된 준비 대상입니다.")
         if supplements and purpose is Purpose.DELETE:
@@ -270,7 +277,9 @@ class PreparationService:
             row.id: g.anchor_id for g in self._reference.groups() for row in g.rows
         }
         outcomes = [
-            self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors, *supplements.get((lesson_id, platform_id), ({}, False)))
+            self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors,
+                              *supplements.get((lesson_id, platform_id), ({}, False)),
+                              update_fields=update_fields.get((lesson_id,platform_id)))
             for lesson_id, platform_id in targets
         ]
         executable = [i for i, o in enumerate(outcomes) if o.public["executable"]]
@@ -316,7 +325,8 @@ class PreparationService:
                         "operation": operation,
                         "targets": [
                             {"lesson_id": str(l), "platform_id": p,
-                             **({"supplement": supplements[(l,p)][0], "omit_materials": supplements[(l,p)][1]} if (l,p) in supplements else {})} for l, p in targets
+                             **({"supplement": supplements[(l,p)][0], "omit_materials": supplements[(l,p)][1]} if (l,p) in supplements else {}),
+                             **({"update_fields": update_fields[(l,p)]} if (l,p) in update_fields else {})} for l, p in targets
                         ],
                     },
                 },
@@ -360,8 +370,11 @@ class PreparationService:
         anchors: dict[int, int],
         supplement=None,
         omit_materials=False,
+        update_fields=None,
     ) -> _Outcome:
         base = {"lesson_id": str(lesson_id), "platform_id": platform_id}
+        if update_fields is not None:
+            base["update_fields"]=update_fields
 
         def blocked(code: str, target_url: str | None = None, **extra: str) -> _Outcome:
             public = {
@@ -373,6 +386,8 @@ class PreparationService:
                 "effects": [],
                 "changes": [],
             }
+            if update_fields is not None:
+                public["update_status"]="blocked"
             if target_url and purpose is not Purpose.CREATE:
                 public["target_url"] = target_url
             return _Outcome(
@@ -416,15 +431,20 @@ class PreparationService:
             )
             return blocked(code, target_url)
 
+        if update_fields is not None and (snapshot.homepage_url!="https://kmong.com" or purpose is not Purpose.UPDATE):
+            return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
         scope = external_write_scope(account_id, snapshot.platform_id, lesson_id, target_url)
         recovery_basis=None
-        if run_read(self._s.uow_factory, lambda uow: active_external_write_scope(uow, scope)):
+        if update_fields is not None:
+            from app.services.kmong_reconcile import independent_update_basis
+            recovery_basis=run_read(self._s.uow_factory,lambda uow: independent_update_basis(
+                uow,account_id,snapshot.platform_id,lesson_id,target_url,self._s.clock()))
+            if recovery_basis is None:
+                return blocked("EXTERNAL_SCOPE_UNRESOLVED",target_url,
+                    message="크몽 승인 전 등록물의 실제 금액과 상품을 확인하려면 해당 등록물 상세를 다시 조회해 주세요. 진행 중이거나 다른 종류의 미확인 업무가 있으면 실행할 수 없습니다.")
+        elif run_read(self._s.uow_factory, lambda uow: active_external_write_scope(uow, scope)):
             if purpose is Purpose.DELETE and snapshot.homepage_url in {"https://hiphopplaya.com", "https://prompie.com"}:
                 recovery_basis=run_read(self._s.uow_factory,lambda uow: independent_delete_basis(
-                    uow,account_id,snapshot.platform_id,lesson_id,target_url,self._s.clock()))
-            if purpose is Purpose.UPDATE and snapshot.homepage_url == "https://kmong.com":
-                from app.services.kmong_reconcile import independent_update_basis
-                recovery_basis=run_read(self._s.uow_factory,lambda uow: independent_update_basis(
                     uow,account_id,snapshot.platform_id,lesson_id,target_url,self._s.clock()))
             if recovery_basis is None:
                 extra = {"message": _MESSAGES["EXTERNAL_SCOPE_UNRESOLVED"] +
@@ -456,6 +476,8 @@ class PreparationService:
         pins["materials_digest"] = _digest(lesson.materials)
         from app.services.lesson.materials import latest_materials
         pins["latest_materials_digest"] = _digest(latest_materials(lesson.materials))
+        if update_fields is not None:
+            return self._prepare_price_update(base,lesson,snapshot,applied,target_url,pins,recovery_basis,blocked)
         try:
             materials, material_files = self._material_context(account_id, lesson, snapshot.homepage_url)
         except ValueError:
@@ -595,21 +617,47 @@ class PreparationService:
                           "errors": [*outcome.public["errors"], _error("WRITE_PLAN_UNAVAILABLE")]}
                 basis = {**base, "executable": False, "missing": public["missing"], "errors": public["errors"]}
                 return self._finish(public, basis, blocked, target_url)
-        if purpose is Purpose.UPDATE and recovery_basis is not None:
-            from app.services.kmong_reconcile import narrow_price_plan, PRICE
-            if not outcome.basis.get("executable"):
-                return self._finish(outcome.public, outcome.basis, blocked, target_url)
-            narrowed = narrow_price_plan(outcome.basis, recovery_basis, applied)
-            if narrowed is None:
-                return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url,
-                    message=_MESSAGES["EXTERNAL_SCOPE_UNRESOLVED"] +
-                    " 이전 요청·현재 등록물과 다른 새 금액 한 항목만, 기타 항목이 동일한 경우에만 새로 실행할 수 있습니다.")
-            outcome = _Outcome({**outcome.public,
-                "inputs": [i for i in outcome.public["inputs"] if i.get("field_id")==PRICE],
-                "changes": narrowed["changes"],
-            }, narrowed)
-            outcome.public.pop("material_routes", None)
         return self._finish(outcome.public, outcome.basis, blocked, target_url)
+
+    def _prepare_price_update(self, base, lesson, snapshot, applied, target_url, pins, recovery, blocked):
+        """Explicit delta scope: convert/validate the requested field and its identity only."""
+        from app.services.kmong_reconcile import IDENTITY, PRICE, price_values, narrow_price_plan, _patched_packages
+        if not isinstance(self._converter,ConversionEngine):
+            return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+        result=self._converter.convert_form(lesson.latest,snapshot.platform_id,snapshot=snapshot,materials=())
+        rows={row["field_id"]:row for row in result.items}
+        keys=(PRICE,*IDENTITY)
+        if (result.error or any(k not in rows or rows[k].get("status") not in _INPUT_STATUSES
+                or rows[k].get("when_runtime_checks") or rows[k].get("value") is None for k in keys)):
+            return blocked("WRITE_PLAN_UNAVAILABLE",target_url,
+                message="저장된 레슨의 금액·상품 식별 정보를 정확히 변환할 수 없습니다. 레슨의 금액 입력과 상품명을 확인해 주세요.")
+        fields={k:rows[k]["value"] for k in IDENTITY}
+        row=rows[PRICE]
+        price=row["value"]
+        if (not price_values(price) or fields!=recovery["witness"]["fields"]
+                or recovery["reference_row_id"]!=snapshot.row_id or recovery["reference_version"]!=snapshot.version
+                or _patched_packages(applied,fields,price) is None):
+            return blocked("EXTERNAL_SCOPE_UNRESOLVED",target_url,
+                message="선택 수정은 동일한 한 개 상품의 금액만 지원합니다. 실제 등록물의 제목·카테고리·상품명과 레슨을 비교해 주세요.")
+        public={**base,"target_url":target_url,"executable":False,
+                "inputs":[{"field_id":PRICE,"label":row["field_name"],"value":price}],
+                "changes":[],"missing":[],"errors":[],"effects":[]}
+        if price==recovery["witness"]["price"]:
+            public["update_status"]="no_change"
+            return self._finish(public,{**base,"executable":False},blocked,target_url)
+        blob=(result.pins or {}).get("rules_blob")
+        if not isinstance(blob,str) or not blob:return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+        pins={**pins,"rules_blob":blob,"desired_identity":fields}
+        basis={**base,"executable":True,"target_url":target_url,"pins":pins,"effects":["EXTERNAL_UPDATE"],
+               "plan_items":[{"label":row["field_name"],**{k:row.get(k) for k in _PLAN_KEYS}}],
+               "material_files":[],"changes":[]}
+        narrowed=narrow_price_plan(basis,recovery,applied)
+        if narrowed is None:return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+        from app.services.write_projection import approved_text_plan, reference_text_mappings
+        if approved_text_plan(narrowed,reference_text_mappings(snapshot,snapshot.platform_id)) is None:
+            return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+        public.update(executable=True,update_status="ready",changes=narrowed["changes"],effects=narrowed["effects"])
+        return self._finish(public,narrowed,blocked,target_url)
 
     def _delete(
         self, base: Json, lesson: LessonRow, target_url: str, pins: Json, blocked

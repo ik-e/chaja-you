@@ -4,7 +4,7 @@ import { el } from '../dom.js';
 import { NO_TITLE, listingLink, listingCard } from './listings.js';
 
 /** 연결된 레슨은 바로 열고, 연결되지 않은 등록물은 새 편집본으로만 불러온다. */
-export function createResults({ items, platformId, platformName, lessonName, savedFor, onUpdate, onDelete, onDetail, canDetail, availability, nameOf, onChange }) {
+export function createResults({ items, platformId, platformName, lessonName, savedFor, onUpdate, onPriceUpdate, onDelete, onDetail, canDetail, availability, nameOf, onChange }) {
   let onlyFree = false; const body = el('div', {class:'pick-cards'}); const counter = el('span', { class: 'ui-sub', role: 'status' });
   const rows = items.map((item) => {
     const saved = savedFor(item.url);
@@ -13,7 +13,7 @@ export function createResults({ items, platformId, platformName, lessonName, sav
     const lessonId = item.lesson_id ?? saved?.lessonId; const linked = Boolean(lessonId);
     const issue = !state.can && (!linked || item.missing || item.conflict) ? state.reason : null;
     const x = { ...saved, url:item.url, title:name, lessonId, lessonTitle:lessonId ? lessonName(lessonId) ?? saved?.lessonTitle : null, observation:item.observation, missing:item.missing, conflict:item.conflict };
-    const element = listingCard(x, {platformName,pick: linked ? null : box, issue, note, onUpdate: linked && onUpdate ? () => onUpdate(lessonId) : null, onDelete: linked && onDelete ? () => onDelete(lessonId) : null, onDetail: saved && onDetail && canDetail?.(saved) ? (event) => onDetail(event, saved) : null, locked: linked && !saved});
+    const element = listingCard(x, {platformName,pick: linked ? null : box, issue, note, onUpdate: linked && onUpdate ? () => onUpdate(lessonId) : null, onPriceUpdate: saved && onPriceUpdate?.can(x) ? ()=>onPriceUpdate.start(lessonId) : null, onDelete: linked && onDelete ? () => onDelete(lessonId) : null, onDetail: saved && onDetail && canDetail?.(saved) ? (event) => onDetail(event, saved) : null, locked: linked && !saved});
     return { item, state, box, note, element, linked };
   });
   const free = rows.filter((r) => r.state.can); const unlinked = rows.filter((r) => r.item.lesson_id === null && !r.linked);

@@ -328,6 +328,11 @@ class ReadWorkService:
         data = {"goal_index": index, "read_status": observation.status.value, "result": wire}
         if self._action == "W02" and observation.kmong_update_observation is not None:
             data["kmong_update_observation"] = observation.kmong_update_observation
+        if self._action == "W02" and observation.kmong_update_diagnostic is not None:
+            data["kmong_update_diagnostic"] = observation.kmong_update_diagnostic
+            logger.info("Kmong W02 witness unavailable work=%s reason=%s field=%s",
+                        request.id, observation.kmong_update_diagnostic["reason_code"],
+                        observation.kmong_update_diagnostic.get("field_id", "none"))
         end_id = self._end(task_id, outcome, data, [error] if error else None, locks)
         if self._action == "W02" and observation.status is ObservationStatus.NOT_FOUND and goal.get("lesson_id") and goal.get("url"):
             from app.services.lesson.reconciliation import confirmed_absence, reconcile_deleted_link

@@ -80,5 +80,7 @@ def w01_prepare(request: Request, ctx: AuthContext = Depends(csrf_guard),
     data = svc.prepare(ctx.account.id, request.state.request_id, body.operation,
                        [(t.lesson_id, t.platform_id) for t in body.targets],
                        supplements={(t.lesson_id, t.platform_id): (t.supplement or {}, t.omit_materials)
-                                    for t in body.targets if t.supplement or t.omit_materials})
+                                    for t in body.targets if t.supplement or t.omit_materials},
+                       update_fields={(t.lesson_id,t.platform_id):t.update_fields
+                                      for t in body.targets if t.update_fields is not None})
     return success(data, "준비되었습니다.")

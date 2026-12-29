@@ -4,7 +4,7 @@ import { platformName, titleOf } from '../../core/lesson-list.js';
 import { viewOf } from '../../core/draft-recovery.js';
 import { approveLabel, readPrepared } from '../../core/preparation.js';
 import { stepStates } from '../../core/work-steps.js';
-import { OPERATIONS, hasFiles, idsOf, keepPicks, keyOf, operationName, startOperation, targetRows } from '../../core/work-targets.js';
+import { KMONG_PRICE_FIELD, OPERATIONS, hasFiles, idsOf, keepPicks, keyOf, operationName, preparationTarget, priceOnly, priceOnlyState, scopeResponseMatches, startOperation, targetRows } from '../../core/work-targets.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
 import { CONSENT_USES } from '../overlays/account.js';
@@ -42,6 +42,12 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   if (chosen.length < session.lessons.length && !unsure) state.lessons = chosen.map((l) => l.lesson_id);
   const back = () => ('platform_id' in session.from ? linkButton('플랫폼으로 돌아가기', { grade: 'secondary', href: `#/platforms/${session.from.platform_id}` }) : linkButton('레슨 내용 고치기', { grade: 'secondary', href: chosen[0] ? `#/lessons/${session.from.lesson_id}` : '#/lessons' }));
   const manual = (lessonId, platformId) => openDraft({ linked: state.operation === 'UPDATE', name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
+  const staleScopes = !unsure && state.picks.some((p)=>priceOnly(p) && (state.operation !== 'UPDATE' || !platforms.some((platform)=>platform.platform_id===p.platform_id && chosen.some((l)=>l.lesson_id===p.lesson_id && priceOnlyState(platform,l)))));
+  if (staleScopes) {
+    // Never convert a stale price-only selection to full UPDATE silently.
+    state.picks=state.picks.filter((p)=>!priceOnly(p) || (state.operation==='UPDATE' && platforms.some((platform)=>platform.platform_id===p.platform_id && chosen.some((l)=>l.lesson_id===p.lesson_id && priceOnlyState(platform,l)))));
+    desk.drop(); desk.auto=false; desk.change({picks:state.picks});
+  }
   const usable = () => desk.reusable({ operation: state.operation, picks: state.picks, lessons: chosen });
   if (unsure || review && usable()) return reviewPage();
   if (review) { review = false; history.replaceState(null, '', '#/work'); }
@@ -54,7 +60,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     const picked = () => new Set(state.picks.map(keyOf)); const save = () => desk.change({ operation: state.operation, lessons: state.lessons, picks: state.picks });
     const choices = OPERATIONS.map(([id, name]) => ({ id, node: el('button', { type: 'button', class: 'ui-choice', on: { click: () => change(id) } }, name) }));
     const lessonRow = el('div', { class: 'ui-row' }); const area = el('div', { class: 'platform-stage' });
-    function change(operation, extra = []) { state.operation = operation; state.picks = [...state.picks, ...extra]; build(); choices.find((c) => c.id === operation).node.focus({ preventScroll: true }); }
+    function change(operation, extra = []) { if (operation!==state.operation) state.picks=state.picks.filter((p)=>!priceOnly(p)); state.operation = operation; state.picks = [...state.picks, ...extra]; build(); choices.find((c) => c.id === operation).node.focus({ preventScroll: true }); }
     /** 업무나 레슨이 바뀌었을 때만 표를 다시 만든다. 체크할 때는 초점을 지키려고 숫자만 고친다. */
     function build() {
       rows = targetRows(state.operation, platforms, chosen); state.picks = keepPicks(state.picks, rows); marks = [];
@@ -64,11 +70,18 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     }
     function section(lesson) {
       const mine = rows.filter((r) => r.lesson === lesson); const badge = el('span', { class: 'ui-badge ui-badge--accent' }); const name = lessonTitle(lesson.lesson_id);
-      const all = (on) => () => { const keys = new Set(mine.map(keyOf)); state.picks = [...state.picks.filter((p) => !keys.has(keyOf(p))), ...(on ? mine.filter((r) => r.can).map(idsOf) : [])]; update(); };
+      const all = (on) => () => { const keys = new Set(mine.map(keyOf)); state.picks = [...state.picks.filter((p) => !keys.has(keyOf(p))), ...(on ? mine.filter((r) => r.can).map((r)=>state.picks.find((p)=>keyOf(p)===keyOf(r)) ?? idsOf(r)) : [])]; update(); };
       const table = el('table', { class: 'targets', 'aria-label': `${name} 플랫폼` }, el('tbody', {}, mine.map((r) => {
         const box = el('input', { type: 'checkbox', disabled: !r.can, 'aria-label': `${r.platform.name}${chosen.length > 1 ? ` · ${name}` : ''} 고르기`, on: { change: () => { state.picks = box.checked ? [...state.picks, idsOf(r)] : state.picks.filter((p) => keyOf(p) !== keyOf(r)); update(); } } }); marks.push([box, keyOf(r)]);
         const next = SWITCH[r.next] ? button(SWITCH[r.next], { grade: 'tertiary', onClick: () => change(r.next, [idsOf(r)]) }) : r.next === 'manual' ? button('직접 등록용 작성안', { grade: 'tertiary', onClick: () => manual(r.lesson_id, r.platform_id) }) : r.next === 'lesson' && linkButton('레슨 저장하기', { grade: 'tertiary', href: `#/lessons/${r.lesson_id}` });
         const kmong = r.can && state.operation !== 'DELETE' && (r.platform.homepage_url === 'https://kmong.com' || r.platform.name === '크몽');
+        const priceCapable = state.operation==='UPDATE' && priceOnlyState(r.platform,r.lesson);
+        const scopeLabel = el('span',{class:'ui-sub'});
+        const scopeButton = priceCapable && button('금액만 수정',{grade:'tertiary',onClick:()=>{
+          const was=state.picks.find((p)=>keyOf(p)===keyOf(r));
+          state.picks=[...state.picks.filter((p)=>keyOf(p)!==keyOf(r)),priceOnly(was??{}) ? idsOf(r) : {...idsOf(r),update_fields:[KMONG_PRICE_FIELD]}];
+          desk.drop(); update();
+        }});
         const priceHint = kmong && el('div', { class:'ui-sub' }, '작업 기간·수정 횟수는 레슨 가격 > 크몽 추가 조건에서 입력할 수 있습니다.',
           button('크몽 가격 조건 보기', { grade:'tertiary', onClick: () => {
             const packs = r.lesson.latest?.lesson?.packages ?? [];
@@ -77,13 +90,14 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
             desk.fix={lesson_id:r.lesson_id,path:`/latest/lesson/packages/${index}/platform_options/kmong/${key}`,beforeSelection:true};
             go(`#/lessons/${r.lesson_id}`);
           } }));
-        return el('tr', { class: r.can ? null : 'is-off' }, el('td', { class: 'pick__box' }, el('label', {}, box)), el('th', { scope: 'row' }, r.platform.name), el('td', {}, r.text, priceHint), el('td', {}, (next || r.url) && el('div', { class: 'ui-row' }, r.url && listingLink(r.url), next)));
+        if(scopeButton) marks.push([scopeButton,{scope:keyOf(r),label:scopeLabel,hint:priceHint}]);
+        return el('tr', { class: r.can ? null : 'is-off' }, el('td', { class: 'pick__box' }, el('label', {}, box)), el('th', { scope: 'row' }, r.platform.name), el('td', {}, r.text, priceHint, scopeButton && el('div',{class:'ui-row'},scopeButton,scopeLabel)), el('td', {}, (next || r.url) && el('div', { class: 'ui-row' }, r.url && listingLink(r.url), next)));
       })));
       marks.push([badge, mine]);
       return el('section', { class: 'ui-card' }, el('div', { class: 'ui-row' }, el('h2', {}, chosen.length > 1 ? name : '플랫폼'), badge, el('span', { class: 'ui-push' }), button('가능한 곳 모두 선택', { grade: 'tertiary', onClick: all(true) }), button('모두 해제', { grade: 'tertiary', onClick: all(false) })), table);
     }
     function update() {
-      const on = picked(); for (const [node, key] of marks) if (Array.isArray(key)) node.textContent = `${key.filter((r) => on.has(keyOf(r))).length}곳 선택`; else node.checked = on.has(key);
+      const on = picked(); for (const [node, key] of marks) if (key?.scope) { const scoped=state.picks.some((p)=>keyOf(p)===key.scope&&priceOnly(p)); node.textContent=scoped?'전체 수정으로 바꾸기':'금액만 수정'; node.setAttribute('aria-pressed',String(scoped)); key.label.textContent=scoped?'크몽 패키지 금액만 수정 · 다른 항목은 변경하지 않음':''; if(key.hint) key.hint.hidden=scoped; } else if (Array.isArray(key)) node.textContent = `${key.filter((r) => on.has(keyOf(r))).length}곳 선택`; else node.checked = on.has(key);
       const n = state.picks.length; const ready = usable(); if (!busy) { goButton.disabled = n === 0; goButton.textContent = n === 0 ? '준비 검사' : ready ? '준비 결과 보기' : `${n}${unit()} 준비 검사`; }
       const one = chosen.length === 1 && viewOf(chosen[0], 'latest'); const p = one && countProgress(toForm(one.content), one.links.length);
       steps.update(stepStates({ stage: 'write', view: 'write', readable: ready, lost: desk.lostPrep, notes: { write: [p && `입력 ${p.done}/${p.total}`, `${n}${unit()} 선택`].filter(Boolean).join(' · ') }, percents: { write: p ? p.percent : 100 } })); save(); frame.sync();
@@ -93,9 +107,10 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
       const supplements = desk.pendingPreparation ?? [];
       desk.pendingPreparation = null;
       const byTarget = new Map(supplements.map((t) => [keyOf(t), t]));
-      const preparedTargets = sent.picks.map((t) => ({ ...idsOf(t), ...byTarget.get(keyOf(t)) }));
+      const preparedTargets = sent.picks.map((t) => preparationTarget(t, byTarget.get(keyOf(t))));
       const r = await api.call('W01', { body: { operation: sent.operation, targets: preparedTargets } }); if (gone) return; busy = false; setButtonBusy(goButton, false);
       // 기다리는 동안 고른 곳을 바꿨으면 이 결과는 지금 선택과 맞지 않는다.
+      if (r.ok && usableNow(sent) && (!scopeResponseMatches(sent.operation,sent.picks,r.data.targets) || (sent.picks.some(priceOnly)&&r.data.targets.some((t)=>t.executable)&&!Number.isSafeInteger(r.data.preparation_id)))) { desk.drop(); update(); frame.say('error','요청한 수정 범위와 준비 결과가 다릅니다. 승인하지 않았습니다. 다시 준비해 주세요.'); return; }
       if (r.ok && usableNow(sent)) { desk.prepared({ ...sent, preparation: r.data, supplements }); go('#/work/review', { replace: false }); return; }
       update(); if (r.ok) return; goButton.focus();
       frame.say('error', r.effect === 'unknown' ? '준비 결과를 받지 못했습니다. 플랫폼에는 아무것도 보내지 않았습니다. 다시 눌러 주세요.' : REFUSED.includes(r.code) || r.code === 'CSRF_INVALID' ? r.message : '준비 검사를 하지 못했습니다. 플랫폼에는 아무것도 보내지 않았습니다. 잠시 후 다시 눌러 주세요.');
@@ -104,7 +119,9 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
 
     frame.draw({ script: 'write', title: '등록할 플랫폼 고르기', lead: '마지막으로 저장한 레슨으로 진행합니다.', guide: 'work-write', start: [el('span', { class: 'ui-sub foot-note' }, '준비 검사는 플랫폼에 아무것도 보내지 않습니다')], end: [back(), goButton],
       content: [el('section', { class: 'ui-card work-facts' }, el('span', {}, '할 일'), el('div', { class: 'ui-row', role: 'group', 'aria-label': '할 일' }, choices.map((c) => c.node)), el('span', {}, '레슨'), lessonRow), area] });
-    if (chosen.length < session.lessons.length) frame.say('warn', '고른 레슨 가운데 찾을 수 없는 레슨을 뺐습니다. 다른 곳에서 삭제되었을 수 있습니다.');
+    if (staleScopes) frame.say('warn','등록물 상태나 연결이 바뀌어 금액만 수정 선택을 해제했습니다. 상세 조회 후 원하는 수정 범위를 다시 선택해 주세요.');
+    else if (session.reviewScope) frame.say('warn','이전 크몽 수정의 범위를 확인하지 못했습니다. 다시 실행하기 전에 전체 수정 또는 금액만 수정 범위를 명시적으로 선택해 주세요.');
+    else if (chosen.length < session.lessons.length) frame.say('warn', '고른 레슨 가운데 찾을 수 없는 레슨을 뺐습니다. 다른 곳에서 삭제되었을 수 있습니다.');
     else if (desk.lostPrep) frame.say('warn', '새로고침해서 준비 결과를 다시 볼 수 없습니다. 준비 검사를 다시 해 주세요. 플랫폼에는 아무것도 보내지 않았습니다.');
     build(); const again = desk.auto; desk.auto = false;
     return page(frame, '등록할 플랫폼 고르기', { shown() { if (!again) return; if (state.picks.length > 0) prepare(); else frame.say('warn', '다시 준비할 수 있는 곳이 없습니다. 아래에서 이유를 확인해 주세요.'); } });
@@ -114,21 +131,22 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   function reviewPage() {
     review = true; const frame = createFrame({ steps }); const { operation } = state; const { name: title } = STEPS[1]; const removing = operation === 'DELETE'; let consented = settings.background_access; let consentUnknown = false;
     const targets = desk.prep ? desk.prep.targets.map((t) => readPrepared(t, operation)) : []; const ready = targets.filter((t) => t.state === 'ready'); const on = new Set(ready.map(keyOf)); const picks = () => ready.filter((t) => on.has(keyOf(t)));
-    const many = new Set(state.picks.map((p) => p.lesson_id)).size > 1; const label = () => approveLabel(operation, picks().map((t) => nameOf(t.platform_id)));
+    const many = new Set(state.picks.map((p) => p.lesson_id)).size > 1; const label = () => picks().length>0 && picks().every(priceOnly) ? `크몽 ${picks().length}건 금액만 수정 승인` : approveLabel(operation, picks().map((t) => nameOf(t.platform_id)));
     const toStep = (percent, note) => steps.update(stepStates({ stage: 'approve', view: 'approve', notes: { approve: note }, percents: { approve: percent } }));
     const prevButton = button('‹ 이전 단계', { grade: 'secondary', onClick: () => go('#/work') }); const again = () => button('다시 준비', { grade: 'primary', onClick: () => { desk.auto = true; go('#/work', { replace: true }); } });
     const checkBox = el('input', { type: 'checkbox', on: { change: () => { mainButton.disabled = !checkBox.checked || on.size === 0; frame.sync(); } } }); const keepBox = el('input', { type: 'checkbox' });
     const fixAt = (t, more) => { desk.fix = { lesson_id: t.lesson_id, ...more }; go(`#/lessons/${t.lesson_id}`); };
-    const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } desk.look = t.platform_id; actions.push(linkButton('플랫폼 등록물과 연결 확인', { grade: 'tertiary', href: `#/platforms/${t.platform_id}` })); return actions; };
+    const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } const link=linkButton(priceOnly(t)?'연결된 크몽 등록물 상세 조회':'플랫폼 등록물과 연결 확인',{grade:'tertiary',href:`#/platforms/${t.platform_id}`}); link.addEventListener('click',()=>{desk.look=t.platform_id;desk.detailLook=priceOnly(t)?{platform_id:t.platform_id,lesson_id:t.lesson_id}:null;});actions.push(link); return actions; };
+    const noChanges = targets.length>0 && targets.every((t)=>t.state==='no_change');
     const firstFix = targets.find((t) => t.state === 'fix'); const firstManual = targets.find((t) => t.manual && chosen.some((l) => l.lesson_id === t.lesson_id && l.latest));
     const mainButton = ready.length > 0 ? (removing ? button('외부 등록물 삭제', { grade: 'danger', onClick: () => askRemoval({ label: label(), targets: picks().map((t) => ({ name: nameOf(t.platform_id), title: removalTitle(t), url: t.target_url, effects: t.effects })), onConfirm: approve }) }) : button('', { grade: 'primary', onClick: () => approve() }))
-      : firstFix ? button('보완하기', { grade: 'primary', onClick: () => fixAt(firstFix, { path: firstFix.problems[0].path }) }) : firstManual ? button('직접 등록용 작성안 열기', { grade: 'primary', onClick: () => manual(firstManual.lesson_id, firstManual.platform_id) }) : again();
+      : firstFix ? button('보완하기', { grade: 'primary', onClick: () => fixAt(firstFix, { path: firstFix.problems[0].path }) }) : firstManual ? button('직접 등록용 작성안 열기', { grade: 'primary', onClick: () => manual(firstManual.lesson_id, firstManual.platform_id) }) : noChanges ? button('다시 준비',{grade:'secondary',onClick:()=>{desk.auto=true;go('#/work',{replace:true});}}) : again();
     const removalTitle = (t) => { const a = chosen.find((l) => l.lesson_id === t.lesson_id)?.applied?.find((x) => x.url === t.target_url); return a?.content?.lesson?.title ?? lessonTitle(t.lesson_id); };
 
     const corrections = new Map((desk.prep?.supplements ?? []).map((x) => [keyOf(x), { ...x, supplement: { ...x.supplement } }]));
     const editors = [];
     function supplementForm(t) {
-      if (!t.supplement_fields?.length && !t.material_exclusion_available) return null;
+      if (priceOnly(t) || (!t.supplement_fields?.length && !t.material_exclusion_available)) return null;
       const key = keyOf(t);
       const value = corrections.get(key) ?? { ...idsOf(t), supplement: {} };
       corrections.set(key, value);
@@ -179,7 +197,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     const checkRow = ready.length > 0 && !removing && el('label', { class: 'ui-check work-check' }, checkBox, el('span', {}, CHECK));
     const kinds = [...new Set(state.picks.map((p) => p.lesson_id))]; const lead = `${kinds.length === 1 ? lessonTitle(kinds[0]) : `레슨 ${kinds.length}개`} → ${removing ? '외부 등록물 삭제' : `플랫폼 ${operationName(operation)}`}`;
 
-    function update() { if (ready.length > 0) { if (!removing) mainButton.textContent = label(); mainButton.disabled = on.size === 0 || !removing && !checkBox.checked; } toStep(targets.length > 0 ? Math.round((ready.length / targets.length) * 100) : 0, `${targets.length}${many ? '건' : '곳'} 중 ${ready.length}${many ? '건' : '곳'} 승인 가능`); frame.sync(); }
+    function update() { if (ready.length > 0) { if (!removing) mainButton.textContent = label(); mainButton.disabled = on.size === 0 || !removing && !checkBox.checked; } toStep(targets.length > 0 ? Math.round((ready.length / targets.length) * 100) : 0, noChanges ? '변경 없음 · 외부 저장하지 않음' : `${targets.length}${many ? '건' : '곳'} 중 ${ready.length}${many ? '건' : '곳'} 승인 가능`); frame.sync(); }
     function lock(yes) { busy = yes; for (const n of frame.element.querySelectorAll('.app-main :is(input, button), .app-foot .ui-btn--tertiary')) n.disabled = yes; if (!yes) for (const [i, c] of cards.entries()) if (c.box) c.box.disabled = targets[i].state !== 'ready'; prevButton.disabled = yes; setButtonBusy(mainButton, yes); if (!yes) update(); }
 
     /** 보관 설정이 확인된 때만 true. 불명이면 다시 보내지 않고 지금 설정을 읽어 확인한다. */

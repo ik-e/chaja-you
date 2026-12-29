@@ -54,6 +54,12 @@ URL = "https://kmong.com/gig/1011531"
         "unknown_delete",
         "foreign_claim",
         "applied_mismatch",
+        "missing_supplement",
+        "missing_price",
+        "multi_package",
+        "changed_listing_title",
+        "active_work",
+        "no_prior",
         "unknown_create_scope",
         "successful_unapplied",
     ],
@@ -113,7 +119,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
     def execute(command, ref):
         inputs = {i["field_id"]: i["value"] for i in command.inputs}
         state["calls"].append(command)
-        if len(state["calls"]) == 2:
+        if len(state["calls"]) == 2 and mode != "no_prior":
             # No external write happened in this synthetic UNKNOWN, but the historical result cannot be changed.
             return AttemptEvidence(
                 EffectState.UNKNOWN,
@@ -122,11 +128,14 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
                 reason_code="response_lost",
                 failure_stage=WriteFailureStage.INPUT,
             )
-        if len(state["calls"]) == 3:
+        if len(state["calls"]) == 3 or (
+            len(state["calls"]) == 2 and mode == "no_prior"
+        ):
             assert set(inputs) == {PRICE}
+            desired = 140000 if mode == "same_pending" else 160000
             assert command.inputs[0]["expected_previous"] == [120000] and inputs[
                 PRICE
-            ] == [160000]
+            ] == [desired]
             assert command.inputs[0]["kmong_price_guard"]["price"] == [120000]
             assert not command.materials
             from app.adapters.browser.write_plan import compile_write_plan
@@ -142,7 +151,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
                 plan.saved_selector
                 and len(plan.inputs) == 1
                 and plan.inputs[0].field_id == PRICE
-                and plan.inputs[0].value == 160000
+                and plan.inputs[0].value == desired
             )
             if mode == "native_mismatch":
                 return AttemptEvidence(
@@ -173,13 +182,19 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         form = {k: {"state": "present", "value": v} for k, v in state["facts"].items()}
         if mode == "incomplete":
             form.pop(IDENTITY[-1], None)
+        if mode == "missing_price":
+            form.pop(PRICE, None)
+        if mode == "multi_package":
+            form[PRICE] = {"state": "present", "value": [120000, 140000, 160000]}
         return ObservationEvidence(
             target,
             scope,
             ObservationStatus.CONFIRMED,
             observed_at=clock[0],
             fields=(
-                ObservedField("kmong_form", FieldState.PRESENT, form, "fixture-form"),
+                ObservedField(
+                    "kmong_price_form", FieldState.PRESENT, form, "fixture-form"
+                ),
                 ObservedField(
                     "registration_status",
                     FieldState.PRESENT,
@@ -203,8 +218,19 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
     browser.execute = execute
     browser.observe = observe
 
-    def prep(op):
-        r = prepare((client, csrf, account), op, (lid, 2))
+    def prep(op, scoped=False, supplemental=False):
+        target = {"lesson_id": str(lid), "platform_id": 2}
+        if scoped:
+            target["update_fields"] = [PRICE]
+        if supplemental:
+            target["supplement"] = {"KMONG-P08.5-F03": ["준비물 안내", "연습용 가사"]}
+        r = mutate(
+            client,
+            "POST",
+            "/preparations",
+            csrf,
+            json={"operation": op, "targets": [target]},
+        )
         assert r.status_code == 200, r.text
         return r.json()["data"]
 
@@ -230,6 +256,8 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         content["lesson"]["packages"][0]["pricing"]["amount"] = amount
         if other:
             content["lesson"]["packages"][0]["title"] = "Other package"
+        if mode == "changed_listing_title" and amount == 160000:
+            content["lesson"]["title"] = "Changed listing title"
         h.db.lessons.update(replace(lesson, latest=content), lesson.version)
         clock[0] += timedelta(seconds=1)
 
@@ -238,8 +266,47 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
     _, wire = run(p)
     assert wire["applied_update"] == "confirmed", wire
     original = deepcopy(h.db.lessons.get(lid, account).applied)
+    if mode == "no_prior":
+        set_price(160000)
+        assert not prep("UPDATE", scoped=True)["targets"][0]["executable"]
+        clock[0] += timedelta(seconds=1)
+        assert (
+            accept(
+                client, csrf, [{"platform_id": 2, "lesson_id": str(lid)}]
+            ).status_code
+            == 202
+        )
+        p = prep("UPDATE", scoped=True)
+        assert p["targets"][0]["update_status"] == "ready", p
+        _, wire = run(p)
+        assert wire["external_effect"] == "confirmed" and wire["update_fields"] == [
+            PRICE
+        ]
+        assert (
+            h.db.lessons.get(lid, account).applied[0]["content"]["lesson"]["packages"][
+                0
+            ]["pricing"]["amount"]
+            == 160000
+        )
+        return
     set_price(140000)
-    p = prep("UPDATE")
+    if mode == "missing_supplement":
+        lesson = h.db.lessons.get(lid, account)
+        content = deepcopy(lesson.latest)
+        content["lesson"]["summary"] = "\n".join(
+            line
+            for line in content["lesson"]["summary"].splitlines()
+            if not line.startswith("준비물:")
+        )
+        content["lesson"]["packages"][0]["preparations"] = ["가" * 91]
+        h.db.lessons.update(replace(lesson, latest=content), lesson.version)
+        full = prep("UPDATE")
+        assert not full["targets"][0]["executable"]
+        assert any(
+            e["code"] == "LENGTH_EXCEEDED" and e.get("field_id") == "KMONG-P08.5-F03"
+            for e in full["targets"][0]["errors"]
+        ), full
+    p = prep("UPDATE", supplemental=mode == "missing_supplement")
     assert p["targets"][0]["executable"], p
     old, url_result = run(p)
     assert url_result["external_effect"] == "unknown", url_result
@@ -256,10 +323,35 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         else 160000,
         mode == "other_field",
     )
-    assert not prep("UPDATE")["targets"][0]["executable"]
+    assert not prep("UPDATE", scoped=True)["targets"][0]["executable"]
     clock[0] += timedelta(seconds=1)
     r = accept(client, csrf, [{"platform_id": 2, "lesson_id": str(lid)}])
     assert r.status_code == 202
+    if mode in ("incomplete", "wrong_status", "missing_owner"):
+        from tests.r03.test_external_read import records
+
+        work_id = r.json()["data"]["work_id"]
+        _, goals = records(h, account, work_id)
+        internal = goals[0].data["result"]
+        expected = {
+            "incomplete": {
+                "reason_code": "field_not_observed",
+                "field_id": IDENTITY[-1],
+            },
+            "wrong_status": {
+                "reason_code": "draft_status_unconfirmed",
+                "field_id": "registration_status",
+            },
+            "missing_owner": {
+                "reason_code": "owner_editor_unconfirmed",
+                "field_id": "kmong_owner_draft",
+            },
+        }[mode]
+        assert internal["kmong_update_diagnostic"] == expected
+        assert internal["read_status"] == "confirmed"
+        assert "kmong_update_observation" not in internal
+        public = client.get(r.headers["location"]).json()["data"]
+        assert "kmong_update_diagnostic" not in public["results"][0]
     basis = lambda owner, url, at: run_read(
         svc.uow_factory,
         lambda uow: independent_update_basis(uow, owner, 2, lid, url, at),
@@ -337,8 +429,41 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         applied = deepcopy(lesson.applied)
         applied[0]["content"]["lesson"]["packages"][0]["pricing"]["amount"] = 130000
         h.db.lessons.update(replace(lesson, applied=applied), lesson.version)
-    p = prep("UPDATE")
-    if mode not in ("valid", "stale_after_prepare", "native_mismatch"):
+    if mode == "active_work":
+        # An accepted W03 with no terminal result is still in flight.
+        rows = h.db.state.operations
+        # Remove representative END from the old request fixture only.
+        rep = next(
+            x
+            for x in rows
+            if x.action == "EXTERNAL_WORK"
+            and x.record_refs == (int(old.rsplit("/", 1)[1]),)
+        )
+        rows[:] = [
+            x
+            for x in rows
+            if not (x.type.value == "END" and x.record_refs[:1] == (rep.id,))
+        ]
+    assert not prep("UPDATE")["targets"][0]["executable"]
+    p = prep("UPDATE", scoped=True)
+    if mode == "same_current":
+        target = p["targets"][0]
+        assert target["update_status"] == "no_change" and not target["executable"]
+        assert (
+            target["inputs"][0]["value"] == [120000]
+            and not target["errors"]
+            and not target["changes"]
+        )
+        assert len(state["calls"]) == 2
+        return
+    if mode not in (
+        "valid",
+        "stale_after_prepare",
+        "native_mismatch",
+        "same_pending",
+        "applied_mismatch",
+        "missing_supplement",
+    ):
         assert not p["targets"][0]["executable"], p
         assert len(state["calls"]) == 2
         return
@@ -351,7 +476,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
             "field_id": PRICE,
             "label": "패키지 금액",
             "before": [120000],
-            "after": [160000],
+            "after": [140000 if mode == "same_pending" else 160000],
         }
     ]
     if mode == "stale_after_prepare":
@@ -369,6 +494,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         assert r.status_code == 409
         return
     _, wire = run(p)
+    assert wire["update_fields"] == [PRICE]
     result = h.db.lessons.get(lid, account)
     if mode == "native_mismatch":
         assert wire["external_effect"] == "not_reached" and result.applied == original
@@ -378,10 +504,45 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
             and wire["applied_update"] == "confirmed"
         ), wire
         expected = deepcopy(original[0]["content"])
-        expected["lesson"]["packages"][0]["pricing"]["amount"] = 160000
+        expected["lesson"]["packages"][0]["pricing"]["amount"] = (
+            140000 if mode == "same_pending" else 160000
+        )
         assert result.applied[0]["content"] == expected
-        assert state["facts"][PRICE] == [160000]
+        assert state["facts"][PRICE] == [140000 if mode == "same_pending" else 160000]
     for old_end in old_claims:
         assert h.db.operations.get(old_end.id) == old_end
     assert client.get(old).json()["data"]["results"][0]["external_effect"] == "unknown"
     assert len(state["calls"]) == 3
+
+
+def test_explicit_update_field_contract_rejects_unsupported_combinations():
+    h, client, csrf, account, browser = setup()
+    lid = seed_lesson(h, account)
+    target = {"lesson_id": str(lid), "platform_id": 1}
+
+    def request(operation, fields, extra=None):
+        return mutate(
+            client,
+            "POST",
+            "/preparations",
+            csrf,
+            json={
+                "operation": operation,
+                "targets": [{**target, "update_fields": fields, **(extra or {})}],
+            },
+        )
+
+    for fields in ([], [PRICE, PRICE], ["UNKNOWN"], [PRICE, "KMONG-P08.3.1-F02"]):
+        assert request("UPDATE", fields).status_code in (400, 422)
+    assert request("CREATE", [PRICE]).status_code in (409, 422)
+    assert request(
+        "UPDATE", [PRICE], {"supplement": {"KMONG-P08.5-F03": ["x"]}}
+    ).status_code in (409, 422)
+    result = request("UPDATE", [PRICE])
+    assert result.status_code == 200
+    value = result.json()["data"]["targets"][0]
+    assert (
+        value["update_fields"] == [PRICE]
+        and value["update_status"] == "blocked"
+        and not value["executable"]
+    )

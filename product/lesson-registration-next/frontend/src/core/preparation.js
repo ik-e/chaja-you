@@ -1,3 +1,4 @@
+import { hasUpdateFields, KMONG_PRICE_FIELD, priceOnly } from './work-targets.js';
 const EMPTY = '값 없음';
 /** 플랫폼에 넣을 값은 모양이 정해져 있지 않다. 모르는 모양도 빼지 않고 글자로 보인다. */
 export function valueText(v) {
@@ -26,7 +27,27 @@ const GUIDANCE = {
  * W01의 대상 하나를 화면이 쓸 모양으로 바꾼다.
  * state: ready(승인할 수 있음) | fix(레슨에서 고칠 수 있음) | blocked(고칠 곳을 알 수 없음)
  */
+const amount = (value) => Array.isArray(value) && value.length===1 && Number.isSafeInteger(value[0]) && value[0]>=0;
+const amountText = (value) => amount(value) ? value[0].toLocaleString('ko-KR')+'원' : '확인하지 못함';
+const scopeGuide = {code:'PRICE_SCOPE_RECHECK',text:'연결된 크몽의 개별 상세 정보를 다시 조회한 뒤 금액만 수정 준비 검사를 다시 해 주세요.'};
+function readPricePrepared(target, operation) {
+  const inputs=target.inputs??[];
+  const changes=target.changes??[];
+  const input=inputs.length===1 && inputs[0].field_id===KMONG_PRICE_FIELD && amount(inputs[0].value) ? inputs[0] : null;
+  const change=changes.length===1 && changes[0].field_id===KMONG_PRICE_FIELD && amount(changes[0].before) && amount(changes[0].after) ? changes[0] : null;
+  const required=(target.missing??[]).filter((m)=>m.required);
+  const errors=target.errors??[];
+  const effects=target.effects??[];
+  const noProblems=!required.length&&!errors.length;
+  const exact=priceOnly(target)&&operation==='UPDATE'&&/^https:\/\/kmong\.com\/gig\/[0-9]+$/.test(target.target_url??'');
+  const ready=exact&&target.update_status==='ready'&&target.executable===true&&noProblems&&input&&change&&change.after[0]===input.value[0]&&change.before[0]!==change.after[0]&&effects.length===1&&effects[0]==='EXTERNAL_UPDATE';
+  const noChange=exact&&target.update_status==='no_change'&&target.executable===false&&noProblems&&input&&changes.length===0&&effects.length===0;
+  const problems=[...required.map((m)=>({text:`${m.label} 입력이 필요합니다.`,path:m.lesson_path??null})),...errors.map((e)=>({text:e.message,path:e.lesson_path??null}))];
+  if(!ready&&!noChange&&!problems.length) problems.push({text:'금액만 수정할 범위 또는 현재 금액을 확인하지 못했습니다. 승인할 수 없습니다.',path:null});
+  return {...target,state:ready?'ready':noChange?'no_change':problems.every((p)=>p.path)?'fix':'blocked',priceScope:true,problems,optional:[],manual:false,guidance:ready||noChange?[]:[scopeGuide],effects:ready?effects:[],changes:ready?[{label:'패키지 금액',before:amountText(change.before),after:amountText(change.after),known:true}]:[],values:!ready&&input?[['패키지 금액',amountText(input.value)]]:[]};
+}
 export function readPrepared(target, operation) {
+  if (hasUpdateFields(target)) return readPricePrepared(target,operation);
   const required = target.missing.filter((m) => m.required);
   const problems = [...required.map((m) => ({ text: `${m.label} 입력이 필요합니다.`, path: m.lesson_path ?? null })), ...target.errors.map((e) => {
     const label=(target.supplement_fields ?? []).find((f) => f.field_id === e.field_id)?.label;

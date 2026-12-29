@@ -43,6 +43,8 @@ def _goal_result(operation: str, goal: JsonObject, entry: JsonObject) -> bool:
     schema = "ReadResult" if operation == "READ" else "ImportResult" if operation == "IMPORT" else "WriteResult"
     if not element_is_safe(schema, entry) or entry["platform_id"] != goal["platform_id"]:
         return False
+    if operation in ("CREATE","UPDATE","DELETE") and entry.get("update_fields") != goal.get("update_fields"):
+        return False
     if operation == "IMPORT":
         return (entry["url"] == goal["url"] and
                 (entry["lesson_id"] is not None if entry["result"] == "confirmed" and goal["lesson_id"] is None

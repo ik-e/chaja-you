@@ -1,3 +1,4 @@
+import { canPriceOnly, KMONG_PRICE_FIELD } from '../../core/work-targets.js';
 import { readView } from '../../core/import-validator.js';
 import { titleOf } from '../../core/lesson-list.js';
 import { forgetLookup, keepLookup, readLookups } from '../../core/lookups.js';
@@ -116,7 +117,8 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
   function drawCards() {
     const mine = listingsOf(id); const start = (operation, x) => () => startWork({ operation, platform_id: id, lesson_id: x.lessonId });
-    cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })), ...mine.map((x) => listingCard(x, { platformName: name, ...(authConfirmed(id) ? { onUpdate: start('UPDATE', x), onDelete: start('DELETE', x), onDetail: exactDetail(x) ? (event) => look(event.currentTarget, x.lessonId) : null } : {}) }))].filter(Boolean)); drawList();
+    const startPrice=(x)=>()=>startWork({operation:'UPDATE',platform_id:id,lesson_id:x.lessonId,update_fields:[KMONG_PRICE_FIELD]});
+    cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })), ...mine.map((x) => listingCard(x, { platformName: name, ...(authConfirmed(id) ? { onUpdate: start('UPDATE', x), onPriceUpdate:exactDetail(x)&&canPriceOnly(platform,x.url,x.observation)?startPrice(x):null, onDelete: start('DELETE', x), onDetail: exactDetail(x) ? (event) => look(event.currentTarget, x.lessonId) : null } : {}) }))].filter(Boolean)); drawList();
   }
   /** 업무가 끝나면 서버에 기록된 상태로 카드를 바꾼다. 읽지 못하면 보던 값을 그대로 둔다. */
   async function refresh() { const next = await api.call('L02'); if (!next.ok) return; const fresh = await readLinks(next.data); if (gone) return; data = fresh; drawCards(); }
@@ -259,7 +261,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const go = button('', { grade: 'primary', onClick: () => { if (targets) send(null); } });
     const lessonNames = new Map(data.lessons.map((l) => [l.lesson_id, titleOf(l)]));
     const again = lookButton('다시 조회', 'secondary');
-    const table = createResults({ items, platformName:name, platformId: id, availability: platform.qa_enabled ? 'supported' : platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onDetail: authConfirmed(id) ? (event, row) => { if (exactDetail(row)) look(event.currentTarget, row.lessonId); } : null, canDetail: exactDetail, onUpdate: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }) : null, onDelete: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }) : null, onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
+    const table = createResults({ items, platformName:name, platformId: id, availability: platform.qa_enabled ? 'supported' : platform.operations.IMPORT, nameOf, lessonName: (lessonId) => lessonNames.get(lessonId), savedFor: (url) => mine.get(url), onDetail: authConfirmed(id) ? (event, row) => { if (exactDetail(row)) look(event.currentTarget, row.lessonId); } : null, canDetail: exactDetail, onPriceUpdate:authConfirmed(id)?{can:(x)=>exactDetail(x)&&canPriceOnly(platform,x.url,x.observation),start:(lesson_id)=>startWork({operation:'UPDATE',platform_id:id,lesson_id,update_fields:[KMONG_PRICE_FIELD]})}:null, onUpdate: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'UPDATE', platform_id:id, lesson_id }) : null, onDelete: authConfirmed(id) ? (lesson_id) => startWork({ operation: 'DELETE', platform_id:id, lesson_id }) : null, onChange(next) { targets = next.targets; go.textContent = next.count > 0 ? `선택한 ${next.count}건 불러오기` : '선택한 항목 불러오기'; go.disabled = !targets; syncSheet(); } });
     /** 기존 업무를 되찾을 수 있도록 보내기 전에 무엇을 보내는지 적어 둔다. */
     async function send(modal) {
       const lookup = { op: 'IMPORT', source, targets, id: null }; keepLookup(store, id, lookup); modal?.setBusy(true, '불러오기를 요청하고 있습니다.'); table.lock(true); again.disabled = true; setButtonBusy(go, true);

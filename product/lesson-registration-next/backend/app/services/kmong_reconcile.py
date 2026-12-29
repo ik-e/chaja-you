@@ -15,13 +15,8 @@ IDENTITY = (
     "KMONG-P07-F03",
     "KMONG-P07-F04",
     "KMONG-P08.3.1-F02",
-    "KMONG-P08.3.1-F03",
-    "KMONG-P08.3.1-F05",
-    "KMONG-P08.3.1-F06",
-    "KMONG-P08.3.1-F07",
-    "KMONG-P08.3.1-F08",
-    "KMONG-P08.3.1-F10",
 )
+SUPPORTED_UPDATE_FIELDS = [PRICE]
 TTL = timedelta(minutes=15)
 
 
@@ -34,51 +29,67 @@ def price_values(value):
     )
 
 
+def _diagnostic(reason_code, field_id=None):
+    """Closed reason/field labels only; never store raw observed values."""
+    return {"reason_code": reason_code, **({"field_id": field_id} if field_id else {})}
+
+
+def package_witness_diagnostic(form):
+    """The same strict single-package proof with a bounded failure diagnostic."""
+    if not isinstance(form, dict):
+        return None, _diagnostic("form_unavailable", "kmong_price_form")
+    values = {}
+    for key in (PRICE, *IDENTITY):
+        row = form.get(key)
+        if not isinstance(row, dict) or row.get("state") != "present":
+            return None, _diagnostic("field_not_observed", key)
+        value = row.get("value")
+        if key == PRICE:
+            if not price_values(value):
+                return None, _diagnostic("price_shape_invalid", key)
+        elif key in IDENTITY[:4]:
+            if not isinstance(value, str) or not value.strip():
+                return None, _diagnostic("field_value_invalid", key)
+        else:
+            if not isinstance(value, list) or len(value) != 1:
+                return None, _diagnostic("package_count_or_shape_invalid", key)
+            item = value[0]
+            expected = (
+                str
+                if key.endswith(("F02", "F03"))
+                else bool
+                if key.endswith("F10")
+                else int
+            )
+            if type(item) is not expected or (expected is str and not item.strip()):
+                return None, _diagnostic("field_type_invalid", key)
+        values[key] = value
+    price = values.pop(PRICE)
+    return {"fields": values, "price": price}, None
+
+
 def package_witness(form):
     """Exactly one complete package; never infer price or identity from status alone."""
-
-    def get(key):
-        row = form.get(key)
-        return (
-            row.get("value")
-            if isinstance(row, dict) and row.get("state") == "present"
-            else None
-        )
-
-    if not isinstance(form, dict):
-        return None
-    values = {key: get(key) for key in IDENTITY}
-    price = get(PRICE)
-    if not price_values(price):
-        return None
-    for key in IDENTITY[:4]:
-        if not isinstance(values[key], str) or not values[key].strip():
-            return None
-    for key in IDENTITY[4:]:
-        row = values[key]
-        if not isinstance(row, list) or len(row) != 1:
-            return None
-        value = row[0]
-        expected = (
-            str
-            if key.endswith(("F02", "F03"))
-            else bool
-            if key.endswith("F10")
-            else int
-        )
-        if type(value) is not expected or (expected is str and not value.strip()):
-            return None
-    return {"fields": values, "price": price}
+    return package_witness_diagnostic(form)[0]
 
 
-def verified_witness(target, evidence):
-    if (
-        not isinstance(target, LinkedDetail)
-        or not re.fullmatch(r"https://kmong\.com/gig/[0-9]+", target.url)
-        or evidence.target != target
-        or evidence.status is not ObservationStatus.CONFIRMED
+_OWNER_READ_REASONS = frozenset(
+    {
+        "editor_link_unresolved",
+        "editor_navigation_failed",
+        "editor_form_unavailable",
+        "editor_form_error",
+    }
+)
+
+
+def verified_witness_diagnostic(target, evidence):
+    if not isinstance(target, LinkedDetail) or not re.fullmatch(
+        r"https://kmong\.com/gig/[0-9]+", target.url
     ):
-        return None
+        return None, None
+    if evidence.target != target or evidence.status is not ObservationStatus.CONFIRMED:
+        return None, _diagnostic("observation_scope_unconfirmed")
 
     def fact(key):
         rows = [f for f in evidence.fields if f.field_id == key]
@@ -90,20 +101,31 @@ def verified_witness(target, evidence):
         ):
             return rows[0].value
 
+    if fact("registration_status") != "승인 전":
+        return None, _diagnostic("draft_status_unconfirmed", "registration_status")
+    if fact("kmong_owner_draft") != target.url:
+        reason = fact("kmong_owner_draft_diagnostic")
+        if isinstance(reason, str) and reason in _OWNER_READ_REASONS:
+            return None, _diagnostic(reason, "kmong_price_form")
+        return None, _diagnostic("owner_editor_unconfirmed", "kmong_owner_draft")
+    result, diagnostic = package_witness_diagnostic(fact("kmong_price_form"))
+    if result is None:
+        return None, diagnostic
     if (
-        fact("registration_status") != "승인 전"
-        or fact("kmong_owner_draft") != target.url
-    ):
-        return None
-    result = package_witness(fact("kmong_form"))
-    if (
-        result is None
-        or len(evidence.items) != 1
+        len(evidence.items) != 1
         or evidence.items[0].get("url") != target.url
         or evidence.items[0].get("title") != result["fields"]["KMONG-P07-F01"]
     ):
-        return None
-    return {**result, "observed_at": evidence.observed_at.isoformat()}
+        return None, _diagnostic("item_identity_mismatch", "KMONG-P07-F01")
+    return {
+        **result,
+        "observed_at": evidence.observed_at.isoformat(),
+        "price_proof_version": 1,
+    }, None
+
+
+def verified_witness(target, evidence):
+    return verified_witness_diagnostic(target, evidence)[0]
 
 
 def _plan_by_id(items):
@@ -113,8 +135,14 @@ def _plan_by_id(items):
     return rows if len(rows) == len(items) and PRICE in rows else None
 
 
-def independent_update_basis(uow, account_id, platform_id, lesson_id, url, now):
-    """Fresh evidence releases only a new price change, never an old claim/outcome."""
+def independent_update_basis(
+    uow, account_id, platform_id, lesson_id, url, now, *, excluding_work=None
+):
+    """Pin one recent owner observation; old ended UPDATE UNKNOWN is immutable.
+
+    No other active/unresolved claim is relieved. Known ended writes are used as
+    a freshness floor, not as a value source.
+    """
     from app.services.work_status import (
         _claim_blocks,
         external_write_scope,
@@ -131,50 +159,61 @@ def independent_update_basis(uow, account_id, platform_id, lesson_id, url, now):
         return None
     target = {"platform_id": platform_id, "lesson_id": str(lesson_id), "url": url}
     scope = external_write_scope(account_id, platform_id, lesson_id, url)
-    old_ends, prior = [], []
+    ends_after, prior = [], []
     try:
-        # An unresolved CREATE uses the lesson/account scope rather than the
-        # resulting URL. It must still block a fresh reconciliation UPDATE.
+        # Before dispatch, an accepted but not yet claimed same-target work also
+        # counts as in-flight. At admission exclude only the exact current work.
+        for request in uow.operations.find_requests(account_id, "W03", {}):
+            if request.id == excluding_work:
+                continue
+            if not any(
+                t.get("platform_id") == platform_id
+                and (t.get("url") == url or t.get("lesson_id") == str(lesson_id))
+                for t in request.data.get("targets", [])
+            ):
+                continue
+            req, rep = accepted(uow, account_id, request.id)
+            if terminal(uow, req, rep) is None:
+                return None
         create_scope = external_write_scope(account_id, platform_id, lesson_id)
-        if any(
-            _claim_blocks(uow, c)
-            for c in uow.operations.list_claims_by_scope(create_scope)
-        ):
-            return None
-        blocking = [
-            c
-            for c in uow.operations.list_claims_by_scope(scope)
-            if _claim_blocks(uow, c)
-        ]
-        if not blocking:
-            return None
-        for claim in blocking:
+        for claim in uow.operations.list_claims_by_scope(create_scope):
+            if _claim_blocks(uow, claim):
+                return None
+            completed = work_rows(uow, claim, OperationType.END)
+            if len(completed) != 1:
+                return None
+            ends_after.append(completed[0].id)
+        for claim in uow.operations.list_claims_by_scope(scope):
+            if claim.account_id != account_id:
+                return None
+            blocked = _claim_blocks(uow, claim)
+            completed = work_rows(uow, claim, OperationType.END)
+            if len(completed) != 1:
+                return None
+            if not blocked:
+                ends_after.append(completed[0].id)
+                continue
             if (
                 claim.account_id != account_id
                 or claim.action != "UPDATE_EXTERNAL"
                 or len(claim.record_refs) not in (3, 5)
+                or completed[0].data.get("outcome") != "UNKNOWN"
+                or completed[0].data.get("result", {}).get("external_effect")
+                != "unknown"
             ):
                 return None
-            ends = work_rows(uow, claim, OperationType.END)
-            if (
-                len(ends) != 1
-                or ends[0].data.get("outcome") != "UNKNOWN"
-                or ends[0].data.get("result", {}).get("external_effect") != "unknown"
-            ):
-                return None
-            request, representative = accepted(uow, account_id, claim.record_refs[0])
+            req, rep = accepted(uow, account_id, claim.record_refs[0])
             index = claim.data.get("goal_index")
             if (
-                request.data.get("operation") != "UPDATE"
+                req.data.get("operation") != "UPDATE"
                 or type(index) is not int
-                or not 0 <= index < len(request.data["targets"])
+                or not 0 <= index < len(req.data["targets"])
                 or any(
-                    request.data["targets"][index].get(k) != v
-                    for k, v in target.items()
+                    req.data["targets"][index].get(k) != v for k, v in target.items()
                 )
             ):
                 return None
-            result = terminal(uow, request, representative)
+            result = terminal(uow, req, rep)
             if result is None:
                 return None
             wire = result["results"][index]
@@ -192,69 +231,15 @@ def independent_update_basis(uow, account_id, platform_id, lesson_id, url, now):
                 )
             ):
                 return None
-            (rep_end,) = work_rows(uow, representative, OperationType.END)
-            preparation_id = request.data.get("preparation_id")
-            if (
-                claim.record_refs[2] != preparation_id
-                or claim.data.get("preparation_id") != preparation_id
-            ):
-                return None
-            source = uow.operations.get(preparation_id)
-            if (
-                source is None
-                or source.account_id != account_id
-                or source.type is not OperationType.RESPONSE
-            ):
-                return None
-            prep_request = uow.operations.get(source.record_refs[0])
-            if (
-                prep_request is None
-                or prep_request.account_id != account_id
-                or prep_request.action != "W01"
-                or source.data.get("http_status") != 200
-            ):
-                return None
-            bases = [
-                b
-                for b in source.data["result"]["targets"]
-                if b.get("platform_id") == platform_id
-                and b.get("lesson_id") == str(lesson_id)
-                and b.get("target_url") == url
-                and b.get("executable") is True
-            ]
-            if len(bases) != 1:
-                return None
-            base = bases[0]
-            if claim.data.get("platforms_version") != base["pins"]["reference_version"]:
-                return None
-            full = (
-                base.get("pins", {})
-                .get("independent_update_guard", {})
-                .get("plan_items", base.get("plan_items"))
-            )
-            rows = _plan_by_id(full)
-            if rows is None or not price_values(rows[PRICE].get("value")):
-                return None
-            old_ends.append(rep_end.id)
+            (rep_end,) = work_rows(uow, rep, OperationType.END)
+            ends_after.append(rep_end.id)
             prior.append(
                 {
                     "claim_id": claim.id,
-                    "claim_end_id": ends[0].id,
+                    "claim_end_id": completed[0].id,
+                    "claim_end_digest": canonical_digest(completed[0].data),
                     "representative_end_id": rep_end.id,
-                    "claim_end_digest": canonical_digest(ends[0].data),
                     "representative_end_digest": canonical_digest(rep_end.data),
-                    "price": rows[PRICE]["value"],
-                    "other_digest": canonical_digest(
-                        {k: v for k, v in rows.items() if k != PRICE}
-                    ),
-                    "reference_digest": base["pins"]["reference_digest"],
-                    "reference_version": base["pins"]["reference_version"],
-                    "reference_row_id": base["pins"]["reference_row_id"],
-                    "material_digest": canonical_digest(
-                        base["pins"]
-                        .get("independent_update_guard", {})
-                        .get("material_files", base.get("material_files", []))
-                    ),
                 }
             )
         requests = uow.operations.find_requests(
@@ -262,24 +247,21 @@ def independent_update_basis(uow, account_id, platform_id, lesson_id, url, now):
         )
         if not requests:
             return None
-        read, representative = accepted(uow, account_id, requests[-1].id)
-        if read.id <= max(old_ends) or not timedelta(0) <= now - read.created_at <= TTL:
+        req, rep = accepted(uow, account_id, requests[-1].id)
+        if (
+            req.id <= max(ends_after, default=0)
+            or not timedelta(0) <= now - req.created_at <= TTL
+        ):
             return None
-        result = terminal(uow, read, representative)
+        result = terminal(uow, req, rep)
         if result is None:
             return None
-        indices = [i for i, g in enumerate(read.data["targets"]) if g == target]
+        indices = [i for i, g in enumerate(req.data["targets"]) if g == target]
         if len(indices) != 1:
             return None
         i = indices[0]
-        goal = _goal_tasks(uow, read)[i]
+        goal = _goal_tasks(uow, req)[i]
         (end,) = work_rows(uow, goal, OperationType.END)
-        if any(
-            goal.data.get("reference_version") != p["reference_version"]
-            or goal.data.get("reference_row_id") != p["reference_row_id"]
-            for p in prior
-        ):
-            return None
         record = end.data.get("result", {})
         items = result["results"][i].get("items", [])
         witness = record.get("kmong_update_observation")
@@ -294,116 +276,125 @@ def independent_update_basis(uow, account_id, platform_id, lesson_id, url, now):
             .get("value")
             != "승인 전"
             or not isinstance(witness, dict)
+            or type(witness.get("price_proof_version")) is not int
+            or witness["price_proof_version"] != 1
             or not price_values(witness.get("price"))
             or not isinstance(witness.get("fields"), dict)
-            or set(witness["fields"]) != set(IDENTITY)
         ):
             return None
+        # Require the dedicated price proof version; old full form evidence
+        # alone is insufficient to attest unique package controls.
+        fields = {k: witness["fields"].get(k) for k in IDENTITY}
+        expected = package_witness(
+            {
+                **{k: {"state": "present", "value": v} for k, v in fields.items()},
+                PRICE: {"state": "present", "value": witness["price"]},
+            }
+        )
+        if expected is None:
+            return None
         at = datetime.fromisoformat(witness["observed_at"])
-        if not read.created_at <= at <= now or now - at > TTL:
+        if not req.created_at <= at <= now or now - at > TTL:
             return None
         return {
             "prior": prior,
-            "read_work_id": read.id,
+            "read_work_id": req.id,
             "read_goal_end_id": end.id,
             "read_end_digest": canonical_digest(end.data),
-            "witness": witness,
+            "reference_row_id": goal.data.get("reference_row_id"),
+            "reference_version": goal.data.get("reference_version"),
+            "witness": {
+                **expected,
+                "observed_at": witness["observed_at"],
+                "price_proof_version": 1,
+            },
         }
     except (ServiceError, ValueError, TypeError, KeyError, IndexError):
         return None
 
 
-def narrow_price_plan(basis, recovery, applied):
-    """Keep all prior approval/authority checks; dispatch only a distinct new price."""
+def _patched_packages(applied, fields, price):
+    """Do not reconstruct broad applied content from an uncertain old write."""
     from app.services.external import element_is_safe
 
-    rows = _plan_by_id(basis.get("plan_items"))
-    if rows is None:
-        return None
-    price = rows[PRICE].get("value")
-    old = recovery["witness"]["price"]
+    lesson = applied.get("content", {}).get("lesson", {})
+    packages = deepcopy(lesson.get("packages"))
     if (
-        not price_values(price)
-        or price == old
-        or any(price == p["price"] for p in recovery["prior"])
+        not isinstance(packages, list)
+        or len(packages) != 1
+        or lesson.get("title") != fields["KMONG-P07-F01"]
+        or packages[0].get("title") != fields["KMONG-P08.3.1-F02"][0]
     ):
         return None
-    others = canonical_digest({k: v for k, v in rows.items() if k != PRICE})
-    if any(
-        p["other_digest"] != others
-        or p["reference_digest"] != basis["pins"]["reference_digest"]
-        or p["reference_version"] != basis["pins"]["reference_version"]
-        or p["reference_row_id"] != basis["pins"]["reference_row_id"]
-        or p["material_digest"] != canonical_digest(basis.get("material_files", []))
-        for p in recovery["prior"]
-    ):
-        return None
-    if any(
-        rows.get(k, {}).get("value") != v
-        for k, v in recovery["witness"]["fields"].items()
-    ):
-        return None
-    packages = deepcopy(applied.get("content", {}).get("lesson", {}).get("packages"))
-    if not isinstance(packages, list) or len(packages) != 1:
+    # External snapshot's categories must also identify this exact package.
+    from app.services.preparation.engine import _kmong_category_level, UnresolvedMapping
+
+    try:
+        if any(
+            _kmong_category_level(i)([lesson.get("keywords")])
+            != fields[f"KMONG-P07-F0{i + 2}"]
+            for i in range(3)
+        ):
+            return None
+    except (UnresolvedMapping, ValueError, TypeError):
         return None
     pricing = packages[0].get("pricing", {})
     if (
         pricing.get("price_time_unit") != "TOTAL"
         or type(pricing.get("amount")) is not int
-        or pricing["amount"] != old[0]
         or pricing.get("tax_included") is not True
     ):
         return None
-    package = packages[0]
-    options = package.get("platform_options", {}).get("kmong", {})
-    identity = recovery["witness"]["fields"]
-    applied_identity = {
-        "F02": package.get("title"),
-        "F03": package.get("description"),
-        "F05": options.get("work_days"),
-        "F06": options.get("revision_count"),
-        "F07": pricing.get("minutes_per_class"),
-        "F08": pricing.get("class_count"),
-        "F10": pricing.get("classroom_included"),
-    }
-    if any(
-        [v] != identity["KMONG-P08.3.1-" + k]
-        or type(v) is not type(identity["KMONG-P08.3.1-" + k][0])
-        for k, v in applied_identity.items()
+    pricing["amount"] = price[0]
+    return (
+        packages
+        if element_is_safe("Content", {"lesson": {"packages": packages}})
+        else None
+    )
+
+
+def narrow_price_plan(basis, recovery, applied):
+    """Explicit compare/SET one price field. No full-plan or supplement replay."""
+    rows = _plan_by_id(basis.get("plan_items"))
+    if rows is None or set(rows) != {PRICE}:
+        return None
+    row = rows[PRICE]
+    price = row.get("value")
+    witness = recovery["witness"]
+    old = witness["price"]
+    pins = basis["pins"]
+    if (
+        not price_values(price)
+        or price == old
+        or recovery["reference_row_id"] != pins["reference_row_id"]
+        or recovery["reference_version"] != pins["reference_version"]
     ):
         return None
-    pricing["amount"] = price[0]
-    if not element_is_safe("Content", {"lesson": {"packages": packages}}):
+    fields = pins.get("desired_identity")
+    if fields != witness["fields"]:
+        return None
+    packages = _patched_packages(applied, fields, price)
+    if packages is None:
         return None
     narrowed = deepcopy(basis)
+    narrowed["update_fields"] = SUPPORTED_UPDATE_FIELDS
     narrowed["pins"]["independent_update_basis"] = recovery
-    narrowed["pins"]["independent_update_guard"] = {
-        "plan_items": basis["plan_items"],
-        "material_files": basis.get("material_files", []),
-        "packages": packages,
-    }
+    narrowed["pins"]["independent_update_guard"] = {"packages": packages}
     narrowed["plan_items"] = [
-        {
-            **rows[PRICE],
-            "expected_previous": old,
-            "kmong_price_guard": recovery["witness"],
-        }
+        {**row, "expected_previous": old, "kmong_price_guard": witness}
     ]
     narrowed["material_files"] = []
     narrowed["changes"] = [
-        {
-            "field_id": PRICE,
-            "label": rows[PRICE]["label"],
-            "before": old,
-            "after": price,
-        }
+        {"field_id": PRICE, "label": row["label"], "before": old, "after": price}
     ]
     return narrowed
 
 
 def full_authority_basis(basis):
+    # Compatibility only for previously approved preparations; newly scoped
+    # commands have no material authority or unrelated inputs.
     guard = basis.get("pins", {}).get("independent_update_guard")
-    if guard is None:
+    if not guard or "plan_items" not in guard:
         return basis
     return {
         **basis,
@@ -413,15 +404,23 @@ def full_authority_basis(basis):
 
 
 def recheck_price_basis(
-    uow, account_id, platform_id, lesson_id, url, now, basis, applied
+    uow,
+    account_id,
+    platform_id,
+    lesson_id,
+    url,
+    now,
+    basis,
+    applied,
+    *,
+    excluding_work=None,
 ):
     recovery = independent_update_basis(
-        uow, account_id, platform_id, lesson_id, url, now
+        uow, account_id, platform_id, lesson_id, url, now, excluding_work=excluding_work
     )
     if recovery is None or recovery != basis.get("pins", {}).get(
         "independent_update_basis"
     ):
         return False
-    full = full_authority_basis(basis)
-    candidate = narrow_price_plan(full, recovery, applied)
+    candidate = narrow_price_plan(basis, recovery, applied)
     return candidate == basis if candidate is not None else False
