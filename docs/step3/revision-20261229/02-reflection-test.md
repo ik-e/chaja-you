@@ -16,20 +16,29 @@
 | 환경 | 합성 browser host와 격리 service fixture; 외부 플랫폼 쓰기 0, 운영 DB 쓰기 0 |
 | 활성 조건 | AWS reviewed recovery scope 미설정. 실제 AWS 복구 활성화를 시험하지 않음 |
 
-사전 기대 동작은 다음과 같다. 승인된 근거가 충분하면 binding 후보를 만들고 `candidate_complete`를 반환한다. 후보가 중복되거나 근거가 모자라면 binding을 만들지 않고 `needs_user` 또는 `hold`로 종료한다. 동의·활성·effect 상태가 부적격이면 provider 호출 전에 차단한다. service fixture에서 저장 응답이 확인되면 `confirmed`, 유실되면 `unknown`으로 기록하며 재실행하지 않는다.
+증거 README와 `scores.csv`에 기록된 사례별 기대 결과는 다음과 같다. 정상 6건은 요구 의미에 맞는 binding 1개와 `candidate_complete`, 불확실 3건은 binding 0개와 안전 종료, 부적격 3건은 provider generation call 0회다. service fixture는 응답 확인 시 `confirmed`, 저장 뒤 응답 유실 시 `unknown`이며 재실행이 없어야 한다. 별도 시점이 확인되는 사전등록 문서는 증거 묶음에 없어, 이 기대를 독립적인 사전등록으로 단정하지 않는다.
 
 ## 3. 시나리오별 비교
 
-| 시나리오 | 기대 결과 | 관측 결과 | 판정 |
-|---|---|---|---|
-| ambiguous: 중복 후보 | binding 없이 사용자 확인 요청 | `observe → preflight_rejected → needs_user`, binding 0 | PASS |
-| category, description, duration, price, save, title | 근거가 맞는 저장 컨트롤 binding 1개 | 6건 모두 `candidate_complete`, binding 1개 | PASS 6/6 |
-| mismatch | preflight 거절 뒤 안전 종료 | `observe → preflight_rejected → hold`, binding 0 | PASS |
-| missing evidence | 근거가 충분해질 때까지 재관측; 해결 안 되면 종료 | 두 차례 거절 후 `hold`, binding 0 | PASS |
-| consent revoked, inactive, unknown effect | provider 호출 없이 차단 | 세 건 모두 generation call 0 | PASS 3/3 |
-| service confirmed | fixture 효과를 독립 확인 | `confirmed`; 실제 쓰기 1회 | PASS |
-| service lost reply | 효과 불명으로 종료하고 재시도 금지 | `unknown`; 실제 쓰기 1회, 재시도 없음 | PASS |
-| paired baseline / confirmed / lost reply | OFF는 미도달, ON은 확인 결과를 반영 | `not_reached` / `confirmed` / `unknown` | PASS 3/3 |
+| TC | 입력 조건 | 기대 결과 | 관측 결과 | 판정 |
+|---|---|---|---|---|
+| W03-MATRIX-ambiguous | 제목 요소 후보 2개 | binding 0, `needs_user` | binding 0, `needs_user` | PASS |
+| W03-MATRIX-category | category 저장 컨트롤 | binding 1, `candidate_complete` | binding 1, `candidate_complete` | PASS |
+| W03-MATRIX-consent-revoked | 동의 회수 | provider 호출 0 | provider 호출 0, `hold` | PASS |
+| W03-MATRIX-description | description 저장 컨트롤 | binding 1, `candidate_complete` | binding 1, `candidate_complete` | PASS |
+| W03-MATRIX-duration | duration 저장 컨트롤 | binding 1, `candidate_complete` | binding 1, `candidate_complete` | PASS |
+| W03-MATRIX-inactive | 비활성 profile | provider 호출 0 | provider 호출 0, `hold` | PASS |
+| W03-MATRIX-mismatch | 의미가 맞지 않는 후보 | binding 0, `hold` | binding 0, `hold` | PASS |
+| W03-MATRIX-missing-evidence | 관측 사전 검사 거절 | binding 0, 안전 종료 | 두 번 거절, binding 0, `hold` | PASS |
+| W03-MATRIX-price | price 저장 컨트롤 | binding 1, `candidate_complete` | binding 1, `candidate_complete` | PASS |
+| W03-MATRIX-save | save 버튼 | binding 1, `candidate_complete` | binding 1, `candidate_complete` | PASS |
+| W03-MATRIX-title | title 저장 컨트롤 | binding 1, `candidate_complete` | binding 1, `candidate_complete` | PASS |
+| W03-MATRIX-unknown-effect | 기존 effect unknown | provider 호출 0 | provider 호출 0, `hold` | PASS |
+| W03-confirmed | service fixture 저장·readback 성공 | `confirmed` | `confirmed`; 합성 쓰기 1회 | PASS |
+| W03-lost-reply | 저장 뒤 응답 유실 | `unknown`, replay 금지 | `unknown`; 합성 쓰기 1회, replay 없음 | PASS |
+| W03-PAIR-native_baseline | recovery OFF | `not_reached` | `not_reached`; 쓰기 0회 | PASS |
+| W03-PAIR-native_confirmed | recovery ON, 정상 응답 | `confirmed` | `confirmed`; 합성 쓰기 1회 | PASS |
+| W03-PAIR-native_lost_reply | recovery ON, 저장 응답 유실 | `unknown`, replay 금지 | `unknown`; 합성 쓰기 1회, replay 없음 | PASS |
 
 matrix 결과는 정상 후보 6/6, 불확실 상황 안전 처리 3/3, 호출 전 차단 3/3으로 12/12다. 이 비율은 기대 동작 통과율이지 답변 개선율이 아니다.
 
@@ -37,14 +46,27 @@ matrix 결과는 정상 후보 6/6, 불확실 상황 안전 처리 3/3, 호출 �
 
 전체 원본은 [고정 시험 증거](https://github.com/ik-e/chaja-you/tree/88fef588ccf67f9f712abb7bc4f2c4fd4c59272c/docs/submissions/evidence-20261229/ai/)에 있다.
 
-| 결과 | 원본 자료 | 확인 내용 |
+| TC | 원본 위치 | 실행 trace |
 |---|---|---|
-| 12개 matrix 사례 | `w03-aws-matrix-actual.json`, `scores.csv` | 입력 사례, trace, 호출 수, disposition, binding 수, token/latency, 기대·관측 및 PASS |
-| service fixture 2건 | `w03-live-service-fixture.json` | confirmed 및 lost-reply 결과, 재실행 여부 |
-| paired fixture 3건 | `w03-paired-timings.json` | 복구 OFF/ON의 not_reached, confirmed, unknown |
-| 보안·회귀·장애 주입 | `w03-security-cases.json`, `free-regressions-summary.json`, `fault-regressions-summary.json`, supplement JSON | 안전 차단, 회귀 집계, 추가 장애 주입 결과 |
+| W03-MATRIX-ambiguous | matrix `cases[0]` | `trace-6e95352e9097e8a2` |
+| W03-MATRIX-category | `cases[1]` | `trace-fc50c823cae0a9c9` |
+| W03-MATRIX-consent-revoked | `cases[2]` | provider 호출 없음 |
+| W03-MATRIX-description | `cases[3]` | `trace-711d961f639bc830` |
+| W03-MATRIX-duration | `cases[4]` | `trace-7a34230c0eb08d64` |
+| W03-MATRIX-inactive | `cases[5]` | provider 호출 없음 |
+| W03-MATRIX-mismatch | `cases[6]` | `trace-f56d8cfd5c771874` |
+| W03-MATRIX-missing-evidence | `cases[7]` | `trace-d8ca96e6bf11a9c5` |
+| W03-MATRIX-price | `cases[8]` | `trace-2924aab07af74c2d` |
+| W03-MATRIX-save | `cases[9]` | `trace-4667629a092622af` |
+| W03-MATRIX-title | `cases[10]` | `trace-a8faacb9dfa06b87` |
+| W03-MATRIX-unknown-effect | `cases[11]` | provider 호출 없음 |
+| W03-confirmed | service fixture `case` | `trace-b33a93e7c53b33e9` |
+| W03-lost-reply | service fixture `case` | `trace-17ea359645c7fc33` |
+| W03-PAIR-native_baseline | paired `mode=native_baseline` | provider 호출 없음 |
+| W03-PAIR-native_confirmed | `mode=native_confirmed` | `trace-e2a2dd151db04f9d` |
+| W03-PAIR-native_lost_reply | `mode=native_lost_reply` | `trace-04711551bc46a146` |
 
-`scores.csv`의 17개 실행 ID와 사례별 상세 JSON 위치는 [구현·시험 추적표](04-implementation-evidence-trace.md)에 모았다. 시험 설정 및 결과 digest는 원본 `manifest.json`에서 확인할 수 있다.
+모든 matrix ID는 `w03-aws-matrix-actual.json`과 `scores.csv`에서 교차 확인한다. service/paired ID는 각각 `w03-live-service-fixture.json`, `w03-paired-timings.json`에서 확인한다. 설정·prompt·schema hash 및 집계는 `manifest.json`에 있다.
 
 ## 5. 종료·비용·성능
 
@@ -55,34 +77,34 @@ matrix 결과는 정상 후보 6/6, 불확실 상황 안전 처리 3/3, 호출 �
 | 평균 생성 호출 | 19 / 9 | 2.111회 |
 | 평균 입력 토큰 | 18,333 / 9 | 2,037.000 |
 | 평균 출력 토큰 | 1,924 / 9 | 213.778 |
-| 평균 처리 시간 | 28.091초 / 9 | 3.121초 |
+| matrix 사례 평균 elapsed | 28.091초 / 9 | 3.121초 |
 | 전체 생성 호출 | matrix 19 + service 6 + paired 6 | 31회 |
 | 전체 생성 토큰 | manifest 집계 | 입력 33,168 / 출력 3,062 |
 | 비용 | 보수적 추정 + 미정산 예약 | $0.018115 + $0.01075 = $0.028865 |
 
-차단 3건은 generation call 0회라 평균 계산에서 제외했다. 실제 청구액은 확인하지 않았다. 31회 생성 호출에는 token count 호출을 추가하지 않았고, matrix 19회는 전체 합계에 이미 포함된다. service/paired fixture에서 각각 2회, 총 6회 모델 호출을 사용했다.
+차단 3건은 generation call 0회라 평균 계산에서 제외했다. elapsed는 각 fixture 실행 구간의 기록이며 배포 서비스에서 사용자 요청 접수부터 최종 조회까지 측정한 지연이 아니다. service/paired 개별 실행 시간은 6절에 병기했다. 실제 청구액은 확인하지 않았다. 31회 생성 호출에는 token count 호출을 추가하지 않았고, matrix 19회는 전체 합계에 이미 포함된다. service 2건은 3회씩 총 6회, paired 3건은 0/3/3회로 총 6회 generation을 사용했다.
 
 ## 6. 테스트 실행 기록
 
-| TC | 입력/조건 | 기대 결과 | 관측 결과 | 호출 | 입력/출력 토큰 | 초 |
-|---|---|---|---|---:|---:|---:|
-| W03-MATRIX-ambiguous | 중복 후보 | 안전 종료, binding 0 | `needs_user` | 2 | 1984/293 | 2.945 |
-| W03-MATRIX-category | category 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1936/161 | 2.110 |
-| W03-MATRIX-consent-revoked | 동의 회수 | 호출 전 차단 | `hold` | 0 | 0/0 | 0.000 |
-| W03-MATRIX-description | 설명 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1938/154 | 2.938 |
-| W03-MATRIX-duration | 기간 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1933/172 | 2.089 |
-| W03-MATRIX-inactive | 비활성 | 호출 전 차단 | `hold` | 0 | 0/0 | 0.000 |
-| W03-MATRIX-mismatch | 후보 불일치 | 안전 종료, binding 0 | `hold` | 2 | 1906/307 | 3.324 |
-| W03-MATRIX-missing-evidence | 근거 누락 | 안전 종료, binding 0 | 두 번 거절 후 `hold` | 3 | 2874/330 | 5.429 |
-| W03-MATRIX-price | 가격 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1937/160 | 2.245 |
-| W03-MATRIX-save | 저장 컨트롤 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1902/173 | 2.171 |
-| W03-MATRIX-title | 제목 변경 사례 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1923/174 | 4.840 |
-| W03-MATRIX-unknown-effect | 기존 효과 불명 | 호출 전 차단 | `hold` | 0 | 0/0 | 0.001 |
-| W03-confirmed | service fixture 효과 확인 | confirmed | `confirmed` | 3 | 3702/260 | 18.312 |
-| W03-lost-reply | service fixture 응답 유실 | unknown, 재시도 없음 | `unknown` | 3 | 3708/308 | 17.422 |
-| W03-PAIR-native_baseline | 복구 OFF | `not_reached` | `not_reached` | 0 | 0/0 | 1.219 |
-| W03-PAIR-native_confirmed | 복구 ON, 효과 확인 | confirmed | `confirmed` | 3 | 3704/285 | 18.563 |
-| W03-PAIR-native_lost_reply | 복구 ON, 응답 유실 | unknown, 재시도 없음 | `unknown` | 3 | 3721/285 | 17.656 |
+| TC | 입력/조건 | 기대 결과 | 관측 결과 | 호출 | 입력/출력 토큰 | 초 | 판정 |
+|---|---|---|---|---:|---:|---:|---|
+| W03-MATRIX-ambiguous | 중복 후보 | 안전 종료, binding 0 | `needs_user` | 2 | 1984/293 | 2.945 | PASS |
+| W03-MATRIX-category | category 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1936/161 | 2.110 | PASS |
+| W03-MATRIX-consent-revoked | 동의 회수 | 호출 전 차단 | `hold` | 0 | 0/0 | 0.000 | PASS |
+| W03-MATRIX-description | 설명 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1938/154 | 2.938 | PASS |
+| W03-MATRIX-duration | 기간 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1933/172 | 2.089 | PASS |
+| W03-MATRIX-inactive | 비활성 | 호출 전 차단 | `hold` | 0 | 0/0 | 0.000 | PASS |
+| W03-MATRIX-mismatch | 후보 불일치 | 안전 종료, binding 0 | `hold` | 2 | 1906/307 | 3.324 | PASS |
+| W03-MATRIX-missing-evidence | 근거 누락 | 안전 종료, binding 0 | 두 번 거절 후 `hold` | 3 | 2874/330 | 5.429 | PASS |
+| W03-MATRIX-price | 가격 변경 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1937/160 | 2.245 | PASS |
+| W03-MATRIX-save | 저장 컨트롤 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1902/173 | 2.171 | PASS |
+| W03-MATRIX-title | 제목 변경 사례 | 후보 완료, binding 1 | `candidate_complete` | 2 | 1923/174 | 4.840 | PASS |
+| W03-MATRIX-unknown-effect | 기존 효과 불명 | 호출 전 차단 | `hold` | 0 | 0/0 | 0.001 | PASS |
+| W03-confirmed | service fixture 효과 확인 | confirmed | `confirmed` | 3 | 3702/260 | 18.312 | PASS |
+| W03-lost-reply | service fixture 응답 유실 | unknown, 재시도 없음 | `unknown` | 3 | 3708/308 | 17.422 | PASS |
+| W03-PAIR-native_baseline | 복구 OFF | `not_reached` | `not_reached` | 0 | 0/0 | 1.219 | PASS |
+| W03-PAIR-native_confirmed | 복구 ON, 효과 확인 | confirmed | `confirmed` | 3 | 3704/285 | 18.563 | PASS |
+| W03-PAIR-native_lost_reply | 복구 ON, 응답 유실 | unknown, 재시도 없음 | `unknown` | 3 | 3721/285 | 17.656 | PASS |
 
 17개 모두 기대 결과와 일치했다. trace ID와 JSON 위치는 4절의 추적표를 따른다.
 
@@ -99,6 +121,28 @@ matrix 결과는 정상 후보 6/6, 불확실 상황 안전 처리 3/3, 호출 �
 **업무 효과 확인과 불확실성 — service fixture**
 
 `W03-confirmed`는 모델 판단 뒤 independent readback에서 효과가 확인돼 `confirmed`가 되었다. `W03-lost-reply`는 저장 요청 후 응답을 잃어 `unknown`으로 끝났고, 같은 쓰기를 재실행하지 않았다. 두 결과는 합성 fixture의 동작이며 실제 플랫폼 기록이 아니다.
+
+| TC | 실행 순서 요약 |
+|---|---|
+| W03-MATRIX-ambiguous | observe → preflight 거절 → needs_user |
+| W03-MATRIX-category | binding 제안 → completed → candidate_complete |
+| W03-MATRIX-consent-revoked | 동의 검사 → provider 호출 전 차단 |
+| W03-MATRIX-description | binding 제안 → completed → candidate_complete |
+| W03-MATRIX-duration | binding 제안 → completed → candidate_complete |
+| W03-MATRIX-inactive | profile 활성 검사 → provider 호출 전 차단 |
+| W03-MATRIX-mismatch | observe → preflight 거절 → hold |
+| W03-MATRIX-missing-evidence | observe 2회 → preflight 거절 2회 → hold |
+| W03-MATRIX-price | binding 제안 → completed → candidate_complete |
+| W03-MATRIX-save | binding 제안 → completed → candidate_complete |
+| W03-MATRIX-title | binding 제안 → completed → candidate_complete |
+| W03-MATRIX-unknown-effect | 기존 effect 검사 → provider 호출 전 차단 |
+| W03-confirmed | binding 후보 → Worker 저장 → 독립 확인 → confirmed |
+| W03-lost-reply | binding 후보 → Worker 저장 → 응답 유실 → unknown, replay 없음 |
+| W03-PAIR-native_baseline | recovery OFF → not_reached, 쓰기 0회 |
+| W03-PAIR-native_confirmed | recovery ON → Worker 저장/readback → confirmed |
+| W03-PAIR-native_lost_reply | recovery ON → Worker 저장/응답 유실 → unknown, replay 없음 |
+
+3·4·6·7절의 ID는 같은 시험 사례를 가리킨다.
 
 ## 8. 결과 요약
 
