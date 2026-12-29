@@ -1,0 +1,782 @@
+{
+  "name": "힙합플레이야",
+  "homepage_url": "https://hiphopplaya.com",
+  "reference": {
+    "version": 1,
+    "pages": [
+      {
+        "page_url": "https://hiphopplaya.com/",
+        "items": []
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=#list_table .list_table_row:not(.list_table_row_notice)"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#list_table .list_table_row:not(.list_table_row_notice) a.list_subject_a"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              },
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#list_table .list_table_row:not(.list_table_row_notice) .list_category_text"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.list_buttons_right a.btn2"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#top_login .fa-power-off, input[name=\"mb_password\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#top_login .fa-user"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#top_login"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "changes": [
+                  {
+                    "target": {
+                      "locator": "css=#outlogin_show",
+                      "property": "visible"
+                    },
+                    "expected": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#outlogin_show a[href*=\"mode=latest_new\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              },
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/new.php?mb_id={memberId}&mode=latest_new"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a.no_visited[href*=\"page=\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#outlogin_show"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=[name=\"ca_name\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": null,
+                "constraints": [
+                  {
+                    "kind": "value_choices",
+                    "value": {
+                      "values": [
+                        {
+                          "label": "음악홍보"
+                        },
+                        {
+                          "label": "구인"
+                        },
+                        {
+                          "label": "홍보"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"wr_subject\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"do_poll\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"warning_checkbox\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"series_open\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"no_push\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"member_only\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"wr_8\"]"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=[name=\"warning_checkbox\"]",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": null,
+                "constraints": [
+                  {
+                    "kind": "value_choices",
+                    "value": {
+                      "values": [
+                        {
+                          "label": "스포일러가 포함되어 있습니다.",
+                          "value": "스포일러가 포함되어 있습니다."
+                        },
+                        {
+                          "label": "혐오자료가 포함되어 있습니다.",
+                          "value": "혐오자료가 포함되어 있습니다."
+                        },
+                        {
+                          "label": "후방 주의",
+                          "value": "후방 주의"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"wr_9\"]"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=[name=\"do_poll\"]",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"PollTime\"]"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=[name=\"do_poll\"]",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "number",
+                "constraints": [
+                  {
+                    "kind": "number_limits",
+                    "value": {
+                      "max": 30,
+                      "unit": "days"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"allowRePoll\"]"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=[name=\"do_poll\"]",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"multiPoll\"]"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=[name=\"do_poll\"]",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "boolean",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"wr_trackback\"]"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=[name=\"series_open\"]",
+                  "property": "checked"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=iframe#editor_ifr"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#submit_button_div input.button4"
+            }
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"pollOptions[]\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string[]",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#submit_button"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+                "effect": {
+                  "operation": "CREATE",
+                  "target": "홍보 게시글",
+                  "scope": "홍보 게시판 글 1건"
+                }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=input[type=\"button\"][value=\"임시저장\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=select[name=\"multiPollNo\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#option_fold_body"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "text=글 옵션"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "changes": [
+                  {
+                    "target": {
+                      "locator": "css=#option_fold_body",
+                      "property": "visible"
+                    },
+                    "expected": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a#icon_save"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "text=현재까지 내용이 자동 저장되었습니다."
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          }
+        ],
+        "access": [
+          "LOGIN"
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=#writeSubject"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#view_Contents .view_ca_link"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#resContents"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#view_nickname .member"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a[href*=\"write.php?w=u\"][href*=\"bo_table=advertise\"]"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/write.php?w=u&bo_table=advertise&wr_id={id}"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=a[href^=\"javascript:del(\"]"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "changes": [
+                  {
+                    "target": {
+                      "locator": "dialog=confirm",
+                      "property": "visible"
+                    },
+                    "expected": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "dialog=confirm"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise",
+                "effect": {
+                  "operation": "DELETE",
+                  "target": "홍보 게시글",
+                  "scope": "글 1건, 복구 불가"
+                }
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#view_Contents .view_ca_link, #view_Contents .view_ca_slot .category-admin__current"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/new.php?mb_id={memberId}&mode=latest_new",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=.my_article_row"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.my_article_row .my_article_col1_row2 a[href*=\"wr_id=\"]:not(.list_comment_num_a)"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "href"
+              },
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          }
+        ],
+        "access": [
+          "LOGIN"
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/login.php",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=input[name=\"mb_password\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://hiphopplaya.com/g2/bbs/write.php?w=u&bo_table=advertise&wr_id={id}",
+        "access": [
+          "LOGIN"
+        ],
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=[name=\"wr_subject\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              },
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[name=\"ca_name\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=iframe#editor_ifr"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              },
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#submit_button"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              },
+              {
+                "type": "CLICK",
+                "to": "https://hiphopplaya.com/g2/bbs/board.php?bo_table=advertise&wr_id={id}",
+                "effect": {
+                  "operation": "UPDATE",
+                  "target": "기존 홍보 게시글",
+                  "scope": "같은 홍보 게시글 1건의 제목·본문"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "session_policy": {
+      "idle_timeout_seconds": null,
+      "absolute_timeout_seconds": null,
+      "maintenance_interval_seconds": null,
+      "maintenance_action": null,
+      "auth_check": "css=#top_login .fa-power-off, input[name=\"mb_password\"]",
+      "evidence": [
+        "R05-REFERENCE-SEED-20261222#hiphopplaya"
+      ],
+      "automation_permission": "unknown"
+    }
+  }
+}
