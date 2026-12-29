@@ -1005,11 +1005,19 @@ def _prompie_single_price(values: list[Any]) -> str:
     price = package.get("pricing") or {}
     people = package.get("participants") or {}
     amount, unit = price.get("amount"), price.get("price_time_unit")
+    # Prompie's curriculum form exposes the per-class amount, not a VAT
+    # selection. Use the saved amount without adding or deducting VAT. In a
+    # verified private lesson, per-person and per-group prices are identical.
+    # Neither missing fact should block this mapping or be fabricated on import.
     if (type(amount) is not int or amount < 0
-            or people.get("min") != 1 or people.get("max") != 1
-            or price.get("price_group_scope") not in ("PER_PERSON", "PER_GROUP")
-            or type(price.get("tax_included")) is not bool):
+            or type(people.get("min")) is not int or people.get("min") != 1
+            or type(people.get("max")) is not int or people.get("max") != 1):
         raise UnresolvedMapping("explicit one-to-one pricing required")
+    if ("price_group_scope" in price
+            and price["price_group_scope"] not in ("PER_PERSON", "PER_GROUP")):
+        raise TransformError("invalid price group scope")
+    if "tax_included" in price and type(price["tax_included"]) is not bool:
+        raise TransformError("invalid VAT indicator")
     if unit == "TOTAL":
         count = price.get("class_count")
         if type(count) is not int or count < 1 or amount % count:

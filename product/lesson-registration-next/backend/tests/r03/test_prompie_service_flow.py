@@ -222,7 +222,16 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
     assert svc.converter.convert(update).readiness != "READY_FOR_APPROVAL"
     bad = deepcopy(changed)
     bad["lesson"]["platform_source"]["prompie"][PROMPIE_PREFIX+"F08"] = "1"
-    assert svc.converter.convert(replace(update, latest=bad, target_url=IMPORT_URL)).readiness != "READY_FOR_APPROVAL"
+    # A changed client-side source is not authoritative. With the private fee
+    # now independently convertible from typed lesson facts, it is safe to
+    # retain the real prior amount rather than block the unrelated title edit.
+    tampered = svc.converter.convert(replace(update, latest=bad, target_url=IMPORT_URL))
+    assert tampered.readiness == "READY_FOR_APPROVAL"
+    price = next(item for item in tampered.items if item["field_id"] == PROMPIE_PREFIX + "F08")
+    assert price["value"] == "65000" and price["applied_value"] == "65000"
+    assert price["applied_diff"] == "SAME"
+    assert price.get("sources") and all(
+        "/platform_source/" not in source["pointer"] for source in price["sources"])
 
     # A later pure title correction has a new applied title but the same
     # independently observed per-field source values for price/body/etc.

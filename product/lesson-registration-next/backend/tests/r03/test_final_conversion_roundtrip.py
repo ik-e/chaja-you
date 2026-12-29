@@ -79,7 +79,7 @@ def ready(result):
     ("name", "expected_ready", "expected_unavailable", "limit"),
     [
         ("kmong", 32, set(), "CURRICULUM_PACKAGE_ASSOCIATION_LOST"),
-        ("prompie", 11, {"PROMPIE-P18-F08"}, "PRICE_TAX_AND_GROUP_SCOPE_UNVERIFIED"),
+        ("prompie", 11, set(), "PRICE_TAX_AND_GROUP_SCOPE_UNVERIFIED"),
         ("soomgo", 10, set(), "MEDIA_UPLOAD_AND_ORIGINAL_NOT_OBSERVED"),
         ("hiphople", 6, {"HIPHOPLE-P05-F04"}, "BOARD_RICH_FORMAT_AND_TAGS_NOT_IMPORTED"),
         ("hiphopplaya", 3, set(), "FREEFORM_PRICE_AND_PACKAGE_RELATION_UNVERIFIED"),

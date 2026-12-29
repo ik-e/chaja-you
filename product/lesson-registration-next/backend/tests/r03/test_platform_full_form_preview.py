@@ -66,14 +66,16 @@ def test_prompie_curriculum_round_trip_excludes_shared_profile_requirements():
     restored=project_prompie_form(form)
     assert restored is not None
     r2=engine.convert_form(restored.content,req.snapshot.platform_id,snapshot=req.snapshot)
-    # Price amount can be imported, but missing VAT/group facts must not
-    # be invented merely to make the reverse round trip complete.
-    assert {u["target"] for u in r2.unresolved}=={"PROMPIE-P18-F08"}
+    # These external facts are immaterial to a one-to-one Prompie fee, but
+    # remain unverified in the common import schema for other platforms.
+    assert not r2.unresolved
+    assert r2.readiness == "READY_FOR_APPROVAL"
     assert "PRICE_TAX_AND_GROUP_SCOPE_UNVERIFIED" in restored.limitations
-    assert restored.content["lesson"]["packages"][0]["pricing"]["amount"]==30000
-    assert "tax_included" not in restored.content["lesson"]["packages"][0]["pricing"]
-    assert {x["field_id"]:x["value"] for x in r2.items if x["status"]=="READY"}=={
-        k:v for k,v in form.items() if k!="PROMPIE-P18-F08"}
+    pricing = restored.content["lesson"]["packages"][0]["pricing"]
+    assert pricing["amount"] == 30000
+    assert "tax_included" not in pricing
+    assert "price_group_scope" not in pricing
+    assert {x["field_id"]:x["value"] for x in r2.items if x["status"]=="READY"} == form
 
 
 def test_prompie_imported_precomposed_body_is_not_repeated_or_stale():
