@@ -19,3 +19,6 @@
 
 ## 재현 범위
 [AI 합성 fixture 재현 코드](ai/repro/) 및 [부하 fixture 재현 코드](load/reproduce/)는 참고용이며 실행 중인 Workflow가 아니다. 전체 AWS 브리지·계정/운영 명령·인증 데이터, 개인 식별이 가능한 QA 원본은 공개본에 넣지 않았다. 기존 로컬 원본 압축본은 변경하지 않았다.
+
+## Deployment status update (11:59 KST)
+[Verified development deployment](ci/DEPLOYMENT-VERIFIED-20261229.md): candidate acdf410c deployed, public URL/health/ready/release checks passed. Earlier queued snapshot is retained as historical evidence.
