@@ -1557,12 +1557,16 @@ def main():
         action="store_true",
         help="Fail when source validation or a projection is stale.",
     )
+    parser.add_argument("--validate-only", action="store_true", help="Validate sources and references without requiring generated output equality.")
     args = parser.parse_args()
     try:
         outputs = build()  # Validate every source before writing any projection.
     except (ValueError, KeyError, TypeError, OSError) as error:
         print(f"Invalid source: {error}", file=sys.stderr)
         return 1
+    if args.validate_only:
+        print("Canonical sources and references validated; output equality not required.")
+        return 0
     stale = []
     for path, text in outputs.items():
         target = ROOT / path

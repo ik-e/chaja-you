@@ -65,18 +65,19 @@ def archive():
             return
         copy=Path(temp)/"snapshot"
         for name in paths:
-            p=repo/name
-            if not p.is_file() or p.is_symlink(): raise RuntimeError("source is not an ordinary file: "+name)
             rel=Path(name)
             dest=copy/rel
             dest.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(p,dest)
+            # Read the committed blob directly. A Windows checkout may rewrite
+            # LF to CRLF, which would make the archive differ from the source.
+            blob=subprocess.check_output(["git","-C",str(repo),"cat-file","blob",f"{commit}:{name}"])
+            dest.write_bytes(blob)
         entries=manifest_from_dir(copy)
         if len(entries)!=len(paths):
             raise RuntimeError("file inventory does not match git ls-files")
         manifest={"schema_version":1,"kind":"full_course_originals_git_snapshot",
           "source_repo":REPO,"source_branch":"main","source_commit":commit,
-          "source_subdir":str(SUBDIR),"archive_utc":datetime.now(timezone.utc).isoformat(),
+          "source_subdir":SUBDIR.as_posix(),"archive_utc":datetime.now(timezone.utc).isoformat(),
           "origin_permission":"R01 reports instructor verbal permission for GitHub preservation (2026-11-18)",
           "preservation":"unaltered original bytes; any new original commit is a new immutable snapshot",
           "file_count":len(entries),"total_bytes":sum(x["bytes"] for x in entries),
@@ -89,9 +90,26 @@ def archive():
 
 def verify_one(target):
     m=json.loads((target/"manifest.json").read_text(encoding="utf-8"))
-    if target.name!=m["source_commit"] or m["source_subdir"]!=str(SUBDIR):
+    if target.name!=m["source_commit"] or m["source_subdir"]!=SUBDIR.as_posix():
         raise RuntimeError("snapshot name/source mismatch")
-    entries=manifest_from_dir(target)
+    entries=[]
+    for f in m["files"]:
+        rel=f["path"]
+        tracked=f"docs/guidelines/instructor-snapshots/snapshots/{target.name}/{rel}"
+        try:
+            blob=subprocess.check_output(["git","show",f"HEAD:{tracked}"],stderr=subprocess.DEVNULL)
+        except subprocess.CalledProcessError:
+            blob=None
+        local=target/Path(rel)
+        if blob is None:
+            if not local.is_file(): raise RuntimeError("missing snapshot file: "+rel)
+            data=local.read_bytes()
+        else:
+            data=blob
+        entries.append({"path":rel,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+    listed={x["path"] for x in m["files"]}
+    extras=[p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file() and p.name!="manifest.json" and p.relative_to(target).as_posix() not in listed]
+    if extras: raise RuntimeError("unexpected snapshot files: "+str(extras[:5]))
     if entries!=m["files"] or len(entries)!=m["file_count"] or sum(x["bytes"] for x in entries)!=m["total_bytes"]:
         raise RuntimeError("file/size/hash mismatch: "+str(target))
     print("Verified",target.name,"files",len(entries),"bytes",m["total_bytes"])

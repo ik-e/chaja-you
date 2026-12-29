@@ -37,7 +37,7 @@ canonical TASK 원본은 한 시점에 한 명의 책임자만 직접 수정한�
 
 사람은 [검토 화면](docs/review/README.md)에서 결론·검증·남은 불확실성·결정 요청을 확인하고, 중요한 결정은 [ADR](docs/adr/README.md)의 원본에 기록한다.
 
-원본 변경 후 `uv run --no-project python tools/project_docs.py`로 프로젝션을 생성한다. `uv run --no-project python tools/project_docs.py --check`로 원본 형식과 프로젝션 최신 여부를 확인한다.
+원본 변경 후 영향받는 조회 문서를 검토·갱신한다. 기존 생성형 문서는 `uv run --no-project python tools/project_docs.py`를 사용할 수 있고 직접 작성 문서는 원본과 대조해 수정한다. 내용 검토 후 [문서 의존성 원장](docs/design/implementation-guide/document-links.json)의 관련 blob과 참조를 갱신한다. `python tools/project_docs.py --validate-only` 및 `python tools/check_document_links.py`로 검사한다. `--check`는 기존 생성형 문서의 선택적 일치 검사다.
 
 ## R01 자기 주도형 TASK 등록
 

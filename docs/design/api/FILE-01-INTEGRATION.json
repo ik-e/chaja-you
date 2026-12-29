@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "baseline": "649cfb0a04fd07ca5e9f7157420cfae0bf6fbfac",
+  "contract": "FILE-TRANSFER-CONTRACT-V01.md",
+  "openapi": "openapi-v17.5.json",
+  "publicOperations": 20,
+  "systemFlows": 7,
+  "db": {
+    "tables": 4,
+    "columns": 33
+  },
+  "moduleContracts": [
+    {
+      "id": "FILE_GRANT",
+      "owner": "lesson",
+      "caller": "F01",
+      "input": [
+        "AuthorizedContext",
+        "size_bytes",
+        "media_type",
+        "sha256"
+      ],
+      "output": [
+        "file_id",
+        "stable_url",
+        "upload_grant",
+        "expires_at"
+      ],
+      "failure": "deny or safe error; no attachment"
+    },
+    {
+      "id": "FILE_FINALIZE",
+      "owner": "lesson",
+      "caller": "L01/L04/L05 via L7",
+      "input": [
+        "AuthorizedContext",
+        "proposed materials",
+        "protected links",
+        "pinned staging version"
+      ],
+      "output": [
+        "verified immutable file identity",
+        "validated scoped merge"
+      ],
+      "failure": "no lesson commit; reconcile unknown; cleanup orphan after grace"
+    },
+    {
+      "id": "FILE_READ",
+      "owner": "lesson",
+      "caller": "F02",
+      "input": [
+        "AuthorizedContext",
+        "file_id",
+        "active owned lesson reference"
+      ],
+      "output": [
+        "temporary read redirect"
+      ],
+      "failure": "deny or safe error"
+    },
+    {
+      "id": "FILE_PIN",
+      "owner": "work_control",
+      "caller": "W01/W03",
+      "input": [
+        "AuthorizedContext",
+        "verified material identity",
+        "approval scope"
+      ],
+      "output": [
+        "immutable file ID/checksum",
+        "durable work reference"
+      ],
+      "failure": "block affected goal"
+    },
+    {
+      "id": "FILE_FETCH",
+      "owner": "external_execution",
+      "caller": "D4/D5",
+      "input": [
+        "approved work scope",
+        "pinned material identity"
+      ],
+      "output": [
+        "verified isolated temporary path"
+      ],
+      "failure": "block before effect; existing unknown effect policy"
+    },
+    {
+      "id": "FILE_CLEANUP",
+      "owner": "work_control",
+      "caller": "S03",
+      "input": [
+        "owner/file gate",
+        "storage inventory",
+        "all lesson references",
+        "preparation/work references",
+        "expiry"
+      ],
+      "output": [
+        "confirmed cleanup or held/failed/unknown"
+      ],
+      "failure": "hold unknown references; operator notice"
+    }
+  ],
+  "runtime": {
+    "adapter": "private S3 adapter within existing application/worker runtimes",
+    "newService": false,
+    "viewerFileTransfer": false
+  },
+  "operations": {
+    "apiPolicies": {
+      "F01": "telemetry_only",
+      "F02": "telemetry_only"
+    },
+    "existingActions": {
+      "L01": "existing mutation result",
+      "L04": "existing mutation result",
+      "L05": "existing mutation result",
+      "W01": "safe immutable file pins in preparation basis",
+      "W03": "durable accepted scope",
+      "S03": "CLEANUP_RESOURCES TASK/END when business cleanup obligation"
+    },
+    "forbidden": [
+      "signed URLs",
+      "binary data",
+      "credentials"
+    ],
+    "newTaskActions": []
+  },
+  "sequenceRoutes": {
+    "F01": [
+      "identity",
+      "lesson",
+      "storage adapter",
+      "UI",
+      "S3 staging"
+    ],
+    "F02": [
+      "identity",
+      "lesson",
+      "storage adapter",
+      "303 redirect"
+    ],
+    "L01": [
+      "L7",
+      "FILE_FINALIZE",
+      "lesson commit"
+    ],
+    "L04": [
+      "L7",
+      "FILE_FINALIZE",
+      "lesson commit"
+    ],
+    "L05": [
+      "L7",
+      "FILE_FINALIZE",
+      "lesson commit"
+    ],
+    "W01": [
+      "FILE_PIN",
+      "Operations"
+    ],
+    "W03": [
+      "FILE_PIN",
+      "FILE_FETCH",
+      "existing D7"
+    ],
+    "S03": [
+      "FILE_CLEANUP",
+      "Operations",
+      "incident"
+    ]
+  },
+  "precedence": "Additive machine-readable overlay; existing PR142 module/runtime/registry contracts unchanged outside these routes.",
+  "staticChecks": {
+    "unique20": true,
+    "newRoutes": true,
+    "affectedRoutes": true,
+    "moduleIO": true,
+    "noNewTask": true
+  }
+}

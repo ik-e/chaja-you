@@ -181,7 +181,7 @@ class HandoffTests(unittest.TestCase):
             with self.subTest(change=change):
                 result, reads = self.run_handoff(replace(self.observed, **change))
                 self.assertEqual(reads, [(self.scope, self.previous_row)])
-                self.assertEqual(result.outcome, "SCOPE_STOPPED")
+                self.assertEqual(result.outcome, "INCIDENT_REMAINS_OPEN")
                 self.assertEqual(result.run.edges, ["MV-20", "MV-25", "MV-31", "MV-34"])
                 self.assertTrue(result.run.incident_open)
                 self.assertEqual((result.run.writes, result.run.notices), (0, []))

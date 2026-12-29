@@ -1,0 +1,2 @@
+# Next product boundary
+Follow ../../AGENTS.md and active TASK authority. Use ../../docs/design/api/IMPLEMENTATION-BASELINE.json, not legacy product contracts. No actual external effects or deployment without separate authorization. R03 owns backend/app except adapters, and shared backend configuration; R05 owns adapters and database; R04 owns frontend; R01 owns infra, monitoring and integration. Test file ownership follows authoring responsibility; independent verification must not overwrite owner tests. Shared interfaces coordinated under existing rules.

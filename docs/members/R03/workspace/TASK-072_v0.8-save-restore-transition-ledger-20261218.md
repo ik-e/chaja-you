@@ -60,7 +60,7 @@
 | MV-31 | MI | INCIDENT_RECORDED | SCOPED_RUN | incident 열림, 범위 정상 실행 중단, 운영자 긴급 알림, 전문 AI 인계 | T13 |
 | MV-32 | MI | RECORD_FAILED | MR | 긴급 알림은 이미 시도, `INCIDENT_RECORD_UNKNOWN` | T22 |
 | MV-33 | SCOPED_RUN | CHANGED | M07V | 일반 저장 흐름 | T13 |
-| MV-34 | SCOPED_RUN | NO_CHANGE·FAILED·UNVERIFIED 또는 종료 근거 없음·불일치 | MR | incident 유지 | T14·T29 |
+| MV-34 | SCOPED_RUN | NO_CHANGE·FAILED·UNVERIFIED 또는 종료 근거 없음·불일치 | MR | 열린 incident 유지, 최종 `INCIDENT_REMAINS_OPEN`. Reference 쓰기·통지·종료 이벤트 없음 | T14·T29 |
 | MV-35 | SCOPED_RUN | 열린 incident의 원래 실패 범위를 현재 최대 버전의 일반 경로에서 해소한 근거 확인 | MR | incident 종료 기록, Reference 쓰기 0 | T21·T28 |
 
 ## 3. 한도와 불변 조건
@@ -106,7 +106,7 @@
 | T26 | 범위·근거 없는 피드백 | MV-22 | FEEDBACK_INVALID |
 | T27 | 열린 incident에 대해 복구 버전 저장·확인 | MV-27→17 | incident 열림 유지, 통지 RESTORE |
 | T28 | 새 버전 저장 후 같은 실패 범위·최대 버전에서 해소 근거 확인 | MV-35 | incident 닫힘, Reference 쓰기 0 |
-| T29 | 실패·미확인·근거 없음·범위 불일치·버전 변경·대체 경로 결과 | MV-34 | incident 열림 유지 |
+| T29 | 실패·미확인·근거 없음·범위 불일치·버전 변경·대체 경로 결과 | MV-34 | 두 진입 경로 모두 `INCIDENT_REMAINS_OPEN`, incident 열림 유지, 쓰기·통지·종료 이벤트 없음 |
 
 ## 5. 시험이 보장하지 않는 것
 

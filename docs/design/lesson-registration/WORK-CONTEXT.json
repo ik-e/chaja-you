@@ -5,7 +5,7 @@
   "purpose": "일반 작업에서 필요한 현행 정보만 기본 열람하고 과거 자료와 팀원 원본은 근거 추적용으로 유지. 독립 검증자의 판단 입력에는 이 원장을 자동 적용하지 않는다.",
   "state_path": "docs/artifacts/state/current.json",
   "placement_path": "docs/design/lesson-registration/WORKING-BASELINE-20261202.json",
-  "phase_ref": "docs/human/phase-intents/PHASE-20261216-01.md",
+  "phase_ref": "docs/human/phase-intents/PHASE-20261229-01.md",
   "baseline": {
     "common": "f81071636b6286626008cae1ea73b17fbfd559d8",
     "detail": "d81081486b7f14b277c367d5b1fdac882022b247",
@@ -14,9 +14,9 @@
   },
   "policy": {
     "navigation_only": true,
-    "execution_authority": "HRESP-20261216-01 현행 설계 배정. 기존 의무 보존. 실제 외부 쓰기 및 배포 미승인. HRESP-20261204-05 외부 환경 신호는 선택 근거이며 실행 승인 권한이 아니다.",
-    "startup": "live_required 및 합의된 공통 기준을 기본 참조하고 해당 TASK inputs의 강사 원본 가이드를 읽는다. 이전 설계는 제출용 및 필요시 참고로만 보존.",
-    "precedence": "현행 확정 설계 우선; 이전 후보는 근거용.",
+    "execution_authority": "PHASE-20261229-01 및 활성 TASK 담당 범위. 실제 외부 실행은 HRESP-20261204-05의 행동별 근거·위험 판단과 별도 실행 결정에 따르며, 운영 배포는 별도 승인.",
+    "startup": "현행 Phase, CURRENT, 담당 TASK 및 아래 필수 입력을 확인한다. 구현 변경은 현행 계약과 TDD를 따른다.",
+    "precedence": "현행 구현 기준 매니페스트의 우선순위 적용. 이전 원본은 추적 근거.",
     "legacy_inputs": "기존 TASK inputs/references, prior_task_refs, existing_work_refs는 배정 당시 출처 및 선택 근거이다. 아래 지정된 현행 필수 입력 외에는 근거·영향·미충족 의무 확인 시 필요한 부분만 조회한다. 원본 및 기존 의무는 폐기하지 않는다. Phase/TASK/intent의 원래 배정 경로와 고정 문서의 당시 NOT_RUN·미병합 표기는 현재 상태가 아니다. 현재 적용 기준은 state 및 현행 pin의 역할로 확인한다. TASK traceability.common_baseline_url이 11/30 배정 pin이면 배정 당시 근거로만 사용한다. 아래 application은 기존 책임/완료 조건을 현행 채택 계약으로 해석하는 공통 적용 안내이며 원본 owner 의무의 폐기나 별도 승인이 아니다.",
     "maintenance": "활성 Phase/TASK, 채택 baseline, 의존 변경 시 원장을 CURRENT와 함께 검토한다. 새 활성 TASK에는 필수·선택 입력을 지정하며 미등록/불일치 시 이전 자료 자동 탐색 대신 작업 경계를 확인한다. 사람/owner 원본과 고정 pin은 별도 근거 없이 변경하지 않는다.",
     "archive": "docs/archive/, 미채택 후보, 이전 설계, 조사·회의 원문은 명시적 비교·근거·원인 분석 시에만 조회한다. 명시 유지된 기존 불변조건은 현행 계약 및 catalog 지정 역할만 사용한다. archive 원본은 별도 분류에서 선택할 수 있지만 기본 필수 입력으로 승격하지 않는다. archive 참조는 조사·비교 근거이며 현행 채택 계약을 대신하지 않는다. R01 12/3 승인: 기존 경로를 보호하는 역사 자료의 추가 물리 이동은 완료 조건이 아니다. 실제 불필요 정보 유입 또는 안전한 정리 필요가 확인될 때만 의존성·owner 확인 후 이동한다."
@@ -25,21 +25,12 @@
     "AGENTS.md",
     "docs/human/INTENT.md",
     "docs/artifacts/state/current.json",
-    "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/DESIGN-BASELINE-20261216.md",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/freeze-20261216.json",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/design.json",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/json-values.schema.json",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/schema.sql",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/reference-v05-six-platform-review/v06.3-condition-review/reference.v06.3.schema.json",
-    "docs/artifacts/planning/lesson-registration-20261130/R01/design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json"
+    "docs/design/api/IMPLEMENTATION-BASELINE.json",
+    "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
+    "product/lesson-registration-next/README.md"
   ],
   "common_required": [
-    "planning",
-    "common",
-    "scope",
-    "policy",
-    "copies"
+    "planning"
   ],
   "sources": {
     "planning": {
@@ -418,75 +409,184 @@
     }
   },
   "tasks": {
-    "TASK-071": {
+    "TASK-079": {
       "owner": "R01",
-      "purpose": "API 설계 및 DB 멘토 검토",
-      "required": [],
-      "optional": [],
+      "purpose": "서비스 안정화 및 운영 배포",
+      "required": [
+        "integration",
+        "contract"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "external_environment_signals"
+          ],
+          "when": "실제 외부 플랫폼 접근·실행 가능성, 현행 제한 또는 과거 신호를 검토할 때만 선택한다. 참고 근거이며 법적 허용이나 실행 승인이 아니다."
+        }
+      ],
       "application": {
-        "historical": "이전 설계는 제출용 및 필요시 참고; 기본 입력 아님.",
-        "effective": "합의된 기획·설계 및 DB V10과 강사 원본 가이드만 기본 설계 입력. API 설계 및 DB 멘토 검토",
-        "preserve": "기존 의무 및 담당 책임 보존. 실제 외부 쓰기 및 배포 미승인.",
+        "historical": "기존 TASK 결과 및 미충족 의무 보존.",
+        "effective": "서비스 안정화 및 운영 배포는 현행 Phase 및 TASK를 따른다.",
+        "preserve": "검증 근거 및 미확인 사항을 구분한다.",
         "source_ids": [
-          "planning",
-          "common",
-          "scope",
-          "policy",
-          "copies"
+          "integration",
+          "contract",
+          "external_environment_signals"
         ]
       }
     },
-    "TASK-072": {
+    "TASK-080": {
+      "owner": "R01",
+      "purpose": "최종 제출 문서 정리 및 통합",
+      "required": [],
+      "optional": [
+        {
+          "ids": [
+            "submission"
+          ],
+          "when": "최종 제출 가이드의 적용 항목과 형식을 확인하거나 제출물 정합성을 판단할 때."
+        },
+        {
+          "ids": [
+            "external_environment_signals"
+          ],
+          "when": "실제 외부 플랫폼 접근·실행 가능성, 현행 제한 또는 과거 신호를 검토할 때만 선택한다. 참고 근거이며 법적 허용이나 실행 승인이 아니다."
+        }
+      ],
+      "application": {
+        "historical": "기존 TASK 결과 및 미충족 의무 보존.",
+        "effective": "최종 제출 문서 정리 및 통합는 현행 Phase 및 TASK를 따른다.",
+        "preserve": "검증 근거 및 미확인 사항을 구분한다.",
+        "source_ids": [
+          "submission",
+          "external_environment_signals"
+        ]
+      }
+    },
+    "TASK-081": {
+      "owner": "R02",
+      "purpose": "QA 및 재검증",
+      "required": [
+        "ui",
+        "contract"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "evaluation",
+            "evaluation_checks"
+          ],
+          "when": "QA가 서비스 가치·품질 평가 기준 또는 지정 회귀 확인을 판정할 때."
+        },
+        {
+          "ids": [
+            "external_environment_signals"
+          ],
+          "when": "실제 외부 플랫폼 접근·실행 가능성, 현행 제한 또는 과거 신호를 검토할 때만 선택한다. 참고 근거이며 법적 허용이나 실행 승인이 아니다."
+        }
+      ],
+      "application": {
+        "historical": "기존 TASK 결과 및 미충족 의무 보존.",
+        "effective": "QA 및 재검증는 현행 Phase 및 TASK를 따른다.",
+        "preserve": "검증 근거 및 미확인 사항을 구분한다.",
+        "source_ids": [
+          "ui",
+          "contract",
+          "evaluation",
+          "evaluation_checks",
+          "external_environment_signals"
+        ]
+      }
+    },
+    "TASK-082": {
       "owner": "R03",
-      "purpose": "Reference 모니터링 및 수정 가능성 설계",
-      "required": [],
-      "optional": [],
+      "purpose": "발표 영상 및 시연 영상 제작",
+      "required": [
+        "ui",
+        "contract"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "submission"
+          ],
+          "when": "발표·시연 영상의 공식 제출 형식이나 발표 필수 항목을 확인할 때."
+        },
+        {
+          "ids": [
+            "external_environment_signals"
+          ],
+          "when": "실제 외부 플랫폼 접근·실행 가능성, 현행 제한 또는 과거 신호를 검토할 때만 선택한다. 참고 근거이며 법적 허용이나 실행 승인이 아니다."
+        }
+      ],
       "application": {
-        "historical": "이전 설계는 제출용 및 필요시 참고; 기본 입력 아님.",
-        "effective": "합의된 기획·설계 및 DB V10과 강사 원본 가이드만 기본 설계 입력. Reference 모니터링 및 수정 가능성 설계",
-        "preserve": "기존 의무 및 담당 책임 보존. 실제 외부 쓰기 및 배포 미승인.",
+        "historical": "기존 TASK 결과 및 미충족 의무 보존.",
+        "effective": "발표·시연 영상과 화면·UI/UX 중심 QA 관찰을 현재 Phase 및 TASK 범위에 따라 기록한다. R02 QA와 이슈 후속 책임을 대체하지 않는다.",
+        "preserve": "검증 근거 및 미확인 사항을 구분한다.",
         "source_ids": [
-          "planning",
-          "common",
-          "scope",
-          "policy",
-          "copies"
+          "ui",
+          "contract",
+          "submission",
+          "external_environment_signals"
         ]
-      }
+      },
+      "source_ids": [
+        "submission",
+        "ui",
+        "contract"
+      ]
     },
-    "TASK-073": {
+    "TASK-083": {
       "owner": "R04",
-      "purpose": "레슨 정보 변환 설계",
-      "required": [],
-      "optional": [],
+      "purpose": "UI/UX 개선 및 화면 검증",
+      "required": [
+        "ui",
+        "contract"
+      ],
+      "optional": [
+        {
+          "ids": [
+            "external_environment_signals"
+          ],
+          "when": "실제 외부 플랫폼 접근·실행 가능성, 현행 제한 또는 과거 신호를 검토할 때만 선택한다. 참고 근거이며 법적 허용이나 실행 승인이 아니다."
+        }
+      ],
       "application": {
-        "historical": "이전 설계는 제출용 및 필요시 참고; 기본 입력 아님.",
-        "effective": "합의된 기획·설계 및 DB V10과 강사 원본 가이드만 기본 설계 입력. 레슨 정보 변환 설계",
-        "preserve": "기존 의무 및 담당 책임 보존. 실제 외부 쓰기 및 배포 미승인.",
+        "historical": "기존 TASK 결과 및 미충족 의무 보존.",
+        "effective": "UI/UX 개선 및 화면 검증는 현행 Phase 및 TASK를 따른다.",
+        "preserve": "검증 근거 및 미확인 사항을 구분한다.",
         "source_ids": [
-          "planning",
-          "common",
-          "scope",
-          "policy",
-          "copies"
+          "ui",
+          "contract",
+          "external_environment_signals"
         ]
       }
     },
-    "TASK-074": {
+    "TASK-084": {
       "owner": "R05",
-      "purpose": "대행 업무 설계",
+      "purpose": "최종 발표 PPT 제작",
       "required": [],
-      "optional": [],
+      "optional": [
+        {
+          "ids": [
+            "submission"
+          ],
+          "when": "최종 발표 가이드와 PPT 필수 요소를 대조할 때."
+        },
+        {
+          "ids": [
+            "external_environment_signals"
+          ],
+          "when": "실제 외부 플랫폼 접근·실행 가능성, 현행 제한 또는 과거 신호를 검토할 때만 선택한다. 참고 근거이며 법적 허용이나 실행 승인이 아니다."
+        }
+      ],
       "application": {
-        "historical": "이전 설계는 제출용 및 필요시 참고; 기본 입력 아님.",
-        "effective": "합의된 기획·설계 및 DB V10과 강사 원본 가이드만 기본 설계 입력. 대행 업무 설계",
-        "preserve": "기존 의무 및 담당 책임 보존. 실제 외부 쓰기 및 배포 미승인.",
+        "historical": "기존 TASK 결과 및 미충족 의무 보존.",
+        "effective": "최종 발표 PPT 제작는 현행 Phase 및 TASK를 따른다.",
+        "preserve": "검증 근거 및 미확인 사항을 구분한다.",
         "source_ids": [
-          "planning",
-          "common",
-          "scope",
-          "policy",
-          "copies"
+          "submission",
+          "external_environment_signals"
         ]
       }
     }
@@ -803,5 +903,6 @@
     }
   },
   "assignment_baseline_ref": "https://github.com/ik-e/chaja-you/blob/a4595023f92be60e2ff7270fdcc8b9053ad7afe1/docs/artifacts/planning/lesson-registration-20261126/integrated/common-design-20261130/common-design-baseline.json",
-  "application_authority_ref": "docs/human/responses/HRESP-20261216-01_api-ai-design-assignment.md"
+  "application_authority_ref": "docs/design/api/IMPLEMENTATION-WORK-ALLOCATION.md",
+  "implementation_baseline_ref": "docs/design/api/IMPLEMENTATION-BASELINE.json"
 }

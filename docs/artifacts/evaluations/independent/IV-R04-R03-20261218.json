@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "id": "IV-R04-R03-20261218",
+  "kind": "document",
+  "subtype": "independent_verification",
+  "status": "검증 완료·통합 계약 보완 필요",
+  "title": "R04→R03 TASK-072 v0.8 독립 교차 검증",
+  "verified_at": "2026-12-18",
+  "reviewer": "R04 역할 신규 subagent",
+  "target": {
+    "commit": "b7308add3cea045a7409b3fa150d5114dd258709",
+    "files": [
+      {
+        "path": "docs/members/R03/workspace/TASK-072_reference-monitoring-integrated-design-v0.8-20261218.md",
+        "blob": "cea3a2ce08df6ffd3505230cabb3cdf25d7cd2d1"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_R03-module-contract-summary-20261218.md",
+        "blob": "5ccbf238920b7e6669981d9a7a45349b092dea84"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_V11-reference-save-use-restore-v0.8-draft-20261217.md",
+        "blob": "bed2adbba2eed45bf81b94e21210ae05594f83b7"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_AI-judgment-scope-expansion-A-v0.8-draft-20261217.md",
+        "blob": "63fed7fd0f3d41a77c521367c9c6f1b9dfa6722c"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_specialist-ai-alternative-path-proposal-20261218.md",
+        "blob": "8a6d3488e253ce7d829fffee7577a460c0e36d6c"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_v0.8-save-restore-transition-tests-20261218.py",
+        "blob": "c01671bdf56e3140a153ad009c0528614c138249"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_v0.8-a-plan-validation-tests-20261218.py",
+        "blob": "9cee7818f993ec1426ad80354fba1b25433dd0fb"
+      },
+      {
+        "path": "docs/members/R03/workspace/TASK-072_v0.8-v11-representation-check-20261218.py",
+        "blob": "48f4be8706474d528e996e871d92612bef5245d8"
+      }
+    ]
+  },
+  "criteria": {
+    "provided": [
+      "기존 요구사항·공통 정책",
+      "내부 흐름·상태",
+      "R04/R05 입출력",
+      "DB V11",
+      "플랫폼 Reference",
+      "AI 적절성·검증가능성",
+      "정상·실패·부분·불명",
+      "승인·인증·보안",
+      "기존 검증 타당성"
+    ],
+    "derived": [
+      "스킵 시험을 성공으로 집계하지 않는다",
+      "합성 전이 도달과 실제 DB·플랫폼·모델 적합성을 구분한다"
+    ],
+    "baseline_issue": {
+      "requested_ref": "origin/r01/design-20261216",
+      "commit": "9ec2a931a9ab65db6fddf05ea2a93034392ca8a5",
+      "actual": "db-review-v11 경로 없음",
+      "auxiliary_ref": "origin/r01/db-reference-minimal-20261216",
+      "auxiliary_commit": "6837c4ed0e2a6f453fca6e2ffd589b832f7a4928"
+    }
+  },
+  "environment": {
+    "new_subagent": true,
+    "parent_instructions_received": true,
+    "inherited_context": "부모 작업 지시 및 AGENTS·프로젝트 맥락이 제공됨. 순수 무맥락 독립 세션 아님",
+    "filesystem_isolation_enforced": false,
+    "workspace": "/tmp/chaja-cross-validation",
+    "controls": [
+      "원본 수정 안 함",
+      "외부 쓰기·플랫폼 호출·실서비스 DB 접근 안 함",
+      "비밀 파일 읽지 않음",
+      "패키지 설치 안 함"
+    ],
+    "graph": "search_graph 결과0; check_index_coverage는 시험3파일 docs excluded/not_tracked. 해당 소스 직접 읽기로 보완, 그래프 완전성 주장 안 함",
+    "assessment": "limited"
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "method": "원본 전이 시험 독립 재실행",
+      "expected": "31개 시험 통과",
+      "actual": "python -I -X utf8: 31개 통과, 35개 전이 도달",
+      "status": "PASS",
+      "evidence": "TASK-072_v0.8-save-restore-transition-tests-20261218.py"
+    },
+    {
+      "id": "C02",
+      "method": "원본 실행기에 독립 입력 4건 대입",
+      "expected": "부분 관측·조회 불명·구버전 피드백에서 쓰기0, 종료 근거 없으면 incident 유지",
+      "actual": "PARTIAL/MV-03 쓰기0; SAVE_UNKNOWN/MV-16 쓰기0; OLD_VERSION_RECORDED/MV-21 쓰기0; MV-34 incident 유지",
+      "status": "PASS",
+      "evidence": "TASK-072_v0.8-save-restore-transition-tests-20261218.py"
+    },
+    {
+      "id": "C03",
+      "method": "A안 Python 시험 재실행",
+      "expected": "13개 실행 및 통과",
+      "actual": "jsonschema 미설치로 import 실패, 시험 실행0",
+      "status": "NOT_VERIFIED",
+      "evidence": "TASK-072_v0.8-a-plan-validation-tests-20261218.py"
+    },
+    {
+      "id": "C04",
+      "method": "V11 표현 검사 Python 재실행",
+      "expected": "10개 실행 및 통과",
+      "actual": "exit0이나 10개 전부 skipped; 통과0",
+      "status": "NOT_VERIFIED",
+      "evidence": "TASK-072_v0.8-v11-representation-check-20261218.py"
+    },
+    {
+      "id": "C05",
+      "method": "R03 O1·O7과 V11 SQL 직접 대조",
+      "expected": "버전별 행·복구 신규 INSERT·같은 homepage 최대버전·Reference 불변",
+      "actual": "보조 V11 브랜치 SQL은 Reference 및 그룹 변경·삭제 차단. 요청 기준 브랜치에는 db-review-v11 경로 없음",
+      "status": "PARTIAL",
+      "evidence": "origin/r01/db-reference-minimal-20261216:db-review-v11/schema.sql"
+    },
+    {
+      "id": "C06",
+      "method": "R03 A7과 R04 v0.6 S2·R-06 직접 대조",
+      "expected": "동일 입력으로 실행 준비 가능 여부가 일치",
+      "actual": "R04 현행 origin/akaraywon v0.7 원문 직접 확인: S2·R-06은 최대버전 is_supported=false 및 열린 incident/조회불명을 PREVIEW_ONLY로 처리한다. R03 A7·A8과 논리 일치. R03의 v0.6 참조·반영 대기 표기는 과거 상태이다.",
+      "status": "PASS_WITH_STALE_REFERENCE",
+      "evidence": "R03 요약 A7; R04 v0.6 520·576·879행"
+    },
+    {
+      "id": "C07",
+      "method": "O6·종료 표·오류 통보 표 대조",
+      "expected": "PARTIAL과 UNKNOWN의 원인 및 미관측 범위 보존",
+      "actual": "O6 outcome은 3값이나 210행에 PARTIAL/UNKNOWN·미관측 범위·원인 기록 요구. 실제 result_code와 outcome 매핑은 미정",
+      "status": "PARTIAL",
+      "evidence": "R03 요약 105·108·210행"
+    },
+    {
+      "id": "C08",
+      "method": "전문 AI 후보 입출력·보안 경계 검토",
+      "expected": "미전송·승인·효과 동일성·최신성 검증, 결과 불명 재전송 금지",
+      "actual": "R05 4a0cd5a3 원문 A1/A6·A7·A3·A5 및 I2 직접 확인: 최대버전 직접 대조, digest 같아도 STALE, is_supported·효과 미확인 차단, 이미 전송 가능하면 효과 조회만 수행, NOT_SENT 근거 요구가 R03 계약과 논리 일치. 실제 API·대체 후보 왕복은 미실행.",
+      "status": "PASS_LOGICAL_ONLY",
+      "evidence": "TASK-072_specialist-ai-alternative-path-proposal-20261218.md"
+    },
+    {
+      "id": "C09",
+      "method": "모델 역할·A안 근거 판정 검토",
+      "expected": "AI 제안과 코드 판정 분리 및 관측 불명 보존",
+      "actual": "MA 제안만, explicit 필수/선택·조건부 when·근거층위·서버 필수 미확인 명시. 실제 모델 정확도·플랫폼 동작은 NOT_RUN",
+      "status": "PARTIAL",
+      "evidence": "TASK-072_AI-judgment-scope-expansion-A-v0.8-draft-20261217.md"
+    },
+    {
+      "id": "C10",
+      "method": "digest 계약과 Python DB 시험 함수 직접 대조 및 숫자 표본",
+      "expected": "RFC8785 범용 일치 검증",
+      "actual": "시험 digest는 일반 json.dumps; 표본 1.0은 1.0으로 출력. 현재 후보 데이터에서의 동등 확인을 숫자·Unicode 경계 전체의 표준 적합성으로 확대할 수 없음",
+      "status": "LIMITATION",
+      "evidence": "O7; TASK-072_v0.8-v11-postgres-save-tests-20261218.py digest"
+    },
+    {
+      "id": "C11",
+      "method": "힙합LE 조사 자료 P05-F01 직접 읽기 및 실제 제약을 R03 M07V 입력에 대입",
+      "expected": "JS 보고 1~250자와 필수 사실을 서버 검증 사실로 승격하지 않고, 간접 근거·runtime locator 미확인을 보존하여 저장하지 않음",
+      "actual": "INPUT 제목: JS required, min1/max250, name=title 보고; reported_not_runtime_verified와 서버 필수 미확인으로 검증자가 PARTIAL 도출. R03 실행기 MV-03, final PARTIAL, writes0 확인",
+      "status": "PASS_LIMITED",
+      "evidence": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/hiphople/03-input-constraints.md:38; IV-R04-R03-20261218.py",
+      "limit": "실제 어댑터·스키마·M07V 판정기를 실행한 것이 아니며 검증자가 근거 수준을 판정한 뒤 라우터에 대입했다. 전체 7개 플랫폼 적합성은 미확인"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "낮음",
+      "classification": "소비자 기준 참조 최신성",
+      "detail": "R03 v0.8은 R04 v0.6을 기준으로 명시하고 A7 반영 대기를 남긴다. 현행 R04 v0.7 원문은 is_supported 및 incident A8을 반영했으므로 현행 모듈 계약 불일치가 아니라 R03의 참조·협의 상태 최신성 문제이다.",
+      "proposal": "R03 기준 참조와 협의 상태를 R04 v0.7 불변 commit으로 대조·갱신하고 공통 필드 왕복 시험을 연결한다."
+    },
+    {
+      "id": "F02",
+      "severity": "낮음",
+      "classification": "검증 범위 한계",
+      "detail": "RFC8785 계약에 비해 DB 시험 digest는 현재 fixture용 일반 JSON 직렬화이다. 현재 데이터 동등 주장은 반증하지 않았으며 표준 적합성을 입증하지 못했다.",
+      "proposal": "숫자 1.0·지수·-0 및 Unicode 키 정렬 벡터를 공통 R04/R05 digest 계약 시험에 포함한다."
+    },
+    {
+      "id": "F03",
+      "severity": "낮음",
+      "classification": "기록 계약 보완",
+      "detail": "PARTIAL 보존 요구는 있으나 O6 outcome 3값과 result_code의 완전한 매핑 및 미관측 범위 필드 형식이 미정이다.",
+      "proposal": "PARTIAL/UNKNOWN 각 사례의 O6 직렬화 예시와 범위·원인 보존 검증을 R01 매핑 확정 시 추가한다."
+    }
+  ],
+  "execution_summary": {
+    "original_test_commands": 3,
+    "executed_passed": 31,
+    "skipped": 10,
+    "import_failed_commands": 1,
+    "independent_case_inputs": 5,
+    "independent_cases_expected": 5
+  },
+  "limitations": [
+    "A안·V11 표현 시험은 jsonschema 부재로 재현 미완료. 설치하지 않음",
+    "DB PostgreSQL 저장·재기동 시험은 psycopg 및 임시 DB 환경 준비·안전 검토가 필요하여 재실행하지 않음; 기존 8/8·5/5는 독립 확인값 아님",
+    "합성 시험이 라우터와 기대 전이를 함께 정의하므로 자체 설계의 순환 검증 한계가 있음. 실제 모듈 구현·DB·플랫폼 판정기의 정확성을 보장하지 않음",
+    "보조 V11과 요청 기준 브랜치 불일치로 DB 기준 최종 일치 판정 유보",
+    "플랫폼 자료 직접 대입은 힙합LE P05-F01 한 건에 한정. 다른 필드·다른 6개 플랫폼·실제 DOM·서버 동작은 미확인. R04/R05는 최신 원문 관련 계약 절만 대조했고 실제 왕복 실행은 미확인."
+  ],
+  "recommendation": {
+    "A": "공통 계약 A7·A8과 O6 매핑을 담당자 합의한 후 누락 환경에서 시험 재현 — 추천",
+    "B": "현 결과를 논리 설계 내부 검토로만 보존하고 통합 적합성 판정은 유보"
+  },
+  "execution_log": [
+    {
+      "command": "python -I -X utf8 docs/members/R03/workspace/TASK-072_v0.8-save-restore-transition-tests-20261218.py",
+      "cwd": "/tmp/chaja-cross-validation",
+      "exit_code": 0,
+      "tests": 31,
+      "passed": 31,
+      "output": "Ran 31 tests in 0.001s; OK"
+    },
+    {
+      "command": "python -I -X utf8 docs/members/R03/workspace/TASK-072_v0.8-a-plan-validation-tests-20261218.py",
+      "cwd": "/tmp/chaja-cross-validation",
+      "exit_code": 1,
+      "tests": 0,
+      "output": "ModuleNotFoundError: No module named 'jsonschema'"
+    },
+    {
+      "command": "python -I -X utf8 docs/members/R03/workspace/TASK-072_v0.8-v11-representation-check-20261218.py",
+      "cwd": "/tmp/chaja-cross-validation",
+      "exit_code": 0,
+      "tests": 10,
+      "passed": 0,
+      "skipped": 10,
+      "output": "OK (skipped=10); V11 schema unavailable: No module named 'jsonschema'"
+    },
+    {
+      "command": "python -I docs/artifacts/evaluations/independent/IV-R04-R03-20261218.py",
+      "cwd": "/tmp/chaja-cross-validation",
+      "exit_code": 0,
+      "cases": 5,
+      "passed": 5,
+      "output": "독립 대입 5/5 통과",
+      "input_and_assertions": "동일 경로 Python 파일에 4건 입력 및 실제 플랫폼1건 입력·기대값·assert 모두 보존"
+    }
+  ],
+  "verdict": "inconclusive",
+  "additional_sources": [
+    {
+      "path": "docs/members/R04/workspace/2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.7.md",
+      "commit": "e93aa1fd1f575606fc7cb5af318b6cb1d922da3e",
+      "blob": "d8b41d71e238c30eadd6c788953d1456a02a3090",
+      "sections": "is_supported·열린 incident·R-06·S2"
+    },
+    {
+      "path": "docs/members/R05/workspace/TASK-074_execution-design-draft-20261216.md",
+      "commit": "4a0cd5a36fb0a2350bab3953fba56a7b267a2e74",
+      "blob": "75b2468638d76ac52dc385805b0bccfa678f6dc0",
+      "sections": "A1/A6·A7·A2·A3·A5·digest·I2 NOT_SENT"
+    },
+    {
+      "path": "docs/members/R03/workspace/2026-12-14_R03_7platform_reference_3types/hiphople/03-input-constraints.md",
+      "commit": "b7308add3cea045a7409b3fa150d5114dd258709",
+      "blob": "542702a431248516bb67ebf8968d5ff21330aed0",
+      "sections": "HIPHOPLE-P05·P05-F01"
+    }
+  ]
+}

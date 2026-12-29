@@ -1,0 +1,87 @@
+name: lesson-product-next-check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'product/lesson-registration-next/**'
+      - 'docs/design/api/db-v12-schema-corrected.sql'
+      - '.github/workflows/lesson-product-next-check.yml'
+  pull_request:
+    paths:
+      - 'product/lesson-registration-next/**'
+      - 'docs/design/api/db-v12-schema-corrected.sql'
+      - '.github/workflows/lesson-product-next-check.yml'
+permissions:
+  contents: read
+jobs:
+  environment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: product/lesson-registration-next
+    env:
+      BOOTSTRAP_DB_PASSWORD: disposable-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.10.0'
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static frontend
+        run: |
+          cd frontend
+          node --check src/main.js
+          test -f src/style.css
+          node --input-type=commonjs -e 'const fs = require("node:fs"); if (fs.existsSync("package.json")) { const p = JSON.parse(fs.readFileSync("package.json", "utf8")); for (const k of ["dependencies", "optionalDependencies", "peerDependencies"]) { if (Object.keys(p[k] || {}).length) throw new Error("Runtime frontend dependencies are not allowed: " + k); } }'
+          grep -F './src/main.js' index.html
+      - name: Backend
+        run: |
+          cd backend
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python -m pytest
+      - name: CDK offline synthesis
+        run: |
+          cd infra
+          if test -f uv.lock; then uv sync --locked; else uv sync; fi
+          uv run --locked python app.py
+          test -f cdk.out/NextBootstrap.template.json
+      - name: DDL and Compose isolation
+        run: |
+          cmp database/schema/001-baseline.sql ../../docs/design/api/db-v12-schema-corrected.sql
+          docker compose config --format json > /tmp/next-compose.json
+          python -c 'import json,pathlib; c=json.load(open("/tmp/next-compose.json")); root=pathlib.Path.cwd(); assert c["name"]=="chajayou-next"; assert all(pathlib.Path(s["build"]["context"]).is_relative_to(root) for s in c["services"].values() if "build" in s); assert all(pathlib.Path(v["source"]).is_relative_to(root) for s in c["services"].values() for v in s.get("volumes",[]) if v["type"]=="bind")'
+      - name: Boot containers and check schema
+        run: |
+          docker compose up -d --build --wait
+          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:18000/health
+          curl --fail http://127.0.0.1:15173/
+          curl --fail http://127.0.0.1:15173/src/main.js
+          curl --fail http://127.0.0.1:15173/src/style.css
+          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:19090/-/ready
+          curl --fail --retry 15 --retry-connrefused http://127.0.0.1:13000/api/health
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='chajayou'" | grep -x 33
+          docker compose exec -T database psql -v ON_ERROR_STOP=1 -U next_bootstrap -d next_bootstrap -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='chajayou' AND table_type='BASE TABLE'" | grep -x 4
+      - name: R05 database constraint tests
+        env:
+          CHAJA_DB_PSQL: docker compose exec -T database psql
+          CHAJA_DB_TEST_DSN: user=next_bootstrap dbname=next_bootstrap
+          CHAJA_DB_REQUIRED: '1'
+        run: python3 -m unittest discover -s database/tests -v
+      - name: R05 adapter tests on PostgreSQL
+        env:
+          CHAJA_DB_REQUIRED: '1'
+        run: |
+          DB_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q database)")
+          test -n "$DB_IP"
+          cd backend
+          CHAJA_DB_TEST_DSN="host=$DB_IP port=5432 user=next_bootstrap password=$BOOTSTRAP_DB_PASSWORD dbname=next_bootstrap" \
+            uv run --locked python -m pytest tests/r05 -v -rs
+      - name: Cleanup
+        if: always()
+        run: |
+          docker compose logs --tail 100
+          docker compose down -v --remove-orphans

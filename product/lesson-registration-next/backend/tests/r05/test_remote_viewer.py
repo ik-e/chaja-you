@@ -1,0 +1,570 @@
+"""Remote login viewer: a real browser logs in to a local stand-in platform through frames and input events only.
+
+Covers the REMOTE-BROWSER-TRANSPORT-V01 test list: cross-owner denial, expired/replayed permit, Origin rejection,
+exclusive control, disconnect/reconnect, no credential logs, cleanup; plus R03's own login wait (W02 -> W04).
+The actual platform login in that list needs separate approval and is not covered.
+"""
+
+import logging
+import os
+import re
+import socket
+import threading
+import time
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+pytest.importorskip("playwright")
+from playwright.sync_api import sync_playwright  # noqa: E402
+from starlette.applications import Starlette  # noqa: E402
+from starlette.testclient import TestClient  # noqa: E402
+from starlette.websockets import WebSocketDisconnect  # noqa: E402
+
+from app.adapters.browser import (  # noqa: E402
+    BrowserSettings,
+    FileSystemProfileStore,
+    PlaywrightReadAdapter,
+    ReadProfile,
+    profile_opener,
+)
+from app.adapters.browser.viewer import (  # noqa: E402
+    InvalidInput,
+    PlaywrightRemoteViewer,
+    ViewerSettings,
+    ViewerUnavailable,
+    parse_input,
+)
+from app.adapters.browser.viewer_http import PROTOCOL, viewer_routes  # noqa: E402
+from app.ports.external import RemoteViewer, Tri  # noqa: E402
+from app.ports.types import PlatformList, Purpose  # noqa: E402
+from tests.r05.login_site import PASSWORD, USER, LoginSite  # noqa: E402
+
+CHANNEL = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
+BASE, ORIGIN = "https://testserver", "https://testserver"
+ANA, BEN, WORK, PID = 7, 8, 500, 1
+
+
+@pytest.fixture(scope="module", autouse=True)
+def browser_installed():
+    try:
+        with sync_playwright() as pw:
+            pw.chromium.launch(channel=CHANNEL, headless=True).close()
+    except Exception:
+        pytest.skip(f"browser not installed (channel={CHANNEL or 'chromium-headless-shell'})")
+
+
+class Rig:
+    def __init__(self, site, root, **settings):
+        self.site = site
+        self.profile = ReadProfile(
+            PID,
+            site.origin,
+            "/me",
+            "#viewer",
+            "#login-form",
+            "/items",
+            "li",
+            "a",
+            "a",
+            account_handle_attr="data-handle",
+        )
+        self.store = FileSystemProfileStore(root, lock_wait_s=3)
+        browser = BrowserSettings(channel=CHANNEL)
+        opener = profile_opener(self.store, browser)
+        self.viewer = PlaywrightRemoteViewer(
+            {PID: self.profile},
+            opener,
+            ViewerSettings(BASE, **{"min_recheck_s": 0.2, **settings}),
+            browser,
+        )
+        self.reader = PlaywrightReadAdapter(
+            {PID: self.profile},
+            opener,
+            browser,
+            expected_handle=lambda a, p: "h_hana",
+            live=self.viewer,
+        )
+
+    def open(self, account=ANA, work=WORK, seconds=60.0):
+        grant = self.viewer.open(
+            account,
+            work,
+            PID,
+            self.site.origin + "/me",
+            datetime.now(UTC) + timedelta(seconds=seconds),
+        )
+        return grant, self.viewer.find(account, grant.viewer_url.rsplit("/", 1)[1])
+
+    def access(self, account=ANA, work=WORK):
+        return self.reader.observe_access(account, PlatformList(PID), Purpose.READ, work)
+
+    def http(self):
+        accounts = {"ana": ANA, "ben": BEN}
+        app = Starlette(routes=viewer_routes(self.viewer, accounts.get, (ORIGIN,)))
+        return TestClient(app, base_url=BASE)
+
+
+@pytest.fixture
+def rig(tmp_path):
+    with LoginSite() as site:
+        made = Rig(site, tmp_path)
+        yield made
+        for account in (ANA, BEN):
+            made.viewer.revoke(account)
+
+
+class Screen:
+    """What a connected client sees and sends, without HTTP."""
+
+    def __init__(self, session):
+        self.session, self.frames = session, []
+        self.listener = self.frames.append
+        assert session.connect(session.issue_token(), self.listener)
+
+    def send(self, *events):
+        for event in events:
+            self.session.send(self.listener, event)
+
+    def click(self, x, y):
+        self.send(
+            {"t": "mouse", "a": "down", "x": x, "y": y}, {"t": "mouse", "a": "up", "x": x, "y": y}
+        )
+
+    def log_in(self, password=PASSWORD):
+        self.click(200, 120)
+        self.send(
+            {"t": "text", "v": USER},
+            {"t": "key", "k": "Tab"},
+            {"t": "text", "v": password},
+            {"t": "key", "k": "Enter"},
+        )
+
+
+def wait(check, seconds=10.0):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if check():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+# ---------------------------------------------------------------- the login itself
+def test_user_logs_in_through_the_screen_and_the_login_stays_in_their_profile(rig):
+    assert isinstance(rig.viewer, RemoteViewer)
+    assert rig.access().login_required is Tri.YES
+    grant, session = rig.open()
+    assert grant.viewer_url.startswith(f"{BASE}/viewer/") and grant.platform_id == PID
+    view = Screen(session)
+    assert wait(lambda: view.frames) and view.frames[-1][:3] == b"\xff\xd8\xff"  # JPEG
+    view.log_in()
+    assert wait(lambda: rig.access().login_required is Tri.NO)
+    assert rig.access().account_matches is Tri.YES
+    rig.viewer.revoke(ANA, WORK)
+    assert view.frames[-1] is None  # told that it ended
+    assert rig.access(work=501).login_required is Tri.NO  # next work: no new login
+    assert rig.access(BEN, 502).login_required is Tri.YES  # other user: own profile
+
+
+def test_waiting_does_not_hammer_the_platform_and_a_wrong_password_keeps_waiting(rig):
+    _, session = rig.open()
+    view = Screen(session)
+    before = len(rig.site.hits)
+    assert {rig.access().login_required for _ in range(20)} == {Tri.YES}
+    assert len(rig.site.hits) == before  # answered from the open page
+    view.log_in("틀린 값")
+    assert wait(lambda: "POST /login wrong" in rig.site.hits)
+    assert rig.access().login_required is Tri.YES and session.alive
+
+
+def test_input_is_closed_once_the_login_is_confirmed(rig):
+    _, session = rig.open()
+    view = Screen(session)
+    view.log_in()
+    assert wait(lambda: rig.access().login_required is Tri.NO)
+    applied = []
+    session._apply = lambda page, command: applied.append(command)
+    view.click(10, 10)
+    view.send({"t": "text", "v": "late"})
+    time.sleep(0.3)
+    assert applied == [] and session._input.empty()
+
+
+def test_login_popup_is_shown_and_works(rig):
+    _, session = rig.open()
+    view = Screen(session)
+    view.click(510, 170)  # opens a second window
+    assert wait(lambda: "GET /login?popup=1" in rig.site.hits and len(session._pages) == 2)
+    time.sleep(0.3)
+    view.log_in()
+    assert wait(lambda: "POST /login ok" in rig.site.hits)
+    assert wait(
+        lambda: rig.access().login_required is Tri.NO or session._pages[-1].url.endswith("/home")
+    )
+    first, popup = session._pages
+    assert popup.url.endswith("/home") and first.url.endswith("/login")  # typed into the new window
+
+
+def test_only_the_newest_connection_may_send(rig):
+    _, session = rig.open()
+    old = Screen(session)
+    applied = []
+    session._apply = lambda page, command: applied.append(command)
+    new = Screen(session)
+    assert old.frames[-1] is None  # told that it was replaced
+    old.send({"t": "text", "v": "old"})
+    new.send({"t": "text", "v": "new"})
+    assert wait(lambda: applied) and applied == [("text", "new")]
+
+
+# ---------------------------------------------------------------- limits
+@pytest.mark.parametrize(
+    "event",
+    [
+        None,
+        [],
+        "x",
+        {},
+        {"t": "goto", "url": "https://evil.example"},
+        {"t": "cdp", "method": "Page.navigate"},
+        {"t": "mouse", "a": "down", "x": -1, "y": 5},
+        {"t": "mouse", "a": "down", "x": 1281, "y": 5},
+        {"t": "mouse", "a": "drag", "x": 1, "y": 5},
+        {"t": "mouse", "a": "down", "x": True, "y": 5},
+        {"t": "mouse", "a": "down", "x": float("nan"), "y": 5},
+        {"t": "mouse", "a": "down", "x": 1, "y": 5, "button": "right"},
+        {"t": "wheel", "x": 1, "y": 1, "dy": 99999},
+        {"t": "text", "v": ""},
+        {"t": "text", "v": "a" * 201},
+        {"t": "text", "v": "a\nb"},
+        {"t": "text", "v": 5},
+        {"t": "key", "k": "Control+v"},
+        {"t": "key", "k": "F12"},
+        {"t": "key", "k": ["Enter"]},
+        {"t": "file", "path": "/etc/passwd"},
+    ],
+)
+def test_anything_but_bounded_mouse_and_keyboard_is_refused(event):
+    with pytest.raises(InvalidInput) as err:
+        parse_input(event, 1280, 800)
+    assert "evil" not in str(err.value) and "passwd" not in str(err.value)
+
+
+def test_browser_cannot_leave_the_platform_or_take_files(rig):
+    _, session = rig.open()
+    seen = []
+
+    def probe(page):
+        seen.append(
+            page.evaluate(
+                "fetch('http://localhost:%d/away', {mode: 'no-cors'}).then(() => 'sent', () => 'blocked')"
+                % rig.site.port
+            )
+        )
+        return session._waiting()
+
+    session.profile = replace(
+        session.profile, login_form_selector="#never"
+    )  # lets the check open its page
+    session.observe(probe)
+    assert seen == ["blocked"] and "GET /away" not in rig.site.hits  # same machine, other host name
+    view = Screen(session)
+    view.click(560, 120)  # the page's file button
+    time.sleep(0.3)
+    assert session.alive
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://app.example",
+        "https://app.example/path",
+        "https://u@app.example",
+        "https://app.example?x=1",
+    ],
+)
+def test_base_url_must_be_a_plain_https_origin(url):
+    with pytest.raises(ValueError):
+        ViewerSettings(url)
+
+
+def test_unknown_platform_foreign_url_expired_and_capacity_are_refused(rig, tmp_path):
+    later = datetime.now(UTC) + timedelta(seconds=30)
+    for platform, url, expires in (
+        (99, rig.site.origin, later),
+        (PID, "https://evil.example/", later),
+        (PID, rig.site.origin, datetime.now(UTC) - timedelta(seconds=1)),
+    ):
+        with pytest.raises(ViewerUnavailable):
+            rig.viewer.open(ANA, WORK, platform, url, expires)
+    small = Rig(rig.site, tmp_path / "small", max_sessions=1)
+    small.open()
+    with pytest.raises(ViewerUnavailable, match="no_capacity"):
+        small.open(BEN, 600)
+    small.viewer.revoke(ANA)
+    small.open(BEN, 600)
+    small.viewer.revoke(BEN)
+
+
+# ---------------------------------------------------------------- end of a session
+def test_expiry_and_logout_end_the_session_and_free_the_profile(rig):
+    _, session = rig.open(seconds=1.5)
+    view = Screen(session)
+    assert wait(lambda: not session.alive) and wait(lambda: view.frames and view.frames[-1] is None)
+    with rig.store.using(ANA, PID):  # profile lock is free again
+        pass
+    _, first = rig.open(work=1)
+    token = first.issue_token()
+    rig.viewer.revoke(ANA)  # logout: every viewer of the account
+    assert not first.alive and not first._thread.is_alive()
+    assert first.connect(token, lambda _: None) is False
+    assert rig.viewer.find(ANA, first.session_id) is None and rig.viewer._sessions == {}
+    with rig.store.using(ANA, PID):
+        pass
+
+
+def test_failed_start_leaves_nothing_behind(rig):
+    with rig.store.using(ANA, PID):  # profile busy
+        with pytest.raises(ViewerUnavailable):
+            rig.open()
+    assert rig.viewer._sessions == {}
+    rig.open()
+
+
+# ---------------------------------------------------------------- page and WebSocket
+def permit(page):
+    return re.search(r'PERMIT = "([^"]+)"', page.text).group(1)
+
+
+def path(grant):
+    return grant.viewer_url[len(BASE) :]
+
+
+def test_page_is_owner_only_and_leaks_nothing_in_the_url(rig):
+    grant, _ = rig.open()
+    http = rig.http()
+    own = http.get(path(grant), headers={"Cookie": "session=ana"})
+    assert own.status_code == 200 and permit(own) not in grant.viewer_url
+    assert (
+        own.headers["cache-control"] == "no-store"
+        and own.headers["referrer-policy"] == "no-referrer"
+    )
+    assert "default-src 'none'" in own.headers["content-security-policy"]
+    foreign = http.get(path(grant), headers={"Cookie": "session=ben"})
+    missing = http.get("/viewer/none", headers={"Cookie": "session=ana"})
+    anonymous = http.get(path(grant))
+    assert {r.status_code for r in (foreign, missing, anonymous)} == {404}
+    assert foreign.content == missing.content == anonymous.content
+
+
+def connect(http, grant, token, cookie="ana", origin=ORIGIN, protocols=None):
+    headers = {"Cookie": f"session={cookie}"}
+    if origin:
+        headers["Origin"] = origin
+    return http.websocket_connect(
+        path(grant) + "/stream", headers=headers, subprotocols=protocols or [PROTOCOL, token]
+    )
+
+
+def test_stream_checks_origin_owner_and_one_time_permit_before_accepting(rig):
+    grant, _ = rig.open()
+    http = rig.http()
+
+    def fresh():
+        return permit(http.get(path(grant), headers={"Cookie": "session=ana"}))
+
+    refused = [
+        dict(origin="https://evil.example"),
+        dict(origin=None),
+        dict(cookie="ben"),
+        dict(cookie="nobody"),
+        dict(protocols=[PROTOCOL]),
+        dict(protocols=[PROTOCOL, "wrong"]),
+    ]
+    for case in refused:
+        with pytest.raises(WebSocketDisconnect):
+            with connect(http, grant, fresh(), **case):
+                pass
+    token = fresh()
+    with connect(http, grant, token) as line:
+        assert line.accepted_subprotocol == PROTOCOL  # the permit is not echoed
+        assert line.receive_bytes()[:3] == b"\xff\xd8\xff"
+        with pytest.raises(WebSocketDisconnect):  # replay
+            with connect(http, grant, token):
+                pass
+    old = fresh()
+    fresh()
+    with pytest.raises(WebSocketDisconnect):  # superseded by a newer page
+        with connect(http, grant, old):
+            pass
+
+
+def test_dropped_line_reconnects_until_revoked(rig):
+    grant, session = rig.open()
+    http = rig.http()
+    for _ in range(2):
+        token = permit(http.get(path(grant), headers={"Cookie": "session=ana"}))
+        with connect(http, grant, token) as line:
+            line.receive_bytes()
+        assert session.alive
+    token = permit(http.get(path(grant), headers={"Cookie": "session=ana"}))
+    with connect(http, grant, token) as line:
+        line.receive_bytes()
+        rig.viewer.revoke(ANA, WORK)
+        with pytest.raises(WebSocketDisconnect) as closed:
+            while True:
+                line.receive_bytes()
+        assert closed.value.code == 4000
+    assert http.get(path(grant), headers={"Cookie": "session=ana"}).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["not json", '{"t":"goto","url":"https://evil.example"}', '{"t":"key","k":"Tab"}' + " " * 1100],
+)
+def test_bad_message_closes_the_line_but_not_the_login(rig, message):
+    grant, session = rig.open()
+    http = rig.http()
+    with connect(
+        http, grant, permit(http.get(path(grant), headers={"Cookie": "session=ana"}))
+    ) as line:
+        line.send_text(message)
+        with pytest.raises(WebSocketDisconnect) as closed:
+            while True:
+                line.receive_bytes()
+        assert closed.value.code == 1008
+    assert session.alive
+
+
+def test_nothing_secret_is_logged(rig, caplog):
+    caplog.set_level(logging.DEBUG)
+    grant, session = rig.open()
+    token = session.issue_token()
+    view = Screen(session)
+    view.log_in()
+    assert wait(lambda: rig.access().login_required is Tri.NO)
+    rig.viewer.revoke(ANA, WORK)
+    text = caplog.text
+    for secret in (PASSWORD, USER, token, session.session_id, "h_hana"):
+        assert secret not in text
+
+
+# ---------------------------------------------------------------- with R03's login wait and a real client browser
+def _serve(app):
+    import uvicorn
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
+    threading.Thread(target=server.run, daemon=True).start()
+    assert wait(lambda: server.started)
+    return server, port
+
+
+def test_r03_login_wait_finishes_the_work_after_the_user_logs_in(tmp_path):
+    """W02 accepted -> W04 shows interaction_required -> the user logs in on that screen -> W04 ends with the list."""
+    from app.services.reference.service import SupportFacts, SupportPolicy
+    from tests.r03.support import Harness, conforms, mutate
+
+    class Supported(SupportPolicy):
+        def facts(self, anchor, row, purpose, target=None):
+            return SupportFacts("supported", None)
+
+    with LoginSite() as site:
+        rig = Rig(site, tmp_path)
+        harness = Harness(
+            env={"EXTERNAL_EXECUTION_ENABLED": "true"},
+            external_access=rig.reader,
+            external_commands=rig.reader,
+            external_viewer=rig.viewer,
+            support_policy=Supported(),
+        )
+        services = harness.app.state.services
+        services.clock = lambda: datetime.now(UTC)
+        client, csrf, account = harness.sign_in()
+        harness.db.platforms.seed("Test", site.origin, {"version": 1})
+        answer = {}
+        worker = threading.Thread(
+            target=lambda: answer.update(
+                r=mutate(
+                    client,
+                    "POST",
+                    "/external-targets/observe",
+                    csrf,
+                    json={"targets": [{"platform_id": PID}]},
+                )
+            )
+        )
+        worker.start()
+        reader = harness.new_client()
+        reader.cookies.update(client.cookies)
+
+        def work():
+            rows = [o for o in harness.db.state.operations if o.action == "W02"]
+            return reader.get(f"/works/{rows[0].id}") if rows else None
+
+        def waiting():
+            r = work()
+            return (
+                r is not None
+                and r.status_code == 200
+                and r.json()["data"]["status"] == "interaction_required"
+            )
+
+        assert wait(waiting, 20)
+        shown = work()
+        conforms("W04", shown)
+        url = shown.json()["data"]["interaction"]["url"]
+        view = Screen(rig.viewer.find(account, url.rsplit("/", 1)[1]))
+        view.log_in()
+        worker.join(30)
+        assert not worker.is_alive()
+        ended = work()
+        conforms("W04", ended)
+        assert ended.json()["data"]["status"] == "ended"
+        assert "error" not in ended.json()["data"]["results"][0], ended.text
+        assert rig.viewer._sessions == {} and url not in str(harness.db.state.operations)
+
+
+def test_real_client_browser_logs_in_on_the_page(tmp_path):
+    """The served page itself, in another browser, over a real WebSocket: click, type Korean, submit."""
+    pytest.importorskip(
+        "websockets", reason="uvicorn needs a WebSocket library (backend dependency, R03)"
+    )
+    with LoginSite() as site:
+        rig = Rig(site, tmp_path)
+        accounts = {"ana": ANA}
+        origins: list[str] = []
+        server, port = _serve(Starlette(routes=viewer_routes(rig.viewer, accounts.get, origins)))
+        origins.append(f"http://127.0.0.1:{port}")
+        grant, session = rig.open()
+        try:
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(channel=CHANNEL, headless=True)
+                context = browser.new_context(viewport={"width": 1300, "height": 900})
+                context.add_cookies([{"name": "session", "value": "ana", "url": origins[0]}])
+                page = context.new_page()
+                problems = []
+                page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
+                page.goto(origins[0] + path(grant))
+                page.wait_for_selector("#screen[data-live]", timeout=10_000)
+                box = page.locator("#screen").bounding_box()
+                page.mouse.click(box["x"] + 200, box["y"] + 120)
+                page.keyboard.insert_text(USER)
+                page.keyboard.press("Tab")
+                page.keyboard.insert_text(PASSWORD)
+                page.wait_for_timeout(500)
+                if out := os.environ.get("CHAJA_VIEWER_SCREENSHOT"):
+                    page.screenshot(path=out)
+                page.keyboard.press("Enter")
+                assert wait(lambda: rig.access().login_required is Tri.NO)
+                rig.viewer.revoke(ANA, WORK)
+                page.get_by_text("로그인 화면이 끝났습니다").wait_for(timeout=5_000)
+                assert problems == []
+                browser.close()
+        finally:
+            rig.viewer.revoke(ANA)
+            server.should_exit = True

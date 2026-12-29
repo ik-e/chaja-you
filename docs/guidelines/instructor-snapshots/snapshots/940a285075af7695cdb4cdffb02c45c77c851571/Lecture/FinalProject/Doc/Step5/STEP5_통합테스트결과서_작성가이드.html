@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP 5 ② 통합 테스트 결과서 — 작성 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --navy:#14213D;
+  --ink:#1F2A44;
+  --body:#4A5568;
+  --light:#F7F8F5;
+  --paper:#FDFDFB;
+  --line:#D9DEE5;
+  --teal:#17736A;
+  --teal-lt:#5CC2B5;
+  --teal-soft:#E3F1EE;
+  --amber:#A4541A;
+  --amber-soft:#FBEFE3;
+  --codebg:#0F1A30;
+  --codefg:#CFE8E4;
+  --on-dark:#F2F4EF;
+  --on-dark-body:#BFD8D5;
+}
+section{padding:128px;background:var(--light);color:var(--ink);font-family:'Noto Sans KR',Arial,sans-serif;display:flex;flex-direction:column}
+section.dark{background:var(--navy);color:var(--on-dark)}
+.eyebrow{font-size:24px;font-weight:700;color:var(--teal);letter-spacing:0.04em;margin:0 0 16px}
+.dark .eyebrow{color:var(--teal-lt)}
+h1{font-size:80px;font-weight:900;line-height:1.2;margin:0;color:var(--navy)}
+.dark h1{color:var(--on-dark)}
+h2{font-size:56px;font-weight:700;line-height:1.25;margin:0 0 48px;color:var(--navy)}
+.dark h2{color:var(--on-dark)}
+.lead{font-size:32px;line-height:1.5;color:var(--body);margin:0}
+.dark .lead{color:var(--on-dark-body)}
+.small{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.dark .small{color:var(--on-dark-body)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace}
+
+/* cover */
+.cover-bar{width:120px;height:10px;background:var(--teal-lt);margin:0 0 40px}
+.cover-body{display:flex;flex-direction:column;justify-content:center;flex:1;gap:32px}
+
+/* statement cards on dark */
+.trio{display:flex;gap:32px;margin-top:24px}
+.trio-c{flex:1;background:#1C2B4D;border-top:6px solid var(--teal-lt);border-radius:12px;padding:40px 40px 48px}
+.trio-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 16px}
+.trio-p{font-size:28px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio-c{display:flex;flex-direction:column}
+.trio-s{font-size:24px;line-height:1.5;font-weight:700;color:var(--teal-lt);margin:auto 0 8px;padding-top:28px;border-top:1px solid #34456B}
+.trio-l{font-size:24px;line-height:1.7;font-weight:500;color:var(--on-dark);margin:0}
+.trio{flex:1;margin-bottom:24px}
+
+/* three-stage flow */
+.stages{display:flex;gap:24px;align-items:stretch}
+.stage{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:32px}
+.stage-n{font-size:24px;font-weight:700;color:var(--teal);margin:0 0 8px}
+.stage-t{font-size:32px;font-weight:700;color:var(--navy);margin:0 0 16px}
+.stage-p{font-size:24px;line-height:1.55;color:var(--body);margin:0}
+.stage-arrow{font-size:32px;color:var(--teal);align-self:center;margin:0}
+.callout{margin-top:40px;background:var(--teal-soft);border-left:6px solid var(--teal);padding:24px 32px;border-radius:8px}
+.callout-p{font-size:28px;line-height:1.5;color:var(--ink);margin:0}
+
+/* 12-tile map */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tile{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 24px}
+.tile-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0}
+.tile-t{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 6px}
+.tile-q{font-size:24px;line-height:1.4;color:var(--body);margin:0}
+
+/* how-to template: two columns */
+.cols{display:flex;gap:64px;flex:1}
+.col-l{width:860px;display:flex;flex-direction:column;gap:28px}
+.col-r{width:740px;display:flex;flex-direction:column;gap:16px}
+.label{font-size:24px;font-weight:700;color:var(--teal);margin:0}
+.must{font-size:26px;line-height:1.5;color:var(--ink);margin:0;padding-left:36px}
+.must li{margin-bottom:12px}
+.warn{background:var(--amber-soft);border-left:6px solid var(--amber);padding:24px 32px;border-radius:8px}
+.warn-t{font-size:24px;font-weight:700;color:var(--amber);margin:0 0 8px}
+.warn-p{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+.mock{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mock-t{font-size:24px;font-weight:700;color:var(--navy);margin:0}
+
+/* tables */
+table.tbl{border-collapse:collapse;width:100%;font-size:24px}
+.tbl th{background:var(--navy);color:var(--on-dark);text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.4}
+
+.tbl .nw{white-space:nowrap}
+
+/* code */
+.code{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;line-height:1.5;background:var(--codebg);color:var(--codefg);padding:24px 28px;border-radius:12px;margin:0}
+
+/* mini diagram */
+.node{background:var(--teal-soft);border:2px solid var(--teal);border-radius:10px;padding:12px 14px;font-size:24px;font-weight:700;color:var(--navy);text-align:center}
+.node.sup{background:var(--navy);color:var(--on-dark);border-color:var(--navy)}
+.node.ext{background:var(--paper);border:2px dashed #8A94A6;font-weight:500}
+.arrow{font-size:24px;color:var(--body);text-align:center;margin:0}
+.row{display:flex;gap:12px}
+.row .node{flex:1}
+
+/* numbered steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:16px;align-items:center}
+.step-n{width:44px;height:44px;border-radius:22px;background:var(--navy);color:var(--on-dark);font-size:24px;font-weight:700;text-align:center;line-height:44px;margin:0}
+.step-p{font-size:24px;line-height:1.4;color:var(--ink);margin:0}
+.step-p .mono{color:var(--teal);font-size:24px}
+
+/* principle cards */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:28px 32px}
+.card-n{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;font-weight:600;color:var(--teal);margin:0 0 6px}
+.card-t{font-size:28px;font-weight:700;color:var(--navy);margin:0 0 10px;line-height:1.35}
+.card-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+
+/* before / after */
+.ba{display:flex;gap:48px;flex:1}
+.ba-col{flex:1;display:flex;flex-direction:column;gap:20px}
+.ba-tag{font-size:24px;font-weight:700;margin:0}
+.ba-tag.bad{color:var(--amber)}
+.ba-tag.good{color:var(--teal)}
+.slide-mock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:32px;display:flex;flex-direction:column;gap:16px}
+.slide-mock.bad{border-color:var(--amber)}
+.slide-mock.good{border-color:var(--teal)}
+.sm-title{font-size:32px;font-weight:700;color:var(--navy);margin:0;line-height:1.35}
+.sm-p{font-size:24px;line-height:1.5;color:var(--body);margin:0}
+.why{font-size:24px;line-height:1.5;color:var(--ink);margin:0}
+
+/* checklist */
+.checks{display:flex;gap:64px}
+.check-col{flex:1;font-size:28px;line-height:1.5;color:var(--ink);margin:0;padding-left:48px}
+.check-col li{margin-bottom:20px}
+
+/* end */
+.next{display:flex;gap:32px;margin-top:48px}
+.next-c{flex:1;border:2px solid var(--teal-lt);border-radius:16px;padding:32px}
+.next-t{font-size:32px;font-weight:700;color:var(--on-dark);margin:0 0 12px}
+.next-p{font-size:24px;line-height:1.55;color:var(--on-dark-body);margin:0}
+.trio.four .trio-c{padding:36px 32px 40px}
+.trio.four .trio-p{font-size:26px}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#2B3348}
+section{width:1920px;height:1080px;overflow:hidden;position:relative}
+section, section *{font-family:'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.mono, .code, .tile-n, .card-n, .mono *{font-family:'JetBrains Mono','Noto Sans Mono','Courier New','Noto Sans CJK KR',monospace !important}
+ul,ol{margin-top:0}
+.stage{position:relative}
+.slide-wrap{margin:0 auto 24px;box-shadow:0 6px 24px rgba(0,0,0,.35);overflow:hidden}
+.slide-wrap > .scaler{transform-origin:0 0;width:1920px;height:1080px}
+.bar{color:#F2F4EF;font:500 15px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;padding:16px 24px;text-align:center}
+.num{color:#BFD8D5;font:13px 'Noto Sans KR','Noto Sans CJK KR',sans-serif;text-align:center;margin:-16px 0 24px}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{background:none}
+  .bar,.num{display:none}
+  .slide-wrap{margin:0;box-shadow:none;width:1920px!important;height:1080px!important;page-break-after:always;break-after:page}
+  .slide-wrap > .scaler{transform:none!important}
+}
+</style>
+</head><body>
+<div class="bar">STEP 5 ② 통합 테스트 결과서 — 작성 가이드 · 인쇄(Ctrl/Cmd+P) 시 한 장에 슬라이드 하나로 출력됩니다</div>
+<div class="slide-wrap"><div class="scaler"><section id="cover" class="dark">
+<div class="cover-body">
+<div class="cover-bar"></div>
+<p class="eyebrow">최종 프로젝트 · STEP 5 산출물 ②</p>
+<h1>통합 테스트 결과서<br>잘 작성하는 법</h1>
+<p class="lead">예시 목차 6개 절별 작성법 · 테스트 케이스 뽑는 법 · 결함 재검증 · 제출 전 체크리스트</p>
+<p class="small">목차와 예시는 매니저 제공 「최종프로젝트 주요 산출물」 11번(1팀 InfraCare AI, 교육용 가상 샘플)을 따릅니다. 예시의 ID · 결과 · 수치는 모두 가상이며, 제출본에는 팀이 직접 실행한 결과만 씁니다.</p>
+</div>
+</section></div></div><p class="num">1 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="why" class="dark">
+<p class="eyebrow">이 산출물이 증명해야 하는 것</p>
+<h2>“테스트했다”가 아니라, 사용자 시나리오가 끝까지 돌고<br>깨지는 상황에서도 버티며, 고친 것을 다시 확인했다는 것</h2>
+<div class="trio">
+<div class="trio-c"><p class="trio-t">끝까지 도는가</p><p class="trio-p">로그인부터 결과 확인까지 주요 시나리오가 배포된 서비스에서 실제로 끝나나</p><p class="trio-s">답하는 절</p><p class="trio-l">4 E2E 테스트 명세 및 결과<br>6 요약</p></div>
+<div class="trio-c"><p class="trio-t">깨질 때 버티는가</p><p class="trio-p">만료 토큰 · 중복 요청 · 도구 타임아웃 · 승인 없는 위험 작업에서 정한 대로 반응하나</p><p class="trio-s">답하는 절</p><p class="trio-l">1 예외 테스트 결과<br>3 연계 증빙</p></div>
+<div class="trio-c"><p class="trio-t">고친 것을 확인했는가</p><p class="trio-p">발견한 결함의 원인 · 조치를 적고, 같은 케이스를 다시 돌려 통과를 확인했나</p><p class="trio-s">답하는 절</p><p class="trio-l">2 결함 조치 및 재검증<br>5 결함 관리</p></div>
+</div>
+</section></div></div><p class="num">2 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="eval">
+<p class="eyebrow">평가 관점 · STEP 5 산출물 평가서</p>
+<h2>평가 요소 두 가지가 그대로 이 문서의 뼈대입니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">요소 1 · E2E 통합 테스트</p><p class="stage-t">주요 시나리오 수행 · 결과 기록</p><p class="stage-p">주요 사용자 시나리오에 대한 엔드투엔드 테스트를 수행했고, 성공 · 실패와 발견 이슈를 기록했는가</p></div>
+<p class="stage-arrow">+</p>
+<div class="stage"><p class="stage-n">요소 2 · 예외 · 결함</p><p class="stage-t">Edge Case · 결함 처리와 재검증</p><p class="stage-p">예외 상황과 발견된 결함을 어떻게 처리했고, 다시 검증한 내역이 문서로 남아 있는가</p></div>
+</div>
+<div class="callout"><p class="callout-p"><b>FAIL이 있는 결과서가 감점되는 것이 아닙니다.</b> 전부 PASS인데 실패 기록 · 결함이 하나도 없으면 오히려 “제대로 테스트했나”를 의심받습니다. 평가자가 보는 것은 <b>실패를 찾아내고 고치고 다시 확인한 과정</b>입니다.</p></div>
+</section></div></div><p class="num">3 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="structure">
+<p class="eyebrow">장표 구성 · 예시 문서 11번 목차</p>
+<h2>머리말 다음에 목차 6개 절을 순서 그대로</h2>
+<div class="grid3">
+<div class="card"><p class="card-n">1</p><p class="card-t">예외 테스트 결과</p><p class="card-p">깨지는 조건에서 기대대로 반응했나? (EDGE 케이스)</p></div>
+<div class="card"><p class="card-n">2</p><p class="card-t">결함 조치 및 재검증</p><p class="card-p">무엇이 왜 깨졌고, 고친 뒤 다시 돌려 봤나?</p></div>
+<div class="card"><p class="card-n">3</p><p class="card-t">연계 증빙</p><p class="card-p">한 건이 API · Tool · 화면 · 테스트로 같은 ID로 이어지나?</p></div>
+<div class="card"><p class="card-n">4</p><p class="card-t">E2E 테스트 명세 및 결과</p><p class="card-p">주요 시나리오를 처음부터 끝까지 돌린 결과는?</p></div>
+<div class="card"><p class="card-n">5</p><p class="card-t">결함 관리</p><p class="card-p">아직 남은 결함은 무엇이고 어떤 상태인가?</p></div>
+<div class="card"><p class="card-n">6</p><p class="card-t">요약</p><p class="card-p">몇 건 중 몇 건 통과, 남은 위험은?</p></div>
+</div>
+<div class="callout"><p class="callout-p">문서명은 「통합 테스트 결과서」입니다. 절 번호와 이름은 바꾸지 않습니다. 다만 <b>쓰는 순서</b>는 4절(E2E) → 1절(예외) → 2 · 5절(결함) → 3절(증빙) → 6절(요약)이 자연스럽습니다. 테스트를 돌려야 결함이 나오기 때문입니다.</p></div>
+</section></div></div><p class="num">4 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="header">
+<p class="eyebrow">머리말 · 실행 환경과 기준 버전</p>
+<h2>“언제 · 어디서 · 어느 버전”이 없으면 다시 확인할 수 없습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">머리말에 넣을 것</p>
+<ul class="must">
+<li>문서명 · 프로젝트(팀 / 서비스) · 문서 버전 · 작성 상태</li>
+<li><b>실행 환경</b>: 배포 URL인지 로컬인지, 브라우저 · 실행 도구</li>
+<li><b>기준 버전</b>: 커밋 해시 · 이미지 태그 · 테스트 기간</li>
+<li>LLM 호출이 실제인지 모의인지, 사용 모델</li>
+<li>테스트 데이터 · 계정 준비 방법, 수행자</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">로컬에서 돌린 결과를 배포 결과처럼 씀 · 결함 수정 전후 결과가 어느 커밋인지 구분되지 않음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>항목</th><th>값</th></tr>
+<tr><td class="nw">프로젝트</td><td>1팀 / InfraCare AI · v1.0</td></tr>
+<tr><td class="nw">실행 환경</td><td>배포 URL · Chrome · Playwright</td></tr>
+<tr><td class="nw">기준 버전</td><td class="mono">commit a1b2c3d<br>image be:1.4.2</td></tr>
+<tr><td class="nw">LLM</td><td>실제 호출 (E2E) / 모의 (EDGE 일부)</td></tr>
+<tr><td class="nw">기간</td><td>12/26 ~ 12/30, 수행 2명</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">5 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="source">
+<p class="eyebrow">테스트 케이스는 어디서 뽑나</p>
+<h2>새로 지어내지 않습니다. 이미 만든 산출물에 케이스가 들어 있습니다</h2>
+<div class="stages">
+<div class="stage"><p class="stage-n">웹 앱 기능 설명서 7절</p><p class="stage-t">시연 시나리오</p><p class="stage-p">정상 흐름 단계 → <b>E2E-01~</b><br>화면 ID가 실행 단계가 됩니다</p></div>
+<div class="stage"><p class="stage-n">기획서 요구사항</p><p class="stage-t">기능 요구사항 FR</p><p class="stage-p">FR마다 E2E 한 줄 이상이 있는지 확인 → 빈 FR이 곧 빠진 케이스</p></div>
+<div class="stage"><p class="stage-n">API 설계 문서</p><p class="stage-t">오류 응답 코드</p><p class="stage-p">401 · 403 · 404 · 409 · 422 마다 → <b>E2E-EDGE-</b> 후보</p></div>
+<div class="stage"><p class="stage-n">STEP 4 문서</p><p class="stage-t">가드레일 · Auto-Healing</p><p class="stage-p">차단 규칙 · 장애 주입 장면 → EDGE 케이스와 3절 증빙</p></div>
+</div>
+<div class="callout"><p class="callout-p">권장 규모: <b>E2E 4~8건 + EDGE 4~8건</b>. 많이 쓰는 것보다 주요 시나리오를 빠짐없이, 같은 ID로 끝까지 따라가는 것이 중요합니다. 실패 · 이관 장면이 최소 하나는 들어가야 합니다.</p></div>
+</section></div></div><p class="num">6 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="anatomy">
+<p class="eyebrow">테스트 케이스 한 줄 해부</p>
+<h2>다른 사람이 그대로 따라 해서 같은 판정을 낼 수 있어야 합니다</h2>
+<div class="cols">
+<div class="col-l">
+<table class="tbl">
+<tr><th style="width:26%">칸</th><th>적는 법</th></tr>
+<tr><td class="nw">ID</td><td><span class="mono">E2E-01</span> 정상 · <span class="mono">E2E-EDGE-01</span> 예외. 번호는 지우지 않고 재사용하지 않음</td></tr>
+<tr><td class="nw">사전 조건</td><td>계정 · 역할 · 준비된 데이터 · 장애 주입 여부</td></tr>
+<tr><td class="nw">실행 단계</td><td>화면 ID나 API로 “무엇을 누르고 부르나”</td></tr>
+<tr><td class="nw">기대 결과</td><td><b>실행 전에</b> 적은 관찰 가능한 값 (상태 · 코드 · 화면 문구)</td></tr>
+<tr><td class="nw">실제 결과</td><td>본 그대로. 기대와 같아도 값으로</td></tr>
+<tr><td class="nw">판정 · 증빙</td><td>PASS / FAIL / 미실시 + 캡처 · 로그 파일명</td></tr>
+</table>
+</div>
+<div class="col-r">
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">기대 결과를 실행 뒤에 실제 결과에 맞춰 씀 · “정상 동작” 같은 확인할 수 없는 기대 결과 · 증빙 칸이 비어 있음</p></div>
+<div class="mock">
+<p class="mock-t">기대 결과를 관찰 가능하게</p>
+<p class="small"><b style="color:var(--amber)">✗</b> 복구가 잘 된다<br><b style="color:var(--teal)">✓</b> 상태가 <span class="mono">resolved</span>로 바뀌고 헬스체크 3회 연속 200, 화면 UI-05에 감사 로그 1건</p>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">7 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s1">
+<p class="eyebrow">1절 · 예외 테스트 결과</p>
+<h2>깨지는 조건 하나와 그때 서비스가 해야 할 반응을 짝지어 적습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>TC ID · 조건 · 기대 · 결과 (예시 표 4칸 그대로)</li>
+<li>조건을 <b>어떻게 만들었는지</b> (만료 토큰 생성, 타임아웃 주입 등)</li>
+<li>결과가 “실패→수정”이면 2절 결함 ID 연결</li>
+<li>예외 처리가 사용자 화면에 어떻게 보였는지</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">예외 케이스가 입력 빈칸 확인뿐 · 에이전트 · 외부 도구 실패 케이스 없음 · 첫 실행에 실패한 기록을 지우고 통과만 남김</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>TC</th><th>조건</th><th>기대</th><th>결과</th></tr>
+<tr><td class="mono nw">EDGE-01</td><td>만료 JWT</td><td>401 반환</td><td>통과</td></tr>
+<tr><td class="mono nw">EDGE-02</td><td>중복 복구 요청</td><td>409 또는 기존 job 반환</td><td>통과</td></tr>
+<tr><td class="mono nw">EDGE-03</td><td>외부 Tool 타임아웃</td><td>2회 재시도 후 이관</td><td class="nw"><b>실패→수정</b></td></tr>
+<tr><td class="mono nw">EDGE-04</td><td>승인 없는 위험 작업</td><td>403 차단</td><td>통과</td></tr>
+</table>
+<p class="small">표 공간상 <span class="mono">E2E-</span> 접두를 줄여 적음</p>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">8 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s1b">
+<p class="eyebrow">1절 보충 · 예외 케이스 체크 지도</p>
+<h2>AI 에이전트 서비스라면 아래 여덟 칸에서 골고루 고릅니다</h2>
+<div class="grid4">
+<div class="tile"><p class="tile-n">인증 · 권한</p><p class="tile-t">만료 · 위조 토큰</p><p class="tile-q">401 · 403, 다른 사용자 데이터 접근 차단</p></div>
+<div class="tile"><p class="tile-n">입력 검증</p><p class="tile-t">빈 값 · 너무 긴 값</p><p class="tile-q">422와 화면 안내, 에이전트 호출 전에 거름</p></div>
+<div class="tile"><p class="tile-n">중복 · 동시성</p><p class="tile-t">같은 요청 연타</p><p class="tile-q">작업 1번만 실행, 기존 job 반환</p></div>
+<div class="tile"><p class="tile-n">외부 도구</p><p class="tile-t">타임아웃 · 오류</p><p class="tile-q">재시도 횟수 · 대체 경로 · 사람 이관</p></div>
+<div class="tile"><p class="tile-n">LLM 출력</p><p class="tile-t">형식 깨짐 · 근거 없음</p><p class="tile-q">스키마 검증 실패 시 재요청 또는 중단</p></div>
+<div class="tile"><p class="tile-n">가드레일</p><p class="tile-t">프롬프트 주입 · 위험 작업</p><p class="tile-q">차단 · 승인 요구, 차단 기록 남김</p></div>
+<div class="tile"><p class="tile-n">스트리밍</p><p class="tile-t">연결 끊김 · 새로고침</p><p class="tile-q">재연결 · 진행 상태 복원, 작업은 계속</p></div>
+<div class="tile"><p class="tile-n">한도 · 비용</p><p class="tile-t">최대 반복 · 토큰 초과</p><p class="tile-q">무한 루프 없이 종료 조건으로 멈춤</p></div>
+</div>
+<p class="small" style="margin-top:28px">STEP 4 「AI 보안 가드레일 설계 문서」의 차단 규칙과 「Auto-Healing 구현 결과서」의 장애 시나리오를 이 지도에 옮기면 대부분의 칸이 채워집니다. 모든 칸이 필수는 아니며, 우리 서비스에 해당 없는 칸은 이유를 한 줄로 적습니다.</p>
+</section></div></div><p class="num">9 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s2">
+<p class="eyebrow">2절 · 결함 조치 및 재검증</p>
+<h2>현상 → 원인 → 조치 → 같은 케이스 재실행, 네 박자를 한 줄에</h2>
+<div class="cols" style="gap:64px">
+<div class="col-l" style="width:700px">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>결함 ID · 발견한 TC · 현상 (본 그대로)</li>
+<li>원인: 코드 · 설정 · 프롬프트 중 <b>어디</b>가 문제였나</li>
+<li>조치: 무엇을 바꿨나 + 커밋 · PR 번호</li>
+<li>재검증: 같은 TC를 언제 다시 돌렸고 결과는 · 몇 번 돌렸나</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">“수정 완료”만 있고 재실행 기록 없음 · 원인을 “LLM이 이상해서”로 끝냄 · 고친 곳 주변 케이스를 다시 안 돌림</p></div>
+</div>
+<div class="col-r" style="width:900px">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상)</p>
+<table class="tbl">
+<tr><th>결함</th><th>발견 내용</th><th>원인 · 조치</th><th style="width:24%">재검증</th></tr>
+<tr><td class="mono nw">BUG-003</td><td>Tool 타임아웃 후 무한 대기</td><td><span class="mono">retry_count</span> 종료 조건 누락 → 최대 2회 및 handoff 분기 추가</td><td>재실행 통과</td></tr>
+<tr><td class="mono nw">BUG-004</td><td>동일 요청 중복 실행</td><td>idempotency key 검증 추가</td><td>5회 요청 중 1회 실행</td></tr>
+</table>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">10 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="lifecycle">
+<p class="eyebrow">2절 보충 · 결함 하나의 일생</p>
+<h2>재검증은 “고친 사람”이 아니라 “같은 케이스”가 판정합니다</h2>
+<div class="cols">
+<div class="col-l">
+<div class="steps" style="gap:18px">
+<div class="step"><p class="step-n">1</p><p class="step-p"><b>발견</b> — E2E-EDGE-03 FAIL, 캡처 · 로그 저장</p></div>
+<div class="step"><p class="step-n">2</p><p class="step-p"><b>등록</b> — <span class="mono">BUG-003</span>, 심각도, 담당자 (GitHub Issue 권장)</p></div>
+<div class="step"><p class="step-n">3</p><p class="step-p"><b>원인</b> — 로그 · 추적 ID로 실패 지점 특정</p></div>
+<div class="step"><p class="step-n">4</p><p class="step-p"><b>조치</b> — 수정 커밋 · PR에 BUG ID 기록</p></div>
+<div class="step"><p class="step-n">5</p><p class="step-p"><b>재검증</b> — 같은 TC 재실행 + 관련 TC 회귀 확인</p></div>
+<div class="step"><p class="step-n">6</p><p class="step-p"><b>종료 · 보류</b> — 통과면 종료, 못 고치면 5절에 남김</p></div>
+</div>
+</div>
+<div class="col-r">
+<p class="label">회귀 확인이란</p>
+<p class="small">고친 코드가 다른 기능을 망가뜨리지 않았는지, 그 부분을 지나는 다른 케이스도 다시 돌려 보는 것입니다. 예: 재시도 로직을 고쳤다면 정상 복구 E2E-04도 다시 실행합니다.</p>
+<div class="callout" style="margin-top:8px"><p class="callout-p">CI가 있다면 E2E 일부를 파이프라인에 넣어 두면 재검증 기록이 저절로 남습니다. 「최종프로젝트 CI/CD 따라가기」를 참고합니다.</p></div>
+</div>
+</div>
+</section></div></div><p class="num">11 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s3">
+<p class="eyebrow">3절 · 연계 증빙</p>
+<h2>한 건을 같은 ID로 API부터 화면, 테스트, 복구 기록까지 따라갑니다</h2>
+<div class="row" style="align-items:center;gap:10px">
+<div class="node ext">장애<br><span class="mono">inc-001</span></div><p class="arrow">→</p>
+<div class="node sup">API<br><span class="mono" style="font-size:20px">POST …/inc-001/recovery</span></div><p class="arrow">→</p>
+<div class="node">Tool<br><span class="mono">restart_service</span></div><p class="arrow">→</p>
+<div class="node">웹 실행 현황<br><span class="mono">UI-03</span></div><p class="arrow">→</p>
+<div class="node">테스트<br><span class="mono">TC-E2E-01</span></div><p class="arrow">→</p>
+<div class="node">Auto-Healing<br><span class="mono">AH-01</span></div>
+</div>
+<div class="cols" style="margin-top:48px">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>대표 건 1~2개의 ID 사슬 (위 그림처럼)</li>
+<li>사슬의 칸마다 증빙: API 로그 한 줄 · Tool 호출 기록 · 화면 캡처</li>
+<li>세 증빙에 <b>같은 ID</b>가 찍혀 있음 (incident_id · request_id · trace_id)</li>
+</ul>
+</div>
+<div class="col-r">
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">캡처는 오늘 건, 로그는 어제 다른 건 · 화면에 ID가 안 보여 같은 건인지 알 수 없음 · 로그에 토큰 · 개인정보가 그대로 노출</p></div>
+</div>
+</div>
+</section></div></div><p class="num">12 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s4">
+<p class="eyebrow">4절 · E2E 테스트 명세 및 결과</p>
+<h2>사용자 시나리오를 처음부터 끝까지, 실패한 줄도 그대로 남깁니다</h2>
+<table class="tbl">
+<tr><th>ID</th><th>사전 조건</th><th>실행 단계</th><th>기대 결과</th><th>실제 결과</th><th>판정</th></tr>
+<tr><td class="mono nw">E2E-01</td><td>운영자 계정</td><td>로그인 → 장애 조회</td><td>장애 목록 노출</td><td>목록 노출</td><td>PASS</td></tr>
+<tr><td class="mono nw">E2E-02</td><td>진단 가능 장애</td><td>진단 요청 → 결과 확인</td><td>근거 포함 응답</td><td>근거 포함</td><td>PASS</td></tr>
+<tr><td class="mono nw">E2E-03</td><td>승인 없는 요청</td><td>복구 API 호출</td><td>403 거절</td><td>403 반환</td><td>PASS</td></tr>
+<tr><td class="mono nw">E2E-04</td><td>승인된 복구</td><td>승인 → 실행 → 검증</td><td>정상 상태 전환</td><td>검증 단계 실패</td><td><b style="color:var(--amber)">FAIL</b></td></tr>
+</table>
+<div class="cols" style="margin-top:36px;gap:48px">
+<div class="col-l" style="gap:10px">
+<p class="label">꼭 넣을 것 (1팀 예시 가상 · 표에 증빙 칸 추가 권장)</p>
+<ul class="must">
+<li>웹 앱 7절 시연 시나리오의 각 단계가 어느 E2E에 들어갔나</li>
+<li>스트리밍 · 진행 화면이 실제로 보였는지도 기대 결과에 포함</li>
+</ul>
+</div>
+<div class="col-r"><div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">API만 호출하고 화면은 안 봄 · 단위 테스트 결과를 E2E로 적음</p></div></div>
+</div>
+</section></div></div><p class="num">13 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s4b">
+<p class="eyebrow">4절 보충 · E2E를 돌리는 방법</p>
+<h2>손으로 해도 되지만, 자동화하면 재검증이 한 줄 명령이 됩니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">선택지</p>
+<table class="tbl">
+<tr><th>방식</th><th>언제</th></tr>
+<tr><td>수동 + 체크표</td><td>시간이 없을 때. 캡처 · 시각을 꼭 남김</td></tr>
+<tr><td class="nw">pytest + httpx</td><td>API · 스트리밍 이벤트 순서 확인</td></tr>
+<tr><td class="nw">Playwright</td><td>화면까지 포함한 진짜 E2E, 캡처 자동 저장</td></tr>
+</table>
+<div class="callout" style="margin-top:8px"><p class="callout-p">자동화 여부는 평가 요소가 아닙니다. <b>기록과 재현 가능성</b>이 평가 요소입니다. 수동이어도 단계 · 시각 · 캡처가 있으면 충분합니다.</p></div>
+</div>
+<div class="col-r">
+<p class="small"><b>예: Playwright(Python)로 E2E-02 (가상)</b> — <span class="mono">uv add --dev pytest-playwright</span></p>
+<p class="code">def test_e2e_02_diagnosis(page):<br>&nbsp;&nbsp;page.goto(BASE_URL + "/incidents/inc-001")<br>&nbsp;&nbsp;page.get_by_role("button",<br>&nbsp;&nbsp;&nbsp;&nbsp;name="Run diagnosis").click()<br>&nbsp;&nbsp;expect(page.get_by_test_id("step-Diagnosis"))<br>&nbsp;&nbsp;&nbsp;&nbsp;.to_have_text("completed", timeout=30_000)<br>&nbsp;&nbsp;expect(page.get_by_test_id("evidence"))<br>&nbsp;&nbsp;&nbsp;&nbsp;.not_to_be_empty()<br>&nbsp;&nbsp;page.screenshot(path="E2E-02_UI-03.png")</p>
+<p class="small">LLM 응답은 매번 다르므로 문장 자체가 아니라 <b>상태 · 근거 존재 · 이벤트 순서</b>를 확인합니다.</p>
+</div>
+</div>
+</section></div></div><p class="num">14 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s5">
+<p class="eyebrow">5절 · 결함 관리</p>
+<h2>못 고친 결함을 숨기지 않고, 상태와 다음 계획을 적습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>결함 ID · 연결 TC · 현상 · 조치 계획 · 재검증 (예시 표 그대로)</li>
+<li><b>심각도</b>: 시연을 막는가(높음) · 우회 가능한가(중간) · 불편(낮음)</li>
+<li><b>상태</b>: 열림 · 조치 중 · 재검증 대기 · 종료 · 보류</li>
+<li>보류라면 이유와 사용자에게 미치는 영향, 최종 발표 전 계획</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">2절과 5절이 같은 내용 반복 · 최종 발표 직전에 열린 결함이 0건으로 바뀌었는데 재검증 기록이 없음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">1팀 예시 (가상, 칸 추가)</p>
+<table class="tbl">
+<tr><th>결함</th><th>연결 TC</th><th>현상 · 조치 계획</th><th>상태</th></tr>
+<tr><td class="mono nw">BUG-014</td><td class="mono nw">E2E-04</td><td>헬스체크 상태 반영 지연 → 폴링 간격 수정</td><td>조치 중 · 재검증 미실시</td></tr>
+</table>
+</div>
+<div class="callout" style="margin-top:8px"><p class="callout-p"><b>2절과 5절 나누기:</b> 2절은 고치고 다시 확인한 결함, 5절은 전체 결함 목록과 지금 상태. 2절의 결함도 5절 목록에 “종료”로 한 줄씩 남깁니다.</p></div>
+</div>
+</div>
+</section></div></div><p class="num">15 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="s6">
+<p class="eyebrow">6절 · 요약</p>
+<h2>숫자 넷과 남은 위험 한 줄. 분모를 속이지 않습니다</h2>
+<div class="cols">
+<div class="col-l">
+<p class="label">꼭 넣을 것</p>
+<ul class="must">
+<li>전체 · PASS · FAIL · 미실시 건수와 통과율</li>
+<li><b>첫 실행 결과</b>와 <b>재검증 후 결과</b>를 따로</li>
+<li>남은 결함 · 테스트하지 못한 범위 · 이유</li>
+<li>실행 환경 · 기간 · 증빙 폴더 위치</li>
+</ul>
+<div class="warn"><p class="warn-t">흔한 실수</p><p class="warn-p">미실시 케이스를 분모에서 빼서 통과율 100% · 예시의 “(가상)” 문구가 제출본에 남아 있음</p></div>
+</div>
+<div class="col-r">
+<div class="mock">
+<p class="mock-t">요약 작성 틀 (값은 팀 실측으로)</p>
+<table class="tbl">
+<tr><th>구분</th><th>첫 실행</th><th>재검증 후</th></tr>
+<tr><td>E2E (8건)</td><td>PASS ○ / FAIL ○</td><td>PASS ○ / FAIL ○</td></tr>
+<tr><td>EDGE (6건)</td><td>PASS ○ / FAIL ○</td><td>PASS ○ / FAIL ○</td></tr>
+<tr><td>미실시</td><td colspan="2">○건 — 이유</td></tr>
+<tr><td>남은 결함</td><td colspan="2"><span class="mono">BUG-○○○</span> (심각도 · 영향)</td></tr>
+</table>
+<p class="small">1팀 예시: 총 4건 / PASS 3 / FAIL 1 / 통과율 75% (가상)</p>
+</div>
+</div>
+</div>
+</section></div></div><p class="num">16 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="trace">
+<p class="eyebrow">문서를 하나로 묶는 연결표</p>
+<h2>요구사항 한 줄이 화면 · API · 테스트 · 결함까지 같은 ID로</h2>
+<table class="tbl">
+<tr><th>요구사항</th><th>화면 ID</th><th>API</th><th>테스트</th><th>판정</th><th>결함</th><th>증빙</th></tr>
+<tr><td class="mono nw">FR-03 진단</td><td class="mono">UI-03</td><td class="mono">POST /chat/stream</td><td class="mono">E2E-02</td><td>PASS</td><td>—</td><td class="mono">E2E-02_UI-03.png</td></tr>
+<tr><td class="mono nw">FR-05 승인</td><td class="mono">UI-04</td><td class="mono">POST /incidents/{id}/recovery</td><td class="mono">E2E-03 · EDGE-04</td><td>PASS</td><td>—</td><td class="mono">guard_403.log</td></tr>
+<tr><td class="mono nw">FR-06 복구</td><td class="mono">UI-03</td><td class="mono">(워커) restart_service</td><td class="mono">EDGE-03</td><td>실패→수정</td><td class="mono">BUG-003</td><td class="mono">AH-01 기록</td></tr>
+<tr><td class="mono nw">FR-07 이력</td><td class="mono">UI-05</td><td class="mono">GET /incidents/{id}/logs</td><td class="mono">E2E-04</td><td>FAIL</td><td class="mono">BUG-014</td><td class="mono">E2E-04_fail.png</td></tr>
+</table>
+<div class="callout"><p class="callout-p">이 표는 예시 문서의 목차에 없으므로 6절 뒤에 덧붙입니다. <b>테스트 칸이 빈 요구사항</b>이 보이면 그것이 빠진 케이스입니다. 화면 ID는 웹 앱 기능 설명서 6절과 같은 것을 씁니다. (표의 ID는 설명용 가상 값)</p></div>
+</section></div></div><p class="num">17 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="adapt">
+<p class="eyebrow">우리 팀 주제로 바꿔 쓰기</p>
+<h2>1팀 예시는 표의 칸만 가져오고, 케이스는 우리 서비스에서 뽑습니다</h2>
+<table class="tbl">
+<tr><th>1팀 예시</th><th>우리 팀에서 정할 것</th><th>바꾸는 예</th></tr>
+<tr><td>장애 조회 → 진단 → 승인 → 복구</td><td>대표 사용자 시나리오 (E2E)</td><td>상담 예약 신청 → 확인, 리서치 요청 → 보고서, 학습 기록 → 피드백</td></tr>
+<tr><td>만료 JWT · 승인 없는 위험 작업</td><td>권한 · 가드레일 예외</td><td>다른 보호자 예약 조회, 근거 없는 답 차단, 미성년자 정보 노출 차단</td></tr>
+<tr><td>중복 복구 요청</td><td>중복 · 동시성 예외</td><td>같은 시간대 예약 동시 신청, 같은 리서치 요청 연타</td></tr>
+<tr><td>외부 Tool 타임아웃</td><td>우리가 쓰는 외부 API · 도구</td><td>공공 API · 검색 도구 · 지도 API 지연 및 오류</td></tr>
+<tr><td><span class="mono">inc-001</span> 사슬</td><td>3절 대표 건 하나</td><td>예약 한 건, 리서치 작업 한 건의 ID</td></tr>
+</table>
+<div class="callout"><p class="callout-p"><b>유지할 공통 흐름:</b> 감지 → 자동 조치 → 재검증 → 종료, 재시도 초과 시 사람 이관. STEP 4에서 만든 이 흐름이 예외 테스트로 실제 확인되어야 합니다.</p></div>
+</section></div></div><p class="num">18 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="ba">
+<p class="eyebrow">같은 절, 다른 품질</p>
+<h2>“테스트 완료”라는 문장보다 다시 돌려 볼 수 있는 한 줄이 낫습니다</h2>
+<div class="ba">
+<div class="ba-col">
+<p class="ba-tag bad">고칠 것</p>
+<div class="slide-mock bad">
+<p class="sm-title">2절 결함 조치 및 재검증</p>
+<p class="sm-p">테스트 중 일부 오류가 발견되었으나 모두 수정하였으며, 최종적으로 모든 테스트를 통과하였다. 통과율 100%.</p>
+</div>
+<p class="why">어떤 오류인지, 원인 · 조치 · 재실행 기록이 없습니다. 실패가 0건인 결과서는 오히려 테스트 범위를 의심받습니다.</p>
+</div>
+<div class="ba-col">
+<p class="ba-tag good">좋은 예</p>
+<div class="slide-mock good">
+<p class="sm-title">2절 결함 조치 및 재검증</p>
+<p class="sm-p"><span class="mono">BUG-003</span> (E2E-EDGE-03): 도구 타임아웃 후 작업이 <span class="mono">recovering</span>에서 멈춤. 원인 — 재시도 종료 조건 누락. 조치 — 최대 2회 후 <span class="mono">handed_off</span> 분기 (PR #○○). 재검증 — ○/○ 배포 환경에서 EDGE-03 3회 재실행 모두 이관 확인, 회귀로 E2E-04 재실행 PASS.</p>
+</div>
+<p class="why">값은 팀이 실행한 결과로 채웁니다. TC · 커밋 · 재실행 횟수가 있어 평가자가 따라가 볼 수 있습니다.</p>
+</div>
+</div>
+</section></div></div><p class="num">19 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="checklist">
+<p class="eyebrow">제출 전 체크리스트</p>
+<h2>목차 6개 절과 전체 점검을 열 가지로 확인합니다</h2>
+<div class="checks">
+<ol class="check-col">
+<li>머리말에 실행 환경 · 기준 버전 · 기간이 있다</li>
+<li>웹 앱 7절 시나리오가 모두 E2E에 들어 있다</li>
+<li>예외 케이스에 에이전트 · 외부 도구 실패가 있다</li>
+<li>기대 결과가 관찰 가능한 값으로 적혀 있다</li>
+<li>FAIL · 실패→수정 기록이 지워지지 않았다</li>
+</ol>
+<ol class="check-col" start="6">
+<li>모든 결함에 원인 · 조치 · 재검증 기록이 있다</li>
+<li>3절 증빙 세 가지에 같은 ID가 보인다</li>
+<li>통과율 분모에 미실시가 따로 표시돼 있다</li>
+<li>ID · 상태 이름이 웹 앱 설명서 · STEP 4와 같다</li>
+<li>“(가상)” 문구 · 키 · 개인정보가 남아 있지 않다</li>
+</ol>
+</div>
+</section></div></div><p class="num">20 / 21</p>
+
+<div class="slide-wrap"><div class="scaler"><section id="end" class="dark">
+<p class="eyebrow">앞뒤 산출물과의 연결</p>
+<h2>통합 테스트 결과서는 앞서 만든 모든 산출물의 “확인 도장”입니다</h2>
+<div class="next">
+<div class="next-c"><p class="next-t">← 기획서 · API 설계</p><p class="next-p">요구사항 FR과 API 오류 코드가 E2E · EDGE 케이스의 출처입니다. 빈 칸이 곧 빠진 테스트입니다.</p></div>
+<div class="next-c"><p class="next-t">← STEP 4 · 웹 앱 설명서</p><p class="next-p">가드레일 차단 · Auto-Healing 장면 · 시연 시나리오가 같은 ID로 테스트되어 증빙이 됩니다.</p></div>
+<div class="next-c"><p class="next-t">배포 아키텍처 · 최종 발표 →</p><p class="next-p">배포 환경에서 돌린 결과가 설계도의 배포 검증이 되고, 남은 결함은 발표의 “한계”로 정직하게 이어집니다.</p></div>
+</div>
+<p class="lead" style="margin-top:56px">실패를 찾아내고, 고치고, 다시 확인한 기록. 그것이 서비스가 버틴다는 가장 좋은 증빙입니다.</p>
+</section></div></div><p class="num">21 / 21</p>
+
+
+<script>
+function fit(){
+  var w=Math.min(window.innerWidth-48,1600);
+  var s=w/1920;
+  document.querySelectorAll('.slide-wrap').forEach(function(el){
+    el.style.width=w+'px'; el.style.height=(1080*s)+'px';
+    el.firstElementChild.style.transform='scale('+s+')';
+  });
+}
+window.addEventListener('resize',fit); window.addEventListener('load',fit); fit();
+</script>
+
+</body></html>
