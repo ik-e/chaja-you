@@ -1074,8 +1074,11 @@ def _prompie_without_empty_arrays(value: Any) -> Any:
     return value
 
 
-def _prompie_body_facts(package: Json) -> Json:
-    result = {k: v for k, v in package.items() if k not in ("title", "platform_options")}
+def _prompie_body_facts(package: Json, *, independent_price: bool = False) -> Json:
+    omitted = {"title", "platform_options"}
+    if independent_price:
+        omitted.add("pricing")
+    result = {k: v for k, v in package.items() if k not in omitted}
     participants = {k: v for k, v in (result.get("participants") or {}).items()
                     if k not in ("purposes", "levels")}
     if participants:
@@ -1123,8 +1126,12 @@ def _prompie_preserved_fields(request: ConversionRequest, previous: Json) -> Jso
         "F08": same_people and bool(b_price) and
                {k: v for k, v in a_price.items() if k != "class_count"}
                == {k: v for k, v in b_price.items() if k != "class_count"},
+        # Only this exact linked UPDATE can preserve the observed opaque text
+        # independently of the native fee/time controls. General form preview
+        # and CREATE still require review when a composed body becomes stale.
         "F10": current.get("description") == original.get("description")
-               and _prompie_body_facts(a) == _prompie_body_facts(b),
+               and _prompie_body_facts(a, independent_price=True)
+                   == _prompie_body_facts(b, independent_price=True),
     }
     return {"PROMPIE-P18-" + k: previous["PROMPIE-P18-" + k] for k, unchanged in checks.items()
             if unchanged and isinstance(previous.get("PROMPIE-P18-" + k), str)

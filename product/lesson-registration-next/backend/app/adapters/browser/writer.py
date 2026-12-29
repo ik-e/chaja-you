@@ -1279,6 +1279,42 @@ class ReferenceBrowserWriter:
         return guard
 
     @staticmethod
+    def _normal_delta_guard(command):
+        from app.services.kmong_delta import valid_guard
+        rows = [i for i in command.inputs if "kmong_delta_guard" in i]
+        if not rows:
+            return None
+        guard = rows[0]["kmong_delta_guard"]
+        if (len(command.inputs) != 1 or len(rows) != 1 or command.materials
+                or command.purpose is not Purpose.UPDATE or not isinstance(command.target, LinkedDetail)
+                or not re.fullmatch(r"https://kmong\.com/gig/[0-9]+", command.target.url)
+                or tuple(command.expected_effects) != ("EXTERNAL_UPDATE",)
+                or not valid_guard(guard) or rows[0].get("field_id") != guard["field"]
+                or rows[0].get("value") != guard["after"] or rows[0].get("expected_previous") != guard["before"]
+                or "kmong_price_guard" in rows[0]):
+            raise WritePlanRejected("approved_input_invalid")
+        return guard
+
+    @staticmethod
+    def _owner_delta_guard(row, profile, guard, *, after=False):
+        from app.services.kmong_delta import TITLE
+        title = guard["after"] if after and guard["field"] == TITLE else guard["title"]
+        mark = profile.list_status_selectors.get("registration_status")
+        # Reference proves a TEMP save, not arbitrary published-gig updates.
+        return bool(mark and _value(row.locator(mark)) == "승인 전"
+                    and _value(row.locator(profile.item_title_selector)) == title
+                    and _read_kmong_categories(row, guard["categories"]) is not None)
+
+    def _normal_price_matches(self, page, reference, guard, *, after):
+        from app.adapters.browser.kmong_detail import read_kmong_price_form
+        from app.services.kmong_delta import PRICE, NAMES, valid_values
+        form = read_kmong_price_form(page, reference, guard["title"], guard["categories"],
+                                     self.settings.settle_timeout_ms, grade_count=len(guard["names"]))
+        return (valid_values(form.get(PRICE, {}).get("value"))
+                and form.get(NAMES) == {"state": "present", "value": guard["names"]}
+                and form.get(PRICE) == {"state": "present", "value": guard["after" if after else "before"]})
+
+    @staticmethod
     def _owner_price_guard(row, profile, guard):
         fields=guard["fields"]
         mark=profile.list_status_selectors.get("registration_status")
@@ -1316,6 +1352,9 @@ class ReferenceBrowserWriter:
             price_guard=self._price_guard(command)
             if price_guard is not None and not self._price_form_matches(readback,command,reference,price_guard,after=True):
                 return False
+            normal_guard = self._normal_delta_guard(command)
+            if normal_guard is not None and not self._normal_price_matches(readback, reference, normal_guard, after=True):
+                return False
             owner_response = readback.goto(profile.list_path, wait_until="domcontentloaded")
             if owner_response is None or owner_response.status != 200 or readback.url != profile.list_path:
                 return False
@@ -1326,7 +1365,8 @@ class ReferenceBrowserWriter:
             while time.monotonic() < deadline:
                 owner_row=_own_list_row(readback, profile, command.target.url, gid)
                 if owner_row is not None:
-                    return price_guard is None or self._owner_price_guard(owner_row,profile,price_guard)
+                    return ((price_guard is None or self._owner_price_guard(owner_row,profile,price_guard))
+                            and (normal_guard is None or self._owner_delta_guard(owner_row, profile, normal_guard, after=True)))
                 readback.wait_for_timeout(100)
             return False
         except (PlaywrightError, ValueError, TypeError):
@@ -1391,6 +1431,9 @@ class ReferenceBrowserWriter:
                 raise WritePlanRejected("reference_page_url_parameter_unresolved")
             price_guard=self._price_guard(command)
             if price_guard is not None and not self._owner_price_guard(row,profile,price_guard):
+                raise WritePlanRejected("precondition_failed")
+            normal_guard = self._normal_delta_guard(command)
+            if normal_guard is not None and not self._owner_delta_guard(row, profile, normal_guard):
                 raise WritePlanRejected("precondition_failed")
             links = row.locator(link_selector).evaluate_all("nodes => nodes.map(node => node.href)")
             if links:
@@ -1559,6 +1602,46 @@ class ReferenceBrowserWriter:
         if not response.ok:return False
         dialog.wait_for(state="hidden",timeout=self.settings.navigation_timeout_ms)
         return page.get_by_text(title,exact=True).count()==1
+
+    def _execute_kmong_title_delta(self, command, reference, profile, guard):
+        sent = False
+        try:
+            url, = self._kmong_edit_links(command, reference, profile)
+            with self._browser_context(self.open_context, command.account_id, profile.anchor,
+                                       command.work_record_id, self.settings, profile.allowed_hosts) as ctx:
+                self._write_guard(ctx, profile.allowed_hosts)
+                page = ctx.new_page()
+                response = page.goto(url, wait_until="domcontentloaded")
+                if response is None or response.status != 200 or page.url != url:
+                    raise WritePlanRejected("precondition_failed")
+                # The helper compares the old dialog value, then submits one
+                # exact draft PUT. Any ambiguous result after entry is UNKNOWN.
+                sent = True
+                if not self._save_kmong_changed_title(page, command, reference, guard["after"], guard["before"]):
+                    raise WritePlanRejected("response_lost")
+            with self._browser_context(self.open_context, command.account_id, profile.anchor,
+                                       command.work_record_id, self.settings, profile.allowed_hosts) as ctx:
+                self._read_guard(ctx, profile.allowed_hosts, GuardLog())
+                page = ctx.new_page()
+                response = page.goto(profile.list_path, wait_until="domcontentloaded")
+                if response is None or response.status != 200 or page.url != profile.list_path:
+                    raise WritePlanRejected("response_lost")
+                page.locator(profile.logged_in_selector).wait_for(state="visible", timeout=self.settings.settle_timeout_ms)
+                gid = command.target.url.rsplit("/", 1)[-1]
+                deadline = time.monotonic() + self.settings.settle_timeout_ms / 1000
+                while time.monotonic() < deadline:
+                    row = _own_list_row(page, profile, command.target.url, gid)
+                    if row is not None and self._owner_delta_guard(row, profile, guard, after=True):
+                        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url,
+                            command.expected_effects, (ObservedField(guard["field"], FieldState.PRESENT, guard["after"],
+                            f"browser:{command.target.platform_id}:{command.claim_record_id}:title-readback"),))
+                    page.wait_for_timeout(100)
+                raise WritePlanRejected("response_lost")
+        except (WritePlanRejected, OSError, PlaywrightError, ProfileStoreError, RuntimeError, ValueError):
+            return AttemptEvidence(EffectState.UNKNOWN if sent else EffectState.NOT_REACHED,
+                command.claim_record_id, url=command.target.url,
+                reason_code="response_lost" if sent else "precondition_failed",
+                failure_stage=WriteFailureStage.SAVE if sent else WriteFailureStage.INPUT_ELEMENT_CHECK)
 
     def _update_full_form(self, command, reference, profile, new_inputs, edit_inputs):
         if len(new_inputs) + len(edit_inputs) != len(command.inputs):
@@ -1743,7 +1826,8 @@ class ReferenceBrowserWriter:
                 runner._borrowed_context = page.context
                 runner._borrowed_scope = (command.account_id, profile.anchor, command.work_record_id)
                 runner._scoped_guards = []
-                if runner.recovery_sessions is not None and runner.recovery_scopes and title_change is None:
+                if (runner.recovery_sessions is not None and runner.recovery_scopes and title_change is None
+                        and not any("kmong_delta_guard" in i for i in command.inputs)):
                     from app.adapters.browser.native_recovery import try_stage_native_save
                     staged = try_stage_native_save(page,runner,profile,command,reference,runner.recovery_sessions,runner.recovery_scopes,runner.recovery_sessions.clock)
                     if staged is not None:
@@ -1863,6 +1947,21 @@ class ReferenceBrowserWriter:
             return self._kmong_delete_temp(command, reference, profile)
         # A new listing and an existing listing share exactly the same detailed
         # edit executor. Only the creation prerequisite differs.
+        if any("kmong_delta_guard" in row for row in command.inputs):
+            try:
+                from app.services.kmong_delta import TITLE
+                normal_guard = self._normal_delta_guard(command)
+                if (profile.origin != "https://kmong.com" or normal_guard is None
+                        or reference.get("version") != command.reference_version):
+                    raise WritePlanRejected("approved_input_invalid")
+                if normal_guard["field"] == TITLE:
+                    from app.adapters.browser.write_plan import kmong_title_delta_supported
+                    if not kmong_title_delta_supported(reference, normal_guard["after"]):
+                        raise WritePlanRejected("approved_input_invalid")
+                    return self._execute_kmong_title_delta(command, reference, profile, normal_guard)
+            except WritePlanRejected:
+                return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
+                    reason_code="approved_input_invalid", failure_stage=WriteFailureStage.BROWSER_CREATION)
         if profile.origin == "https://kmong.com":
             new_inputs = tuple(i for i in command.inputs if i.get("binding", {}).get("page_url") == "https://kmong.com/my-gigs/new")
             edit_inputs = tuple(i for i in command.inputs if i.get("binding", {}).get("page_url", "").startswith("https://kmong.com/my-gigs/edit/"))
@@ -1984,6 +2083,10 @@ class ReferenceBrowserWriter:
                 if price_guard is not None and not self._price_form_matches(page,command,reference,price_guard,after=False):
                     return AttemptEvidence(EffectState.NOT_REACHED,command.claim_record_id,url=command.target.url,
                         reason_code="precondition_failed",failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
+                normal_guard = self._normal_delta_guard(command)
+                if normal_guard is not None and not self._normal_price_matches(page, reference, normal_guard, after=False):
+                    return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id, url=command.target.url,
+                        reason_code="precondition_failed", failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
                 fields = []
                 uploaded_names = {}
                 kmong_prewrite_difference = (
@@ -2112,7 +2215,7 @@ class ReferenceBrowserWriter:
                         )
                         if uncertain is not None:
                             return uncertain
-                    if price_guard is not None:
+                    if price_guard is not None or normal_guard is not None:
                         if not self._kmong_independent_readback(context,command,profile,reference,plan,edit_readback,uploaded_names):
                             return AttemptEvidence(EffectState.UNKNOWN,command.claim_record_id,url=command.target.url,
                                 reason_code="response_lost",failure_stage=WriteFailureStage.SAVE)

@@ -928,6 +928,7 @@ class ChangeWorkService:
                         retry_executor = self._s.write_retry_executor
                         if (proof_adapter is not None and retry_executor is not None and effect is EffectState.NOT_REACHED
                                 and not basis["pins"].get("independent_update_basis")
+                                and not basis["pins"].get("kmong_delta_guard")
                                 and retry_candidate(command, attempt) and self._s.clock() < deadline):
                             # A trusted independent verifier may return a scoped no-effect proof.
                             # A model proposal or a reason string alone never admits another write.

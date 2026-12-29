@@ -166,6 +166,29 @@ def approved_text_plan(
 ) -> TextPlan | None:
     pins = basis["pins"]
     items = basis["plan_items"]
+    if pins.get("kmong_delta_guard") is not None:
+        from app.services.kmong_delta import valid_guard, PRICE, TITLE
+        guard = pins["kmong_delta_guard"]
+        values = pins.get("kmong_delta_values")
+        if (pins.get("operation") != "UPDATE" or not valid_guard(guard) or len(items) != 1
+                or items[0].get("field_id") != guard["field"] or items[0].get("kmong_delta_guard") != guard
+                or items[0].get("expected_previous") != guard["before"] or items[0].get("value") != guard["after"]
+                or items[0].get("status") not in ("READY", "NEEDS_CONFIRM") or items[0].get("when_runtime_checks")
+                or not isinstance(values, dict) or not element_is_safe("Content", {"lesson": values})):
+            return None
+        if guard["field"] == TITLE and values != {"title": guard["after"]}:
+            return None
+        if guard["field"] == PRICE:
+            packages = values.get("packages", [])
+            if (set(values) != {"packages"} or [p.get("title") for p in packages] != guard["names"]
+                    or [p.get("pricing", {}).get("amount") for p in packages] != guard["after"]):
+                return None
+        matches = [m for m in mappings if m.platform_id == basis["platform_id"]
+                   and m.reference_version == pins["reference_version"] and m.rules_blob == pins.get("rules_blob")
+                   and m.field_id == guard["field"] and m.destination == f'kmong-edit:{guard["field"]}']
+        if len(matches) != 1:
+            return None
+        return TextPlan(tuple(items), values, {guard["field"]: matches[0].destination})
     if pins.get("independent_update_basis") is not None:
         from app.services.kmong_reconcile import PRICE, price_values
         guard=pins.get("independent_update_guard", {})
@@ -218,16 +241,20 @@ def approved_text_plan(
             radio_ids = [PROMPIE_PREFIX + f"F06-{index}" for index in range(3)]
             radio_values = [observed[PROMPIE_PREFIX + "F06"] == value for value in ("private", "small_group", "big_group")]
             changed_radio = False
+            seen = set()
             for row in items:
                 key = row["field_id"]
                 is_radio = key in radio_ids
                 previous = radio_values[radio_ids.index(key)] if is_radio else observed.get(key)
-                if (key not in prompie_candidates or row.get("status") not in ("READY", "NEEDS_CONFIRM")
+                if (key in seen or key not in prompie_candidates or row.get("status") not in ("READY", "NEEDS_CONFIRM")
                         or not isinstance(row.get("binding"), dict) or row.get("when_runtime_checks")
                         or row.get("value") is None or "expected_previous" not in row
                         or row.get("expected_previous") != previous or row.get("value") == previous):
                     return None
+                seen.add(key)
                 if is_radio:
+                    if type(row["value"]) is not bool:
+                        return None
                     radio_values[radio_ids.index(key)] = row["value"]
                     changed_radio = True
                 else:
@@ -238,42 +265,17 @@ def approved_text_plan(
                     return None
                 facts[PROMPIE_PREFIX + "F06"] = ("private", "small_group", "big_group")[radio_values.index(True)]
                 changed_ids.add(PROMPIE_PREFIX + "F06")
-            changed_description = PROMPIE_PREFIX + "F10" in changed_ids
-            if not changed_description:
-                # Preserve an unchanged external description without rerunning
-                # the private information gate for this unrelated update.
-                facts[PROMPIE_PREFIX + "F10"] = "Unchanged observed description"
+            if not changed_ids:
+                return None
+            # Fresh detail observation is the full native form. Apply only the
+            # approved deltas to it, then use the same lossless inverse as I01.
+            # In particular price/curriculum are nested under packages[0],
+            # and the typed source must reflect the successfully read-back values.
             projected = project_prompie_form(facts)
             if projected is None:
                 return None
-            full_lesson = projected.content["lesson"]
-            values = {}
-            scalar_fields = {
-                PROMPIE_PREFIX + "F01": "title",
-                PROMPIE_PREFIX + "F10": "description",
-            }
-            for key, destination in scalar_fields.items():
-                if key in changed_ids:
-                    values[destination] = full_lesson[destination]
-            if PROMPIE_PREFIX + "F02" in changed_ids:
-                values.setdefault("participants", {})["purposes"] = full_lesson["participants"]["purposes"]
-            if PROMPIE_PREFIX + "F03" in changed_ids:
-                values.setdefault("participants", {})["levels"] = full_lesson["participants"]["levels"]
-            if PROMPIE_PREFIX + "F06" in changed_ids and "min" in full_lesson["participants"]:
-                values.setdefault("participants", {}).update({k: full_lesson["participants"][k] for k in ("min", "max") if k in full_lesson["participants"]})
-            if PROMPIE_PREFIX + "F04" in changed_ids and "schedule" in full_lesson:
-                values["schedule"] = full_lesson["schedule"]
-            if PROMPIE_PREFIX + "F05" in changed_ids and "class_count" in full_lesson.get("pricing", {}):
-                values.setdefault("pricing", {})["class_count"] = full_lesson["pricing"]["class_count"]
-            if PROMPIE_PREFIX + "F07" in changed_ids and "minutes_per_class" in full_lesson.get("pricing", {}):
-                values.setdefault("pricing", {})["minutes_per_class"] = full_lesson["pricing"]["minutes_per_class"]
-            if PROMPIE_PREFIX + "F08" in changed_ids and "amount" in full_lesson.get("pricing", {}):
-                values.setdefault("pricing", {})["amount"] = full_lesson["pricing"]["amount"]
-            if changed_ids.intersection({PROMPIE_PREFIX + "F11", PROMPIE_PREFIX + "F12"}) and "curriculum" in full_lesson:
-                values["curriculum"] = full_lesson["curriculum"]
-            if not values:
-                return None
-            return TextPlan(tuple(items), values, {i["field_id"]: prompie_candidates[i["field_id"]] for i in items})
+            return TextPlan(tuple(items), projected.content["lesson"],
+                            {i["field_id"]: prompie_candidates[i["field_id"]] for i in items})
         facts = {}
         for row in items:
             key = row["field_id"]

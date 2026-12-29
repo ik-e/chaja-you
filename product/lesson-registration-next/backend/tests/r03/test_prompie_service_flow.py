@@ -190,6 +190,7 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
     original = deepcopy(h.db.lessons.get(lid, account).draft)
     assert original["lesson"]["packages"][0]["pricing"] == {
         "amount": 65000, "price_time_unit": "PER_CLASS", "minutes_per_class": 90}
+    preparation = {}
     def save_and_prepare(content, operation):
         saved = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
                        json={"content": content, "materials": []})
@@ -201,7 +202,8 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
             observation_work_id=read.json()["data"]["work_id"]
         res = prepare((client, csrf, account), operation, (lid, 2), observation_work_id=observation_work_id)
         assert res.status_code == 200, res.text
-        return res.json()["data"]["targets"][0]
+        preparation.update(res.json()["data"])
+        return preparation["targets"][0]
 
     changed = deepcopy(original)
     pkg = changed["lesson"]["packages"][0]
@@ -220,7 +222,10 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
     assert all(e.get("field_id") == "PROMPIE_NO_CHANGES" for e in unchanged["errors"]), unchanged
     altered_price = deepcopy(changed)
     altered_price["lesson"]["packages"][0]["pricing"]["amount"] = 70000
-    assert not save_and_prepare(altered_price, "UPDATE")["executable"]
+    price_and_title = save_and_prepare(altered_price, "UPDATE")
+    assert price_and_title["executable"], price_and_title
+    assert {i["field_id"]: i["value"] for i in price_and_title["inputs"]} == {
+        PROMPIE_PREFIX+"F01": "New fixture title", PROMPIE_PREFIX+"F08": "70000"}
 
     # Same-target preservation does not make a new listing from unverified price facts.
     from app.services.preparation.conversion import ConversionRequest
@@ -253,3 +258,54 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
     following = svc.converter.convert(replace(update, latest=next_latest, target_url=IMPORT_URL,
                                                applied=next_applied))
     assert following.readiness == "READY_FOR_APPROVAL", following.unresolved
+
+
+    # R02 reproduction: the current external fee changes after import.
+    facts[PROMPIE_PREFIX+"F08"] = "62500"
+    target = save_and_prepare(original, "UPDATE")
+    assert target["executable"], target
+    assert target["changes"] == [{"field_id": PROMPIE_PREFIX+"F08",
+        "label": "1회당 레슨비용", "before": "62500", "after": "65000"}]
+    calls = []
+    def execute(command, reference):
+        plan = compile_prompie_plan(command, reference, "rap")
+        assert plan.target_url == IMPORT_URL
+        assert len(command.inputs) == 1
+        change = command.inputs[0]
+        assert change["field_id"] == PROMPIE_PREFIX+"F08"
+        assert change["expected_previous"] == facts[change["field_id"]]
+        facts[change["field_id"]] = change["value"]
+        calls.append(change["field_id"])
+        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, IMPORT_URL,
+            command.expected_effects, (ObservedField(change["field_id"], FieldState.PRESENT,
+                change["value"], "fixture:price-readback"),))
+    browser.execute = execute
+    res = mutate(client, "POST", "/executions", csrf, json={
+        "preparation_id": preparation["preparation_id"],
+        "targets": [{"lesson_id": str(lid), "platform_id": 2}]})
+    assert res.status_code == 202, res.text
+    result = client.get(res.headers["location"]).json()["data"]["results"][0]
+    assert result["external_effect"] == "confirmed" and result["applied_update"] == "confirmed", result
+    persisted = h.db.lessons.get(lid, account)
+    assert calls == [PROMPIE_PREFIX+"F08"]
+    assert persisted.applied[0]["content"] == original
+    assert persisted.latest == original
+    assert facts[PROMPIE_PREFIX+"F10"] == values["F10"]
+    edited = deepcopy(original)
+    edited["lesson"]["packages"][0]["pricing"]["amount"] = 70000
+    target = save_and_prepare(edited, "UPDATE")
+    assert target["executable"] and len(target["inputs"]) == 1, target
+    res = mutate(client, "POST", "/executions", csrf, json={
+        "preparation_id": preparation["preparation_id"],
+        "targets": [{"lesson_id": str(lid), "platform_id": 2}]})
+    assert res.status_code == 202, res.text
+    result = client.get(res.headers["location"]).json()["data"]["results"][0]
+    assert result["external_effect"] == result["applied_update"] == "confirmed", result
+    persisted = h.db.lessons.get(lid, account)
+    projected = persisted.applied[0]["content"]["lesson"]
+    assert projected["packages"][0]["pricing"]["amount"] == 70000
+    assert projected["platform_source"]["prompie"][PROMPIE_PREFIX+"F08"] == "70000"
+    assert projected["packages"][0]["curriculum"] == original["lesson"]["packages"][0]["curriculum"]
+    assert projected["description"] == original["lesson"]["description"]
+    assert persisted.latest == edited
+    assert calls == [PROMPIE_PREFIX+"F08"] * 2

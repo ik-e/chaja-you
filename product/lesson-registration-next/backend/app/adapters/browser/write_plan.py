@@ -538,3 +538,30 @@ def preflight_kmong_full_form(command: WriteCommand, reference: JsonObject) -> N
             continue
         if kmong_file_readback(reference, item.field_id) is None:
             raise WritePlanRejected("reference_result_readback_missing")
+
+
+def kmong_title_delta_supported(reference: JsonObject, title: str) -> bool:
+    """The title dialog must be a pinned single TEMP-update route."""
+    opener = 'css=button:text-is("편집")'
+    control = 'css=[role="dialog"] input[placeholder="제목을 입력해 주세요"]'
+    confirm = 'css=[role="dialog"] button:has-text("변경하기")'
+    by_selector = {}
+    for page in reference.get("pages", []):
+        if not page.get("page_url", "").startswith("https://kmong.com/my-gigs/edit/"):
+            continue
+        for item in page.get("items", []):
+            key = item.get("locator", {}).get("fixed")
+            if key in (opener, control, confirm):
+                if key in by_selector:
+                    return False
+                by_selector[key] = item.get("actions", [])
+    if not (any(a.get("type") == "CLICK" and not a.get("effect") for a in by_selector.get(opener, []))
+            and any(a.get("type") == "INPUT" for a in by_selector.get(control, []))
+            and any(a.get("type") == "CLICK" and a.get("effect", {}).get("operation") == "UPDATE"
+                    and a["effect"].get("target") == "existing TEMP lesson listing"
+                    for a in by_selector.get(confirm, []))):
+        return False
+    try:
+        return validate_text_length(title, by_selector[control]) is not None
+    except WritePlanRejected:
+        return False

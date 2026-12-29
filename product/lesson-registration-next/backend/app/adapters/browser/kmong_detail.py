@@ -102,17 +102,30 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
     return values
 
 
-def read_kmong_price_form(page, reference, title, categories, timeout_ms):
+def read_kmong_price_form(page, reference, title, categories, timeout_ms, *, grade_count=1):
     """Read only unique owner-editor package name and numeric amount.
 
     Do not open unrelated sections or infer a missing value; the exact pinned
-    grade controls must have one visible first grade and no other grades.
+    grade controls must match the exact expected count. The independent
+    recovery path continues to require exactly one grade.
     Require a stable repeated observation to avoid early React hydration.
     """
     import time
     from app.services.kmong_reconcile import PRICE, package_witness
     rules={r.field_id:r for s in candidate_rule_sets() if s.platform_key=="https://kmong.com" for r in s.rules}
     name="KMONG-P08.3.1-F02"
+    if grade_count not in (1, 3):
+        return {}
+    def valid(form):
+        if grade_count == 1:
+            return package_witness(form) is not None
+        from app.services.kmong_delta import valid_values
+        amounts = form.get(PRICE, {}).get("value")
+        names = form.get(name, {}).get("value")
+        return (valid_values(amounts) and len(amounts) == grade_count
+                and isinstance(names, list) and len(names) == grade_count
+                and all(isinstance(n, str) and n.strip() for n in names)
+                and len(set(names)) == grade_count)
     def read_once():
         form={"KMONG-P07-F01":{"state":"present","value":title}}
         for i in range(3):
@@ -130,18 +143,19 @@ def read_kmong_price_form(page, reference, title, categories, timeout_ms):
                 controls=[page.locator(execution_selector(raw.replace("{grade}",str(i)))) for i in range(3)]
                 # A second grade indicates multi-package (including unhydrated
                 # hidden template controls; fail closed, not guess its intent).
-                if controls[0].count()!=1 or not controls[0].is_visible() or any(c.count()!=0 for c in controls[1:]):
+                if (any(c.count()!=1 or not c.is_visible() for c in controls[:grade_count])
+                        or any(c.count()!=0 for c in controls[grade_count:])):
                     form[key]={"state":"unknown"}
                     continue
-                value=_control_value(controls[0],kind,key)
-                form[key]=({"state":"present","value":[value]} if value is not None else {"state":"unknown"})
+                values=[_control_value(c,kind,key) for c in controls[:grade_count]]
+                form[key]=({"state":"present","value":values} if all(v is not None for v in values) else {"state":"unknown"})
             except (PlaywrightError,ValueError,TypeError):
                 form[key]={"state":"unknown"}
         return form
     deadline=time.monotonic()+timeout_ms/1000
     last=read_once()
     while time.monotonic()<deadline:
-        if package_witness(last) is not None:
+        if valid(last):
             page.wait_for_timeout(150)
             again=read_once()
             if again==last:
@@ -151,6 +165,6 @@ def read_kmong_price_form(page, reference, title, categories, timeout_ms):
             page.wait_for_timeout(100)
             last=read_once()
     # Do not attest a transient but otherwise syntactically complete value.
-    if package_witness(last) is not None:
+    if valid(last):
         last[PRICE]={"state":"unknown"}
     return last

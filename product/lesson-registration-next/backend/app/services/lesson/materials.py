@@ -95,6 +95,16 @@ def partition_optional_materials(materials, homepage):
 
 
 def approved_material_routes_match(materials, basis, purpose, homepage):
+    pins = basis.get("pins", {})
+    if pins.get("kmong_delta_guard") is not None:
+        from app.services.kmong_delta import valid_guard, unchanged_media
+        guard = pins["kmong_delta_guard"]
+        position = pins.get("kmong_preserved_media_index")
+        return (purpose == "UPDATE" and homepage == "https://kmong.com"
+                and valid_guard(guard) and type(position) is int and position >= 0
+                and not basis.get("material_files") and len(basis.get("plan_items", [])) == 1
+                and basis["plan_items"][0].get("kmong_delta_guard") == guard
+                and unchanged_media(materials, position))
     source = latest_materials(materials)
     files = basis.get("material_files", [])
     planned_omissions = basis.get("omitted_materials")

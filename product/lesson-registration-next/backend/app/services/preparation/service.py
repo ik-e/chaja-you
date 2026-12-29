@@ -595,6 +595,35 @@ class PreparationService:
                 return blocked("KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED",target_url)
             if isinstance(old_title,str) and old_title!=current.get("title") and snapshot.version<7:
                 return blocked("KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED",target_url)
+        if (snapshot.homepage_url == "https://kmong.com" and purpose is Purpose.UPDATE
+                and isinstance(self._converter, ConversionEngine) and applied is not None):
+            from app.services.kmong_delta import derive_delta, PRICE
+            from app.services.write_projection import approved_text_plan, reference_text_mappings
+            from app.adapters.browser.write_plan import compile_write_plan, kmong_title_delta_supported
+            delta = derive_delta(lesson, applied, result)
+            if delta is not None:
+                row, guard, values, position = delta
+                outcome = self._project(base, purpose, replace(result, items=[row]), target_url, pins, blocked, [])
+                if outcome.basis.get("executable"):
+                    b = outcome.basis
+                    b["pins"].update(kmong_delta_guard=guard, kmong_delta_values=values,
+                                     kmong_preserved_media_index=position)
+                    plan_item = b["plan_items"][0]
+                    plan_item.update(expected_previous=guard["before"], kmong_delta_guard=guard)
+                    try:
+                        if guard["field"] == PRICE:
+                            cmd = WriteCommand(0, 0, account_id, LinkedDetail(snapshot.platform_id, lesson_id, target_url),
+                                               purpose, snapshot.version, inputs=(plan_item,), expected_effects=("EXTERNAL_UPDATE",))
+                            compile_write_plan(cmd, snapshot.reference, own_list_links=[
+                                "https://kmong.com/my-gigs/edit/" + target_url.rsplit("/", 1)[-1] +
+                                "?rootCategoryId=1&subCategoryId=1&thirdCategoryId=1"])
+                        elif not kmong_title_delta_supported(snapshot.reference, guard["after"]):
+                            raise WritePlanRejected("reference_plan_rejected")
+                        if approved_text_plan(b, reference_text_mappings(snapshot, snapshot.platform_id)) is not None:
+                            return self._finish(outcome.public, b, blocked, target_url)
+                    except WritePlanRejected:
+                        pass
+                    return blocked("WRITE_PLAN_UNAVAILABLE", target_url)
         if (snapshot.homepage_url == "https://kmong.com" and isinstance(self._converter, ConversionEngine)
                 and any(page.get("page_url") == "https://kmong.com/my-gigs/new" for page in snapshot.reference.get("pages", []))):
             if preflight_error := self._kmong_execution_preflight(result, snapshot, account_id, lesson_id):
