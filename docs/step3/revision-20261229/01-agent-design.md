@@ -36,6 +36,8 @@ flowchart TD
 ## 3. LLM 및 프롬프트 정책
 모델은 한 번에 `tool_call` 또는 `final_disposition` 하나를 strict schema로 반환한다. 모델은 승인된 불투명 참조와 제한된 관측만 받으며, 인증정보·업무 입력값·원시 DOM·URL은 전달하지 않는다. 모델 출력은 업무 성공이 아니라 후속 처리 후보를 뜻한다. 실제 외부 동작과 성공 판정은 Worker 및 API 코드가 수행한다.
 
+이 profile의 실제 system instruction은 page 관측을 비신뢰 입력으로 취급하고, 입력으로 받은 opaque ref만 요청하며, 이전 요청과 결과를 `tool_call_id`로 대응하고, 한 번에 요청 하나만 내도록 제한한다. candidate-only 복구에서는 관측 후 runtime binding을 제안하고, 필요한 binding 결과가 확인될 때만 `candidate_complete`를 반환한다. 근거 부족·불가한 동작은 `hold` 또는 `needs_user`로 끝내며 권한·성공·인증정보·업무값을 추정하지 않는다. 시험에 사용한 모델 ID, API, strict/store 및 reasoning 옵션은 결과서 2절과 증거 manifest에 기록했다. 배포 환경의 실제 profile 선택·자원 값은 이번 증거로 확인되지 않으므로 시험 설정을 운영 설정으로 일반화하지 않는다.
+
 ### 모델 호출과 결과 처리
 | 순서 | 설계 동작 |
 |---|---|
@@ -81,36 +83,48 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 
 복구 후보 처리에서는 `navigate`, `observe`, `propose_runtime_binding`만 모델에 허용한다. Worker/native code가 제한한 broker 상한은 8회 호출과 최대 9회 모델 판단이다. 도구 오류 응답은 다시 모델 판단에 전달할 수 있지만 호출 상한을 넘기면 중단한다. 결과가 `unknown`이거나 응답을 잃으면 요청을 재전송하지 않고 외부 효과 확인 및 업무 결과 기록으로 넘긴다.
 
+| 상황 | 처리 | 자동 재시도 | 상한 도달·실패 시 |
+|---|---|---:|---|
+| 승인된 페이지·범위에서 화면 정보가 필요 | `navigate` 또는 `observe` | 0회. 반환된 거절/오류를 다음 판단 입력으로 제공 | 다음 판단에서 다른 허용 동작을 고르거나 종료. 전체 도구 호출 상한은 8회 |
+| 관측된 요소와 의미를 연결할 증거가 있음 | `propose_runtime_binding` | 0회. 동일 binding 제안은 Worker가 막음 | binding 없이 `hold`/`needs_user` 또는 독립 확인 경로 |
+| 모델이 `click`/`fill`/`select_option` 요청 | candidate-only 제한으로 거절 | 0회 | Worker native writer만 저장을 수행하고 효과를 독립 확인 |
+| tool ID 재사용 | 동일 요청이면 기존 결과 반환, 다른 내용이면 conflict 거절 | 재실행하지 않음 | 거절 결과를 전달하거나 unknown이면 즉시 중단 |
+| Worker 결과 유실·schema/identity 불일치·effect unknown | 결과를 `unknown`으로 보존 | 0회 | 추가 쓰기 금지, API 효과 판정·업무 기록 경로로 이동 |
+| 도구/모델 한도 또는 deadline 도달 | 호출 차단 | 0회 | 새 외부 쓰기 없이 효과 확인 또는 UNKNOWN 종료 |
+
 ## 6. 메모리 및 체크포인트
 모델이 주고받은 도구 요청과 결과는 한 번의 복구 실행 동안 다음 판단에만 사용한다. 화면 관측, 요소 연결, 호출 기록, 현재 페이지와 효과 불명 여부는 Worker의 메모리에 보관한다. 복구 세션은 계정·플랫폼·업무·실행 시도에 묶이며 원래 브라우저 문맥과 실행 스레드를 확인한다. 승격·도구 실행·종료 과정에서 필요한 권한은 한 번만 사용한다. 복구 세션의 최대 수명은 90초이며 업무 기한이나 Worker 기한이 더 짧으면 그 기한을 따른다. 세션은 만료·종료·동의 취소·계정 종료 시 폐기한다. 프로세스가 재시작되면 모델 대화와 브라우저 세션을 복원하지 않는다.
 
-요청은 `store=false`로 보내므로 AI 대화나 체크포인트를 DB에 저장하지 않는다. API는 업무 요청, 실행 시도, 실행 결과를 Operations 기록으로 보존한다. 별도의 비용 장부에는 사용량과 예약 상태를 기록한다. 중단된 업무는 기본 60초 간격으로 확인하며, 업무 기한 10분과 효과 확인 유예 2분이 지나도 결과가 불명확하면 UNKNOWN 결과와 운영 사건을 남긴다. 이 처리는 브라우저나 모델 문맥을 복원하거나 업무를 재실행하지 않는다.
+요청은 `store=false`로 보내며, 이 복구 흐름에는 장기 agent memory나 graph checkpoint/resume 기능이 없다. 모델 입력의 prior calls/results와 Worker의 observations/bindings/current page/호출 기록은 한 복구 실행 동안만 유지되고, 세션 종료·만료 때 폐기한다. API는 업무 요청·실행 시도·실행 결과를 Operations 기록으로 남기며 별도 비용 장부가 사용량과 예약 상태를 기록한다. 이 DB 기록은 모델 대화 State나 재개용 checkpoint가 아니다. 보존기간은 이 설계/시험 근거에서 확인되지 않는다. 중단된 업무는 기본 60초 간격으로 확인하며 업무 기한 10분과 효과 확인 유예 2분 뒤에도 불명확하면 UNKNOWN 결과와 운영 사건을 남긴다. S04 정리도 브라우저나 모델 문맥을 복원하거나 업무를 재실행하지 않는다.
 
 ## 7. State 정의
 ### 모델 입력
 | 필드 | 타입·초기값·제약 | 작성·사용 주체 |
 |---|---|---|
-| `invocation_id`, `work_ref`, `goal_ref`, `target_ref` | 불투명 참조 문자열, 1~128자. 매 실행에서 생성 | API/Worker가 생성해 매 판단에 전달 |
-| `operation` | `CREATE`/`UPDATE`/`DELETE` | 승인된 업무 요청에서 복사 |
-| `error` | `reason_code=structure_changed`, `phase=input_element_check`, `effect_state=not_reached` 상수 | 첫 실행 결과가 복구 조건을 충족할 때 코드가 생성 |
-| `reference` | `row_ref` 참조, `version` 정수 ≥1, `digest` 64자리 hex(선택 `sha256:` 접두어) | API가 고정한 대상 상태를 전달 |
-| `approved_scope.pages` | 참조 배열, 최대 32개 | Worker가 허용 페이지를 전달 |
-| `approved_scope.observation_scopes` | page 참조와 scope 참조 배열; scope 배열 최대 32개 | Worker가 관측 권한을 전달 |
-| `approved_scope.actions`, `fields` | action/page 참조 및 field/page/value/option 참조 배열 | Worker가 허용 동작과 값 참조를 전달 |
-| `current_page_ref` | 참조 또는 null; 시작값은 Worker의 현재 페이지 | 매 판단에서 현재 페이지를 전달 |
-| `observation` | 배열 0~64개; session 시작은 비어 있음. 요소별 참조, role/label/control type 문자열(각 최대 80/160/80자), visible/enabled boolean | Worker 관측을 모델에 전달 |
-| `limits.allowed_tools` | 도구 이름 배열. 복구 후보 처리에서는 이동·관측·요소 연결만 허용 | 코드가 정하고 매 판단에 전달 |
-| `limits.deadline` | ISO datetime | 업무/Worker 기한 중 먼저 도래하는 기한 |
-| `limits.remaining_turns`, `remaining_tools` | 정수; 각각 1~16, 0~16 | 매 판단 전 남은 상한으로 갱신 |
-| `prior_tool_calls`, `tool_results` | 배열, 처음 `[]`, 각각 최대 16개 | API가 이전 요청과 Worker 결과를 순서대로 누적 |
-| 도구 결과 필드 | `invocation_id`, `tool_call_id`, `execution_status`, `tool_action_effect`, `observed_at`, `evidence_refs`(최대 32), `bounded_projection` | Worker가 반환하고 API가 schema·식별자·범위를 검증 |
+| `invocation_id`, `work_ref`, `goal_ref`, `target_ref` | 각각 `_REF`: 1~128자의 `[A-Za-z0-9_.:-]` 문자열. 없음/null 불가 | API/Worker가 생성·검증해 각 모델 판단에 다시 전달 |
+| `operation` | `CREATE`/`UPDATE`/`DELETE` enum | 승인 업무에서 API가 설정, 모델은 읽음 |
+| `error` | object: `reason_code="structure_changed"`, `phase="input_element_check"`, `effect_state="not_reached"` 상수 | 첫 실행 proof가 복구 조건을 만족할 때 코드가 생성 |
+| `reference` | `row_ref: _REF`, `version: integer ≥1`, `digest: ^(sha256:)?[a-f0-9]{64}$` | API가 고정한 대상 revision을 전달, Worker/API가 proof 및 claim에 사용 |
+| `approved_scope.pages` | `_REF` 배열, 최대 32개 | API가 승인한 범위 구성, Worker가 실제 도구별로 재검사 |
+| `approved_scope.observation_scopes` | object 배열 `{page_ref: _REF, scope_refs: _REF[]}`; 각 `scope_refs` 최대 32개 | API 작성, Worker는 페이지·scope 모두 대조 |
+| `approved_scope.actions` | `{action_ref: _REF, page_ref: _REF}` 배열 | API 작성, Worker는 action과 페이지 소유권을 대조 |
+| `approved_scope.fields` | `{field_ref, page_ref: _REF, approved_value_refs: _REF[], approved_option_refs: _REF[]}` 배열; ref 배열 최대 32개 | API 작성, Worker는 field/page/value/option을 각각 대조 |
+| `_REF`, `_REF[]` 공통 제약 | `_REF`는 1~128자 `[A-Za-z0-9_.:-]`; ref 배열은 최대 32개 | schema validator가 형식·최대 길이 검증 |
+| `current_page_ref` | `_REF` 또는 null. 매 복구 시작 시 실제 Worker 현재 페이지 | Worker가 소유하고 코드가 모델 입력으로 투영 |
+| `observation` | `_ELEMENT[]`, 최대 64개. 시작 시 빈 배열. 요소 필드: `element_ref/evidence_ref/page_ref: _REF`; `role` 최대 80자, `label` 160자, `control_type` 80자; `visible/enabled: boolean` | Worker가 승인 범위에서 관측, API가 구조·identity·evidence scope 검사 |
+| `limits.allowed_tools` | 6개 도구 enum 배열. candidate-only에선 `navigate`, `observe`, `propose_runtime_binding`만 활성 | 코드가 호출 전 검사. 나머지 세 effect 도구는 모델 입력에 허용돼도 Worker가 거절 |
+| `limits.deadline` | ISO `date-time`; 업무와 Worker deadline 중 먼저 도래 | API/Worker clock이 매 판단 전 검사 |
+| `limits.remaining_turns`, `remaining_tools` | 각각 integer 1~16, 0~16 | loop/broker가 매 판단마다 계산해 전달 |
+| `prior_tool_calls` | tool 요청 object 배열, 처음 `[]`, 최대 16개. `tool_call_id: _REF`, `tool_name` 6개 도구 enum, `arguments`는 도구별 필수 키만 허용 | 모델 요청을 loop가 보존하고 다음 판단에 전달 |
+| `tool_results` | 결과 object 배열, 처음 `[]`, 최대 16개. `invocation_id`, `tool_call_id: _REF`; `execution_status` completed/not_reached/failed/unknown; `tool_action_effect` confirmed/failed/not_reached/unknown; `observed_at: date-time`; `evidence_refs: _REF[]` 최대 32; `bounded_projection` 아래 참조 | Worker가 작성, API mirror가 schema·invocation/call ID·효과·근거를 검증 |
+| `bounded_projection` | 선택 필드 `reason_code: _REF`, `runtime_binding_ref: _REF`, `elements: _ELEMENT[]` 최대 64개. 추가 필드 불가 | Worker의 제한된 결과 요약만 전달, 원시 DOM·URL·값은 금지 |
 
 ### 모델 출력
 | 필드 | 타입·초기값·제약 | 작성·검증 주체 |
 |---|---|---|
-| `decision` | `tool_call` 또는 `final_disposition` 중 정확히 하나 | 모델 생성, AIRuntime과 W03 loop가 strict schema 검사 |
-| `tool_call` | `tool_call_id`, 도구 enum, 도구별 참조 인자(각 참조 1~128자; evidence 참조 배열 최대 32). 추가 필드 불가 | 모델 생성, Worker 도구 검사기가 활성·기한·범위 검사 |
-| `final_disposition` | `needs_user`/`hold`/`candidate_complete`, 근거 및 unresolved 참조 배열 각 최대 32개 | 모델 생성, 코드가 근거가 Worker 증거에 포함되는지 검사 |
+| root `decision` | object union: `tool_call` 또는 `final_disposition` object 중 정확히 하나. 추가 필드 불가 | 모델 생성, AIRuntime/W03 loop가 strict schema 검사 |
+| `decision.tool_call` | `{tool_call_id: _REF, tool_name: enum, arguments: object}`. 도구별 arguments 키는 정확히: `navigate(page_ref)`, `observe(page_ref, scope_ref)`, `propose_runtime_binding(semantic_ref, observed_element_ref, evidence_refs[])`, `click(page_ref, action_ref_or_runtime_binding_ref)`, `fill(page_ref, field_ref_or_runtime_binding_ref, approved_value_ref)`, `select_option(page_ref, field_ref_or_runtime_binding_ref, approved_option_ref)`. ref 1~128자, `evidence_refs` 최대 32, 추가 속성 불가 | 모델 생성, Worker가 ID·도구 활성·기한·페이지·scope·값·증거를 검사 |
+| `decision.final_disposition` | `{disposition: enum(needs_user, hold, candidate_complete), evidence_refs: _REF[], unresolved: _REF[]}`; 각 배열 최대 32, 추가 속성 불가 | 모델 생성, loop가 schema 및 evidence membership을 검사. disposition 자체는 업무 성공 판정이 아님 |
 
 ### Worker 내부 도구 상태
 | 필드 | 타입·초기값·제약 | 작성·사용 주체 |
@@ -121,36 +135,60 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | `current_page` | 참조 또는 null | Worker가 이동·관측 결과에 따라 갱신 |
 | `candidate_only` | boolean, 기본 false; 복구 후보 처리에서 true | Worker가 설정; 이때 `click`/`fill`/`select_option` 거절 |
 
+모델 입력 State는 각 model turn마다 새로 조립되는 API 계약이고, 위 Worker 내부 상태는 브라우저 권한을 가진 broker의 실행 중 메모리다. 둘 사이 값을 API가 제한 투영한다. 어느 쪽도 장기 agent memory나 복구 재개용 checkpoint가 아니다. 이 분리는 설계 문서에서 입력 계약·출력 계약·Worker 보유 상태를 서로 다른 표로 유지한다.
+
+### 필드 작성·읽기 관계
+| State 그룹 | 최초 작성·갱신 | 읽는 단계 | 쓰기 범위 |
+|---|---|---|---|
+| invocation/work/goal/operation/target/error/reference | API retry admission과 second execution 구성 | W03 loop, Worker host/broker, effect verifier | 대상·업무·claim 고정; 모델은 읽기만 함 |
+| approved_scope | API가 retry 조건과 승인된 작업에서 구성 | prompt builder, API mirror broker, Worker broker | Worker가 도구별 페이지·scope·action·field·값을 재검사. 모델은 ref 목록만 받음 |
+| current_page_ref/observation | Worker broker가 navigate/observe 결과로 갱신하고 API가 입력 투영 | 다음 모델 판단, broker의 후속 도구 검사 | Worker가 작성; model은 값을 직접 수정하지 않음 |
+| limits | 호출 loop가 현재 deadline과 남은 turn/tool 예산으로 갱신 | prompt builder, runtime, remote/local broker | 코드가 작성; 모델은 값 선택에 참고할 뿐 변경 권한 없음 |
+| prior_tool_calls/tool_results | run loop가 요청과 검증된 Worker 응답을 순서대로 누적 | 다음 모델 판단 및 API schema/ID 검사 | 모델은 새 요청만 생성; 기존 history는 API/Worker가 작성 |
+| decision/tool_call/final_disposition | strict output schema를 통해 모델이 매 turn 하나 생성 | AIRuntime 및 run loop; tool request는 broker가 다시 검사 | 모델 출력. 코드가 실행·효과·업무결과를 따로 판정 |
+| calls/unknown/partial_effect/observations/bindings/completed/consumed/evidence/current_page/candidate_only | Worker broker가 복구 세션 동안 초기화·도구 실행별 갱신 | Worker broker, native writer와 독립 readback | Worker 프로세스 메모리; API mirror는 subset만 제한적으로 보유 |
+
 입력 schema는 정의하지 않은 필드를 거부한다. 모델 입력과 Worker 내부 상태는 구별되며, Worker 안의 binding·중복 방지 기록은 API mirror나 업무 DB State가 아니다.
 
 ## 8. 전이 조건
-| 시작 | 다음 단계 | 전이 조건 | 실패·불확실 시 처리 | 실제 구현 위치 |
+표의 시작·다음 노드 이름은 2절 그림의 이름과 같다. 한 행은 그림의 화살표 하나이며, 마지막 열은 해당 조건을 판정하거나 실행하는 코드 경로다.
+
+| 시작 노드(그림) | 다음 노드(그림) | 전이 조건 | 실패·불확실 시 처리 | 실제 구현 위치 |
 |---|---|---|---|---|
-| 첫 외부 실행에서 입력 요소를 찾지 못함 | 외부 효과가 없었는지 검사 | `structure_changed`, input 요소 검사 실패 | — | `ReferenceBrowserWriter.execute`, `NativeRecoveryCandidate.stage` |
-| 효과 없음 검사 | 추가 실행 없이 종료 | 전체 범위 proof 불완전, effect gate가 열렸거나 dispatch가 있었음, digest 불일치 | 재실행 금지 | `retry_candidate`, `valid_proof` |
-| 효과 없음 검사 | 접근·동의·대상·소유권 확인 | 완전한 proof와 같은 실행 대상 확인 | — | `retry_candidate`, `valid_proof` |
-| 접근·동의·대상·소유권 확인 | 추가 실행 없이 종료 | 접근/동의/lease/소유권/대상 버전/claim chain 불일치 또는 불확실 | 추가 실행 금지 | `ChangeWorkService` retry admission, `compose_recovery_execution.second` |
-| 접근·동의·대상·소유권 확인 | Worker 복구 세션 시작 | 조건 통과, 첫 종료와 두 번째 실행 기록 저장 | — | `ChangeWorkService` retry transaction, `compose_recovery_execution.second`, `WorkerClient.promote_recovery`, `RecoverySessions.promote` |
-| Worker 복구 세션 시작 | 모델 호출 가능성 검사 | 같은 브라우저 문맥에서 복구 세션 승격 | — | `RecoverySessions.promote`, `execute_recovery_attempt` |
-| 모델 호출 가능성 검사 | 독립 효과 확인 | 호출 직전 동의/기한 검사 실패, provider 오류·timeout 또는 응답 검증 실패 | 외부 쓰기 없이 확인 경로로 이동 | `execute_recovery_attempt`, `run_recovery`, `verify_attempt` |
-| 모델 호출 가능성 검사 | 허용된 화면을 관측하고 판단 | profile·동의·입력·자원·기한 검사 통과 | — | `run_recovery`, `AIRuntime.invoke` |
-| 모델 응답 | 응답과 근거 검사 | provider 결과 반환 | — | `AIRuntime._invoke`, `run_recovery` |
-| 응답과 근거 검사 | 독립 효과 확인 | schema/근거 검증 실패 또는 runtime 결과 오류 | 모델 판단으로 완료 처리하지 않음 | `run_recovery`, `execute_recovery_attempt` |
-| 응답과 근거 검사 | 도구 요청을 검사 | 유효한 `tool_call` | — | `run_recovery`, `RemoteToolBroker.handle` |
-| 도구 검사 결과 | 모델 후속 판단 | 제한된 결과를 반환; 거절 결과도 모델에 전달 | — | `ToolBroker.handle`, `RemoteToolBroker.handle`, `run_recovery` |
-| 도구 검사 결과 | 외부 효과 불명 판정 | 도구 효과 또는 API/Worker 통신 결과 불명 | 재전송 금지, API에 결과 전달 | `ToolBroker.handle`, `RemoteToolBroker.handle`, `execute_recovery_attempt` |
-| 응답과 근거 검사 | 저장 후보 적격성 확인 | 유효한 `final_disposition` 반환 | — | `run_recovery`, `execute_recovery_attempt` |
-| 저장 후보 적격성 확인 | 독립 효과 확인 | `hold`/`needs_user`, 후보·근거 부족, 기한 만료, 비활성 또는 이미 부분 효과 | 모델은 저장하지 않음 | `execute_recovery_attempt`, `verify_attempt` |
-| 저장 후보 적격성 확인 | Worker 코드 기반 저장 | `candidate_complete`, 근거 유효, 활성, 기한 내, 부분 효과 없음 | — | `execute_recovery_attempt`, `NativeRecoveryCandidate.continue_native` |
-| Worker 코드 기반 저장 | 독립 효과 확인 | 승인 입력을 사용해 저장 시도 완료 | — | `NativeRecoveryCandidate.continue_native`, `NativeRecoveryCandidate.readback` |
-| 독립적으로 외부 효과 확인 | 외부 효과 증거 유효성 검사 | readback 및 실행 증거를 함께 평가 | — | `NativeRecoveryCandidate.readback`, `verify_attempt` |
-| 독립 효과 확인 | 외부 효과 불명 판정 | Worker 증거가 잘못됐거나 실제 효과/관측을 확정할 수 없음 | 재실행 금지 | `execute_recovery_attempt`, `verify_attempt` |
-| 독립 효과 확인 | API 효과 검증 | Worker가 claim에 연결한 `AttemptEvidence` 반환 | claim/URL/기대 효과 불일치는 성공으로 인정하지 않음 | `verify_effect`, `ChangeWorkService._record_effect` |
-| API 효과 검증 | 최종 업무 결과 조회 | 목표별 결과 및 승인된 내부 반영 상태 저장 | — | `ChangeWorkService._record_effect`, `finish_goals`, `api/works.py` |
-| API 결과 기록 | 기록 확인 불가 사건 | DB 결과 저장/재조정 실패 | 재실행 금지; 별도 재조정 | `_KnownEffectRecordUnavailable`, `work_recovery` |
-| 외부 효과 불명 판정 | API 효과 검증·기록 | UNKNOWN 결과를 목표/업무 결과로 보존 | 쓰기 재실행 없음 | `ChangeWorkService._record_effect`, `finish_goals` |
+| 첫 외부 실행에서 입력 요소를 찾지 못함 | 외부 효과가 없었음이 완전히 확인됐는가? | `structure_changed`, input 요소 검사 실패 | — | `ReferenceBrowserWriter.execute`, `NativeRecoveryCandidate.stage` |
+| 외부 효과가 없었음이 완전히 확인됐는가? | 추가 실행 없이 종료 | 전체 범위 proof 불완전, effect gate가 열렸거나 dispatch가 있었음, digest 불일치 | 재실행 금지 | `retry_candidate`, `valid_proof` |
+| 외부 효과가 없었음이 완전히 확인됐는가? | 접근·동의·대상 버전·소유권 확인 | 완전한 proof와 같은 실행 대상 확인 | — | `retry_candidate`, `valid_proof` |
+| 접근·동의·대상 버전·소유권 확인 | 추가 실행 없이 종료 | 접근/동의/lease/소유권/대상 버전/claim chain 불일치 또는 불확실 | 추가 실행 금지 | `ChangeWorkService` retry admission, `compose_recovery_execution.second` |
+| 접근·동의·대상 버전·소유권 확인 | Worker가 기존 브라우저 문맥에서 허용 범위 복구 시작 | 조건 통과, 첫 종료와 두 번째 실행 기록 저장 | — | `ChangeWorkService` retry transaction, `compose_recovery_execution.second`, `WorkerClient.promote_recovery`, `RecoverySessions.promote` |
+| Worker가 기존 브라우저 문맥에서 허용 범위 복구 시작 | 모델 호출 가능? | 같은 브라우저 문맥에서 복구 세션 승격 | — | `RecoverySessions.promote`, `execute_recovery_attempt` |
+| 모델 호출 가능? | 독립적으로 외부 효과 확인 | 호출 직전 동의/기한 검사 실패, provider 오류·timeout 또는 응답 검증 실패 | 외부 쓰기 없이 확인 경로로 이동 | `execute_recovery_attempt`, `run_recovery`, `verify_attempt` |
+| 모델 호출 가능? | 허용된 화면을 관측하고 판단 | profile·동의·입력·자원·기한 검사 통과 | — | `run_recovery`, `AIRuntime.invoke` |
+| 허용된 화면을 관측하고 판단 | 응답과 근거가 유효한가? | provider 결과 반환 | — | `AIRuntime._invoke`, `run_recovery` |
+| 응답과 근거가 유효한가? | 독립적으로 외부 효과 확인 | schema/근거 검증 실패 또는 runtime 결과 오류 | 모델 판단으로 완료 처리하지 않음 | `run_recovery`, `execute_recovery_attempt` |
+| 응답과 근거가 유효한가? | 도구 요청을 범위·기한·입력값으로 검사 | 유효한 `tool_call` | — | `run_recovery`, `RemoteToolBroker.handle` |
+| 도구 요청을 범위·기한·입력값으로 검사 | 허용된 화면을 관측하고 판단 | 제한된 결과를 반환; 거절 결과도 모델에 전달 | — | `ToolBroker.handle`, `RemoteToolBroker.handle`, `run_recovery` |
+| 도구 요청을 범위·기한·입력값으로 검사 | 외부 효과 불명 판정, 쓰기 재실행 금지 | 도구 효과 또는 API/Worker 통신 결과 불명 | 재전송 금지, API에 결과 전달 | `ToolBroker.handle`, `RemoteToolBroker.handle`, `execute_recovery_attempt` |
+| 응답과 근거가 유효한가? | 저장 후보와 근거가 충분한가? | 유효한 `final_disposition` 반환 | — | `run_recovery`, `execute_recovery_attempt` |
+| 저장 후보와 근거가 충분한가? | 독립적으로 외부 효과 확인 | `hold`/`needs_user`, 후보·근거 부족, 기한 만료, 비활성 또는 이미 부분 효과 | 모델은 저장하지 않음 | `execute_recovery_attempt`, `verify_attempt` |
+| 저장 후보와 근거가 충분한가? | Worker의 코드 기반 writer가 승인된 입력으로 저장 시도 | `candidate_complete`, 근거 유효, 활성, 기한 내, 부분 효과 없음 | — | `execute_recovery_attempt`, `NativeRecoveryCandidate.continue_native` |
+| Worker의 코드 기반 writer가 승인된 입력으로 저장 시도 | 독립적으로 외부 효과 확인 | 승인 입력을 사용해 저장 시도 완료 | — | `NativeRecoveryCandidate.continue_native`, `NativeRecoveryCandidate.readback` |
+| 독립적으로 외부 효과 확인 | 외부 효과 증거가 유효한가? | readback 및 실행 증거를 함께 평가 | — | `NativeRecoveryCandidate.readback`, `verify_attempt` |
+| 외부 효과 증거가 유효한가? | 외부 효과 불명 판정, 쓰기 재실행 금지 | Worker 증거가 잘못됐거나 실제 효과/관측을 확정할 수 없음 | 재실행 금지 | `execute_recovery_attempt`, `verify_attempt` |
+| 외부 효과 증거가 유효한가? | API가 효과 확인 후 업무 결과를 기록 | Worker가 claim에 연결한 `AttemptEvidence` 반환 | claim/URL/기대 효과 불일치는 성공으로 인정하지 않음 | `verify_effect`, `ChangeWorkService._record_effect` |
+| API가 효과 확인 후 업무 결과를 기록 | 최종 업무 결과 조회 가능 | 목표별 결과 및 승인된 내부 반영 상태 저장 | — | `ChangeWorkService._record_effect`, `finish_goals`, `api/works.py` |
+| API가 효과 확인 후 업무 결과를 기록 | 기록 확인 불가 운영 사건, 재실행 금지 | DB 결과 저장/재조정 실패 | 재실행 금지; 별도 재조정 | `_KnownEffectRecordUnavailable`, `work_recovery` |
+| 외부 효과 불명 판정, 쓰기 재실행 금지 | API가 효과 확인 후 업무 결과를 기록 | UNKNOWN 결과를 목표/업무 결과로 보존 | 쓰기 재실행 없음 | `ChangeWorkService._record_effect`, `finish_goals` |
 
 이 그래프는 실행 흐름을 읽기 위한 도식이며 LangGraph 실행 코드가 아니다. 상태별 구현 함수는 위 표에 대응시켰다. API POST는 업무를 수락해 202를 반환하고, 최종 업무 결과는 조회 API에서 확인한다.
 
 ## 9. 종료 조건
 모델의 `candidate_complete`/`hold`/`needs_user` 판단과 외부 효과의 `confirmed`/`failed`/`not_reached`/`unknown` 결과는 별개다. 모델 timeout, 잘못된 응답, Worker 통신 유실, 증명 부족, 권한·동의·실행 기한·대상 버전 불일치는 추가 쓰기 없이 종료한다. 외부 효과가 불명확하면 재실행하지 않는다. 모델이 `hold`를 반환해도 앞선 도구 요청으로 효과가 발생했을 수 있으면 Worker가 별도로 확인한다. 업무 기한 10분과 2분 유예 이후에도 미확인인 효과는 UNKNOWN으로 기록하고 문맥은 복원하지 않는다. 함수와 시험 증거의 대조는 [추적표](04-implementation-evidence-trace.md)에 있다.
+
+| 종료 유형 | 실제 판정 기준 | 기록·다음 처리 |
+|---|---|---|
+| 정상 완료 | 모델 후보만으로 완료하지 않음. Worker 저장 이후 readback/claim 연결 증거가 유효하고 API가 효과와 허용된 내부 반영 결과를 확인 | 목표별/업무 결과를 기록하고 결과 조회 경로 제공 |
+| 안전 실패·미도달 | proof·권한·동의·범위·입력·deadline·schema 검사 실패, 효과가 `failed` 또는 `not_reached`로 확정 | 추가 외부 쓰기 없이 해당 결과를 기록. 검증 가능한 effect 여부를 유지 |
+| 불확실 종료 | tool/Worker 결과나 외부 readback이 `unknown`, 또는 기록/재조정이 확정되지 않음 | replay 금지; effect UNKNOWN 또는 별도 record-uncertain 사건을 기록하고 재조정 대상화 |
+| 사용자 조치 필요 | 모델 `needs_user` 또는 `hold`, 또는 운영상 권한·입력·범위 결정을 사람이 해야 하는 경우 | disposition/업무 결과에 필요 사유를 남김. 별도 사용자 알림·UI 인계가 실제 활성화됐다는 증거는 없어 notification 성공으로 주장하지 않음 |
+
+재시도 상한은 서로 구분한다. 최초 외부 실행 뒤 proof를 통과해 API가 허용할 수 있는 복구 외부 실행은 최대 1회(업무 전체 최대 2회)다. candidate-only Worker broker는 최대 8 tool call, 최대 9 model turn, 복구 세션 최대 90초다. 업무 deadline은 10분이며 효과 확인 유예 2분 뒤 S04가 불명확한 결과를 UNKNOWN으로 닫는다. 이 수치들은 같은 “재시도” 카운터가 아니다.

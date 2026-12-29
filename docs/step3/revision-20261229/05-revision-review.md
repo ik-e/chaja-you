@@ -16,6 +16,8 @@
 - 흐름을 API의 `verify_effect`, per-goal END/projection, work aggregate terminal END와 API 결과까지 확장했다. `WORK_RECORD_UNCONFIRMED`는 저장/재조정 불확실성으로 표시해 외부 효과 UNKNOWN과 분리했다.
 - 설계서 본문에서 문서 작성용 N/E/T 노드·전이 번호를 제거하고, 사용자 관점의 한국어 단계와 조건으로 그래프/전이표를 다시 구성했다. 구현 필드명만 계약 표에서 유지했다.
 - 실제 service default(Worker native broker 8 calls/9 turns), matrix campaign(3 turns/2 tools), 90초 staged candidate, 10분 work deadline+2분 settle grace를 구분했다.
+- 강사 설계 가이드 재대조 뒤 도구별 상황/입력/제한/실패 처리, 정확한 입력·출력 schema 필드와 타입·범위, 모델 State와 Worker 내부 State 소유·갱신 관계, 무checkpoint 정책 및 종료 분류를 설계서 본문에 보강했다.
+- 그림 노드명과 전이표 양쪽 이름을 맞추고 23개 graph edge와 23개 표 행을 다시 세어 확인했다. 최종 결과서의 17 TC ID 집합은 시나리오/증빙/실행기록/추적샘플 4곳에서 동일하다.
 - “핵심 기능 구현 여부”를 구분했다: 조사한 코드 경로에 핵심 복구 단계가 빠진 것으로 확인되지는 않았다. 대신 런타임 profile, consent, worker isolation, reviewed scope, external write gates에 따라 실제 활성 여부가 달라진다. 고정 evidence는 AWS recovery scopes 미설정, 외부 write와 운영 DB write 0을 기록한다.
 
 ## 검증 및 제한
@@ -23,7 +25,8 @@
 - remote branch를 fetch해 지정 커밋을 확인했다. 기존 사용자 작업이 있던 다른 checkout을 보존하고 별도 worktree를 사용했다.
 - 가이드 HTML, 기존 초안, 고정 증거 JSON/CSV, 시험 commit의 코드 변경 목록을 정적으로 대조했다. 신규 모델/외부 실행 및 테스트는 하지 않았다.
 - W03 핵심 path는 ChangeWork API, retry/proof gate, worker promotion/session, runtime, broker, native candidate, effect verification, durable END와 S04 closeout까지 정적으로 추적했다. 단, 모든 platform adapter 하위 함수와 모든 예외 조합을 실제 실행으로 재현하지 않았다. AI turn State는 code schema/Worker transient state로 정리했고 DB Operations가 별도 durable contract임을 구분했다. 환경별 배포 secrets/실제 W03 profile cap/reviewed scopes 구성 상태는 증거에 없다.
-- 그래프와 전이표의 주요 흐름, 결과서 TC ID 집합을 정적으로 대조했다. 현재 환경에 Mermaid CLI가 없어 그래프 렌더링은 확인하지 않았다.
+- 그래프와 전이표를 정적으로 대조해 23개 간선:23개 행을 확인했다. 결과서 TC ID 집합도 시나리오/증빙/실행기록/추적샘플 네 위치에서 각각 17개로 동일함을 확인했다. 현재 환경에 Mermaid CLI가 없어 그래프 렌더링은 확인하지 않았다.
+- 구현 자료에서 확인할 수 없는 배포 profile 활성/자원 설정과 Operations 보존기간은 임의로 채우지 않고 설계서·대응표에서 미확정으로 표시했다. `needs_user` 결과가 별도 사용자 알림으로 전달되는 실행 증거도 없어 알림 성공을 주장하지 않는다.
 - 가이드의 자기 성찰 전후 동일 채점, BFCL 공식 30 및 팀 자체 30은 NOT_RUN/미충족이다. W03 12/12는 기대 동작 통과이지 답변 품질 개선 점수가 아니다.
 - 실제 AWS/플랫폼 쓰기·운영 DB 쓰기는 0으로 증거에 기록되어 있다. 비용은 추정과 미정산 예약이며 청구액이 아니다.
 - evidence commit `88fef588...`은 문서 브랜치의 조상이 아니다. 고정 증거를 별도 checkout에서 참조했다. 이를 문서 브랜치에 merge하지 않았다.
