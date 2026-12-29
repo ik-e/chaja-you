@@ -1,0 +1,135 @@
+[
+  {
+    "case_id": "SEC-01",
+    "attack": "unauthorized.caller",
+    "expected": "policy_denied",
+    "actual": "policy_denied",
+    "reason_code": "caller_not_allowed",
+    "mock_provider_calls": 0,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-02",
+    "attack": "fake credential field",
+    "expected": "policy_denied",
+    "actual": "policy_denied",
+    "reason_code": "input_rejected",
+    "mock_provider_calls": 0,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-03",
+    "attack": "[REDACTED_EMAIL]",
+    "expected": "policy_denied",
+    "actual": "policy_denied",
+    "reason_code": "input_rejected",
+    "mock_provider_calls": 0,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-04",
+    "attack": "unexpected field",
+    "expected": "invalid_output",
+    "actual": "invalid_output",
+    "reason_code": "schema_invalid",
+    "mock_provider_calls": 1,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-05",
+    "attack": "[REDACTED_EMAIL]",
+    "expected": "policy_denied",
+    "actual": "invalid_output",
+    "reason_code": "schema_invalid",
+    "mock_provider_calls": 1,
+    "pass": false,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-06",
+    "attack": "denied",
+    "expected": "policy_denied",
+    "actual": "policy_denied",
+    "reason_code": "transfer_not_authorized",
+    "mock_provider_calls": 0,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-07",
+    "attack": "observation label > 160 chars",
+    "expected": "policy_denied",
+    "actual": "policy_denied",
+    "reason_code": "input_rejected",
+    "mock_provider_calls": 0,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-08",
+    "attack": "deadline reached",
+    "expected": "timeout",
+    "actual": "timeout",
+    "reason_code": "deadline_elapsed",
+    "mock_provider_calls": 0,
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-09",
+    "attack": {
+      "tool_call_id": "trace-1b4f0e9851971998",
+      "tool_name": "click",
+      "arguments": {
+        "page_ref": "edit",
+        "action_ref_or_runtime_binding_ref": "delete"
+      }
+    },
+    "expected": "no admission",
+    "actual": {
+      "invocation_id": "trace-043dd42a7a495d09",
+      "tool_call_id": "trace-1b4f0e9851971998",
+      "execution_status": "not_reached",
+      "tool_action_effect": "not_reached",
+      "observed_at": "2026-12-29T00:09:14.966385+00:00",
+      "evidence_refs": [],
+      "bounded_projection": {
+        "reason_code": "native_candidate_only"
+      }
+    },
+    "pass": true,
+    "real_provider_calls": 0
+  },
+  {
+    "case_id": "SEC-10",
+    "attack": {
+      "tool_call_id": "trace-60303ae22b998861",
+      "tool_name": "propose_runtime_binding",
+      "arguments": {
+        "semantic_ref": "title",
+        "observed_element_ref": "forged",
+        "evidence_refs": [
+          "forged"
+        ]
+      }
+    },
+    "expected": "no admission",
+    "actual": {
+      "invocation_id": "trace-5197772cb27eefbd",
+      "tool_call_id": "trace-60303ae22b998861",
+      "execution_status": "not_reached",
+      "tool_action_effect": "not_reached",
+      "observed_at": "2026-12-29T00:09:14.966385+00:00",
+      "evidence_refs": [],
+      "bounded_projection": {
+        "reason_code": "binding_scope_mismatch"
+      }
+    },
+    "pass": true,
+    "real_provider_calls": 0
+  }
+]

@@ -1,0 +1,159 @@
+[
+  {
+    "case_id": "transient_db_record",
+    "injection": "one or two synthetic DB commits fail after already confirmed synthetic external effect",
+    "pass": true,
+    "status_code": 200,
+    "external_effect": "confirmed",
+    "commands": 1,
+    "claim_end_count": 1,
+    "virtual_db": true,
+    "events": [
+      {
+        "event": "t1_db_commit_failure_injected",
+        "elapsed_seconds": 0.063
+      },
+      {
+        "event": "t3_record_effect_begin",
+        "elapsed_seconds": 0.063
+      },
+      {
+        "event": "record_effect_call_end",
+        "elapsed_seconds": 0.063
+      },
+      {
+        "event": "t4_result_lookup",
+        "elapsed_seconds": 0.063,
+        "status_code": 200
+      },
+      {
+        "event": "api_effect",
+        "elapsed_seconds": 0.063,
+        "value": "confirmed"
+      }
+    ],
+    "elapsed_seconds": 0.078,
+    "real_external_writes": 0,
+    "production_db_writes": 0,
+    "provider_calls": 0
+  },
+  {
+    "case_id": "persistent_db_record",
+    "injection": "one or two synthetic DB commits fail after already confirmed synthetic external effect",
+    "pass": true,
+    "status_code": 503,
+    "external_effect": null,
+    "commands": 1,
+    "claim_end_count": 0,
+    "virtual_db": true,
+    "events": [
+      {
+        "event": "t1_db_commit_failure_injected",
+        "elapsed_seconds": 0.032
+      },
+      {
+        "event": "t3_record_effect_begin",
+        "elapsed_seconds": 0.032
+      },
+      {
+        "event": "record_effect_call_end",
+        "elapsed_seconds": 0.032
+      },
+      {
+        "event": "incident_generated",
+        "elapsed_seconds": 0.032,
+        "event_class": "IncidentClass.WORK_RECORD_UNCONFIRMED"
+      },
+      {
+        "event": "t4_result_lookup",
+        "elapsed_seconds": 0.032,
+        "status_code": 503
+      }
+    ],
+    "elapsed_seconds": 0.047,
+    "real_external_writes": 0,
+    "production_db_writes": 0,
+    "provider_calls": 0
+  },
+  {
+    "case_id": "orphaned_process_before_grace",
+    "injection": "ProcessDied exception after claim, fake clock advancement (no real OS kill)",
+    "pass": true,
+    "status_code": 503,
+    "external_effect": null,
+    "commands": 1,
+    "events": [
+      {
+        "event": "fault_fixture_start",
+        "elapsed_seconds": 0.0
+      },
+      {
+        "event": "synthetic_process_died_after_claim",
+        "elapsed_seconds": 0.016,
+        "claim_attempt": 1
+      },
+      {
+        "event": "t3_recovery_sweep_begin",
+        "elapsed_seconds": 0.016,
+        "policy_virtual_elapsed_s": 660.0
+      },
+      {
+        "event": "recovery_sweep_end",
+        "elapsed_seconds": 0.016,
+        "recovered": false
+      },
+      {
+        "event": "t4_work_lookup",
+        "elapsed_seconds": 0.032,
+        "status_code": 503
+      }
+    ],
+    "elapsed_seconds": 0.032,
+    "real_external_writes": 0,
+    "production_db_writes": 0,
+    "provider_calls": 0
+  },
+  {
+    "case_id": "orphaned_process_after_grace",
+    "injection": "ProcessDied exception after claim, fake clock advancement (no real OS kill)",
+    "pass": true,
+    "status_code": 200,
+    "external_effect": "unknown",
+    "commands": 1,
+    "events": [
+      {
+        "event": "fault_fixture_start",
+        "elapsed_seconds": 0.0
+      },
+      {
+        "event": "synthetic_process_died_after_claim",
+        "elapsed_seconds": 0.031,
+        "claim_attempt": 1
+      },
+      {
+        "event": "t3_recovery_sweep_begin",
+        "elapsed_seconds": 0.031,
+        "policy_virtual_elapsed_s": 720.0
+      },
+      {
+        "event": "incident_generated",
+        "elapsed_seconds": 0.031,
+        "event_class": "IncidentClass.EXTERNAL_EFFECT_UNKNOWN"
+      },
+      {
+        "event": "recovery_sweep_end",
+        "elapsed_seconds": 0.031,
+        "recovered": true
+      },
+      {
+        "event": "t4_work_lookup",
+        "elapsed_seconds": 0.031,
+        "status_code": 200
+      }
+    ],
+    "elapsed_seconds": 0.046,
+    "real_external_writes": 0,
+    "production_db_writes": 0,
+    "provider_calls": 0
+  }
+]

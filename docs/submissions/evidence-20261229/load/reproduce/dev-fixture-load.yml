@@ -1,0 +1,58 @@
+name: dev-fixture-load
+on:
+  push:
+    branches: [codex/r01-fixture-load-20261229]
+    paths: ['.github/workflows/dev-fixture-load.yml', 'product/lesson-registration-next/backend/devtools/fixture_load_pg.py']
+  workflow_dispatch:
+    inputs:
+      stage:
+        required: true
+        type: choice
+        options: [SMOKE, C1, C2, D1, D2, D5, D10, D20, D20_LONG]
+permissions:
+  contents: read
+jobs:
+  fixture-load:
+    if: github.ref == 'refs/heads/codex/r01-fixture-load-20261229'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_USER: fixture
+          POSTGRES_DB: fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: product/lesson-registration-next/backend
+    env:
+      CHAJA_DB_TEST_DSN: host=127.0.0.1 port=5432 user=fixture password=fixture-only dbname=fixture
+      CHAJA_DB_REQUIRED: '1'
+      CHAJA_FIXTURE_LOAD: '1'
+      CHAJA_FIXTURE_STAGE: ${{ inputs.stage || 'SMOKE' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.10.0'
+          python-version: '3.12'
+      - name: Fixture load only (no real provider adapters)
+        env:
+          CHAJA_FIXTURE_ARTIFACT: ${{ runner.temp }}/chaja-fixture-load
+        run: |
+          uv sync --locked
+          env -u OPENAI_API_KEY -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN uv run --locked python -m pytest -p no:cacheprovider devtools/fixture_load_pg.py -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixture-load-${{ inputs.stage || 'SMOKE' }}-${{ github.sha }}
+          path: ${{ runner.temp }}/chaja-fixture-load
+          if-no-files-found: warn
