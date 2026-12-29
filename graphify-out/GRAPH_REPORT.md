@@ -1,23 +1,23 @@
-# Graph Report - chaja-you  (2026-12-29)
+# Graph Report - elastic-feynman-992d32  (2026-12-29)
 
 ## Corpus Check
-- 2320 files · ~8,274,746 words
+- 2302 files · ~8,256,576 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 59 file(s) not represented in the graph (top: .mmd 36, (none) 11, .lock 5)
+- Unclassified: 60 file(s) not represented in the graph (top: .mmd 36, (none) 12, .lock 5)
 
 ## Summary
-- 22354 nodes · 41075 edges · 1198 communities (1066 shown, 132 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4575 edges (avg confidence: 0.92)
+- 22337 nodes · 41053 edges · 1172 communities (1040 shown, 132 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4572 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aef81c9e`
+- Built from commit: `0b5f302f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- PortFailure
-- test_mock_adapters.py
+- unittest
+- Purpose
 - goal
 - 8. 추론 근거·이슈
 - atomic.py
@@ -32,16 +32,16 @@
 - binding
 - .ctx
 - $defs
-- run_transaction
+- viewer_http.py
 - mock_image
 - Upload
-- conn
+- RemoteRuntime
 - observation.py
 - 공통 출처 색인
 - 차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.7)
 - AppError
-- mutate
-- r05-kmong PLAN · TASK-054 크몽 등록 adapter 및 독립 mock
+- OperationType
+- ScopedPage
 - 사용자 목적별 완료 조건 (정확 원본)
 - request
 - time
@@ -49,7 +49,7 @@
 - createWriteStage
 - inventory
 - Coordinator
-- subprocess
+- r03_effect_fence_probe.py
 - test_live_kmong.py
 - 차자유 R01 독립 상세 설계 v0.11 — 최종 검토본
 - dev.py
@@ -74,10 +74,10 @@
 - 8.6 모달 · 풀팝업 · 서랍 상세 설계
 - work_context.py
 - pricing
-- admission
+- test_failure_draft.py
 - MockKmong
 - 음악 강사의 레슨 공고 업로드 대행과 수강생용 근거리 레슨 지도
-- R03/daily/2026-11-30.md
+- render_submission_pdfs.py
 - 2. 테이블별 컬럼·타입·제약·설명
 - admission
 - project_docs.py
@@ -106,10 +106,10 @@
 - 최종 프로젝트 매니저 공통 가이드
 - 최종 프로젝트 매니저 공통 가이드
 - 최종 프로젝트 매니저 공통 가이드
-- member_status.py
+- FakeStorage
 - Providers
-- pg_serve.py
-- coordinator.py
+- build_services
+- BrowserScopedPage
 - design-history-20261202/manifest.json
 - verify-composition-v04.cjs
 - UiWorkflowController
@@ -122,7 +122,7 @@
 - ResponsesExtractorTests
 - ref_node_fs
 - 1. 공통 판단 기준 (10개)
-- DEVELOPER-REFERENCE-MAP.md
+- development/README.md
 - json
 - 시험별 근거
 - 숨고(Soomgo) 분석 기반 고수전환·등록 및 교육신청 사용자흐름·서비스절차 설계 보고서
@@ -133,7 +133,7 @@
 - AI 리서치 에이전트 팀 자동 생성 시스템 — 기획서용 종합 조사
 - 2026-11-17 일일 상태
 - 2. 단계별 화면 상세 분석 및 스크린샷
-- test_browser_reader.py
+- browser/viewer.py
 - R03-INDEPENDENT-SERVICE-PROCESS-DETAIL.md
 - lesson-registration-20261124/README.md
 - ref_node_path
@@ -145,15 +145,15 @@
 - [기획안 v0.2] 공공사업(도로점용) 인허가용 토지대장·지적도 원본 PDF 발급 자동화 및 패키징 에이전트
 - 2. 엔터티별 컬럼 타입·제약·의미
 - test_host_viewer_router.py
-- guards
+- MockRegistry
 - Flow
 - r03-app 개발 설계서 (SPEC) — TASK-050
 - 크몽 관측 사실 (R04 12/10 자료에서 추출)
 - 공통 설계 교정
-- ChangeWorkService
+- NeutralDriver
 - 2. 교차 발견 사항 (12개)
 - validate-service-criteria-v0.3.mjs
-- OperationType
+- change_work.py
 - 2026-11-12_APP_모의_검증.cjs
 - 멘토 재검토 후보 4안 평가서
 - 크몽 심사 제출 사례 화면 흐름 · 초안 복원 화면 · 공통설계 검토 결과 (R04)
@@ -188,7 +188,7 @@
 - R01 독립 시스템 아키텍처 v0.1 (2026-12-01)
 - r01-independent-operations-evaluation-v01-check.cjs
 - 음악 레슨 강사 등록 지원 서비스 · 기획안 V0.1 (11/23 팀 조사 통합)
-- test_preparation.py
+- CAND-016-evidence-review-2026-11-16.md
 - 3. DB 설계
 - 공통 지원 흐름
 - 2026-11-12_APP_A_C3_연결_원형.cjs
@@ -226,14 +226,14 @@
 - R02 통합 유저스토리 V3.1 입력 정보와 관리자 확인 검토
 - createLessonSession
 - r01-independent-purpose-audit-check.cjs
-- request_digest
+- .committed
 - r03-independent-fixture-boundary-check.cjs
 - team-integrated-detail-design/README.md
 - selection-20261117/README.md
 - 통합 팀 헌장 초안
 - Step 2 DB 스키마 — 직접 강사 의견 없는 잠정 교차검증 V2
 - test_session_codec.py
-- 12/4 서버 검토값 연결·상태 표시·IF 직접 합의 후속 작업계획안 (R04 · TASK-062)
+- AutoHealTests
 - R03 주도 초안 — 조건 의미·작업 구분·APP-C 분기
 - 4. 시스템 이벤트 상세 (사용자 행동 아님)
 - 2. 공공데이터 기반 리서치 멀티에이전트 서비스 아이디어 10선
@@ -272,7 +272,7 @@
 - generate_lesson_design_review.mjs
 - r01-cv12-counterexamples.cjs
 - r01-v06-simplification-check.cjs
-- api/errors.py
+- BrowserHost
 - run
 - 시험장 부정행위 위험 탐지 및 감독 지원 시스템
 - 2. 발견 사항과 적용
@@ -295,7 +295,7 @@
 - AI 연애 리얼리티 시뮬레이션 기획안
 - Tri
 - 키오스크 메뉴 선택 도우미 — 멘토 재검토 제출본 v2
-- 음악 레슨 등록 지원 서비스 — 크몽 1곳 PoC 상세 설계서
+- .unknown
 - test_live_guard.py
 - 2. 핵심 기술 난제 및 세부 엔지니어링 해결안
 - 2. 핵심 기술 난제 및 세부 엔지니어링 해결안
@@ -317,14 +317,14 @@
 - ViewerRouteTests
 - 1. 서비스 정의
 - common-integration-v1.json
-- test_platform_seed.py
+- main.py
 - wbs-v0.5.json
 - 299a7016748aab57c2de9f03fd38a8b09df4c07e/manifest.json
 - f074d8f2698728102a40fba6d0bacb7b4e702ea3/manifest.json
 - f6567fab4052a1b013c0b9c87a260f2010d447bf/manifest.json
-- TASK-049 · 등록 정보 준비 모듈 계획
+- OPENAI-EXPERIMENT.md
 - 고정 워크플로 baseline 비교·평가 계획
-- PostgresStore
+- 시험장 부정행위 위험 탐지 및 감독 지원 시스템
 - [기획안 v0.1] 기후재난(폭염·침수) 취약구역 모니터링 및 실시간 맞춤 대피소 가이드 리서치 멀티에이전트 (SafeShelterPulse)
 - [기획안 v0.1] 마이크로 풀필먼트(MFC) 입지 선정 및 도심 라스트마일 동선 시뮬레이션 리서치 멀티에이전트 (LastMilePulse)
 - [기획안 v0.1] 지자체-중앙정부 복지 혜택 누락 방지 및 사각지대 탐색 리서치 멀티에이전트 (WelfareNavigator)
@@ -341,7 +341,7 @@
 - r01-independent-final-review-check.cjs
 - r01-integrated-function-check.cjs
 - R02 물리 데이터 사전 v0.4 — 9개 관계 우선안
-- verify
+- r02-nine-validation.js
 - r02-physical-v07-check.cjs
 - R02 v0.7 전체 컬럼 검토 사전
 - R01 독립 상세 설계 — 서비스 처리 계약 v0.1 (2026-12-01)
@@ -357,10 +357,11 @@
 - R03 중고거래 피해 상담·신고 준비 지원 — 멘토 재검토용 구체화 초안
 - R05 키오스크 메뉴 선택 도우미 — 멘토 재검토용 구체화 초안
 - R05 작성 프레임 — 키오스크 메뉴 선택 도우미
+- deliverables/README.md
 - services.py
 - 찾아you API 설계 — 잠정 계약 검증본
 - 1. 서비스 정의
-- ObservationStatus
+- TASK-076 ports v0.2 (R05 검토 반영)
 - verify-physical-branch-v03.cjs
 - createResultStage
 - LoginSession
@@ -369,10 +370,10 @@
 - test_plan_gate.py
 - 숨고 관측 사실 (R04 12/10 자료에서 추출)
 - MVP 작업 선택·생성 검토
-- regression
+- .input
 - RegistrationSummaryTests
 - 멘토 설명문 — 중고거래 상담·신고 준비 자료 정리
-- R03 — 서비스 AI 활용 설계 및 개발 계획
+- TestFakeReferenceVersions
 - 3. 사용자 행동 상세 명세 (SVO, 15개 필드)
 - pytest
 - ViewerGrantTests
@@ -380,7 +381,7 @@
 - 찾아you · 자기 성찰 로직 테스트 결과서 · 실행 전 계획
 - check-v01.cjs
 - check-v02.cjs
-- HostViewerRuntime
+- IntegrationTests
 - 상세 데이터 계약 V4 · 조사 근거 기반 설계 기준선
 - 5. 핵심 피처
 - RuntimeAccessBindings
@@ -389,16 +390,16 @@
 - 팀 통합 상세 설계 v0.3 — 생애주기 정책 확정 반영
 - R03 작성 프레임 — 중고거래 피해 상담·신고 준비 지원
 - 팀 헌장 찾아you
-- 저장·등록 결과 화면 적용 경계 합의, 화면 설계 및 필요 응답 계약 협의안 (R04)
+- acceptance
 - 1. 서비스 정의
 - test_reference_change.py
 - 조사 근거와 결정 적용 기준
 - 12/3 통합 검증 후속 점검·보완·수정 계획안 (R04 · TASK-062)
 - 차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.6)
 - AgreementTests
-- run_checks
+- ReplayProviders
 - Step 1·2 파일럿 V2: 강사 원본 가이드·DOCX 샘플 대조 검토
-- test_platform_seed_browser.py
+- APP-A·B·C 계획·분기 모의 검증
 - MVP 병렬 실행 여부 검토
 - 2. 근거별 확인 사실과 적용 한계
 - R03 — 사용자 스토리 V3.1-R4 최종 검토 의견
@@ -421,7 +422,7 @@
 - 유저스토리 1 : 처음 레슨을 등록하는 경우
 - 8.6 모달 · 풀팝업 · 서랍 상세 설계
 - 상세 문서별 구조
-- verify-semantic-audit.cjs
+- ref_node_path
 - 11 · SV-W04 기준 의미 검증 및 추적 기록
 - main.py
 - 2026-11-17 임시 운영·멘토 재검토 준비 실행안
@@ -444,8 +445,8 @@
 - 작업 결과
 - 제품 작업 공간 · 기존 구현 재현 및 후속 전환 참조
 - direction-v0.4.json
-- 2026-12-17_R04_TASK-073_자체검증_v0.5.py
-- app/contract.py
+- 12/4 KM-T01~T10 결과표 (같은 코드 조합, 실제 브라우저, MOCK)
+- 음악 레슨 강사 업무 부담과 최초 등록 우선순위
 - structure_compare.py
 - 현재 상태
 - 독립 설계 통합 보완 v0.8 — RQ01~03 (2026-12-02)
@@ -468,7 +469,7 @@
 - 탈잉 MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서
 - RegistrationPort
 - NeutralSite
-- Purpose
+- ReferenceService
 - CURRENT-DESIGN.md
 - 힙합LE — 정의별 근거 연결 및 검증 상태
 - 2026-11-16 문제 정의 멘토 피드백 정리
@@ -479,7 +480,7 @@
 - ECRM 공개 후기 30건 분류 (원문 확인판)
 - WriteGuard
 - LessonRetireTests
-- 시험장 부정행위 위험 탐지 및 감독 지원 시스템
+- candidates/README.md
 - test_work_expiry_postgres.py
 - R03 플랫폼 조사 및 교차검증 업무 종합 보고서
 - 0. v1.1 수정 보완: 현행 기준(기획안 V1.2 · TASK-056)과의 대조
@@ -490,15 +491,15 @@
 - 힙합LE 관측 사실 (R04 12/10 자료에서 추출)
 - 7. 물리 ERD (추정)
 - data-contract-validation-v4.json
-- sqlite3
+- OneSourceTwoPlatforms
 - os
 - 뮬(Mule) MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서
 - 산출물과 프로젝션 운영
 - 사람-AI 폐루프 운영
 - R01 독립 운영·서비스 평가 설계 통합 v0.1 (2026-12-01)
 - R01 독립 API 상세 계약 검토 v0.2 (2026-12-01)
-- test_profile_purge.py
-- lesson-registration-20261126/README.md
+- ViewerConnection
+- e2e_review_values_r03.py
 - V0.4 방향 결정 · 원격 브라우저 및 최초 등록 목표
 - HRESP-20261203-06 · 중간발표 제작 의도와 판단 근거 보존
 - L3~L5 · 시스템 경계·책임·논리 호출/UI
@@ -519,13 +520,13 @@
 - 2026-11-17 후보 5→2 평가·인수인계 기준선
 - 멘토 재검토 후보 3안 평가서
 - 2026-11-17 최종 프로젝트 5→2 후보 수합·평가
-- DeployTests
+- tests
 - top-design-v1.json
 - 작업 정보 → 공식 제출물 프로젝션 계약
 - logical-data-contract-decision-v1.json
 - 힙합LE(HIPHOPLE) MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서
-- task-intents/README.md
-- client
+- TASK-004 · R01 작업 의도
+- 레슨 등록 지원 서비스 · 채택 전 고정 설계 검토 스냅샷
 - save
 - 힙합플레이야 MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서
 - 7개 플랫폼 조사 자료 자체 검증 보고서 (R04)
@@ -536,7 +537,7 @@
 - AI 연애 리얼리티 비교 검증 준비
 - AI 연애 리얼리티 시뮬레이션 — 후보 제출 요약
 - create_app
-- runtime_binding.py
+- mock_runtime_binding
 - .updated_at
 - R03 TASK-059 — E01~E05 조건부 피처 독립 도출
 - TASK-059 · R03 사용자 스토리 독립 도출 (F01~F29)
@@ -544,7 +545,7 @@
 - ui-parts.js
 - TASK-060 크몽 재준비 인수 사례
 - 찾아you · WBS
-- ExpiryTests
+- 2026-12-16_R04_TASK-073_R03접점대조_검증_v0.1.py
 - pages
 - 1. 프로젝트 정의와 범위
 - 이전 TASK 종료 정산과 당시 원본 근거 보존
@@ -559,7 +560,7 @@
 - V0.4 · WBS 및 수용 시험 초안 (근무일 기준)
 - 12. 검증 계획 및 성공 기준
 - 차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.3)
-- test_failure_draft.py
+- failure.py
 - admission
 - 차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.4)
 - 17 · SV-W07 운영 기준 및 대응 정책 V0.3
@@ -576,11 +577,11 @@
 - model
 - HRESP-20261112-01 · Step 1 필수 제출물 운영
 - TASK-076 0단계 — 구현 기준 정렬 (R03)
-- asyncio
+- test_kmong_inspect.py
 - ExecutionGateway
 - 뮬 — 정의별 근거 연결 및 검증 상태
 - 찾아you 중간발표 — 서사·발표 문구 및 표현 단위 초안
-- 8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계
+- 8.6 모달 · 풀팝업 · 서랍 상세 설계
 - 2026-11-26 R02 일일 계획 · TASK-055
 - 5. 문제 정의와 사용자 가치
 - R02 후보 독립 평가 준비 — 2026-11-16
@@ -640,7 +641,7 @@
 - ContractViolation
 - ACT 3 — 어떻게 실현하는가? (440초 예산)
 - HRESP-20261118-03 · 이전 TASK 종료 정산과 원본 근거 보존
-- ref_node_path
+- run_current_design_validation.mjs
 - 기존 모집 글이 있는데도 등록이 어려웠던 이유
 - R02 작업 계획 · 등록 정보 준비와 AI 검증
 - BFCL 공통 30문항과 팀별 자체 30문항 평가 준비
@@ -652,8 +653,8 @@
 - 2026-11-28 일일 상태
 - 2026-11-29 일일 상태
 - 8.6 모달 · 풀팝업 · 서랍 상세 설계
-- TASK-073 레슨 정보 플랫폼 변환(A2) — AI 활용 모듈 논리 설계서 v0.7.1
-- .unknown
+- admission
+- .error
 - ReflectionTests
 - CV12 — 엄격한 입력·관측·평가 선택 모형 보완 v0.1 (2026-12-01)
 - R02 독립 DB 물리 설계 v0.7 — 기존 원본 호환성 포함 (2026-12-01)
@@ -677,13 +678,13 @@
 - 물리 접근 V0.3 — 미결 분기 집중 의미 검토
 - 12 · SV-W05 측정 및 검증 설계 V0.2
 - 15 · SV-W06 판정 의미 및 조합 검증
-- DB JSONB 상세 사전 10 — RB-03
+- .value
 - SkyvernLiveAdapter
 - R04 화면 인터랙션 검증 체크리스트 — 2026-12-02
 - R02 검토 회신 수신 및 R01 판단 — RB-20261202-01
 - R03 RB-20261202-03 official validator record
 - 크몽(Kmong) 임시저장본 전 구역 재입력 화면녹화 상세 보고서
-- 8.6 모달 · 풀팝업 · 서랍 상세 설계
+- .http
 - HRESP-20261112-05 · 데이터 수집 정책 반영
 - API 명세서 — OpenAPI V17.5
 - 16. 출처 및 공식 자료(2026-11-10 조회·확인)
@@ -699,15 +700,15 @@
 - 7개 플랫폼 MVP 5단계 실제 진행 화면녹화 종합 보고서
 - 숨고(Soomgo) 프로필 입력값 같은 값 재저장 화면녹화 상세 보고서
 - ExecutorAction
-- observations.py
-- 자기 성찰 로직 테스트 결과서 · PREP 시험 계획과 기록 틀
-- api.py
+- .__init__
+- TASK-072_reference-restart-recovery-tests-v0.1-20261217.py
+- register_retire_routes
 - 저장·삭제 처리
 - check_postgres.sh
 - R03 TASK-072 — R03-R05 연계 계약 상세 초안 v0.1
 - R03 TASK-072 — Reference 저장·전환·복구 오류 및 예외 대응 명세 v0.1
 - profile.py
-- R03 — 중간발표 예상 Q&amp;A
+- R03 — 서비스 AI 활용 설계 및 개발 계획
 - ACT 4 — 실제 구현 결과와 처음의 질문 (415초 예산, 시연 포함)
 - Driver
 - RevisionGate
@@ -729,7 +730,7 @@
 - 01 · 평가 근거 조사
 - TASK-031 | 음악 레슨 등록 지원 서비스 — 크몽·탈잉 기능 요구사항 및 비교 검증 범위 변경안
 - 프람피(Prompie) 프로필 입력값 같은 값 재저장 화면녹화 상세 보고서
-- verify
+- 2. 엔터티별 컬럼 타입·제약·의미
 - 기획→시스템 설계 통합 정보 모델 (설계 전용 V4)
 - top-design-amendment-v1.json
 - 레슨 등록 지원 서비스 · 이전 구현 기준선 추적
@@ -742,8 +743,8 @@
 - 팀 통합 상세 설계 검토 기준선 RB-20261202-03
 - pathlib
 - 7. 물리 ERD (추정)
-- 실제 모듈 연결 (`LR_PORTS=integration`)
-- verify-conversion.mjs
+- LocalSessions
+- 12. 실제 등록 화면 기반 입력 필드 명세 (2026-11-24 사용자 제공 캡처)
 - HRESP-20261126-04 · 병합 판단 오류 기록 및 팀원 작업 보호
 - HRESP-20261201-01 · 운영 사건 기록과 현행 맥락 분리
 - HRESP-20261203-02 · 문서 정리 종료 및 유지 관리 전환
@@ -756,14 +757,14 @@
 - run
 - R03 TASK-072 — 운영본·신규본 비교 및 채택 기준 v0.1
 - DB 재설계 독립 검증 최종 보고서
-- 04 · 비교 실험 및 의미 평가 절차
-- public/README.md
+- FakeRuntime
+- Discord 읽기·검색 도구 사용법
 - 12/1 오후 크몽 제출·복원 협의 반영
 - R04 화면 합의와 공통 계약 대기
 - 사용자 API 시퀀스 검토본
 - TASK-072 작업 인계서 (2026-12-18, R03)
 - R03 TASK-072 — Reference 사용 가능 여부 및 부분 성공 판정 기준 v0.1
-- r01-independent-architecture-v01-check.cjs
+- run
 - R03 TASK-072 — 전문 AI 활용 조건 및 권한 범위 명세 v0.1
 - validate_design_information.mjs
 - TASK-072 v0.8 초안 — AI 판단·제안 범위 확대 (A안)
@@ -787,7 +788,7 @@
 - TASK-004 시연과 자료 이용 방향
 - api-design-20261216/README.md
 - 14. 팀과 교육 담당자에게 확인할 사항
-- validate_planning_design_model.py
+- r05-independent-external-integration-check.cjs
 - 멘토링 검토 사례 — 월 4회 20만 원 크몽 재준비
 - 신규 데이터 사전
 - 숨고(Soomgo) 합성 Fixture 가이드 (r04-soomgo)
@@ -809,13 +810,13 @@
 - source/README.md
 - composition/README.md
 - KmongAdapter
-- ViewerGrantTests
+- CAND-016 기존 대안 및 잔여 페인포인트 검증 기록
 - lesson_registration/platforms/soomgo/README.md
 - lesson_registration/preparation/README.md
 - R03 TASK-072 — Reference 모니터링·업데이트 및 전문 예외 대응 통합 설계서 v0.7 (R04·R05 연계 반영)
 - 2026-11-11 일일 상태
 - contract/README.md
-- Contract
+- verify-inventory.cjs
 - modules/preparation/README.md
 - 키오스크 메뉴 선택 도우미 — 주제 선정 후보
 - modules/soomgo/README.md
@@ -827,7 +828,7 @@
 - 2026-12-05 일일 상태
 - 2026-12-06 일일 상태
 - 2026-12-07 일일 상태
-- Assets
+- base_accepted
 - 2026-12-08 일일 상태
 - 기획 → 시스템 설계 통합 정보 모델
 - package.json
@@ -841,11 +842,11 @@
 - 2. 개별 필드 및 제약
 - 찾아YOU — STEP 4 멀티 에이전트 협업 아키텍처 설계 입력서 (R03 → R01)
 - 2026-12-11 일일 상태
-- test_adapter_failures.py
+- 부록 A. 관측·Reference 변환 상세 기준
 - V4 경량 AI 설계·실행 체계 — 변경 및 평가
 - R03 TASK-072 — 보안 및 예외 처리 모의 검증 보고서 v0.1
 - HandoffTests
-- verify-core-json.py
+- 5. DB 테이블 정의 (추정)
 - TASK-077 R04 요청에 대한 R03 결정 및 후속 작업 (2026-12-22)
 - 4. API 명세
 - TASK-073 ↔ TASK-072 접점 대조 — 레슨 변환 AI 설계(R04) × Reference 모니터링 설계(R03)
@@ -855,7 +856,7 @@
 - 외부 플랫폼 실제 쓰기 실행 기록 및 R01 승인 요청
 - 프로젝트 진행사항 결과보고: UI/UX 최종 설계안 제안, 화면 23개 → 17개
 - 외부 플랫폼 실제 쓰기 실행 기록 및 R01 승인 요청
-- TASK-072_reference-handoff-integration-tests-v0.1-20261217.py
+- HRESP-YYYYMMDD-NN
 - 프로젝트 진행사항 결과보고: 승인 뒤 중단 기능 추가 제안, 취소 API 계약 확정 먼저 필요
 - 계정 및 인증 상세 계약 — 2026-12-20
 - 시각 디자인 설계 v0.3 — 제작 전 구현 명세 (PRES-E-27)
@@ -872,8 +873,8 @@
 - 3. v0.7과 충돌하거나 비어 있는 부분
 - check-v03-draft.cjs
 - 7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)
-- 10. 디자인시스템과 디자인 토큰 (확정 시안 기반)
-- 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
+- 5. [검토 2] 변환 과정과 입출력
+- S3. 인증(H6)·승인 검토·작업 수락(H7, accept)
 - TASK-072 v0.8 초안 — DB V11 기준 Reference 저장·사용 확인·복구 절차
 - 11. 두 설계의 비교와 선택 근거
 - 사람 응답
@@ -881,7 +882,7 @@
 - RestartRecoveryTests
 - TASK-072 전문 AI 대체 경로 탐색·구성 — R03 제안 (R05 연계)
 - R03 TASK-072 — v0.7 기반 1~8단계 통합 회귀 검증 보고서 v0.1
-- common-integration-validation-v1.json
+- AGENTS.md
 - 기획 → 구성요소 설계 순서도·구조도·실행도
 - 3. 목적별 전이 정의
 - 2. 개별 필드 및 제약
@@ -924,7 +925,7 @@
 - 단일 에이전트 상태 전이 그래프 설계서 · PREP
 - test_remote_viewer.py
 - 찾아you BFCL 예상 사용 시나리오 30문항
-- verify-reference.mjs
+- 세부 설계 V1 — 사전 확보 절차 기반 등록 대행
 - 시스템 아키텍처
 - MVP 후속 작업 추가·생략 검토
 - HRESP-20261214-01 · 7개 플랫폼 레퍼런스 완성 및 검증
@@ -941,14 +942,14 @@
 - R03 TASK-072 v0.8 — 8개 기준 독립 설계 검증 보고서
 - 프람피 FAQ 고정 문항 관측 (PROMPIE-P20, Q-R03-6)
 - 11월 12일 R04 업무 수행계획안
-- 8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계
+- 실제 사용 예 · 2트랙과 AI 활용
 - 프로젝트 진행사항 결과보고: 변환 설계서 `v0.6` 완료, 확정 대기 항목 확인 필요
 - 프로젝트 진행사항 결과보고: 변환 설계서 `v0.7` 완료, 독립 계약·R03 `v0.8` 정합 반영
 - 음악 레슨 강사 다중 플랫폼 등록·관리 지원 서비스 · WBS
 - 11. 두 설계의 비교와 선택 근거
 - 4. 공통 Observation 데이터 구조
 - 9. 상세 상태 전이 및 예외 처리
-- 8.6 모달 · 풀팝업 · 서랍 상세 설계
+- 2026-11-10 킥오프 회의 기록
 - detail-decisions-v2.json
 - 2. CRUD별 관측 구간 및 결과 경계
 - 2. CRUD별 관측 구간 및 결과 경계
@@ -958,33 +959,33 @@
 - 2. CRUD별 관측 구간 및 결과 경계
 - 2. CRUD별 관측 구간 및 결과 경계
 - R03 TASK-072 — MT-01~MT-60 업무별 Guard 논리 명세 및 테스트 v0.1
-- PHASE-20261124-02.md
+- 회의록
 - R03 TASK-072 — ST-01~ST-25 전문 AI 업무별 Guard 논리 명세 및 테스트 v0.1
 - R03 TASK-072 — MT/ST 전이별 입력·분기 테스트 확장 보고서 v0.2
 - R03 TASK-072 — MT/ST 85개 전이 실행형 테스트 변환 및 1차 라우팅 검증 v0.1
 - 1. 발표의 핵심 메시지
-- 8.6 모달 · 풀팝업 · 서랍 상세 설계
-- R02PreparationAdapter
+- test_wait_for_edit_tab_starts_when_the_edit_page_appears
+- test_revoked_while_starting_gives_no_grant
 - HRESP-20261127-01 · Notion 기록 최소화 및 멘토 피드백 GitHub 보존
 - 탈잉 오프라인 클래스 운영 레퍼런스
 - 힙합LE — 입력 폼 및 제약 정의표
 - 힙합플레이야 — 입력 폼 및 제약 정의표
 - 뮬 — 입력 폼 및 제약 정의표
 - A. 페이지와 버튼 전이 흐름 (Mermaid)
-- app/service.py
+- R03 PostgreSQL 서버 실행·인계 안내 (MOCK 전용)
 - L6/L7 · 근거 추적·검증·결정 게이트
 - 8. 결과 요약
-- docs/meetings/README.md
+- 2026-11-12_사용자_문제_및_기존_대안_한계_분석.md
 - R03 TASK-072 — Reference 저장·활성화·복구 상태 기반 모의 테스트 v0.1
 - R03 TASK-072 — MT/ST 전이 입력·분기 및 Python 하네스 실행 보고서 v0.3
 - 7. 후보 검증과 사람 검토
-- AGENTS.md
+- PHASE-20261209-01 · 로컬 MOCK 시연 준비
 - R03 양방향 추적표 (2026-11-30)
 - 2. 목업 5단계 ↔ 7개 플랫폼 매핑
 - 3. 공통점·차이점
 - TASK-005 · R01 작업 의도
-- 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
-- 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
+- StructureComparisonTests
+- r04-web 상세 설계 및 구현 계획 — TASK-051 (R04)
 - 9. 종료 조건
 - 7. 실행 추적 샘플
 - Base
@@ -992,9 +993,9 @@
 - 2026-11-19 일일 상태
 - 2026-11-20 일일 상태
 - 멘토 재검토 후보 3안 평가서
-- LessonRetireHttpTests
+- run
 - 2026-11-25 일일 상태
-- 1. 인증 `runtime`
+- R03 ↔ R05 포트 계약 (실행에서 기록한 요청·응답)
 - 2026-11-26 일일 상태
 - Approved policy change — 2026-12-20
 - validate-v0.4.mjs
@@ -1003,30 +1004,30 @@
 - 2. 환경 · 조건 · 합격 기준
 - 6. 테스트 실행 기록
 - 11/17 멘토링 기록·후속 결정 템플릿
-- MVP 중간점검 — R02·R03·R05 및 R01 담당별 점검
-- R05 — 6개 세부 확인
+- V0.5 WBS · 점진 통합 및 AI 책임 보완
+- 설계 정본 공간
 - 5. 변경 감지 및 요소 대응
-- .pending
+- 독립 검증 — 별도 작업 진입 경로
 - 2026-11-11 일일 상태
-- 8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계
+- HRESP-20261118-01 · 토요일 기획 결정과 기한 대응의 투 트랙 운영
 - MockModelProvider
 - register_lesson_v03_routes
 - HRESP-20261210-01 · 중간발표 및 7개 플랫폼 독립 조사
-- 담당자 공통 경계 확인 · TASK-048
+- 2026-12-10 중간발표 Q&A · 차별성·운영·법률 검토 의견
 - MEET-20261216-01.md
 - 2026-12-17 추출·플랫폼 변환 설계 검토
 - 2026-12-17 데이터 스키마와 플랫폼별 자료 관리 논의
 - 2026-12-18 설계 통합·검증 계획 논의
 - 2026-12-19 API 설계 멘토링 자료
-- 작업 패키지 (배정 완료 · 수신/착수 미확인)
+- 5. 시나리오(Use Case) [제안]
 - Internal contract resolution V01
 - 2. 상태·노드·전이
 - 7. State 정의
 - 3. 시나리오별 비교
 - WriteResult
 - 앱 탐색·기획 방향 회의록
-- 4. API 명세
-- 2026-12-04 R03 일일 상태
+- 7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)
+- 2026-11-11 일일 상태
 - 3. 플랫폼별 정밀 검토
 - 2026-11-25 일일 상태
 - 10. 디자인시스템과 디자인 토큰 (확정 시안 기반)
@@ -1041,7 +1042,7 @@
 - 8. 레슨 삭제 (L06)
 - 9. 초안 저장 (L04)
 - 최종 프로젝트 공통·단계별 작성 가이드
-- 실제 크몽 최초 등록 제한적 검증 — 별도 실험 기록 (R03)
+- 2026-11-18 일일 상태
 - 2026-11-17 R03/R05 후보별 8주 WBS 예비안
 - 2026-11-17 일일 상태
 - lesson-content-v09/README.md
@@ -1057,19 +1058,19 @@
 - tests/README.md
 - chajayou-next-backend
 - chajayou-next-infra
-- 8. [검토 5] 처리 흐름과 상태 전이
+- 2026-11-19 일일 상태
 - 10. 디자인시스템과 디자인 토큰 (확정 시안 기반)
 - 2026-11-17 R02 추가 검토: R04 v0.2와 제출 가이드
 - register_work_routes
 - 11. AI 모델·도구·서비스 평가 계획
-- TestSoomgoGatewayIntegration
-- 2026-11-24 실행 계약 · R03 테스트 하네스 / R04 숨고 / R05 크몽
+- 공개 저장소 운영 안내 — 팀 공유용
+- BoundGateway
 - HRESP-20261112-02
 - HRESP-20261112-04
-- R01 개발환경 안내 — 공통 환경·통합
-- R02 개발환경 안내 — 데이터·정보 준비
+- KmongAuthRuntime
+- SchemaPrep
 - Clock
-- R03 개발환경 안내 — API·시스템 동작·저장
+- 📌 유저스토리 6 : 기존 외부 등록물을 수정하거나 노출을 갱신하는 경우
 - 15. 독립 자체 검증 계획 및 현재 결과
 - proof.py
 - .__init__
@@ -1077,106 +1078,79 @@
 - 8. 에이전트 아키텍처와 책임
 - 11/17(화) 팀 공지 — R05 임시 진행·R03/R05 멘토 준비
 - r04-soomgo 상세 설계 및 구현 계획 — TASK-052 (R04)
-- Observer
-- 설계 정제·합성·변경 검증 루프
-- 2026-12-08 중간발표회 — 공식 안내 보존
+- HRESP-20261118-02 · 현재 단계 의도와 프로젝트 기준 전체 동기화
+- HRESP-20261204-05 · 실험·도전 지향 판단과 외부 환경 근거의 분리
+- guidelines/README.md
 - 14. 기획서에 바로 사용할 문단 초안 [제안]
 - 6. AI 에이전트 팀 설계 [제안]
 - PHASE-20261118-01 · 실제 기획 탐색과 잠정 제출의 투 트랙
-- HRESP-20261112-03 · TASK-005 R03 산출물 검토
-- HRESP-20261119-01 · R01 관리 문서 동기화 범위
+- HRESP-20261209-01 · 시연 우선 범위 및 담당 작업 배정
+- HRESP-20261214-02 · 크몽 형식 기준 7개 플랫폼 레퍼런스 완성
 - 2026-11-17 R02 교차 검토 — R03·R05 멘토 초안
 - 18. 독립 설계 마무리: 현행 범위와 상태 분리
 - 6. 변경 후보와 근거 이력
-- 대표 시나리오 — 온라인 접수와 경찰서 방문을 위한 사전 준비
+- 2026-12-01 회의 기록 · 임시저장과 추가 목표 검토
 - test_dropdowns_use_units_and_a_failed_one_does_not_stop_the_fill
 - _PlainPage
 - Clock
 - 2026-11-16_R05_대화전달_예비평가.md
-- 레슨 등록 지원 서비스 메뉴구조도
+- 2026-12-02 회의 기록 · 임시저장 재시도와 데이터 충돌 논의
 - 10. 12/11 입력 절차 재점검 추가 관측 (v0.6)
-- DB JSONB 상세 사전 02 — RB-03
+- 2026-12-03 회의 기록 · 구현 진입과 발표 준비
 - 11. 두 설계의 비교와 선택 근거
+- 2026-12-05 멘토링 · ERD·API 및 발표 자료 피드백
 - 11. 두 설계의 비교와 선택 근거
-- 11. 두 설계의 비교와 선택 근거
-- 팀 엑셀 대시보드 자동 작성 및 동기화 표준 규칙
-- AI 보안 가드레일 설계 문서 · 레슨 등록 지원
+- 2026-12-09 회의 기록 · 인증·데이터 및 발표 준비 논의
+- 2026-12-09 오후 회의 · 시연과 발표 준비
 - ACT 1 — 왜 이 문제를 해결해야 하는가? (150초 예산)
 - ACT 2 — 어떤 관점으로 해결할 것인가? (135초 예산)
-- 멀티 에이전트 협업 아키텍처 설계서 · 레슨 등록 지원
+- 2026-12-09 멘토링 · 데이터 모델과 플랫폼 입력 근거 검토
 - grant_budget.py
-- test_request_models.py
-- RealRuntime
-- 개발환경 준비 — 기존 자산 전수 목록 및 재사용 조사 (R01)
-- 2. '리서치'는 무엇이며 어떻게 수행되는가?
-- 9. 데이터 설계와 API 초안 [제안]
+- 2026-12-10 오전 회의 · 플랫폼 입력 흐름 조사
+- 2026-12-11 오전 회의 · 플랫폼 조사 근거와 교차 검토
+- 2026-12-12 오프라인 멘토링 · 요구사항 검증과 발표 피드백
+- 2026-12-14 아침 회의 · 플랫폼 관측 체크리스트 검토
+- 2026-12-15 오후 회의록 · 레슨 데이터와 플랫폼 입력 흐름 자료
 - 현재 서비스 평가 기준
-- DEV-BASELINE-20261202 — 설계 및 공통 개발 세팅 기준 확정
+- 2026-12-15 멘토링 · 레슨 데이터와 자동화 이력 범위 검토
 - 레슨 및 외부 관측 필드 카탈로그 — RB-03
-- 1. 담당별 빠른 참조
-- 공통 로컬 개발환경 구축 안내
-- 📌 유저스토리 10 : 플랫폼에서 별도의 등록 관련 업무를 수행하는 경우
-- R01 — 팀 회신 전 구현 전환·공통 준비
-- 개발 작업 환경 준비 — 범위 재정의
-- 12/2 멘토링·제출·중간발표 준비
-- V3 개선 검토 및 목차 흐름
-- 8. 비교·구현 상태·중단 기준
+- .__init__
+- Spy
+- TickClock
+- 2026-11-18 이전 TASK 정산 요약
+- 2026-11-18 이전 TASK 종료 정산 · 원본 근거 보존
+- 2026-11-18-v3/README.md
+- 12/2 이전 설계 보관
 - TASK-072 v0.8 저장·사용 시점 실패·복구 전이 원장 (R03)
 - 2026-11-16 일일 상태
-- 레슨 등록 지원 서비스 화면목록 (IA)
-- 7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)
+- artifacts/meetings/README.md
+- 현재 상태 원본
 - MockPreparer
-- 1. 분석 범위·방법·경계
-- 8. 추론 근거·이슈
+- TASK 작업 공간
+- PHASE-20261124-03 · 실제 PoC 결과 정리 및 설계 기준선 검토
 - DB JSONB 상세 사전 06 — RB-03
-- 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
-- 9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획
-- 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
-- 9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획
-- 9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획
-- Auto-Healing 구현 결과서 · 시험 준비
-- R03 TASK-050 · 연동 준비
-- S8. HTTP 계층·통합 연결
-- pg_observation_evidence.py
-- L2~L6 · 시험 설계·결정 대기
-- 개발 운영 책임 및 협의 경계
-- 통합 개발환경 및 배포 연결 기준
+- 사람 작업 공간
+- 2026-11-10 킥오프 · 역할과 프로젝트 방향
+- 2026-11-10 2차 킥오프 · 시연 사례와 범위
+- 2026-11-11 앱 탐색 · 초기 기획 방향
+- 2026-11-11 강사 피드백 · 개인화 앱 탐색
+- 2026-11-12 오전 회의 · AI와 사람의 역할
+- 2026-11-12 온라인 멘토링 · 사용자 문제와 품질 검증
+- 2026-11-13 오전 회의 · 제출과 사용자 문제 구체화
+- 2026-11-14 2차 온라인 멘토링 · 후보 비교와 압축
+- 2026-11-16 오전 회의 · PoC와 후보 검토
+- 2026-11-17 멘토링 · 실제 사용자 근거와 구현 제약
+- 2026-11-18 아침 회의 · 기존 기획 보완과 새 주제 탐색
 - 📌 유저스토리 5 : 저장된 레슨을 추가 플랫폼에 등록하는 경우
-- 아침 체크
-- 2026-11-24 일일 상태
-- 3. 숨고 고수 등록 및 교육신청 실서비스 구조 분석
-- 5. 상태와 안전 규칙
-- 13. v0.1 → v0.3 대응표
-- 13. v0.1 → v0.4 대응표
-- 8.2 온보딩 메인화면(`SCR-000`)과 로그인 화면(`SCR-070`)
-- 13. v0.1 → v0.5 대응표
-- 13. v0.1 → v0.7 대응표
-- 8.4 플랫폼 화면(`SCR-030`)과 계정 화면(`SCR-060`)
-- 8.2 온보딩 메인화면(`SCR-000`)과 로그인 화면(`SCR-070`)
-- CoordinatorStore
+- 2026-11-20 아침 회의 · 문제 정의 우선순위와 자동화 접근
+- 2026-11-23 오후 회의 · 등록 흐름과 기술 제약
+- 2026-11-25 멘토링 · 서비스 범위와 사용자 스토리·데이터 설계
+- test_a01_slow_google_check_does_not_stop_other_requests
+- pause
+- _ReviewPermitDenied
+- 찾아you 프로젝트 기준
 - .prettierrc.json
-- SummaryHttpTests
-- Ports
-- 개발환경 준비 검토 결과
-- 📌 유저스토리 11 : 실패·부분 성공·결과 불명 후 후속 확인 또는 새 업무가 필요한 경우
 - PHASE-20261229-01 — QA·운영 배포 및 최종 제출 준비
-- 저녁 체크 — 17:25 기준 중간 정리
-- 2. 목업 5단계 ↔ 7개 플랫폼 매핑
-- 3. 공통점·차이점
-- 1. 작업 목적 재진술 및 구현·검증 원칙
-- 8.3 레슨 화면 (`SCR-010`, v0.1 `SCR-001`·`011`·`012` 포함)
-- 2. 정보 구조(IA) 및 메뉴구조도
-- 1. 작업 목적 재진술 및 구현·검증 원칙
-- 2. 정보 구조(IA) 및 메뉴구조도
-- 1. 작업 목적 재진술 및 구현·검증 원칙
-- 2. 정보 구조(IA) 및 메뉴구조도
-- 6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드
-- 3. 사용자 흐름 설계 (User Flow Design)
-- 6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드
-- 7. 각 메뉴화면별 CTA 버튼 구성 명세 (주 · 세컨더리 · 서드 · 위험/취소)
-- walk
-- Clock
-- 개발환경 준비 및 팀 전달 진입점 (R01)
 - chajayou-next-quality-tools
 
 ## God Nodes (most connected - your core abstractions)
@@ -1196,49 +1170,49 @@
   docs/members/R03/workspace/R03_6platform-initial-reference-integration-check-20261222.md → product/lesson-registration-next/backend/app/adapters/browser/profile.py
 - `2.1 마이 AI 오피스 서비스 절차 6대 노드 범례` --references--> `done()`  [INFERRED]
   docs/members/R04/workspace/2026-11-25_R04_마이AI오피스_서비스절차_사용자흐름_설계보고서.md → product/lesson-registration-next/backend/app/ai/runtime.py
+- `5.7 힙합LE (라이믹스 표준 스키마 기준)` --references--> `files()`  [INFERRED]
+  docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본.md → product/lesson-registration-next/backend/app/api/lessons.py
+- `5.7 힙합LE (라이믹스 표준 스키마 기준)` --references--> `files()`  [INFERRED]
+  docs/members/R04/workspace/2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본_v0.6.md → product/lesson-registration-next/backend/app/api/lessons.py
 - `research_task (PK: `task_id`)` --references--> `request_id()`  [INFERRED]
   docs/deliverables/pilots/2026-11-18-v3/STEP2-DB-스키마.md → product/lesson-registration-next/backend/app/main.py
-- `verdict (PK: `verdict_id`)` --references--> `request_id()`  [INFERRED]
-  docs/deliverables/pilots/2026-11-18-v3/STEP2-DB-스키마.md → product/lesson-registration-next/backend/app/main.py
-- `논의 및 결정` --references--> `request_id()`  [INFERRED]
-  docs/meetings/2026-11-12_오전_회의록.md → product/lesson-registration-next/backend/app/main.py
 
 ## Import Cycles
 - 3-file cycle: `product/lesson-registration/src/lesson_registration/platforms/kmong/__init__.py -> product/lesson-registration/src/lesson_registration/platforms/kmong/adapter.py -> product/lesson-registration/src/lesson_registration/platforms/kmong/operations.py -> product/lesson-registration/src/lesson_registration/platforms/kmong/__init__.py`
 
-## Communities (1198 total, 132 thin omitted)
+## Communities (1172 total, 132 thin omitted)
 
-### Community 0 - "PortFailure"
+### Community 0 - "unittest"
 Cohesion: 0.02
-Nodes (31): PortFailure, _viewer_router_factory(), make_router(), _direct_text(), Extractor, _failure(), _id(), _literal() (+23 more)
+Nodes (54): 4. 타입 변환 (PostgreSQL → SQLite), main(), rejected(), ExecutionPort, PlatformAdapter, PortFailure, PreparationPort, Registry (+46 more)
 
-### Community 1 - "test_mock_adapters.py"
-Cohesion: 0.04
-Nodes (54): 6. 남은 단계 (8b 시점 계획 — 5-1에서 완료된 항목 제외하고 읽을 것), 포트 목록, FakeListing, FakePlatform, FakePlatformWorld, MockAccessProbe, MockExternalCommands, stop() (+46 more)
+### Community 1 - "Purpose"
+Cohesion: 0.03
+Nodes (116): 6. 남은 단계 (8b 시점 계획 — 5-1에서 완료된 항목 제외하고 읽을 것), v0.2 반영 (R05 검토 2026-12-21, PostgreSQL 17 실측 근거), 포트 목록, ReadProfile, _evidence_ref(), GuardLog, install_read_only_guard(), _now() (+108 more)
 
 ### Community 2 - "goal"
-Cohesion: 0.15
-Nodes (9): APP-06 · MC-24 / MC-29 / MC-33 · P0 / CORE, PREP-09 · MC-12 / MC-13 / MC-29 / MC-34 · P0 / CORE, AcceptTests, attempt(), attempt(), approve(), goal(), AutoHealTests (+1 more)
+Cohesion: 0.29
+Nodes (7): APP-06 · MC-24 / MC-29 / MC-33 · P0 / CORE, AcceptTests, attempt(), attempt(), approve(), goal(), flow()
 
 ### Community 3 - "8. 추론 근거·이슈"
 Cohesion: 0.33
 Nodes (6): 8.1 근거 출처 (Evidence), 8.2 가정 (Assumption), 8.3 확인 필요 (Unknown), 8.4 후속 검증 쿼리·절차, 8.5 약관·보안 이슈, 8. 추론 근거·이슈
 
 ### Community 4 - "atomic.py"
-Cohesion: 0.09
-Nodes (21): _merge_unresolved(), accept(), acquire_lease(), admit(), blocking_jobs_for_target(), _bump(), effect_key(), effects_of() (+13 more)
+Cohesion: 0.07
+Nodes (23): _merge_unresolved(), AppService, accept(), acquire_lease(), admit(), blocking_jobs_for_target(), _bump(), effect_key() (+15 more)
 
 ### Community 5 - "JSONB 내부 데이터 사전 v0.4"
 Cohesion: 0.02
 Nodes (85): accepted_input, accepted_inputs, access_goal, access_scope, add_option, applied_copy, applied_fact, applied_target (+77 more)
 
 ### Community 6 - "main.js"
-Cohesion: 0.07
-Nodes (39): cfg, createLog(), createApi(), DEFAULT_ACCOUNT, DEFAULT_OWNER, loadConfig(), LOOPBACK, parseLoopbackOrigin() (+31 more)
+Cohesion: 0.10
+Nodes (32): current(), createLog(), GUIDE, guideHTML(), SC_LABEL, base, config, ctx (+24 more)
 
 ### Community 7 - "CURRENT.md"
-Cohesion: 0.06
-Nodes (37): 중요 결정 기록, 2026-11-18 이전 TASK 종료 정산 · 원본 근거 보존, 보존 범위, 보존하지 않는 것과 검증 한계, 독립 검증 결과 (선택 경로), 평가 산출물, 회의 기록, 회의록 요약 원본 (+29 more)
+Cohesion: 0.04
+Nodes (47): 중요 결정 기록, 이전 형식 문서 보관 안내, 보관 문서, 독립 검증 결과 (선택 경로), 평가 산출물, AI 산출물 원본, 조사 산출물, 현행 외부 환경 신호 (판단 시 선택 조회) (+39 more)
 
 ### Community 8 - "정상적인 상황"
 Cohesion: 0.03
@@ -1258,35 +1232,35 @@ Nodes (44): 10. 최종 검토 의견, 11. 본 검토의 한계, 1. 보고서 개
 
 ### Community 12 - "evidence/PLAN.md"
 Cohesion: 0.02
-Nodes (105): 12/1 전원 통합 설계 검토 배정 (기존 TASK 연속), 12/3 크몽 공동 구현 목표 및 배정 (오늘 실행 지시), 12/4 독립 재현 후속 (기존 TASK 연속), 12/4 오후 로컬 환경·완료 및 검증 기준 적용, 4주차 목표와 전환 조건 (11/30~12/4), PHASE-20261130-01 · 공통 기준 검토 및 병렬 상세 설계, HRESP-20261125-02 · 공통 구현 설계 방향 수용, 적용 범위 (+97 more)
+Nodes (114): 12/1 전원 통합 설계 검토 배정 (기존 TASK 연속), 12/3 크몽 공동 구현 목표 및 배정 (오늘 실행 지시), 12/4 독립 재현 후속 (기존 TASK 연속), 12/4 오후 로컬 환경·완료 및 검증 기준 적용, 4주차 목표와 전환 조건 (11/30~12/4), PHASE-20261130-01 · 공통 기준 검토 및 병렬 상세 설계, HRESP-20261125-02 · 공통 구현 설계 방향 수용, 적용 범위 (+106 more)
 
 ### Community 13 - "binding"
-Cohesion: 0.04
-Nodes (50): (1) AI 작업 4유형 고정 (자유 문장·요약 생성 0건), (2) S3 → S4 진입 전 3단계 코드 선처리 게이트 (`code_first`), (3) S4 입력 패킷 → S5 단일 배치 추론 → S6 코드 4중 역검증의 구체 입출력 구조, (4) AI 보조 24개 규칙 전수 입출력·선처리·검증 매핑표, 5.1 모듈 입력 정의, 5.2 전체 변환 파이프라인 흐름도, 5.3 AI 활용 핵심 처리 과정 상세 (`S3 선처리 게이트 → S4 입력 패킷 → S5 정형 추론 → S6 코드 역검증`), 5.4 규칙 유형별 실제 데이터 변환 대조 (코드 3종 vs AI 2종) (+42 more)
+Cohesion: 0.03
+Nodes (78): guards(), access(), appliedDelta(), claimDelta(), judge(), poststate(), readDelta(), settle() (+70 more)
 
 ### Community 14 - ".ctx"
-Cohesion: 0.05
-Nodes (22): APP-07 · MC-04 / MC-25 · P0 / CORE, 2026-11-25 · 1차 (fake gateway 주입, runtime 미연동), base_accepted(), data_schema(), default_assets(), Denied, FakeGateway, FakeStore (+14 more)
+Cohesion: 0.07
+Nodes (19): APP-07 · MC-04 / MC-25 · P0 / CORE, APP-08 · MC-16 / MC-24 / MC-26 / MC-33 · P0 / CORE, Profile, 3. APP-C3의 보류와 최종 미실행, 2026-11-25 · 1차 (fake gateway 주입, runtime 미연동), BoundFake, Denied, FakeGateway (+11 more)
 
 ### Community 15 - "$defs"
 Cohesion: 0.04
-Nodes (70): SCHEMA-Catalog_observed_credential, SCHEMA-IssueAlternative, AssetInput, AssetRef, AuthCommand, AuthGrant, AuthInput, AuthResponse (+62 more)
+Nodes (72): SCHEMA-Catalog_observed_credential, SCHEMA-IssueAlternative, AssetInput, AssetRef, AuthCommand, AuthGrant, AuthInput, AuthResponse (+64 more)
 
-### Community 16 - "run_transaction"
-Cohesion: 0.08
-Nodes (41): R05 확인 요청 (v0.1) → 결과, TASK-076 트랜잭션 정책 v0.2 (R03), v0.2 확정 사항 (R05 실측 근거), 공통 규칙, 미정, 작업별 트랜잭션 범위, MutationUnknown, ServiceInternalError (+33 more)
+### Community 16 - "viewer_http.py"
+Cohesion: 0.07
+Nodes (14): _missing(), _render(), viewer_routes(), own_session(), page(), stream(), deliver(), events() (+6 more)
 
 ### Community 17 - "mock_image"
 Cohesion: 0.11
-Nodes (5): Base, CreateSource, ListPaging, OwnerIsolation, RejectSource
+Nodes (4): CreateSource, ListPaging, OwnerIsolation, RejectSource
 
 ### Community 18 - "Upload"
-Cohesion: 0.12
+Cohesion: 0.14
 Nodes (7): inspect_image(), _inspect_jpeg(), _inspect_png(), Inspect, jpeg(), png(), Upload
 
-### Community 19 - "conn"
-Cohesion: 0.03
-Nodes (27): _after_seconds(), ConfirmRejected, _ensure_active(), _ensure_visible(), _expires_at(), LessonDrafts, _lifecycle(), _normalize() (+19 more)
+### Community 19 - "RemoteRuntime"
+Cohesion: 0.16
+Nodes (5): origin_of(), _err(), RemoteRuntime, guard(), RemoteSession
 
 ### Community 20 - "observation.py"
 Cohesion: 0.05
@@ -1297,20 +1271,20 @@ Cohesion: 0.01
 Nodes (281): LOCAL-BASELINE — 2026-12-14_REF-STEP01_R03_SCOPE_AND_SOURCE_BASELINE.md, LOCAL-SOURCE-INVENTORY — 2026-12-14_STEP01_source_inventory(1).md, LOCAL-STEP03-CHECKLIST — 2026-12-14_STEP03_R03_page_transition_working_checklist(1).md, LOCAL-STEP03-CRUD — 2026-12-14_STEP03_R03_CRUD_validation_report(1).md, LOCAL-STEP04-CHECKLIST — 2026-12-14_STEP04_R03_PAGE-OBSERVATION-CHECKLIST(1).md, LOCAL-STEP04-INDEX — 2026-12-14_STEP04_R03_EVIDENCE-INDEX(1).md, RAW-001 — observations/recheck-20261211/taling-create-p2p-modal.dom.json, RAW-002 — observations/recheck-20261211/mule-lesson-write.dom-fields.json (+273 more)
 
 ### Community 22 - "차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.7)"
-Cohesion: 0.13
-Nodes (14): 12.1 v0.6 결정 요청의 결과, 12.2 남은 결정과 협의, 12.3 확인이 필요한 그 밖의 항목, 12. 팀 결정과 남은 협의, 14. 확인하지 못한 것, 5. 공통규칙 (마이 AI 오피스 `공통규칙` 및 차자유 도메인 안전 표준), 7.1 페이지, 7.2 겹침 화면 (+6 more)
+Cohesion: 0.06
+Nodes (33): 12.1 v0.6 결정 요청의 결과, 12.2 남은 결정과 협의, 12.3 확인이 필요한 그 밖의 항목, 12. 팀 결정과 남은 협의, 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트 (+25 more)
 
 ### Community 23 - "AppError"
+Cohesion: 0.02
+Nodes (62): SCHEMA-ApprovalGoalBasis, conn(), CapabilityCatalog, AppError, create_viewer_app(), open_session(), ConfirmRejected, _ensure_visible() (+54 more)
+
+### Community 24 - "OperationType"
 Cohesion: 0.03
-Nodes (51): SCHEMA-ApprovalGoalBasis, conn(), CapabilityCatalog, AppError, _digest(), has_unconfirmed_kmong_image_rights(), _key(), PgAuth (+43 more)
+Nodes (157): AttemptEvidence, EffectState, OperationType, ChangeWorkService, IncidentClass, ConversionResult, ReadWorkService, recover_expired_work() (+149 more)
 
-### Community 24 - "mutate"
-Cohesion: 0.07
-Nodes (70): AttemptEvidence, EffectState, conforms(), mutate(), test_confirmed_create_with_missing_value_evidence_cannot_be_resent_by_new_approval(), execute(), test_converter_cannot_replace_server_approval_pins(), test_multiple_fields_require_complete_matching_readback() (+62 more)
-
-### Community 25 - "r05-kmong PLAN · TASK-054 크몽 등록 adapter 및 독립 mock"
-Cohesion: 0.14
-Nodes (12): 1. 목적, 2026-11-25 · 2차 (R03 STORE 기준 정렬), 2026-11-25 R03 089b8a4 연결 검증, 2026-11-25 Runtime 연결 후속, 2. 범위, 3. 세부 결정과 근거, 4. 구현 순서, 5. 시험·완료 조건 (+4 more)
+### Community 25 - "ScopedPage"
+Cohesion: 0.08
+Nodes (17): AssetSource, PageView, ScopedPage, r05-kmong — R05 · TASK-054, 1. 목적, 2026-11-25 · 2차 (R03 STORE 기준 정렬), 2026-11-25 R03 089b8a4 연결 검증, 2026-11-25 Runtime 연결 후속 (+9 more)
 
 ### Community 26 - "사용자 목적별 완료 조건 (정확 원본)"
 Cohesion: 0.04
@@ -1318,47 +1292,47 @@ Nodes (49): US01 자체 계정 가입, US02 자체 로그인과 접근, US03 계
 
 ### Community 27 - "request"
 Cohesion: 0.12
-Nodes (12): PREP-01 · MC-02 / MC-12 / MC-42 · P1 / CORE_SLICE, PREP-02 · MC-02 / MC-12 / MC-13 · P0 / CORE, PREP-03 · MC-03 / MC-12 / MC-18 · P0 / CORE, PREP-04 · MC-03 / MC-12 / MC-18 · P0 / CORE, PREP-05 · MC-03 / MC-12 / MC-19 · P0 / CORE, PREP-07 · MC-08 / MC-12 / MC-23 · P0 / CORE, R02 — 9개 세부 확인, fixtures() (+4 more)
+Nodes (11): PREP-01 · MC-02 / MC-12 / MC-42 · P1 / CORE_SLICE, PREP-02 · MC-02 / MC-12 / MC-13 · P0 / CORE, PREP-03 · MC-03 / MC-12 / MC-18 · P0 / CORE, PREP-04 · MC-03 / MC-12 / MC-18 · P0 / CORE, PREP-05 · MC-03 / MC-12 / MC-19 · P0 / CORE, PREP-07 · MC-08 / MC-12 / MC-23 · P0 / CORE, PREP-08 · MC-17 / MC-18 / MC-19 / MC-20 / MC-21 / MC-22 · P0 / CORE, R02 — 9개 세부 확인 (+3 more)
 
 ### Community 28 - "time"
 Cohesion: 0.07
-Nodes (56): pg_conninfo(), raw(), _with_db(), _terminate_during_commit(), kill(), work(), flow(), free_port() (+48 more)
+Nodes (66): 04 · 비교 실험 및 의미 평가 절차, 기록 명세, 단계별 주장 가능 범위, 비교 조건, 시나리오, 의미 평가, 12/4 서버 검토값 연결·상태 표시·IF 직접 합의 후속 작업계획안 (R04 · TASK-062), 1. 작업 목적 (재진술) (+58 more)
 
 ### Community 29 - "크몽 — 정의별 근거 연결 및 검증 상태"
 Cohesion: 0.01
 Nodes (197): KMONG-A001 (action), KMONG-A002 (action), KMONG-A003 (action), KMONG-A004 (action), KMONG-A005 (action), KMONG-A006 (action), KMONG-A007 (action), KMONG-A008 (action) (+189 more)
 
 ### Community 30 - "createWriteStage"
-Cohesion: 0.13
-Nodes (42): problemHTML(), createWriteStage(), afterEdit(), afterPrepare(), assistHTML(), autofill(), confirm(), counter() (+34 more)
+Cohesion: 0.14
+Nodes (40): emptyState(), fromLessonValues(), fromContent(), problemHTML(), createWriteStage(), afterEdit(), afterPrepare(), autofill() (+32 more)
 
 ### Community 31 - "inventory"
 Cohesion: 0.04
 Nodes (96): A1, A2, A3, A4, B4-01, B4-02, B4-03, B4-04 (+88 more)
 
 ### Community 32 - "Coordinator"
-Cohesion: 0.06
-Nodes (24): 5. I3 인증·I4 실행 재사용 대조, is_valid(), validate(), _blocked_preparation(), _build_scope(), Coordinator, _port_error(), RuntimeSupport (+16 more)
+Cohesion: 0.02
+Nodes (67): 5. I3 인증·I4 실행 재사용 대조, is_valid(), validate(), _blocked_preparation(), _build_scope(), _check_partial_result(), Coordinator, _is_descendant() (+59 more)
 
-### Community 33 - "subprocess"
-Cohesion: 0.03
-Nodes (59): apply(), connect_existing(), inspect_after_restart(), stop_at(), run(), Crash, dispatch(), main() (+51 more)
+### Community 33 - "r03_effect_fence_probe.py"
+Cohesion: 0.21
+Nodes (6): Crash, dispatch(), main(), open_db(), Platform, resolve()
 
 ### Community 34 - "test_live_kmong.py"
-Cohesion: 0.08
-Nodes (31): all_tabs(), browser_page_targets(), check_llm_key(), collect_detail_address(), confirm_missed(), digest_file(), explain_failure(), fingerprint() (+23 more)
+Cohesion: 0.07
+Nodes (34): all_tabs(), browser_page_targets(), check_llm_key(), collect_detail_address(), confirm_missed(), digest_file(), explain_failure(), fingerprint() (+26 more)
 
 ### Community 35 - "차자유 R01 독립 상세 설계 v0.11 — 최종 검토본"
 Cohesion: 0.05
 Nodes (37): 1. 목적과 범위, 2. 논리 구조, 3. 데이터, 4. 사용자 흐름과 UI, 5. API, 6. 내부 처리 및 상태, 7. 서비스 가치와 운영, 8. 검증과 잔여 경계 (+29 more)
 
 ### Community 36 - "dev.py"
-Cohesion: 0.04
-Nodes (33): check_changes(), check_package(), doctor(), git(), load(), main(), make_server(), handle_request() (+25 more)
+Cohesion: 0.06
+Nodes (29): check_changes(), check_package(), doctor(), git(), load(), main(), make_server(), handle_request() (+21 more)
 
 ### Community 37 - ".target"
-Cohesion: 0.11
-Nodes (39): accept, admit, answer&#95;or&#95;edit, auth&#95;close, auth&#95;finish, auth&#95;invalid, auth&#95;open, authority (+31 more)
+Cohesion: 0.12
+Nodes (38): accept, admit, answer&#95;or&#95;edit, auth&#95;close, auth&#95;finish, auth&#95;invalid, auth&#95;open, authority (+30 more)
 
 ### Community 38 - "상세 평가 · 기존 독립 기획과 탐색 과제"
 Cohesion: 0.05
@@ -1373,12 +1347,12 @@ Cohesion: 0.05
 Nodes (39): Account, Approval, ApprovalRequest, Attempt, Connection, ConnectRequest, DispatchRequest, DispatchResponse (+31 more)
 
 ### Community 41 - "test/app.py"
-Cohesion: 0.08
-Nodes (24): approve(), edit(), event(), execute(), get(), index(), jobs(), lesson() (+16 more)
+Cohesion: 0.06
+Nodes (37): approve(), edit(), event(), execute(), get(), index(), jobs(), lesson() (+29 more)
 
 ### Community 42 - "running"
-Cohesion: 0.26
-Nodes (3): HttpTests, block(), running()
+Cohesion: 0.14
+Nodes (9): client(), mock 서버 실행, R03 TASK-050 · 연동 준비, 연결 순서, LessonHttpTests, LessonRetireHttpTests, HttpTests, block() (+1 more)
 
 ### Community 43 - "사람의 의도와 운영 기준"
 Cohesion: 0.05
@@ -1401,8 +1375,8 @@ Cohesion: 0.06
 Nodes (34): 0. 지금까지의 질문에 대한 기준부터 정리하기, 10. 원본 문제와 정답 준비하기, 11. BFCL 원본을 Gemini에 실행하기, 11월 18일에는 무엇을 준비하면 되나요?, 12. 원본 정답으로 어떻게 채점하나요?, 13. 무엇을 남겨야 BFCL 활용 근거가 되나요?, 14. 각 팀의 자체 질문 30개도 평가하기, 1. 먼저 무엇을 해 보면 좋을까요? (+26 more)
 
 ### Community 48 - "차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.5)"
-Cohesion: 0.05
-Nodes (38): 10.1 시안에서 가져온 디자인 원칙, 10.2 색 토큰, 10.3 글자 · 간격 · 모서리 · 크기 토큰, 10.4 v0.1 토큰과 달라진 값, 10.5 `tokens.css` (그대로 구현에 사용), 10.6 컴포넌트 상태와 다크 값 제안, 10.7 화면별 시안 적용 요소, 10. 디자인시스템과 디자인 토큰 (확정 시안 기반) (+30 more)
+Cohesion: 0.06
+Nodes (31): 12.1 결정이 필요한 항목, 12.2 담당자 확인, 12. 결정 요청과 담당자 협의, 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트, 13. v0.1 → v0.5 대응표 (+23 more)
 
 ### Community 49 - "기존 확정 상태 축"
 Cohesion: 0.06
@@ -1417,32 +1391,32 @@ Cohesion: 0.06
 Nodes (34): 4. 시스템 이벤트 명세, R03-SE-001 · 원본 레슨 정보 입력받기, R03-SE-002 · 저장 원본 불러오기, R03-SE-003 · 원본 정보 구조화, R03-SE-004 · 기존 원본 수정 지원, R03-SE-005 · 원본 정보 저장, R03-SE-006 · 플랫폼별 지원 업무·제약 제공, R03-SE-007 · 작업 대상·업무 종류 선택받기 (+26 more)
 
 ### Community 52 - "review-values.js"
-Cohesion: 0.15
-Nodes (29): R02_PACKAGES, categoryLabel(), deliveryLabel(), optLabel(), recruitmentLabel(), cut(), previewOf(), reviewValuesHTML() (+21 more)
+Cohesion: 0.13
+Nodes (32): api(), R02_PACKAGES, categoryLabel(), deliveryLabel(), optLabel(), recruitmentLabel(), cut(), previewOf() (+24 more)
 
 ### Community 53 - "화면별 사용자 흐름"
 Cohesion: 0.06
 Nodes (31): 2026-11-27 R02 일일 상태, 아침 체크, 오늘 Discord 확인 내용, 오늘 후속 계획, 점심 체크, 10. 상태 조회와 기존 공고 연결하기, 11. 제한된 채널의 작성안 활용하기, 12. 이탈·복귀와 개인정보 관리하기 (+23 more)
 
 ### Community 54 - "Ledger"
-Cohesion: 0.18
-Nodes (5): Denied, Ledger, require(), LedgerChecks, consume()
+Cohesion: 0.17
+Nodes (6): Denied, Ledger, require(), LedgerChecks, consume(), consume()
 
 ### Community 55 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.12
-Nodes (17): (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (1) 온보딩 메인: 로그인 전 (`/`), (2) 구역 3·4, (2) 온보딩 메인: 첫 사용 (로그인 후 레슨 0개), (2) 조회 결과와 불러오기, (3) 로그인 기본 화면 (`/login`), (3) 불러오기 메뉴 · 최신본 없음 · 빈 상태 (+9 more)
+Cohesion: 0.05
+Nodes (37): (10) `SCR-063` 탈퇴 확인 (모달 480px), (1) ① 대상 선택, (1) `SCR-013` 저장 충돌 비교 (모달 640px), (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (1) 온보딩 메인: 로그인 전 (`/`), (2) ② 검토와 승인: 등록, (2) `SCR-014` 레슨 삭제 확인 (모달 480px) (+29 more)
 
 ### Community 56 - "work_context.py"
 Cohesion: 0.13
 Nodes (16): WorkContextTests, default_path(), extract_sections(), git(), load(), main(), need(), read_source_json() (+8 more)
 
 ### Community 57 - "pricing"
-Cohesion: 0.05
-Nodes (39): runVerification(), priceRows(), pricing(), publicLink(), test(), curriculum(), 5.1 노드, 5.2 전체 상태 전이 그래프 (정상·오류·루프) (+31 more)
+Cohesion: 0.04
+Nodes (46): runVerification(), priceRows(), pricing(), publicLink(), test(), curriculum(), 5.8 한 건 따라가기 (가상 예시, 합의 전 재시도 0회 기준), 4.1 DB V10 레슨 원본 데이터 ↔ 외부 플랫폼 입력 필드(199개) 매핑 총괄 (+38 more)
 
-### Community 58 - "admission"
-Cohesion: 0.05
-Nodes (42): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-59` + `SV-01`~`SV-07` = 66건) (+34 more)
+### Community 58 - "test_failure_draft.py"
+Cohesion: 0.16
+Nodes (13): FailureLimits, StepMismatch, _collect(), page(), test_builder_only_reads(), test_every_element_locator_points_at_exactly_that_element(), test_failure_for_a_renamed_save_button(), test_limits_are_validated() (+5 more)
 
 ### Community 59 - "MockKmong"
 Cohesion: 0.10
@@ -1452,25 +1426,25 @@ Nodes (16): esc(), image_size(), MockKmong, account(), body(), drop(), form(), h
 Cohesion: 0.06
 Nodes (32): 10. 2순위 지도에 쓸 자료와 권리, 11. 2순위 지도 재개 시 검증 범위, 12. 기존 방식과 차별화 검증, 13. 사용자 검증 계획, 14. 두 기획에서 확보한 근거와 남은 질문, 15. 중단·재검토 조건, 16. 토요일에 확인할 질문, 1. 프로젝트 소개 (+24 more)
 
-### Community 61 - "R03/daily/2026-11-30.md"
-Cohesion: 0.11
-Nodes (19): 2026-11-30 일일 상태, 기록/링크, 아침 체크, 점심 체크, R03 · H1~H9와 FLO-01~05 변경 영향표, R03 결정 · 영수증 만료 후 동일 키 처리, R03 재시도·조회 결정, 교차 검토 범위 (+11 more)
+### Community 61 - "render_submission_pdfs.py"
+Cohesion: 0.17
+Nodes (12): classify(), read(), txt(), convert(), diagram(), esc(), q(), render_er() (+4 more)
 
 ### Community 62 - "2. 테이블별 컬럼·타입·제약·설명"
 Cohesion: 0.06
 Nodes (32): 1. ERD와 관계 명세, 2.1 초기 생성 및 기존 DB 변경, 2. 테이블별 컬럼·타입·제약·설명, 3.1 FK와 소유권, 3.2 상태 정본 및 전이, 3.3 게시 객체 생성·수정·갱신 및 미확인 해소, 3. API·DB 매핑 및 정합성, 4. 서비스 인증·보안·세션 경계 (+24 more)
 
 ### Community 63 - "admission"
-Cohesion: 0.03
-Nodes (77): admission(), DB JSONB 상세 사전 07 — RB-03, SCHEMA-AdmissionV09, SCHEMA-Digest, SCHEMA-Environment, SCHEMA-ImpactLocator, SCHEMA-LatestBasis, SCHEMA-PreparationOrigin (+69 more)
+Cohesion: 0.04
+Nodes (55): DB JSONB 상세 사전 07 — RB-03, SCHEMA-AdmissionV09, SCHEMA-Digest, SCHEMA-Environment, SCHEMA-ImpactLocator, SCHEMA-LatestBasis, SCHEMA-PreparationOrigin, SCHEMA-PreparationOrigins (+47 more)
 
 ### Community 64 - "project_docs.py"
 Cohesion: 0.07
 Nodes (30): apply_reference_navigation(), pinned_link(), reference_rows(), summary(), build(), submission_candidate_links(), current_lesson_design_inventory(), header() (+22 more)
 
 ### Community 65 - "kmong-form.js"
-Cohesion: 0.14
-Nodes (30): 3.4 키 대응: R04가 잠정 키를 사용 중, BASIC_ROOTS, buildAnswers(), CATEGORY, checklist(), checkRequired(), DELIVERY, emptyState() (+22 more)
+Cohesion: 0.13
+Nodes (30): 3.4 키 대응: R04가 잠정 키를 사용 중, BASIC_ROOTS, buildAnswers(), CATEGORY, checklist(), checkRequired(), DELIVERY, EX (+22 more)
 
 ### Community 66 - "coverage"
 Cohesion: 0.06
@@ -1494,23 +1468,23 @@ Nodes (31): 0. 선택할 수 있는 플랫폼·목표 조회, 10. 인증 마치�
 
 ### Community 71 - "PHASE-20261125-01.md"
 Cohesion: 0.07
-Nodes (20): PHASE-20261124-03 · 실제 PoC 결과 정리 및 설계 기준선 검토, 목표와 현재 작업, 적용 제한과 후속 게이트, PHASE-20261125-01 · 공통 계약 기반 mock 제품 개발, 목적과 작업 계약, 자율과 제한, HRESP-20261124-03 · TASK 실제 작업 정산 및 R01 자기 주도형 등록, 결정 (+12 more)
+Nodes (21): 검증 근거 및 종료 조건, 고정할 연결 경계, 공통 설계 최소 완결 · V1, 기준 및 선택 근거, 남은 공통 착수 게이트 (11/27), 변경 관리, PHASE-20261125-01 · 공통 계약 기반 mock 제품 개발, 목적과 작업 계약 (+13 more)
 
 ### Community 72 - "R03-V31-03. 최초 선택 대상과 실제 실행 대상의 전체 결과 표시"
 Cohesion: 0.07
 Nodes (29): 1. 검토 목적 및 범위, 2. 검토 의견 요약, 3. 상세 검토 의견, 4. 종합 의견 및 후속 확인 요청, 5. 검토 근거 및 한계, R03-V31-01. 내부 연결 결과 불명 후 재접속 및 복귀 경로, R03-V31-02. 최초·추가 등록 이후 심사 반려 대응 흐름, R03-V31-03. 최초 선택 대상과 실제 실행 대상의 전체 결과 표시 (+21 more)
 
 ### Community 73 - "[검토의견서] R05 키오스크/테이블오더 메뉴 선택 도우미 (v4) 교차 심층 검토 및 독립 평가"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (30): 1.1 총평, 1.2 v1 대비 뚜렷한 개선점 (11/17 팀원 피드백 적극 수용), 1. 종합 총평 및 v1 ➔ v2 피벗 성과 분석, 2.1 1차 필수 게이트(Mandatory Checks) 적격성 판정, 2.2 2차 100점 기준 세부 채점표 (공식 criteria.json 정수 0~4 등급), 2. 독립 평가 기준(criteria.json) 기반 정밀 채점 및 분석, 3. 핵심 5대 논리적 맹점 및 구조적 취약점 (Critical Deep-Dive), 4. 구체적 기술 및 UX 보완 해결안 (Actionable Solutions) (+22 more)
 
 ### Community 74 - "PHASE-20261126-01.md"
-Cohesion: 0.05
-Nodes (34): 검증 근거 및 종료 조건, 고정할 연결 경계, 공통 설계 최소 완결 · V1, 기준 및 선택 근거, 남은 공통 착수 게이트 (11/27), 변경 관리, PHASE-20261126-01 · 사용자 스토리·7개 플랫폼 조사 기반 서비스 범위 및 DB 설계, 목적 (+26 more)
+Cohesion: 0.02
+Nodes (87): 11/26 · 사용자 스토리 및 7개 플랫폼 독립 조사, A. 사용자 스토리 — 서비스 기능 범위의 근거, B. 플랫폼 조사 — DB 및 후속 설계 입력, R03 오후 추가 배정, 강사 1차 의견의 실제 설계 연결 (11/26), 담당자 및 독립 작업 공간, 제출·완료 기준, 기획 산출물 (+79 more)
 
 ### Community 75 - "Transport"
-Cohesion: 0.10
-Nodes (9): tabs_of(), 3.2 R05 시험 3건 오류의 원인, ReplayPrep, Sink, wait_until(), Transport, finish(), app_factory() (+1 more)
+Cohesion: 0.11
+Nodes (8): 3.2 R05 시험 3건 오류의 원인, human_login_via_viewer(), ReplayPrep, wait_until(), Transport, finish(), app_factory(), attach()
 
 ### Community 76 - "R04 실행 체크리스트 (현재 최초 등록)"
 Cohesion: 0.06
@@ -1522,7 +1496,7 @@ Nodes (29): 10. 기술 실현 가능성과 제약, 11. MVP와 개발 범위, 12.
 
 ### Community 78 - "전체 흐름 조각"
 Cohesion: 0.07
-Nodes (28): 34개 플랫폼 목표의 연결, A. 자체 계정·인증·설정 (10개), B. 레슨·저장본·자료 관리 (21개), C. 지원 업무·선택·준비 요청 (12개), D. 정보 준비·검증·보완 (13개), E. 외부 인증·계정·권한 (10개), F. 외부 대상 탐색·연결·가져오기 (11개), G. 비교·승인·실행 수락 (13개) (+20 more)
+Nodes (27): 34개 플랫폼 목표의 연결, A. 자체 계정·인증·설정 (10개), B. 레슨·저장본·자료 관리 (21개), C. 지원 업무·선택·준비 요청 (12개), D. 정보 준비·검증·보완 (13개), E. 외부 인증·계정·권한 (10개), F. 외부 대상 탐색·연결·가져오기 (11개), G. 비교·승인·실행 수락 (13개) (+19 more)
 
 ### Community 79 - "비정상적인 상황 (Error → 예외처리)"
 Cohesion: 0.07
@@ -1533,16 +1507,16 @@ Cohesion: 0.07
 Nodes (27): 1. 타깃 사용자 — 누구에게 언제 필요한가, 2. 구체적인 Pain — 무엇을 잃는가, 3~5분 발표 흐름, 3. 가장 강한 기존 대안과 남은 문제, 4. 문제 정의 한 문장, 5. Painkiller 핵심 피처, 6. 8주 최소 검증 계획, 7. 근거·반대 근거·미확인 (+19 more)
 
 ### Community 81 - "R04/workspace/README.md"
-Cohesion: 0.10
-Nodes (17): Discord #일반 첨부 원본 보관, Team Member Original Submissions, 2026-11-18 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크, 1. 대시보드 반영 내용 (Row 54: 2026-11-16 이원민 행) (+9 more)
+Cohesion: 0.07
+Nodes (26): Discord #일반 첨부 원본 보관, Team Member Original Submissions, 2026-11-18 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크, 1. 대시보드 반영 내용 (Row 54: 2026-11-16 이원민 행) (+18 more)
 
 ### Community 82 - "JSONObject"
-Cohesion: 0.12
-Nodes (6): BoundGateway, GatewayStore, PlatformAdapter, Registry, ResultPort, RuntimeGateway
+Cohesion: 0.09
+Nodes (8): BoundGateway, CoordinatorStore, GatewayStore, RuntimeGateway, 7.1 공통 접점 협의 (INTERFACE-REVIEW 반환 형식), 7. R01 결정 반영 (2026-11-25 회신), 10. 미결정·가정, S2-2 H4 create_registration(owner_ref, RegistrationInput) -> RegistrationView
 
 ### Community 83 - "r03-app 상세 설계 및 구현 계획 — TASK-050 (R03)"
-Cohesion: 0.06
-Nodes (33): 1. 목적과 범위, 2026-12-02 · 10단계 배포 인계, 2026-12-02 · 2단계 PostgreSQL 저장 기반, 2026-12-02 · 3단계 레슨 관리 API (A07, A09~A13, A15), 2026-12-02 · 4단계 업무 준비 (W01, W02, W05, W06), 2026-12-02 · 5단계 업무 승인 및 수락 (W04), 2026-12-02 · 6단계 업무 실행 및 인증 (W03, 실행기), 2026-12-02 · 8단계 레슨 관리 종료 (A26, A27, A30) (+25 more)
+Cohesion: 0.07
+Nodes (29): 12/3 R02 ACK 반영(IF-03 요금제 오류 전달 범위, 커밋 `46c731a7`), 12/3 크몽 회당 시간 실제 기준과 모의 프로필 불일치(제안 전달), 1. 목적과 범위, 2026-12-02 · 10단계 배포 인계, 2026-12-02 · 2단계 PostgreSQL 저장 기반, 2026-12-02 · 3단계 레슨 관리 API (A07, A09~A13, A15), 2026-12-02 · 5단계 업무 승인 및 수락 (W04), 2026-12-02 · 6단계 업무 실행 및 인증 (W03, 실행기) (+21 more)
 
 ### Community 84 - ".register"
 Cohesion: 0.14
@@ -1568,21 +1542,21 @@ Nodes (25): 1. 팀 대시보드는 이렇게 작성해 주세요, 2. 강사가 �
 Cohesion: 0.07
 Nodes (25): 1. 팀 대시보드는 이렇게 작성해 주세요, 2. 강사가 팀에 오기 전에 다섯 가지를 준비해 주세요, 3. 멘토링과 대시보드 사용 시 기억할 것, 산출물 제출과 보완은 일지와 별도로 처리해 주세요, 일지는 돌아가며, 팀 전체의 결과를 적어 주세요, 처음 시작할 때와 팀 정보가 바뀔 때, 팀 대시보드 작성과 강사 미팅 안내, 한 주의 작성 순서 (+17 more)
 
-### Community 90 - "member_status.py"
+### Community 90 - "FakeStorage"
 Cohesion: 0.15
-Nodes (13): escape(), evidence_ref(), latest_daily(), link(), load(), main(), need(), read_context() (+5 more)
+Nodes (3): 5.1 협의 결과 (2026-12-21), FakeStorage, _now()
 
 ### Community 91 - "Providers"
-Cohesion: 0.11
-Nodes (9): ProfileGoal, D01~D06 세부 방향 후보 (R01 수용), 서버 스키마 검증 기준 (IB-02 후속), 이전 공통 구현 계약 · 2026-11-25 재현·영향 검토, CheckedPorts, ContractViolation, SchemaCatalog, bind_ports() (+1 more)
+Cohesion: 0.07
+Nodes (13): Providers, 서버 스키마 검증 기준 (IB-02 후속), CheckedPorts, ContractViolation, SchemaCatalog, _blob_id(), catalog(), load() (+5 more)
 
-### Community 92 - "pg_serve.py"
-Cohesion: 0.05
-Nodes (21): MockExecutor, MockObserver, MockPreparer, MockRegistry, MockRuntime, build_app(), build_services(), main() (+13 more)
-
-### Community 93 - "coordinator.py"
+### Community 92 - "build_services"
 Cohesion: 0.03
-Nodes (42): 4. 타입 변환 (PostgreSQL → SQLite), ExecutionPort, PreparationPort, Providers, _check_partial_result(), _is_descendant(), _merge_answers(), _pointer_overlaps() (+34 more)
+Nodes (54): cleanup_locked(), main(), probe_contention(), snapshot(), submit(), submit_locked(), MockExecutor, MockObserver (+46 more)
+
+### Community 93 - "BrowserScopedPage"
+Cohesion: 0.20
+Nodes (4): _attr(), BrowserScopedPage, r05-remote — R05 · TASK-053, Viewer 연결 초안 · 2026-11-25
 
 ### Community 94 - "design-history-20261202/manifest.json"
 Cohesion: 0.07
@@ -1598,7 +1572,7 @@ Nodes (171): REF07/08 후속 검토 (기존 미해결 사항), TALING-A001 (acti
 
 ### Community 98 - "verify-final-composition-v05.cjs"
 Cohesion: 0.08
-Nodes (17): cp, dataKeys, manifest, verify(), valid(), assert, checks, cp (+9 more)
+Nodes (18): assert, checks, cp, f, fs, m, path, raw (+10 more)
 
 ### Community 99 - "12항목 기획 본문"
 Cohesion: 0.08
@@ -1613,12 +1587,12 @@ Cohesion: 0.08
 Nodes (26): 03 · 평가 기준 전수 검토, EV-01 · 순 사용자 부담 절감, EV-02 · 정보 준비·재사용, EV-03 · 직접 조작과 개입, EV-04 · 조회 및 확인 부담, EV-05 · 오류 대응 및 재작업, EV-06 · 체감 부담·사용성, EV-07 · 의도한 모집 채널 확대 (+18 more)
 
 ### Community 102 - "온라인 중고거래 신고 자료·피해 경위 사전 준비 지원 기획안"
-Cohesion: 0.15
-Nodes (13): 10. 멀티에이전트 책임과 실행 분기, 11. 전제·위험과 변경 배경, 12. 이번 피드백의 미반영·미실행 항목, 1. 서비스와 목표, 2. 타겟·핵심 pain·문제 정의, 3. 근거·반대 근거·현재 상태, 4. 작업 범위와 핵심 피처, 6. 기존 대안 이후 남는 문제 — 검증 가설 (+5 more)
+Cohesion: 0.08
+Nodes (26): 10. 멀티에이전트 책임과 실행 분기, 11. 전제·위험과 변경 배경, 12. 이번 피드백의 미반영·미실행 항목, 1. 서비스와 목표, 1) 실제 이용 경험과 문제의 출발점, 2) 가상 사용자와 시작 상황, 2. 타겟·핵심 pain·문제 정의, 3. 근거·반대 근거·현재 상태 (+18 more)
 
 ### Community 103 - "ResponsesExtractorTests"
-Cohesion: 0.23
-Nodes (6): slow(), OpenAIResponsesExtractor, api_response(), request(), ResponsesExtractorTests, opener()
+Cohesion: 0.16
+Nodes (8): slow(), ExtractorResponseError, OpenAIResponsesExtractor, _unique_object(), api_response(), request(), ResponsesExtractorTests, opener()
 
 ### Community 104 - "ref_node_fs"
 Cohesion: 0.07
@@ -1628,57 +1602,57 @@ Nodes (19): D, files, normal, regression, runConstraintRegression(), validateDes
 Cohesion: 0.08
 Nodes (23): 1. 공통 판단 기준 (10개), 2. 기존 정책 통합 및 정본 참조 (7개), 3. H01~H07의 결정 및 잔여 범위, 4. 의미 보완 및 소비 원장 연결, 5. 검증 결과, 6. 다음 단계, CP-02 중복 방지와 처리 불명, CP-03 자동 복구의 안전 경계 (+15 more)
 
-### Community 106 - "DEVELOPER-REFERENCE-MAP.md"
-Cohesion: 0.24
-Nodes (7): 배포 환경 기본 방향 — 공통 기준 확정, 2. 기존 물리 경로 확인, 3. 논리 컴포넌트 ↔ 물리 위치 후보, 4. 포트와 변경 영향, 5. 다음: 담당자 로컬 계획과 실행 안내, 담당자별 개발 참조·물리 작업 공간·연결 지도, 팀원 전달 — 설계 기준 및 공통 개발 세팅 확정 (R01)
+### Community 106 - "development/README.md"
+Cohesion: 0.03
+Nodes (89): 개발환경 준비 — 기존 자산 전수 목록 및 재사용 조사 (R01), 다음 작업 후보 (아직 실행/승인 아님), 범위 및 원본, 브랜치 조사, 우선 결함·운영 주의, 자산별 분류 (KEEP=환경/패턴 재사용, ADAPT=변경·대조 후 승격, ARCHIVE=역사 근거, NEW=준비 필요, HOLD=실행 제한), 배포 환경 기본 방향 — 공통 기준 확정, 1. 고정 참조 및 권위 (+81 more)
 
 ### Community 107 - "json"
-Cohesion: 0.04
-Nodes (48): insert(), assess(), run(), load(), resolve_ref(), validator(), walk(), canonical_digest() (+40 more)
+Cohesion: 0.03
+Nodes (64): insert(), assess(), run(), load(), resolve_ref(), walk(), Checkpoint, worker() (+56 more)
 
 ### Community 108 - "시험별 근거"
-Cohesion: 0.20
-Nodes (7): APP-10 · MC-27 / MC-29 / MC-30 · P0 / CORE, APP-11 · MC-25 / MC-28 / MC-31 / MC-32 / MC-33 · P0 / CORE, APP-13 · MC-34 / MC-35 · P0 / CORE, R03 — 13개 세부 확인, 시험별 근거, fact(), ResultTests
+Cohesion: 0.24
+Nodes (4): APP-11 · MC-25 / MC-28 / MC-31 / MC-32 / MC-33 · P0 / CORE, 시험별 근거, fact(), ResultTests
 
 ### Community 109 - "숨고(Soomgo) 분석 기반 고수전환·등록 및 교육신청 사용자흐름·서비스절차 설계 보고서"
-Cohesion: 0.10
-Nodes (20): 1.1 배경 및 목적, 1.2 핵심 분석 영역, 1. 분석 개요 및 목적, 2. 마이 에이아이 오피스(My AI Office) 설계 프레임워크 참조 기준, 4.1 유저 플로우 다이어그램 (Mermaid), 4.2 유저 플로우 노드·엣지 명세서 (UFL Schema), 4. [마이 에이아이 오피스 표준] 유저 플로우 (User Flow, UFL) 설계서, 5.1 서비스 절차 흐름도 (Mermaid) (+12 more)
+Cohesion: 0.08
+Nodes (25): 1.1 배경 및 목적, 1.2 핵심 분석 영역, 1. 분석 개요 및 목적, 2. 마이 에이아이 오피스(My AI Office) 설계 프레임워크 참조 기준, 3.1 단일 계정 기반 전환(Role Switching) 메커니즘, 3.2 고수 프로필 완성도(Gamified Completion) 유도 구조, 3.3 교육(음악 레슨) 카테고리 신청 및 세부 질문지(Questionnaire) 구조, 3.4 공개 프로필 게시(Public Profile Preview) (+17 more)
 
 ### Community 111 - "R02AdapterTests"
-Cohesion: 0.13
-Nodes (14): APP-03 · MC-05 / MC-13 / MC-21 · P0 / CORE, APP-04 · MC-17 / MC-18 / MC-19 / MC-20 / MC-21 / MC-22 / MC-23 · P0 / CORE, PREP-06 · MC-05 / MC-13 / MC-20 / MC-21 · P0 / CORE, PREP-08 · MC-17 / MC-18 / MC-19 / MC-20 / MC-21 / MC-22 · P0 / CORE, PreparationProvider, 대표 이미지 권리 미확인의 승인 전 차단 적용, 12/3 R02 ACK 반영(IF-03 요금제 오류 전달 범위, 커밋 `46c731a7`), 12/3 크몽 회당 시간 실제 기준과 모의 프로필 불일치(제안 전달) (+6 more)
+Cohesion: 0.10
+Nodes (16): APP-03 · MC-05 / MC-13 / MC-21 · P0 / CORE, APP-04 · MC-17 / MC-18 / MC-19 / MC-20 / MC-21 / MC-22 / MC-23 · P0 / CORE, PREP-06 · MC-05 / MC-13 / MC-20 / MC-21 · P0 / CORE, R02PreparationAdapter, PreparationProvider, 2. 서버 실행, 실제 모듈 연결 (`LR_PORTS=integration`), 대표 이미지 권리 미확인의 승인 전 차단 적용 (+8 more)
 
 ### Community 112 - "ref_fs"
-Cohesion: 0.07
-Nodes (23): checks, fs, inputs, patch, path, fs, input, path (+15 more)
+Cohesion: 0.09
+Nodes (17): checks, fs, m, path, checks, fs, inputs, patch (+9 more)
 
 ### Community 113 - "사람의 의도와 운영 기준"
 Cohesion: 0.08
 Nodes (25): INTENT-DATA-001 · 데이터 수집 권한과 안전, INTENT-DESIGN-001 · Target Design과 하위 설계의 관계, INTENT-DESIGN-002 · 목표 지향적 AI 실행 감독, INTENT-DESIGN-003 · 사용자 문제와 가치 중심의 기획·설계 판단 우선순위, INTENT-DEV-001 · 구현과 검증 설계의 동시 진행, INTENT-DEV-002 · 프로젝트 운영을 통한 AI 감독 능력 실험, INTENT-DEV-003 · 실험·도전·발전과 관리 가능한 위험의 수용, INTENT-GOV-001 · 결정 권한 (+17 more)
 
 ### Community 114 - "AI 리서치 에이전트 팀 자동 생성 시스템 — 기획서용 종합 조사"
-Cohesion: 0.10
-Nodes (19): 0. 핵심 요약, 10. 기술적 리스크와 대응 [제안], 11.1 비교 대상, 11.2 평가 세트, 11.3 지표, 11. 평가 방법 및 PoC 실험 [제안], 12. 8주 WBS 초안 [제안], 13. 역할 및 협업 관리 [제안] (+11 more)
+Cohesion: 0.09
+Nodes (22): 0. 핵심 요약, 10. 기술적 리스크와 대응 [제안], 11.1 비교 대상, 11.2 평가 세트, 11.3 지표, 11. 평가 방법 및 PoC 실험 [제안], 12. 8주 WBS 초안 [제안], 13. 역할 및 협업 관리 [제안] (+14 more)
 
 ### Community 115 - "2026-11-17 일일 상태"
-Cohesion: 0.13
-Nodes (15): 2026-11-17 일일 상태, 교차 검토 반영 — 안내 접근성 정정, 기록/링크, 비교 테스트·시제품 구현 상태 명시, 비로그인 탐색 보고·시간 단축 가설 반영, 세부 진행 이력, 안내 접근성·인증 전후 준비 범위 비교 정리, 작업 범위 정리 — 접수 전 준비 지원 (+7 more)
+Cohesion: 0.08
+Nodes (24): 2026-11-17 일일 상태, 교차 검토 반영 — 안내 접근성 정정, 기록/링크, 남은 일과 사유, 다음 작업, 비교 테스트·시제품 구현 상태 명시, 비로그인 탐색 보고·시간 단축 가설 반영, 세부 진행 이력 (+16 more)
 
 ### Community 116 - "2. 단계별 화면 상세 분석 및 스크린샷"
 Cohesion: 0.09
 Nodes (23): 1. 개요 및 화면 흐름 요약, 2. 단계별 화면 상세 분석 및 스크린샷, 3. 스크린샷 파일 색인 목록 (Index Table), 4.1 폼 구조 및 화면 전환 패턴 비교, 4.2 입력 데이터 및 검증 제약조건 비교 요약, 4. 타 플랫폼(크몽·탈잉)과의 화면 인터랙션 및 폼 구조 대조 포인트, STEP 01. 숨고 메인 홈 화면 (고수 계정 기본 GNB), STEP 02. 고수 계정 사용자 메뉴 (고객 전환 진입점) (+15 more)
 
-### Community 117 - "test_browser_reader.py"
-Cohesion: 0.06
-Nodes (37): ReadProfile, _evidence_ref(), GuardLog, install_read_only_guard(), _now(), PlaywrightReadAdapter, result(), _text() (+29 more)
+### Community 117 - "browser/viewer.py"
+Cohesion: 0.14
+Nodes (6): PlaywrightRemoteViewer, ViewerSettings, ViewerUnavailable, ViewerGrant, open(), open()
 
 ### Community 118 - "R03-INDEPENDENT-SERVICE-PROCESS-DETAIL.md"
 Cohesion: 0.11
 Nodes (15): R02 9개 관계 물리 설계 최종 검토안, 검토 결정, 미검증 및 HOLD, IF 연결, R01 독립 R02 물리 설계 — 팀 상세 설계 통합 검토, 비교 결과, 순서, 증거 (+7 more)
 
 ### Community 119 - "lesson-registration-20261124/README.md"
-Cohesion: 0.08
-Nodes (18): V0.3 · 논리 데이터 및 API 계약, 논리 API, 타입, 설계 결정 추적 · V0.9, 이전 결정과 변경 이력, 현재 공통 결정, 동작, 세부 계약 (+10 more)
+Cohesion: 0.11
+Nodes (12): V0.3 · 논리 데이터 및 API 계약, 논리 API, 타입, 설계 결정 추적 · V0.9, 이전 결정과 변경 이력, 현재 공통 결정, 레슨 등록 설계 — R01 재설계 기준선, 현재 기준선 (+4 more)
 
 ### Community 120 - "ref_node_path"
 Cohesion: 0.14
@@ -1693,8 +1667,8 @@ Cohesion: 0.09
 Nodes (23): 08 · 서비스 기준 설계 계획 및 선행 결정, 10. SV-W03~06 기준 단순화 보완 (2026-12-01), 11. SV-W07 운영 기준 및 대응 설계 (2026-12-01), 12. SV-W08 통합 검증 (2026-12-01), 13. R01 최종 설계 기준선 채택 (2026-12-01), 14. SV-W08 독립 검수 및 검증 보완 (2026-12-01), 1. 승인된 선행 결정, 2. SV-D05~SV-D08 승인 완료 (측정·평가 원칙) (+15 more)
 
 ### Community 123 - "StandardContract"
-Cohesion: 0.09
-Nodes (10): 4. 결정 추적, IB-01 · 공통 호출 규약, IB-02 · 공통 스키마 검사, IB-03 · Storage·Runtime·Adapter 권한 경계, IB-04 · 프레임워크 독립 Viewer, IB-05 · 명시적 provider 조립, PD-01–08 · 공통 물리 방향, ReplayProviders (+2 more)
+Cohesion: 0.14
+Nodes (7): 4. 결정 추적, IB-01 · 공통 호출 규약, IB-02 · 공통 스키마 검사, IB-03 · Storage·Runtime·Adapter 권한 경계, IB-04 · 프레임워크 독립 Viewer, PD-01–08 · 공통 물리 방향, StandardContract
 
 ### Community 124 - "보완 계약"
 Cohesion: 0.09
@@ -1709,24 +1683,24 @@ Cohesion: 0.09
 Nodes (22): 0. 기획 배경 및 피드백 반영 요약, 1.1 타겟 사용자 정의, 1.2 현업 실무자 인터뷰 결과 요약, 1. Target User & Field Interview (타겟 사용자와 현업 인터뷰), 2.1 실제 사용자의 핵심 Pain Point, 2.2 인건비 손실 추산 모델 및 단순 계산 불가의 실무적 고통 (현업 실무자 의견 반영), 2. Pain Point & Cost Hypothesis (고통과 인건비 손실 가설), 3. Scope Narrowing: First Verification Target (첫 검증 대상) (+14 more)
 
 ### Community 127 - "2. 엔터티별 컬럼 타입·제약·의미"
-Cohesion: 0.08
-Nodes (25): 1. ERD와 관계 명세, 2. 엔터티별 컬럼 타입·제약·의미, 3. API·DB 매핑과 결과 조회, 4. RLS 접근 정책과 JWT·Redis 세션 생명주기, 5. pgvector·문서/청크·보관·삭제 설계 판단, 6. 인덱스·조회·검증 계획, DB 제약의 실제 구현 전 확인, evidence (PK: `evidence_id`) (+17 more)
+Cohesion: 0.11
+Nodes (17): 1. ERD와 관계 명세, 3. API·DB 매핑과 결과 조회, 4. RLS 접근 정책과 JWT·Redis 세션 생명주기, 5. pgvector·문서/청크·보관·삭제 설계 판단, 6. 인덱스·조회·검증 계획, pgvector 및 RAG 저장 판단 — 조건부 미선정, Step2 DB 스키마 V3 — ERD·컬럼·RLS·세션/벡터 결정 기록, 가이드 필수 기술 항목의 적용/비적용 판단 기준 (+9 more)
 
 ### Community 128 - "test_host_viewer_router.py"
-Cohesion: 0.28
+Cohesion: 0.25
 Nodes (4): attach(), build(), FakeRuntime, HostViewerRouter
 
-### Community 129 - "guards"
-Cohesion: 0.08
-Nodes (29): guards(), access(), appliedDelta(), claimDelta(), judge(), poststate(), readDelta(), settle() (+21 more)
+### Community 129 - "MockRegistry"
+Cohesion: 0.17
+Nodes (5): MockRegistry, 12/3 R02 회당 시간 합의(10:52, R02 보고)와 R03 준비, 12/3 R05 ACK와 R05 코드 확인, 2026-12-03 · R03 독립 보완(A16, 영수증 만료, 악성 입력), CatalogTests
 
 ### Community 130 - "Flow"
-Cohesion: 0.12
-Nodes (8): 2026-11-25 · 1차 구현 (실제 브라우저 + R03 Coordinator/StoreGateway), human_login_via_viewer(), BrowserDispatchRaces, pause_after_consume(), Denials, EndToEnd, Flow, PostRedirects
+Cohesion: 0.13
+Nodes (7): 2026-11-25 · 1차 구현 (실제 브라우저 + R03 Coordinator/StoreGateway), BrowserDispatchRaces, pause_after_consume(), Denials, EndToEnd, Flow, PostRedirects
 
 ### Community 131 - "r03-app 개발 설계서 (SPEC) — TASK-050"
-Cohesion: 0.06
-Nodes (30): counting_opener(), closed(), 0.1 실행 환경, 0.2 패키지 구조 (최종), 0.4 오류 → HTTP status (common-integration-v1 `http.status_codes`), 0. 공통 전제, 9.1 요구사항 연결 (TASK-050 `product_requirement_refs`), 9. 단계별 완료 표 (+22 more)
+Cohesion: 0.07
+Nodes (26): 0.1 실행 환경, 0.2 패키지 구조 (최종), 0.4 오류 → HTTP status (common-integration-v1 `http.status_codes`), 0. 공통 전제, 9.1 요구사항 연결 (TASK-050 `product_requirement_refs`), 9. 단계별 완료 표, r03-app 개발 설계서 (SPEC) — TASK-050, S0-1 contract.py (+18 more)
 
 ### Community 132 - "크몽 관측 사실 (R04 12/10 자료에서 추출)"
 Cohesion: 0.07
@@ -1736,9 +1710,9 @@ Nodes (28): 1. 관측 조건, 2.1 수정 (임시 저장본 값 변경), 2.2 등�
 Cohesion: 0.10
 Nodes (21): R5-01 계획 승인, R5-02 증거 계층, R5-03 제어권과 직렬화, R5-04 재연결, R5-05 재접속 UX, R5-06 한 번 입력·다중 대상, R5-07 지원과 실행 판정, R5-08 AI 최소 제품 경로 (+13 more)
 
-### Community 134 - "ChangeWorkService"
-Cohesion: 0.05
-Nodes (47): 11.7 대행 업무를 4단계로 나누는 방법, 11.7 대행 업무를 4단계로 나누는 방법, 11.7 대행 업무를 4단계로 나누는 방법, ChangeWorkService, store(), store(), reconcile(), _destination() (+39 more)
+### Community 134 - "NeutralDriver"
+Cohesion: 0.18
+Nodes (4): DriverError, NeutralDriver, Outcome, Readback
 
 ### Community 135 - "2. 교차 발견 사항 (12개)"
 Cohesion: 0.10
@@ -1748,9 +1722,9 @@ Nodes (21): 07 · 서비스 가치 평가·운영 기준 V0.1 의미 검수, 1. 
 Cohesion: 0.20
 Nodes (20): canon(), claimVerdict(), direction(), fingerprint(), fixed, fixtures(), gateVerdict(), inputs (+12 more)
 
-### Community 137 - "OperationType"
-Cohesion: 0.04
-Nodes (87): 5. 완료 단계 (원래 계획 0~12 기준), OperationRepository, OperationRow, OperationType, UnitOfWork, UnitOfWorkFactory, reconcile(), store() (+79 more)
+### Community 137 - "change_work.py"
+Cohesion: 0.03
+Nodes (148): AcceptedScope, CS-01, CS-02, CS-03, CS-04, CS-05, CS-06, CS-07 (+140 more)
 
 ### Community 138 - "2026-11-12_APP_모의_검증.cjs"
 Cohesion: 0.10
@@ -1770,7 +1744,7 @@ Nodes (15): 1. 공통 정보·인증과 권한 경계, 2. API 목록·요구사�
 
 ### Community 142 - "Base"
 Cohesion: 0.08
-Nodes (10): invoke(), RuntimeSupportTests, AdmissionGuards, Base, CrashRecovery, DuplicateIntent, FenceRace, worker() (+2 more)
+Nodes (11): 6. 제품 코드 대조 — 외부 호출 전 효과 기록 순서 (12/01), scope_binding_digest(), RuntimeSupportTests, AdmissionGuards, Base, CrashRecovery, DuplicateIntent, FenceRace (+3 more)
 
 ### Community 143 - "generate_lesson_current_design.mjs"
 Cohesion: 0.15
@@ -1793,15 +1767,15 @@ Cohesion: 0.10
 Nodes (19): A. 자체 계정·인증·이용 설정 (22개), B. 레슨·편집본·최신본·자료 관리 (33개), C. 지원 업무 확인·선택·준비 요청 (14개), D. 업무 정보 구성·검증·보완 (25개), E. 외부 인증·계정·접근 권한 (22개), F. 기존 외부 대상 조회·식별·연결·가져오기 (23개), G. 변경 비교·미리보기·사용자 승인·실행 수락 (24개), H. 외부 업무 수행 및 플랫폼 자체 처리 (29개) (+11 more)
 
 ### Community 148 - "test_google_proof.py"
-Cohesion: 0.13
-Nodes (19): GoogleIdTokenVerifier, ProofStatus, fetcher(), Fetcher, jwk(), test_algorithm_confusion_rejected(), test_audience_must_be_configured_client(), test_both_google_issuer_forms_accepted() (+11 more)
+Cohesion: 0.14
+Nodes (18): GoogleIdTokenVerifier, ProofStatus, fetcher(), Fetcher, jwk(), test_algorithm_confusion_rejected(), test_audience_must_be_configured_client(), test_both_google_issuer_forms_accepted() (+10 more)
 
 ### Community 149 - "반복/후속 확인"
 Cohesion: 0.10
 Nodes (20): FLOW-A07, FLOW-B18, FLOW-B19, FLOW-B21, FLOW-C05, FLOW-D03, FLOW-D12, FLOW-E03 (+12 more)
 
 ### Community 150 - "사용자 스토리 — 단계별 정상·오류·조건부 흐름 (RB-03 상세)"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (20): FLOW-L01, FLOW-L02, FLOW-L03, FLOW-L04, R1, R10, R2, R3 (+12 more)
 
 ### Community 151 - "7개 플랫폼 조사 자료 자체 검증 보고서 (R04)"
@@ -1825,8 +1799,8 @@ Cohesion: 0.10
 Nodes (19): 1. AI 술집 주문 도우미, 2. 기억 단서로 작품 찾기, 3. MBTI 페르소나 기반 6:6 AI 가상 소개팅, 멀티에이전트 구성 제안, 문제 정의, 문제 정의, 문제 정의, 코어 피처 (+11 more)
 
 ### Community 156 - "APP-A ID 연결·APP-C3 종료 흐름 — R03 합성 출력 검토"
-Cohesion: 0.10
-Nodes (20): 10. 2단계 당시 확인 현황 — 합의 수신 전 기록, 11. 3단계 — 해석 차이·R01 결정 사항 정리, 12. 최신 반영 — R05 핵심 의미 공동 확인, 1. 이번에 실제로 한 일, 2. APP-A 한 건의 연결, 3. APP-C3의 보류와 최종 미실행, 4. R04가 확인할 출력, 5. 공통 구조와 앱 특화 경계 (+12 more)
+Cohesion: 0.11
+Nodes (19): 10. 2단계 당시 확인 현황 — 합의 수신 전 기록, 11. 3단계 — 해석 차이·R01 결정 사항 정리, 12. 최신 반영 — R05 핵심 의미 공동 확인, 1. 이번에 실제로 한 일, 2. APP-A 한 건의 연결, 4. R04가 확인할 출력, 5. 공통 구조와 앱 특화 경계, 6. 남은 연결 조정과 미검증 범위 (+11 more)
 
 ### Community 157 - "APP-A·B·C 평가 사례별 예상 동작"
 Cohesion: 0.10
@@ -1849,8 +1823,8 @@ Cohesion: 0.02
 Nodes (132): REF07/08 후속 검토 (기존 미해결 사항), SOOMGO-A001 (action), SOOMGO-A002 (action), SOOMGO-A003 (action), SOOMGO-A004 (action), SOOMGO-A005 (action), SOOMGO-A006 (action), SOOMGO-A007 (action) (+124 more)
 
 ### Community 162 - "refs"
-Cohesion: 0.27
-Nodes (15): refs(), gate(), I1, I2, I3, I4, I5, ports (+7 more)
+Cohesion: 0.14
+Nodes (18): verify(), refs(), valid(), verify(), gate(), I1, I2, I3 (+10 more)
 
 ### Community 163 - "W04 Q06 통합 용어 보완 검토서 — 2026-12-01"
 Cohesion: 0.11
@@ -1861,12 +1835,12 @@ Cohesion: 0.14
 Nodes (24): decision(), decisions, DIR-01, DIR-02, DIR-03, DIR-04, D1, D2 (+16 more)
 
 ### Community 165 - ".scope"
-Cohesion: 0.06
-Nodes (46): AcceptedScope, CS-01, CS-02, CS-03, CS-04, CS-05, CS-06, CS-07 (+38 more)
+Cohesion: 0.10
+Nodes (23): reconcile_claim(), apply_confirmed(), finish(), saved(), _digest(), _decode(), MaterialError, merge_snapshot_materials() (+15 more)
 
 ### Community 166 - "data-contract-v4.json"
 Cohesion: 0.08
-Nodes (24): authority, basis, boundaries, canonical, data-contract-v4.json, date, decisions, fact_paths (+16 more)
+Nodes (25): authority, basis, boundaries, canonical, data-contract-v4.json, date, decisions, fact_paths (+17 more)
 
 ### Community 167 - "실용음악 강사 레슨 공고 등록 지원을 위한 기존 대안·시장·가격 조사 보고서"
 Cohesion: 0.11
@@ -1881,19 +1855,19 @@ Cohesion: 0.11
 Nodes (18): 10. 검증 결과와 제한, 1. 구성 방향, 2. 구성 요소와 책임, 3. 선행 설계와 연결, 4. 주요 데이터 흐름, 5. 안전 및 정합성 경계, 6. 물리 환경·선택, 7. 데이터 변경 및 부하 검증 계획 (+10 more)
 
 ### Community 170 - "r01-independent-operations-evaluation-v01-check.cjs"
-Cohesion: 0.13
-Nodes (16): rows, run(), accept(), checks, claimVerdict(), direction(), fs, gateVerdict() (+8 more)
+Cohesion: 0.18
+Nodes (14): accept(), checks, claimVerdict(), direction(), fs, gateVerdict(), m, ops() (+6 more)
 
 ### Community 171 - "음악 레슨 강사 등록 지원 서비스 · 기획안 V0.1 (11/23 팀 조사 통합)"
 Cohesion: 0.11
 Nodes (18): 10. 기술 실현 가능성과 제약, 11. MVP와 개발 범위, 12. 검증 계획과 성공 기준, 1. 서비스 개요와 목표, 2. 타깃 사용자와 이용 상황, 3. 페인포인트와 실제 근거, 4. 기존 해결 방식과 한계, 5. 문제 정의와 발생 원인 (+10 more)
 
-### Community 172 - "test_preparation.py"
-Cohesion: 0.10
-Nodes (43): ConversionResult, LessonTextMapping, converter(), FakeConverter, h(), harness(), item(), linked() (+35 more)
+### Community 172 - "CAND-016-evidence-review-2026-11-16.md"
+Cohesion: 0.24
+Nodes (8): 8주 MVP와 검증, 기존 지침·전담인력보다 실제로 덜 할 일, 멘토 검토용 요약 — 시험장 AI 안경 감독 지원 V1.1, 실제 업무 흐름 가설, 8주 안에 확인할 실험, 멘토 검토용 요약 — 시험장 부정행위 위험 탐지·감독 지원 V1.2, 이미 존재하는 경쟁·대체 수단, CAND-016 V1.1 → V1.2 변경 기록
 
 ### Community 173 - "3. DB 설계"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (15): 1. 프로젝트 개요와 진행 상황, 2. 사용자 스토리, 3. DB 설계, 검토 질문 — DB 설계, 검토 질문 — 사용자 스토리, 논리 관계, 대표 이용 상황: 저장한 레슨을 외부 플랫폼에 처음 등록, 대표 필드 예시 (+7 more)
 
 ### Community 174 - "공통 지원 흐름"
@@ -2014,23 +1988,23 @@ Nodes (17): 1. 구성 원칙, 2. 공통 화면 배치 (웹), 3.10 운영 관리,
 
 ### Community 206 - "CommitOutcome"
 Cohesion: 0.02
-Nodes (72): R05 검토 요청 포인트, read_profiles(), mapped_errors(), _sqlstate_class(), _account(), _Base, _json_or_null(), _lesson() (+64 more)
+Nodes (89): R05 확인 요청 (v0.1) → 결과, TASK-076 트랜잭션 정책 v0.2 (R03), v0.2 확정 사항 (R05 실측 근거), 공통 규칙, 미정, 작업별 트랜잭션 범위, mapped_errors(), _sqlstate_class() (+81 more)
 
 ### Community 207 - "R02 통합 유저스토리 V3.1 입력 정보와 관리자 확인 검토"
 Cohesion: 0.12
 Nodes (16): 3. 공통 검토 사항 확인 결과, 4. 팀원별 중점 검토와 이번 의견의 관계, 5. 의견 전달 방식, R01 전달 의견, R01에게 요청할 결정, R02-V31-01 필수·선택 사용자 확인 상태를 후보 상태와 함께 표현, R02-V31-02 채널 선택 후 새로 필요한 공통 사실의 보완 경로, R02-V31-03 탈잉 정산·뮬 약관의 입력 책임 (+8 more)
 
 ### Community 208 - "createLessonSession"
-Cohesion: 0.11
-Nodes (23): ADR-0004, C(), FIELDS, parseField(), validate(), createLessonSession(), buildSave(), commit() (+15 more)
+Cohesion: 0.12
+Nodes (21): ADR-0004, C(), FIELDS, parseField(), validate(), createLessonSession(), buildSave(), commit() (+13 more)
 
 ### Community 209 - "r01-independent-purpose-audit-check.cjs"
-Cohesion: 0.10
-Nodes (14): cp, d, fs, m, path, r, verify(), cp (+6 more)
+Cohesion: 0.13
+Nodes (13): cp, d, fs, m, path, r, verify(), cp (+5 more)
 
-### Community 210 - "request_digest"
-Cohesion: 0.06
-Nodes (33): expired(), 오늘 결과 — TEAM-HANDOFF R03 본인 산출물, 저녁 체크, 0. 이름 충돌 — SQLite에서는 `lessons` 계열을 쓴다, 1. 레슨·초안·버전, 2-1. 등록 묶음 조회 (R04 합의, R02 요청), 2. 명령·영수증, 3. 오류 응답 (+25 more)
+### Community 210 - ".committed"
+Cohesion: 0.05
+Nodes (44): command_records, expired(), 8. command_records — 명령 영수증, 2026-11-30 일일 상태, 기록/링크, 아침 체크, 오늘 결과 — TEAM-HANDOFF R03 본인 산출물, 저녁 체크 (+36 more)
 
 ### Community 211 - "r03-independent-fixture-boundary-check.cjs"
 Cohesion: 0.16
@@ -2049,12 +2023,12 @@ Cohesion: 0.12
 Nodes (15): 1. 설계 목표·범위와 ERD, 2. 엔터티·관계 및 키 정의, 3. API↔DB 데이터 계약과 대표 샘플, 4. 데이터 수명·권한·보안·미결정, ERD (개념 모델), Step 2 DB 스키마 — 직접 강사 의견 없는 잠정 교차검증 V2, 개정 v2의 결정 경계, 남은 설계 질문 (+7 more)
 
 ### Community 216 - "test_session_codec.py"
-Cohesion: 0.16
-Nodes (15): csrf_matches(), SessionClaims, SessionCodec, _sha256(), codec(), test_csrf_requires_cookie_header_equal_and_bound_to_session(), test_each_issue_uses_a_fresh_csrf_token(), test_expiry_is_exactly_24_hours_without_extension() (+7 more)
+Cohesion: 0.27
+Nodes (11): codec(), test_csrf_requires_cookie_header_equal_and_bound_to_session(), test_each_issue_uses_a_fresh_csrf_token(), test_expiry_is_exactly_24_hours_without_extension(), test_garbage_token_is_rejected(), test_issue_and_verify_roundtrip(), test_missing_csrf_hash_is_rejected(), test_non_account_subject_is_rejected() (+3 more)
 
-### Community 217 - "12/4 서버 검토값 연결·상태 표시·IF 직접 합의 후속 작업계획안 (R04 · TASK-062)"
-Cohesion: 0.08
-Nodes (26): 12/4 서버 검토값 연결·상태 표시·IF 직접 합의 후속 작업계획안 (R04 · TASK-062), 1. 작업 목적 (재진술), 2. 팀원 추가 의견 처리 판단, 3.1 미리보기가 서버 값을 쓰지 않음, 안내 문구가 오해를 줌, 3.2 승인 요청은 서버 digest를 그대로 보냄 (유지), 3.3 거부 사유를 읽는 필드가 틀림, 3.4 '승인'이라는 말이 두 가지 뜻으로 쓰임, 3.5 예시·자동 입력 제목에 콜론이 있음 (+18 more)
+### Community 217 - "AutoHealTests"
+Cohesion: 0.23
+Nodes (5): APP-10 · MC-27 / MC-29 / MC-30 · P0 / CORE, APP-13 · MC-34 / MC-35 · P0 / CORE, PREP-09 · MC-12 / MC-13 / MC-29 / MC-34 · P0 / CORE, R03 — 13개 세부 확인, AutoHealTests
 
 ### Community 218 - "R03 주도 초안 — 조건 의미·작업 구분·APP-C 분기"
 Cohesion: 0.12
@@ -2089,8 +2063,8 @@ Cohesion: 0.09
 Nodes (22): 1. 설계 목적과 논리 구조, 2. 물리 ERD, 4. 공통 불변식과 트랜잭션/보안, 5. 사용자 흐름과 데이터 연결, 6. 검증 및 남은 사항, 논리 관계 개요, 원본 기준, 찾아you — DB 설계서 (논리·물리·데이터 사전 RB-03) (+14 more)
 
 ### Community 227 - "V11Representation"
-Cohesion: 0.17
-Nodes (5): load_schema(), mutate(), sql_valid_platform_reference(), V11Representation, f()
+Cohesion: 0.20
+Nodes (4): mutate(), sql_valid_platform_reference(), V11Representation, f()
 
 ### Community 228 - "DB JSONB 상세 사전 03 — RB-03"
 Cohesion: 0.12
@@ -2138,15 +2112,15 @@ Nodes (14): 10. 공식 validator 재현 (Windows PowerShell), 11. 제출 위치 
 
 ### Community 239 - "newKey"
 Cohesion: 0.09
-Nodes (27): WORK, api(), opened(), newKey(), createAuthSession(), adopt(), close(), finish() (+19 more)
+Nodes (28): cfg, opened(), createApi(), newKey(), createAuthSession(), adopt(), close(), finish() (+20 more)
 
 ### Community 240 - "2026-12-09_R04_7개플랫폼_연계_API_DB_역분석_보고서_공개본.md"
 Cohesion: 0.12
 Nodes (16): 1. 원본에서 확인한 사실, 2. 1차 정리에서 바로잡은 판단, 3. 남은 공백, 4. R04 교차 검토에 올릴 항목, 7개 플랫폼 후속 원본 대조와 남은 공백, R01 확인 항목별 찾아보기, 1. 이 기록이 무엇인가, 2. 출처 등급 (+8 more)
 
 ### Community 241 - "TASK-072 v0.8 초안 — DB V11 기준 Reference 저장·사용 확인·복구 절차"
-Cohesion: 0.10
-Nodes (21): 0.1 바뀌는 것, 0. 2026-12-18 정책 변경 반영 (이 절이 우선), 0.2 사용 시점 실패 처리 (M09 확장), 0.3 사용 불가 Reference의 반복 사용 방지와 재개 (R03 제안), 1. R01 결정 사항, 2. 용어 통일 (DB V11 기준), 3. reference_digest 계산 규칙, 4. 저장 전 사용 가능성 검증 (M07U) (+13 more)
+Cohesion: 0.12
+Nodes (16): 0.1 바뀌는 것, 0. 2026-12-18 정책 변경 반영 (이 절이 우선), 0.2 사용 시점 실패 처리 (M09 확장), 0.3 사용 불가 Reference의 반복 사용 방지와 재개 (R03 제안), 1. R01 결정 사항, 2. 용어 통일 (DB V11 기준), 3. reference_digest 계산 규칙, 4. 저장 전 사용 가능성 검증 (M07U) (+8 more)
 
 ### Community 242 - "MVP에서 고정할 항목 검토"
 Cohesion: 0.13
@@ -2169,8 +2143,8 @@ Cohesion: 0.13
 Nodes (15): 1. 시스템 아키텍처 개요 (System Architecture), 2. 핵심 기술적 난제 및 구체적 해결안 (Technical Challenges & Solutions), 3.1 입력 파라미터 (Input), 3.2 단계별 에이전트 실행 로그 및 데이터 흐름, 3.3 최종 출력 리포트 데이터 구조 (Output JSON), 3. End-to-End 1건 PoC 구현 명세 (Example Case: KRAS G12C), 4.1 기술 스택 (Tech Stack), 4.2 주차별 상세 구현 일정 (+7 more)
 
 ### Community 247 - "사용자 스토리 원자 SVO 분리 · 정상/오류/반복 분기 · 화면 및 UI–API 매핑 설계서 (R04)"
-Cohesion: 0.12
-Nodes (17): 1. 정량 검증 요약, 2.1 R04 우선 검토 결정(`D01·03·04·09`) 및 불변 조건(`I02·04·06~12`), 2.2 R04 1차 배정 동작 중 검증 플래그 11건 정규화 해소안 (`V02·V08·V09·V15`), 2. 공통 설계 기준 검토 (`A0`) 및 플래그 동작 11건 해소, 3.1 원자 SVO 정의 및 화면·범위·API 연결표, 3. 원자 SVO 사용자 스토리 전수 명세 (`R04-SVO-01` ~ `R04-SVO-42`), 4. 사용자 행동과 분리된 시스템·외부 동작 (`SYS-01` ~ `SYS-24`), 5.1 추상 화면(`V0·H·E·W·X·R·D·G·A`) ↔ 구체 화면(`SCR-*`) 및 안전 가드 (+9 more)
+Cohesion: 0.11
+Nodes (18): 1. 정량 검증 요약, 2.1 R04 우선 검토 결정(`D01·03·04·09`) 및 불변 조건(`I02·04·06~12`), 2.2 R04 1차 배정 동작 중 검증 플래그 11건 정규화 해소안 (`V02·V08·V09·V15`), 2. 공통 설계 기준 검토 (`A0`) 및 플래그 동작 11건 해소, 3.1 원자 SVO 정의 및 화면·범위·API 연결표, 3.2 정상 · 오류 · 예외 · 반복 · 불명(Unknown) 5축 분기 전이표, 3. 원자 SVO 사용자 스토리 전수 명세 (`R04-SVO-01` ~ `R04-SVO-42`), 4. 사용자 행동과 분리된 시스템·외부 동작 (`SYS-01` ~ `SYS-24`) (+10 more)
 
 ### Community 248 - "1. 서비스 정의"
 Cohesion: 0.13
@@ -2188,13 +2162,9 @@ Nodes (15): 1. 공통 정보와 인증, 2. API 목록 및 요구사항, 3.0 12/8
 Cohesion: 0.13
 Nodes (15): AI 산출물, Notion 사용 및 멘토 피드백 보존, 경로와 보존, 과거 TASK 종료 정산과 당시 증거 보존, 기준과 현재 상태, 문서와 산출물 관리 규칙, 브랜치·PR·main 운영, 사람과 AI의 폐루프 (+7 more)
 
-### Community 252 - "Probe"
-Cohesion: 0.09
-Nodes (8): Probe, insert(), FakeSite, do_GET(), do_POST(), _send(), _viewer(), _viewer_block()
-
 ### Community 253 - "ConversionEngine"
-Cohesion: 0.11
-Nodes (13): ConversionEngine, _copy(), _integer(), _Item, _join_lines(), load_rule_set(), _resolve(), Rule (+5 more)
+Cohesion: 0.10
+Nodes (11): ConversionRequest, Converter, RulesMissingConverter, ConversionEngine, _copy(), _integer(), _Item, _join_lines() (+3 more)
 
 ### Community 254 - "generate_lesson_design_review.mjs"
 Cohesion: 0.15
@@ -2207,10 +2177,6 @@ Nodes (11): accept, api, coh, cohort, fs, observe, path, rows (+3 more)
 ### Community 256 - "r01-v06-simplification-check.cjs"
 Cohesion: 0.20
 Nodes (11): checks, fs, guard, oldGuard, path, run(), anchors(), apply() (+3 more)
-
-### Community 257 - "api/errors.py"
-Cohesion: 0.08
-Nodes (23): error_body(), _default(), install_error_handlers(), _api_error(), _auth(), _conflict(), _csrf(), _file() (+15 more)
 
 ### Community 258 - "run"
 Cohesion: 0.14
@@ -2257,12 +2223,12 @@ Cohesion: 0.14
 Nodes (13): 1. 설계 목표·범위와 ERD, 2. 엔터티·관계 및 키 정의, 3. API↔DB 데이터 계약과 대표 샘플, 4. 데이터 수명·권한·보안·미결정, ERD (개념 모델), 남은 설계 질문, 대표 사용자 흐름, 문서·근거 경계 (+5 more)
 
 ### Community 269 - "Step 2 API 설계 — 직접 강사 의견 없는 잠정 교차검증 V2"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (13): 1. 목적·경계·인증 방식, 2. API 목록과 사용자 흐름, 3. 상세 계약·오류·검증, 4. Tool 호출·실패 정책과 미결정, Step 2 API 설계 — 직접 강사 의견 없는 잠정 교차검증 V2, 개정 v2의 결정 경계, 계약의 상태, 문서·근거 경계 (+5 more)
 
 ### Community 270 - "Step2 DB 스키마 V3 — ERD·컬럼·RLS·세션/벡터 결정 기록"
 Cohesion: 0.09
-Nodes (22): 1. ERD와 관계 명세, 2. 엔터티별 컬럼 타입·제약·의미, 3. API·DB 매핑과 결과 조회, 4. RLS 접근 정책과 JWT·Redis 세션 생명주기, 5. pgvector·문서/청크·보관·삭제 설계 판단, 6. 인덱스·조회·검증 계획, DB 제약의 실제 구현 전 확인, evidence (PK: `evidence_id`) (+14 more)
+Nodes (23): 1. ERD와 관계 명세, 2. 엔터티별 컬럼 타입·제약·의미, 3. API·DB 매핑과 결과 조회, 4. RLS 접근 정책과 JWT·Redis 세션 생명주기, 5. pgvector·문서/청크·보관·삭제 설계 판단, 6. 인덱스·조회·검증 계획, DB 제약의 실제 구현 전 확인, evidence (PK: `evidence_id`) (+15 more)
 
 ### Community 271 - "오전 체크"
 Cohesion: 0.29
@@ -2273,8 +2239,8 @@ Cohesion: 0.18
 Nodes (36): AgentProfile, ModelResult, ModelStatus, FakeProvider, inv(), profile(), runtime(), test_fake_provider_satisfies_port() (+28 more)
 
 ### Community 273 - "test_conversion_engine.py"
-Cohesion: 0.17
-Nodes (47): InvocationResult, ai_rule(), answer_ai(), choice_answer(), engine(), FakeAI, only(), request() (+39 more)
+Cohesion: 0.18
+Nodes (46): ai_rule(), answer_ai(), choice_answer(), engine(), FakeAI, only(), request(), rule() (+38 more)
 
 ### Community 274 - "discord/README.md"
 Cohesion: 0.14
@@ -2293,20 +2259,20 @@ Cohesion: 0.14
 Nodes (14): 11. 8주 개발 계획, 12. 가이드 및 필수 산출물, 13. 인터뷰 없이 진행할 수 있는 검증, 15. 팀 공유용 요약, 2. 멘토링 피드백 반영, 4. 사용 동기와 핵심 문제 가설, 6. 방송 참고 요소와 게임 규칙, 8. 멀티에이전트 협업 구조 (+6 more)
 
 ### Community 278 - "Tri"
-Cohesion: 0.12
-Nodes (13): MockProfileStore, FileSystemProfileStore, ProfileBusy, Tri, test_users_login_is_kept_in_their_platform_profile(), test_profile_purge_only_named_generation(), test_deletion_never_follows_symlinks_out_of_root(), test_one_user_of_a_profile_at_a_time() (+5 more)
+Cohesion: 0.09
+Nodes (16): MockProfileStore, FileSystemProfileStore, ProfileBusy, ProfileStoreError, _try_lock(), _unlock(), Tri, test_users_login_is_kept_in_their_platform_profile() (+8 more)
 
 ### Community 279 - "키오스크 메뉴 선택 도우미 — 멘토 재검토 제출본 v2"
 Cohesion: 0.14
 Nodes (13): 1. 타깃 사용자 — 누구에게 언제 필요한가, 2. 구체적인 Pain — 무엇을 잃는가, 3~5분 발표 흐름, 3. 가장 강한 기존 대안과 남은 문제, 4. 문제 정의 한 문장, 5. Painkiller 핵심 피처, 6. 8주 최소 검증 계획, 7. 근거·반대 근거·미확인 (+5 more)
 
-### Community 280 - "음악 레슨 등록 지원 서비스 — 크몽 1곳 PoC 상세 설계서"
-Cohesion: 0.07
-Nodes (28): 0. 한눈에 보는 결론, 10. 구현 순서 및 담당 검토, 11. 원 기획서와의 대응 및 사실 구분, 12.0 실제 등록 첫 화면 관찰, 12.1 기본 정보·상세 정보, 12.2 가격 정보 — **세 패키지 모두 같은 금액**, 12.3 판매 핵심 정보·추가 정보, 12.4 사용자 확인이 필요한 항목 (+20 more)
+### Community 280 - ".unknown"
+Cohesion: 0.03
+Nodes (100): RegistrationSummary, Result, cycle&#95;dependency, drop&#95;test, mutations, reintroduce&#95;resume, unknown&#95;prior, unknown&#95;source (+92 more)
 
 ### Community 281 - "test_live_guard.py"
 Cohesion: 0.09
-Nodes (26): kmong_host(), listing_id(), pick_edit_tab(), open_edit_url(), safe_kmong_page(), fetch(), local(), open_guarded() (+18 more)
+Nodes (27): main(), snapshot(), kmong_host(), listing_id(), pick_edit_tab(), WriteGuard, open_edit_url(), wait_for_edit_tab() (+19 more)
 
 ### Community 282 - "2. 핵심 기술 난제 및 세부 엔지니어링 해결안"
 Cohesion: 0.14
@@ -2384,13 +2350,13 @@ Nodes (12): 11/18 기준 검토와 강사 피드백 처리, 1.1 문서 적용 �
 Cohesion: 0.12
 Nodes (16): run(), trace(), authority, basis, common-integration-v1.json, date, http, HTTP API·업무 포트·오류 (+8 more)
 
-### Community 302 - "test_platform_seed.py"
-Cohesion: 0.08
-Nodes (24): load_evidence(), load_read_roles(), load_seeds(), PlatformSeed, seed_all(), seed_platform(), main(), consent_opener() (+16 more)
+### Community 302 - "main.py"
+Cohesion: 0.03
+Nodes (59): 7. 실제 서버에 읽기 전용 브라우저 연결 (2026-12-23), _index(), read_profile(), inside(), locate(), read_profiles(), ReferenceMismatch, to_selector() (+51 more)
 
 ### Community 303 - "wbs-v0.5.json"
-Cohesion: 0.06
-Nodes (32): assumptions, AT-01, AT-02, AT-03, AT-04, AT-05, AT-06, AT-07 (+24 more)
+Cohesion: 0.10
+Nodes (21): assumptions, availability, base, change_log, date, IC01, IC02, IC03 (+13 more)
 
 ### Community 304 - "299a7016748aab57c2de9f03fd38a8b09df4c07e/manifest.json"
 Cohesion: 0.15
@@ -2404,17 +2370,17 @@ Nodes (12): archive_utc, file_count, files, kind, origin_permission, preservatio
 Cohesion: 0.15
 Nodes (12): archive_utc, file_count, files, kind, origin_permission, preservation, schema_version, source_branch (+4 more)
 
-### Community 307 - "TASK-049 · 등록 정보 준비 모듈 계획"
-Cohesion: 0.10
-Nodes (17): HRESP-20261125-07 · OpenAI 실제 모델 실험 방향, HRESP-20261125-10 · R01 팀 진행 후속 및 통합 준비, 11/25 현재 접근·책임 갱신, OpenAI API PREP 실험 환경 · TASK-049 / TASK-048, D05 R03 협의 제안 · 2026-11-25, R01 리뷰 반영 및 자기 성찰 후보 · 2026-11-25, R03과 확인할 중첩 필드 사례, TASK-049 · 등록 정보 준비 모듈 계획 (+9 more)
+### Community 307 - "OPENAI-EXPERIMENT.md"
+Cohesion: 0.25
+Nodes (4): HRESP-20261125-07 · OpenAI 실제 모델 실험 방향, HRESP-20261125-10 · R01 팀 진행 후속 및 통합 준비, 11/25 현재 접근·책임 갱신, OpenAI API PREP 실험 환경 · TASK-049 / TASK-048
 
 ### Community 308 - "고정 워크플로 baseline 비교·평가 계획"
 Cohesion: 0.15
 Nodes (13): 1. 평가 질문과 현재 가설, 2. 비교할 두 구성 방식, 3. 비교 조건과 공정성, 4. 단계별 시험 범위, 5. 사례별 기대값과 판정표, 6. 평가 항목과 측정 방법, 7. 결과 기록 양식, 8. 판정과 유효성 해석 (+5 more)
 
-### Community 309 - "PostgresStore"
-Cohesion: 0.17
-Nodes (3): command_identity(), PostgresStore, ReceiptExpired
+### Community 309 - "시험장 부정행위 위험 탐지 및 감독 지원 시스템"
+Cohesion: 0.13
+Nodes (15): 10. 8주 일정과 선정 게이트, 11. 멘토 질문에 대한 답변, 12. 근거와 미확인 사항, 13. 변경 및 결정 상태, 1. 한 문장으로 보는 제품, 2. 실제 상황에서 출발하는 페인포인트, 3. 문제 정의 및 제품 가설, 4. 대표 운영 시나리오 — 시험 중 금지 기기 조작 없는 흐름 (+7 more)
 
 ### Community 310 - "[기획안 v0.1] 기후재난(폭염·침수) 취약구역 모니터링 및 실시간 맞춤 대피소 가이드 리서치 멀티에이전트 (SafeShelterPulse)"
 Cohesion: 0.11
@@ -2429,8 +2395,8 @@ Cohesion: 0.11
 Nodes (18): 0. 기획 배경 및 문제의식, 1.1 타겟 사용자 정의, 1.2 사용자 상황 및 업무 흐름 (As-Is vs To-Be), 1.3 구체적 정량/정성 Pain Points, 1. Target User & Field Pain Points (타겟 사용자와 현업의 고통), 2. Existing Alternatives & Remaining Pain (기존 대안과 남는 고통), 3. Problem Statement (문제 정의 한 문장), 4. Solution & Key Features (솔루션 및 4대 핵심 피처) (+10 more)
 
 ### Community 313 - "4. 마이 AI 오피스 UI 거버넌스 3대 기준 준수 현황"
-Cohesion: 0.20
-Nodes (10): 1. 개요 및 설계 원칙, 2.1 마이 AI 오피스 서비스 절차 6대 노드 범례, 2.2 5대 단계별 서비스 절차도 (Service Flow Diagram), 2. 서비스 절차 설계 (Service Flow Design), 4.1 공통규칙 준수 (Button Taxonomy v2.0 & CTA 위계), 4.2 UI 컴포넌트 규격 및 토큰 준수, 4.3 화면 배치 영역 규격 (Screen Structure), 4. 마이 AI 오피스 UI 거버넌스 3대 기준 준수 현황 (+2 more)
+Cohesion: 0.15
+Nodes (13): 1. 개요 및 설계 원칙, 2.1 마이 AI 오피스 서비스 절차 6대 노드 범례, 2.2 5대 단계별 서비스 절차도 (Service Flow Diagram), 2. 서비스 절차 설계 (Service Flow Design), 3.1 마이 AI 오피스 사용자 흐름 9대 심볼 및 선 규격, 3.2 상세 엔드투엔드 사용자 흐름도 (User Flow Diagram), 3. 사용자 흐름 설계 (User Flow Design), 4.1 공통규칙 준수 (Button Taxonomy v2.0 & CTA 위계) (+5 more)
 
 ### Community 314 - "7개 플랫폼 로그인 방식 및 공통 연동(인터페이스) 방안 요약 보고 (R04)"
 Cohesion: 0.15
@@ -2458,10 +2424,10 @@ Nodes (12): 1. 간트 차트 (주차별 계획·실적), 2. 일정 관리 규칙
 
 ### Community 320 - "re"
 Cohesion: 0.02
-Nodes (82): load_json(), choices(), cons(), count_key(), expand_codes(), expand_ids(), input_action(), load_json() (+74 more)
+Nodes (129): load_json(), choices(), cons(), count_key(), expand_codes(), expand_ids(), git(), input_action() (+121 more)
 
 ### Community 321 - "DetailView"
-Cohesion: 0.18
+Cohesion: 0.22
 Nodes (3): DetailView, Flow, ListView
 
 ### Community 322 - "11/17 다섯 후보 평가 취합 및 멘토용 잠정 2안"
@@ -2473,16 +2439,16 @@ Cohesion: 0.18
 Nodes (9): cp, d, fs, ov, path, v, verify(), qualified() (+1 more)
 
 ### Community 324 - "r01-integrated-function-check.cjs"
-Cohesion: 0.17
-Nodes (9): a, cp, d, fs, path, rows, schema, verify() (+1 more)
+Cohesion: 0.22
+Nodes (7): a, cp, d, fs, path, rows, schema
 
 ### Community 325 - "R02 물리 데이터 사전 v0.4 — 9개 관계 우선안"
 Cohesion: 0.17
 Nodes (12): access_contexts, accounts, command_records, external_accounts, external_targets, history, HOLD, lessons (+4 more)
 
-### Community 326 - "verify"
-Cohesion: 0.47
-Nodes (5): verify(), col(), snapshot(), cycle(), validate()
+### Community 326 - "r02-nine-validation.js"
+Cohesion: 0.21
+Nodes (10): fs, json(), path, read(), result, verify(), col(), snapshot() (+2 more)
 
 ### Community 327 - "r02-physical-v07-check.cjs"
 Cohesion: 0.17
@@ -2505,7 +2471,7 @@ Cohesion: 0.17
 Nodes (12): 1. 요구사항 및 수용 조건, 2. 시스템 구성 및 책임, 3. 구현자 간 포트, 4. 업무 흐름, 5. 플랫폼, 6. 배포 및 결정, 7. 원출처 고정, FLOW-01 최초 등록 정상 (+4 more)
 
 ### Community 332 - "invalid"
-Cohesion: 0.17
+Cohesion: 0.21
 Nodes (21): _draft_input(), _int(), _lesson_id(), problem_response(), register_lesson_routes(), confirm(), handler(), deletion_impact() (+13 more)
 
 ### Community 333 - "공통 설계 의존 관계 및 결정 구조 — 2026-12-01"
@@ -2513,16 +2479,16 @@ Cohesion: 0.17
 Nodes (11): 10. 원본 근거, 1. 설계 구조와 책임, 2. 선행 결정 D01~D08, 3. 설계 단계의 의존 관계, 4. 기존 정책 의존·적용 위치, 5. 남은 결정과 정확한 차단 범위, 6. 상세 설계와 계약 연결, 7. 통합 시 주의할 기존 차이 및 후속 검증 (+3 more)
 
 ### Community 334 - "ref_node_assert"
-Cohesion: 0.17
-Nodes (20): anchored(), access(), claims(), closeDispatch(), current(), judge(), patch(), poststate() (+12 more)
+Cohesion: 0.19
+Nodes (19): anchored(), access(), claims(), closeDispatch(), judge(), patch(), poststate(), qualifiedExecution() (+11 more)
 
 ### Community 335 - "verify-internal-io.cjs"
 Cohesion: 0.20
 Nodes (11): checkAll(), scan(), sem(), valid(), fs, m, path, r (+3 more)
 
 ### Community 336 - "R03 구현 차이 반영 및 시험 기록 (2026-12-22)"
-Cohesion: 0.25
-Nodes (7): 1. 반영 항목, 2. 시험 결과, 3. 공유·결정이 필요한 사항 (미정, 추론해서 반영하지 않음), 6. 변환 엔진 제약을 계약 모양으로 정렬 (2026-12-22), 7. 실제 서버에 읽기 전용 브라우저 연결 (2026-12-23), 8. R04 요청 반영: D-1 동의 선택, IF-UI-07 자료 사전 차단 (2026-12-23), R03 구현 차이 반영 및 시험 기록 (2026-12-22)
+Cohesion: 0.20
+Nodes (11): 1. 반영 항목, 2. 시험 결과, 3. 공유·결정이 필요한 사항 (미정, 추론해서 반영하지 않음), 6. 변환 엔진 제약을 계약 모양으로 정렬 (2026-12-22), 8. R04 요청 반영: D-1 동의 선택, IF-UI-07 자료 사전 차단 (2026-12-23), R03 구현 차이 반영 및 시험 기록 (2026-12-22), load_rule_set(), RuleFormatError (+3 more)
 
 ### Community 337 - "DB JSONB 상세 사전 11 — RB-03"
 Cohesion: 0.14
@@ -2544,9 +2510,13 @@ Nodes (12): 1. 타깃 사용자, 2. 두 가지 Pain 가설을 구분, 3~5분 발
 Cohesion: 0.17
 Nodes (12): 0. 11/17 결과물, 10. R05 최종 정리 체크, 1. 정확한 타깃과 한 순간, 2. Pain의 두 원인을 섞지 말 것, 3. 가장 강한 현행 대안과 잔여 문제, 4. 문제 정의 문장 틀, 5. 구체적 사용자 흐름과 데모 데이터, 6. 핵심 피처 2~3개와 성공·실패 지표 (+4 more)
 
+### Community 342 - "deliverables/README.md"
+Cohesion: 0.34
+Nodes (4): 검증 및 종료, 설계 정제·합성·변경 검증 루프, 실행 방법, 운영 규칙
+
 ### Community 343 - "services.py"
-Cohesion: 0.18
-Nodes (5): 4. r03/implementation-20261221 통합 (2026-12-22), AIRuntime, _estimate_tokens(), Invocation, _measured_tokens()
+Cohesion: 0.16
+Nodes (6): 4. r03/implementation-20261221 통합 (2026-12-22), AIRuntime, _estimate_tokens(), Invocation, InvocationResult, _measured_tokens()
 
 ### Community 344 - "찾아you API 설계 — 잠정 계약 검증본"
 Cohesion: 0.17
@@ -2556,33 +2526,33 @@ Nodes (11): 1. 목적·경계·인증 방식, 2. API 목록과 사용자 흐름,
 Cohesion: 0.17
 Nodes (12): 1. 서비스 정의, 2. 기능 요구사항, 3. 비기능 요구사항, Step1 기획서 V3 — 사용자 문제·근거·수용 기준, 기존 대안과 잔여 검증 질문, 문서 근거와 적용 제한, 사용자의 문제를 한 문장으로, 서비스 정의 (원본 DOCX 샘플 구조) (+4 more)
 
-### Community 346 - "ObservationStatus"
-Cohesion: 0.13
-Nodes (23): TASK-076 ports v0.2 (R05 검토 반영), v0.2 반영 (R05 검토 2026-12-21, PostgreSQL 17 실측 근거), 미정 (v0.2 이후), FieldState, ObservationEvidence, ObservationStatus, ObservedField, ExternalDetail (+15 more)
+### Community 346 - "TASK-076 ports v0.2 (R05 검토 반영)"
+Cohesion: 0.29
+Nodes (4): R05 검토 요청 포인트, TASK-076 ports v0.2 (R05 검토 반영), 공통 규칙, 미정 (v0.2 이후)
 
 ### Community 347 - "verify-physical-branch-v03.cjs"
 Cohesion: 0.15
 Nodes (10): assert, c, checks, expected, fixtures, fs, old, overlay (+2 more)
 
 ### Community 348 - "createResultStage"
-Cohesion: 0.09
-Nodes (34): 12/4 KM-T01~T10 결과표 (같은 코드 조합, 실제 브라우저, MOCK), KM-T02b MOCK 제목 콜론 허용 후 재시험, KM-T05 전체 제출값 대조, PR #94 승인 거절·재검토 교차 검증, R03 서버와 R04 화면 조합 검증, R04 사유 문구표 대조, R04 작업 브랜치의 미리보기 수정 확인, TASK-061 후속 검증 (+26 more)
+Cohesion: 0.17
+Nodes (21): createResultStage(), act(), actionsHTML(), readAll(), refresh(), render(), renderLog(), schedule() (+13 more)
 
 ### Community 349 - "LoginSession"
-Cohesion: 0.05
-Nodes (18): complete(), _missing(), viewer_routes(), own_session(), page(), stream(), deliver(), put() (+10 more)
+Cohesion: 0.09
+Nodes (4): put(), _install_host_guard(), LoginSession, frame()
 
 ### Community 350 - "trace-index-v0.9.json"
 Cohesion: 0.08
-Nodes (24): base_trace, common-integration-v1.json, date, id, limits, model_ref, precedence, purpose (+16 more)
+Nodes (26): actual_evidence, base_trace, common-integration-v1.json, date, id, legacy_detail_refs, limits, model_ref (+18 more)
 
 ### Community 351 - "test_v12_migration.py"
 Cohesion: 0.08
 Nodes (10): Accounts, claim(), _conninfo(), DbCase, Lessons, MigrationLifecycle, Operations, PgDatabase (+2 more)
 
 ### Community 352 - "test_plan_gate.py"
-Cohesion: 0.16
-Nodes (21): check_exception_plan(), ExceptionPlan, GateContext, GateVerdict, _host_allowed(), PlanRejection, PlanStep, ReferenceStep (+13 more)
+Cohesion: 0.15
+Nodes (20): check_exception_plan(), ExceptionPlan, GateContext, GateVerdict, _host_allowed(), PlanRejection, PlanStep, ReferenceStep (+12 more)
 
 ### Community 353 - "숨고 관측 사실 (R04 12/10 자료에서 추출)"
 Cohesion: 0.08
@@ -2592,17 +2562,17 @@ Nodes (24): 1. 관측 조건, 2.1 수정 (프로필 소개 변경), 2.2 등록 (
 Cohesion: 0.17
 Nodes (12): 10. 미확인 사항과 결정 요청, 1. 목적과 현재 결론, 2. 역할, 작업 선택, 작업 생성의 구분, 3. 요청에서 작업 구성에 필요한 정보 추출, 4. 작업 생성 예시, 5. 작업을 나누는 크기, 6. 중간 결과에 따른 작업 추가·생략, 7. 작업별 최소 기록 항목 (+4 more)
 
-### Community 355 - "regression"
-Cohesion: 0.06
-Nodes (32): AUTH-execute-override-denied, AUTH-execute-single-pinned-scope, AUTH-no-connection, AUTH-other-connection-same-account, AUTH-stale-generation, AUTH-valid, EXT-mock-only, EXT-open-platform-id (+24 more)
+### Community 355 - ".input"
+Cohesion: 0.21
+Nodes (14): H1, H2, H3, H4, H5, H6, H7, H8 (+6 more)
+
+### Community 356 - "RegistrationSummaryTests"
+Cohesion: 0.26
+Nodes (5): boom(), writer(), goal(), RegistrationSummaryTests, SummaryHttpTests
 
 ### Community 357 - "멘토 설명문 — 중고거래 상담·신고 준비 자료 정리"
 Cohesion: 0.17
 Nodes (12): 1. 누가 언제 사용하는가, 2. 어떤 실제 근거를 찾았는가, 3. 기존 대안과 무엇이 다른가, 4. 사용자는 무엇을 하는가, 5. 어떻게 판단할 것인가, 근거 링크, 기술을 물어보시면, 멘토 설명문 — 중고거래 상담·신고 준비 자료 정리 (+4 more)
-
-### Community 358 - "R03 — 서비스 AI 활용 설계 및 개발 계획"
-Cohesion: 0.10
-Nodes (18): 10. 기대 결과, 1. AI 활용 목적, 2. 현재 구현 현황, 3. AI와 일반 코드의 역할 구분, 3단계 재실행 결과 (2026.12.09), 4. AI 동작 구조, 4단계 검토 결과 (2026.12.09), 5. 단계별 작업 계획 (+10 more)
 
 ### Community 359 - "3. 사용자 행동 상세 명세 (SVO, 15개 필드)"
 Cohesion: 0.17
@@ -2610,15 +2580,15 @@ Nodes (12): 3. 사용자 행동 상세 명세 (SVO, 15개 필드), E02. 인증 �
 
 ### Community 360 - "pytest"
 Cohesion: 0.05
-Nodes (77): 3. 엔드포인트별 8항목 상세·JSON 예시, API-01 POST `/api/v1/research-requests`, API-02 GET `/api/v1/research-requests/{request_id}`, API-03 GET `/api/v1/research-requests/{request_id}/results`, API-04 GET `/api/v1/research-requests/{request_id}/tasks`, wire_compatibility, H1, H2 (+69 more)
+Nodes (73): 3. 엔드포인트별 8항목 상세·JSON 예시, API-01 POST `/api/v1/research-requests`, API-02 GET `/api/v1/research-requests/{request_id}`, API-03 GET `/api/v1/research-requests/{request_id}/results`, API-04 GET `/api/v1/research-requests/{request_id}/tasks`, 4.1 DiagnosisRequest (R05 → R03), 4.2 R03 내부 관측 결과, 4.3 PlanProposal (R03 → R05) (+65 more)
 
 ### Community 361 - "ViewerGrantTests"
-Cohesion: 0.14
-Nodes (3): PortHost, ViewerGrantTests, attempt()
+Cohesion: 0.09
+Nodes (5): PortHost, HostServiceTests, Proposer, ViewerGrantTests, attempt()
 
 ### Community 362 - "lesson_id"
-Cohesion: 0.05
-Nodes (66): 0. 고정 출처, 1. 항목별 판정, 2. OpenAPI 동작 ↔ 공통 ID, 3. API 오류 ↔ ER (잠정, D06), 4-1. TERM-DELTA 검토 (R03 범위), 4. R01 확인 요청 (I16: 공통 의미 영향), §4 R01 회신 (11/30), 5. 남은 일 (+58 more)
+Cohesion: 0.06
+Nodes (60): 2026-11-30 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크, 1. 결론 요약, 2. G1 — 사용자 스토리 공백 연결, 3. G7 — 확정 전 새 레슨 초안의 다른 기기 복귀 (1차 필요) (+52 more)
 
 ### Community 363 - "찾아you · 자기 성찰 로직 테스트 결과서 · 실행 전 계획"
 Cohesion: 0.15
@@ -2649,8 +2619,8 @@ Cohesion: 0.18
 Nodes (11): DB JSONB 상세 사전 08 — RB-03, SCHEMA-Store_access_goal, SCHEMA-Store_access_scope, SCHEMA-Store_account_check, SCHEMA-Store_claim_resolution, SCHEMA-Store_dispatch, SCHEMA-Store_effect_assessment, SCHEMA-Store_effect_state (+3 more)
 
 ### Community 371 - "찾아you — 사용자 스토리 (멘토 검토용)"
-Cohesion: 0.05
-Nodes (41): 1. 내 레슨 목록 화면, 1. 내 레슨 목록 화면, 1. 내 레슨 목록 화면, 1. 레슨 상세 화면, 1. 레슨 상세 화면, 1. 레슨 상세 화면, 1. 설정·연결 관리 화면, 1. 업무 진행·결과 상세 (+33 more)
+Cohesion: 0.04
+Nodes (45): 1. 내 레슨 목록 화면, 1. 내 레슨 목록 화면, 1. 내 레슨 목록 화면, 1. 레슨 상세 화면, 1. 레슨 상세 화면, 1. 설정·연결 관리 화면, 1. 업무 진행·결과 상세, 1. 업무 진행·결과 상세 (+37 more)
 
 ### Community 372 - "팀 통합 상세 설계 v0.3 — 생애주기 정책 확정 반영"
 Cohesion: 0.18
@@ -2664,9 +2634,9 @@ Nodes (11): 0. 11/17 결과물, 1. 정확히 누구의 어떤 순간을 돕나, 
 Cohesion: 0.18
 Nodes (11): 10. 부재와 인수인계, 1. 목표와 완료 기준, 2. 팀 역할과 책임, 3. 일정과 우선순위, 4. 소통과 Discord 운영, 5. 아침·점심·저녁 체크인과 회의, 6. 업무 진행과 기록 관리, 7. 의사결정 (+3 more)
 
-### Community 375 - "저장·등록 결과 화면 적용 경계 합의, 화면 설계 및 필요 응답 계약 협의안 (R04)"
-Cohesion: 0.20
-Nodes (10): (1) T2-01 · 레슨 확정 버전 표시 (`'버전 4 저장 완료'`) — `SCR-011`, `SCR-012`, `SCR-013`, 1. 결론 요약 (R02·R03 제안에 대한 R04 공식 회신), 2.1 우선 적용 구간 (Tier 1 · 기존 API 지원 4개 동작), 2.2 신규 DB/API 대기 구간 (Tier 2 · 선행 화면 설계 확정 / 구현 보류 4개 동작), (2) T2-02 · `409 STALE_REVISION`의 `conflicts` 기반 확정본/서버 초안 선택 재조회 — `SCR-012`, 2. 구간별 화면 흐름 및 상세 UI 설계, (3) T2-03 · `410 COMMAND_RECEIPT_EXPIRED` 만료 안내 및 최신 레슨 열기 — `SCR-012`, `SCR-029`, `SCR-040`, 4. 화면 검증 시나리오 (`UI-B01` ~ `UI-B08`) (+2 more)
+### Community 375 - "acceptance"
+Cohesion: 0.28
+Nodes (13): REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08 (+5 more)
 
 ### Community 376 - "1. 서비스 정의"
 Cohesion: 0.18
@@ -2685,24 +2655,20 @@ Cohesion: 0.11
 Nodes (19): 12/3 통합 검증 후속 점검·보완·수정 계획안 (R04 · TASK-062), 1. 작업 목적 (재진술), 2. 지시 항목과 R04 관련 범위, 3.1 R01이 재현한 R04 기준과 지금 로컬 화면이 다름, 3.3 미리보기 값과 승인 대상 값의 일치가 화면에서 보장되지 않음, 3.5 시연 전용 기능이 실제 연결 화면에도 켜져 있음, 3.6 인증 세션 정리: 화면 쪽 구현됨, 실제 Viewer로는 미검증, 3.7 크몽 직접 가입 확인 내용 (+11 more)
 
 ### Community 380 - "차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.6)"
-Cohesion: 0.06
-Nodes (35): 12.1 결정이 필요한 항목, 12.2 담당자 확인, 12. 결정 요청과 담당자 협의, 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트, 13. v0.1 → v0.6 대응표 (+27 more)
+Cohesion: 0.05
+Nodes (39): 10.1 시안에서 가져온 디자인 원칙, 10.2 색 토큰, 10.3 글자 · 간격 · 모서리 · 크기 토큰, 10.4 v0.1 토큰과 달라진 값, 10.5 `tokens.css` (그대로 구현에 사용), 10.6 컴포넌트 상태와 다크 값 제안, 10.7 화면별 시안 적용 요소, 10. 디자인시스템과 디자인 토큰 (확정 시안 기반) (+31 more)
 
-### Community 381 - "AgreementTests"
-Cohesion: 0.17
-Nodes (3): APP-08 · MC-16 / MC-24 / MC-26 / MC-33 · P0 / CORE, 2026-12-02 · R05 IF-06 통합 시험 조건(R05 모듈 연결 시), AgreementTests
-
-### Community 382 - "run_checks"
-Cohesion: 0.11
-Nodes (22): blob_text(), domain_bucket(), expand_codes(), expand_ids(), git(), jtype(), load_json(), read_text() (+14 more)
+### Community 382 - "ReplayProviders"
+Cohesion: 0.23
+Nodes (3): IB-05 · 명시적 provider 조립, ReplayProviders, CompositionSkeleton
 
 ### Community 383 - "Step 1·2 파일럿 V2: 강사 원본 가이드·DOCX 샘플 대조 검토"
 Cohesion: 0.18
 Nodes (11): 1. 원본 샘플과 직접 비교, 2. Step2 가이드의 실질 요구, 3. 강사 피드백·두 트랙과의 충돌 없이 보완할 방법, 4. 수정 작업 우선순위, 5. 확인된 것과 유보된 것, API: `Doc/Step2/API설계문서_작성법.html` (2026-11-18 원본 고정), DB: `Doc/Step2/DB스키마설계서_작성법.html`, Step 1·2 파일럿 V2: 강사 원본 가이드·DOCX 샘플 대조 검토 (+3 more)
 
-### Community 384 - "test_platform_seed_browser.py"
-Cohesion: 0.06
-Nodes (30): 1. 수행한 일과 결과, 2. 사례별 관찰, 3. 검사 방법과 오류 탐지, 4.1 공통 관리 구조와 앱 특화의 구분, 4.2 A·B·C에서 실제로 달라진 앱 특화 설정과 구성, 4.3 현재 코드에서 아직 분리되지 않은 부분, 4. 요구사항별 확인 범위, 5. 결과의 한계 (+22 more)
+### Community 384 - "APP-A·B·C 계획·분기 모의 검증"
+Cohesion: 0.18
+Nodes (11): 1. 수행한 일과 결과, 2. 사례별 관찰, 3. 검사 방법과 오류 탐지, 4.1 공통 관리 구조와 앱 특화의 구분, 4.2 A·B·C에서 실제로 달라진 앱 특화 설정과 구성, 4.3 현재 코드에서 아직 분리되지 않은 부분, 4. 요구사항별 확인 범위, 5. 결과의 한계 (+3 more)
 
 ### Community 385 - "MVP 병렬 실행 여부 검토"
 Cohesion: 0.18
@@ -2748,6 +2714,10 @@ Nodes (10): R02-P01 · R03 · 확정 버전과 편집 저장, R02-P02 · R03 · 
 Cohesion: 0.08
 Nodes (23): 1. 핵심 쟁점과 완료 기준, 1차 기록 당시 범위, 2. 플랫폼 × 업무 판정, 2차 대조 · 커밋 `1340a8e2`, 3. 관측 자료와 화면·행동·필드 기록, 3차 대조 · R05가 공유한 원본 영상 4편, 4. 요청·응답 데이터, 5. 해석·추론과 우선 공백 (+15 more)
 
+### Community 396 - "PlaywrightKmongAdapter"
+Cohesion: 0.14
+Nodes (4): check(), expect(), PlaywrightKmongAdapter, run()
+
 ### Community 397 - "크몽(Kmong) MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서"
 Cohesion: 0.08
 Nodes (24): 1.1 바꾼 값과 복구 검증, 1.2 크몽 쓰기 요청 전체 (2026-12-10), 1.3 가림 처리, 1. 실행 기록, 2.1 영상 구간표, 2. 녹화 방식, 3. 목업 5단계 ↔ 크몽 실제 화면 대응, 4. 단계별 상세 분석 및 스크린샷 (+16 more)
@@ -2757,8 +2727,8 @@ Cohesion: 0.08
 Nodes (24): 1.1 바꾼 값과 복구 검증, 1.2 프람피 쓰기 요청 전체 (2026-12-10), 1.3 가림 처리, 1. 실행 기록, 2.1 영상 구간표, 2. 녹화 방식, 3. 목업 5단계 ↔ 프람피 실제 화면 대응, 4. 단계별 상세 분석 및 스크린샷 (+16 more)
 
 ### Community 399 - "createLoginStage"
-Cohesion: 0.34
-Nodes (19): createLoginStage(), attachViewer(), cancel(), cardState(), detach(), finish(), hideModal(), modalStatus() (+11 more)
+Cohesion: 0.19
+Nodes (27): 7.1 개념 단계 ↔ 구현 노드, 7.2 상태 전이 그래프, 7.3 전이표 (그림의 선 17개 = 표 17행), 7.4 실행 주체별 변환 방법, 7.5 `validate_plan` 판정 규칙 (코드), 7.6 State (A2), 7.7 한 건 따라가기 (가상 예시: §6.6 결과를 확정한 최신본 → 프람피), 7. A2 플랫폼 변환 에이전트 (F08~F11) (+19 more)
 
 ### Community 401 - "2026-12-18_R04_TASK-073_자체검증_v0.6.py"
 Cohesion: 0.11
@@ -2773,24 +2743,24 @@ Cohesion: 0.20
 Nodes (10): 1. 내 레슨 관리 (H) [FE][BE], 2. 레슨 작성 (E) [FE][BE][D/ML], 3. 레슨 저장 (E) [FE][BE], 4. 등록 업무 선택 (W) [FE][BE], 5. 정보 준비 및 보완 (W) [FE][BE][D/ML], 6. 외부 인증 (X, 필요한 경우) [FE][BE], 7. 적용 정보와 영향 검토 (W) [FE][BE], 8. 승인 및 실행 요청 (W) [FE][BE] (+2 more)
 
 ### Community 405 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.18
-Nodes (11): (10) `SCR-063` 탈퇴 확인 (모달 480px), (1) `SCR-013` 저장 충돌 비교 (모달 640px), (2) `SCR-014` 레슨 삭제 확인 (모달 480px), (3) `SCR-015` 자료 미리보기 (오른쪽 서랍의 자료 탭 320px), (4) `SCR-023` 직접 등록용 작성안 (모달 880px), (5) `SCR-024` 플랫폼 로그인 (풀팝업), (6) `SCR-027` 외부 등록물 삭제 승인 (모달 640px), (7) `SCR-029` 처리 여부 확인 (모달 480px) (+3 more)
+Cohesion: 0.05
+Nodes (40): (10) `SCR-063` 탈퇴 확인 (모달 480px), (1) ① 레슨 작성: 올릴 곳 고르기, (1) `SCR-013` 저장 충돌 비교 (모달 640px), (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (1) 온보딩 메인: 로그인 전 (`/`), (2) ② 확인하고 승인: 등록, (2) `SCR-014` 레슨 삭제 확인 (모달 480px) (+32 more)
 
 ### Community 406 - "상세 문서별 구조"
 Cohesion: 0.14
 Nodes (14): DB JSONB 구조 인덱스 — RB-03, 검증과 해석, 상세 문서별 구조, [상세 사전 01](DB-JSON-01-RB03.md) · 16개 정의, [상세 사전 02](DB-JSON-02-RB03.md) · 4개 정의, [상세 사전 03](DB-JSON-03-RB03.md) · 16개 정의, [상세 사전 04](DB-JSON-04-RB03.md) · 18개 정의, [상세 사전 05](DB-JSON-05-RB03.md) · 1개 정의 (+6 more)
 
-### Community 407 - "verify-semantic-audit.cjs"
-Cohesion: 0.22
-Nodes (9): a, d, f, fs, path, r, read(), reviewChecks() (+1 more)
+### Community 407 - "ref_node_path"
+Cohesion: 0.08
+Nodes (21): fs, inputs, names, path, result, run(), a, d (+13 more)
 
 ### Community 408 - "11 · SV-W04 기준 의미 검증 및 추적 기록"
 Cohesion: 0.20
 Nodes (10): 11 · SV-W04 기준 의미 검증 및 추적 기록, 1. 기존 기준 전수 대응 (24/24), 2. 기존 운영 영역 전수 대응 (7/7), 3. 기획 검증 요구 대조, 4. 공통 설계 기능군 및 제약 대조, 5. 외부 품질 모델 누락 검토, 6. 의미적 독립성 및 중복 검토 (16개 관계), 7. 가상 반례 대조 (14개, 문서 검토) (+2 more)
 
 ### Community 409 - "main.py"
-Cohesion: 0.03
-Nodes (93): 5.7 힙합LE (라이믹스 표준 스키마 기준), 5.7 힙합LE (라이믹스 표준 스키마 기준), _bad_request(), contract_body(), dependency(), latest_create_semantic(), latest_save_semantic(), _no_duplicate_keys() (+85 more)
+Cohesion: 0.02
+Nodes (110): _bad_request(), contract_body(), dependency(), latest_create_semantic(), latest_save_semantic(), _no_duplicate_keys(), _reject_constant(), _valid() (+102 more)
 
 ### Community 410 - "2026-11-17 임시 운영·멘토 재검토 준비 실행안"
 Cohesion: 0.20
@@ -2801,7 +2771,7 @@ Cohesion: 0.20
 Nodes (10): 1. 무엇을 변경하는가, 2026-11-24 보완: 설계 중 실제 검증, 2. 기본 운영 루프 — 설계, 실행, 학습을 하나로, 3. 작업 시작에 필요한 최소 7개 정보, 4. 설계 깊이는 '문서 수'가 아니라 변경 위험으로 결정, 5. 슬라이스 설계에서 컴포넌트를 언제 상세화하는가, 6. 실행 후 증거가 없으면 완료라고 하지 않는다, 7. 실제로 효과가 있는지 비교할 방법 (+2 more)
 
 ### Community 413 - "2026-11-18/README.md"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (17): 2026-11-18 Step1·Step2 독립 프로젝션 파일럿, 변경 후 재검토, 생성·검증, 파일럿 4개 결과, 확인된 불변 경계, 강사 1차 피드백 반영표(요약·원문 비공개), 교차 문서 계약 검사 항목, 중요한 제한 (+9 more)
 
 ### Community 414 - "RetireTests"
@@ -2846,7 +2816,7 @@ Nodes (10): 1. 목적과 기록 범위, 2. 역할 후보와 선택 기준, 3. �
 
 ### Community 425 - "TASK-077 UI/UX 설계·구현 및 독립 검증 계획안"
 Cohesion: 0.06
-Nodes (33): 1.1 작업 목적 (한 문장 재진술), 1.2 기준 정합 및 경계 확인, (1) `SCR-000` 첫 홈 랜딩페이지 (`/`, 미인증 상태), (1) `SCR-001` 홈 대시보드 (`/#/home`) 및 `SCR-010` 내 레슨 목록 (`/#/lessons`), (1) `SCR-020` 대상·업무 선택 (+ 우측 `SCR-021` 플랫폼 지원 범위 드로어), 1. 작업 목적 재진술 및 구현·검증 원칙, (2) `SCR-011` 레슨 작성·편집 화면 (`/#/lessons/new`, `/#/lessons/:id/edit`), (2) `SCR-022` 업무 준비 · 변경 비교 · 보완 (`W01 POST /preparations` 결과) (+25 more)
+Nodes (34): 1.1 작업 목적 (한 문장 재진술), 1.2 기준 정합 및 경계 확인, 1.3 12/01 화면 동작 프로토타입 반영 및 현행 확정 계약 전환 매핑, (1) `SCR-000` 첫 홈 랜딩페이지 (`/`, 미인증 상태), (1) `SCR-001` 홈 대시보드 (`/#/home`) 및 `SCR-010` 내 레슨 목록 (`/#/lessons`), (1) `SCR-020` 대상·업무 선택 (+ 우측 `SCR-021` 플랫폼 지원 범위 드로어), 1. 작업 목적 재진술 및 구현·검증 원칙, (2) `SCR-011` 레슨 작성·편집 화면 (`/#/lessons/new`, `/#/lessons/:id/edit`) (+26 more)
 
 ### Community 426 - "문서 전수 1차 분류 · 2026-12-02"
 Cohesion: 0.20
@@ -2864,17 +2834,17 @@ Nodes (10): 격리와 검증의 한계, 공통 기준선 갱신 확인 (2026-11-
 Cohesion: 0.15
 Nodes (13): authority, baseline, date, direction-v0.4.json, EV-R05-REMOTE-20261124, evidence, id, next_design (+5 more)
 
-### Community 430 - "2026-12-17_R04_TASK-073_자체검증_v0.5.py"
-Cohesion: 0.13
-Nodes (20): blob_text(), domain_bucket(), expand_codes(), expand_ids(), git(), jtype(), load_json(), read_text() (+12 more)
+### Community 430 - "12/4 KM-T01~T10 결과표 (같은 코드 조합, 실제 브라우저, MOCK)"
+Cohesion: 0.15
+Nodes (13): 12/4 KM-T01~T10 결과표 (같은 코드 조합, 실제 브라우저, MOCK), KM-T02b MOCK 제목 콜론 허용 후 재시험, KM-T05 전체 제출값 대조, PR #94 승인 거절·재검토 교차 검증, R03 서버와 R04 화면 조합 검증, R04 사유 문구표 대조, R04 작업 브랜치의 미리보기 수정 확인, TASK-061 후속 검증 (+5 more)
 
-### Community 431 - "app/contract.py"
-Cohesion: 0.09
-Nodes (14): _blob_id(), catalog(), load(), profile_values_valid(), schema_defs(), integration_ports(), load_r05(), NoExtraction (+6 more)
+### Community 431 - "음악 레슨 강사 업무 부담과 최초 등록 우선순위"
+Cohesion: 0.17
+Nodes (12): R02가 원하는 이용 흐름과 확인 기준, R05 인계 자료와 확인 질문, 결론과 문제 정의, 근거와 검증, 네 업무 비교, 동료 강사 사례, 미확인 사항과 다음 검증, 오후 추가 확인 · 실제 등록 과정 (+4 more)
 
 ### Community 432 - "structure_compare.py"
-Cohesion: 0.15
-Nodes (5): main(), measure(), RemapCorrector, ScriptedExtractor, StructureComparisonTests
+Cohesion: 0.19
+Nodes (4): main(), measure(), RemapCorrector, ScriptedExtractor
 
 ### Community 433 - "현재 상태"
 Cohesion: 0.22
@@ -2921,12 +2891,12 @@ Cohesion: 0.22
 Nodes (7): 2. 정책 보류 및 제외, 3. 동작별 필요성 및 귀속 검토 (349개), 4. 의미 중복 위험 검토, 5. 플랫폼별 완료 조건 (34개), 6. 검증과 한계, W05 사용자 스토리 및 시스템 동작 통합 검토서 — 2026-12-01, 읽는 방법
 
 ### Community 444 - "run"
-Cohesion: 0.04
-Nodes (41): run(), progress(), 1.1 `postMessage` 생명주기 및 메시지 규격 확정, 1.2 협의 요청 사항, 1. R05(원격 브라우저 Viewer) 연동 협의 아젠다, 2.1 팀장 8대 기준 준수 상태 및 H7/H8 상세 규격, 2.2 협의 요청 사항, 2. R03(공통 백엔드 API) 연동 협의 아젠다 (+33 more)
+Cohesion: 0.06
+Nodes (28): run(), progress(), 1.1 `postMessage` 생명주기 및 메시지 규격 확정, 1.2 협의 요청 사항, 1. R05(원격 브라우저 Viewer) 연동 협의 아젠다, 2.1 팀장 8대 기준 준수 상태 및 H7/H8 상세 규격, 2.2 협의 요청 사항, 2. R03(공통 백엔드 API) 연동 협의 아젠다 (+20 more)
 
 ### Community 445 - "checks"
-Cohesion: 0.10
-Nodes (20): audit, checks, COMMON-01 type and route references, COMMON-02 profile schema and bindings, COMMON-03 logical dependency DAG, COMMON-04 error vocabulary, COMMON-05 decision IDs and original locators, COMMON-06 IT-19 required fields and prior refs (+12 more)
+Cohesion: 0.08
+Nodes (26): checks, COMMON-02 profile schema and bindings, COMMON-03 logical dependency DAG, COMMON-04 error vocabulary, COMMON-05 decision IDs and original locators, COMMON-06 IT-19 required fields and prior refs, COMMON-07 decision projection, COMMON-08 requirement and interface coverage (+18 more)
 
 ### Community 446 - "OG — 팀 통합 상세 설계 종합 검토 (R01)"
 Cohesion: 0.22
@@ -2953,27 +2923,27 @@ Cohesion: 0.09
 Nodes (23): 1.1 입력값, 1.2 탈잉 쓰기 요청 전체 (2026-12-10), 1.3 사전 준비 값과 되돌리지 않은 것, 1.4 가림 처리, 1. 실행 기록, 2. 녹화 방식과 영상 구간표, 3. 목업 5단계 ↔ 탈잉 실제 화면 대응, 4. 단계별 상세 분석 및 스크린샷 (+15 more)
 
 ### Community 452 - "RegistrationPort"
-Cohesion: 0.15
-Nodes (6): KmongSubmissionObserver, RegistrationPort, broken(), lost(), permit(), permit()
+Cohesion: 0.09
+Nodes (12): accepted_from_frozen(), _definite_refusal(), make_context(), read_asset(), NotPrepared, _permitted(), KmongSubmissionObserver, RegistrationPort (+4 more)
 
 ### Community 453 - "NeutralSite"
 Cohesion: 0.14
 Nodes (13): Fact, 기존 팀원 기록, 최신 보고 작성 방법, 팀원별 문서 및 현재 진행 보고, esc(), field(), NeutralSite, account() (+5 more)
 
-### Community 454 - "Purpose"
+### Community 454 - "ReferenceService"
 Cohesion: 0.05
-Nodes (50): 3.1 후보 JSON 6개 형식 적합도 측정 (읽기 전용, 12/22), 3. 확인된 사실 (Q3 해소와 새 쟁점), 5. R05 PR #146·#152 통합 시험 (2026-12-22), candidate(), checker(), home(), test_candidate_passes_pinned_value_schema_safety_and_digest(), test_first_load_is_version_one_unsupported_and_support_stays_unverified() (+42 more)
+Nodes (44): 전체 조건부 연결, validator(), 3.1 후보 JSON 6개 형식 적합도 측정 (읽기 전용, 12/22), 3. 확인된 사실 (Q3 해소와 새 쟁점), 5. R05 PR #146·#152 통합 시험 (2026-12-22), candidate(), checker(), home() (+36 more)
 
 ### Community 455 - "CURRENT-DESIGN.md"
-Cohesion: 0.04
-Nodes (53): 12/2 이전 설계 보관, 12/2 참조 검토 후속, 12/3 논리 보관 우선 확정, 설계 계층 (기존 방법론 및 이력 참조), 설계 정본 공간, 이전 설계와 재사용 근거, 하위 설계 문서 규칙, 현행 설계에서 사용하는 자료 (+45 more)
+Cohesion: 0.03
+Nodes (59): 독립 상세 설계 재사용 근거, API 설계, 이전 레슨 등록 설계 (비교·제출 이력), 현행 구현 기준 (2026-12-21), 아키텍처, 현행 레슨 등록 설계, 데이터 설계, 현행 레슨 등록 설계 (+51 more)
 
 ### Community 456 - "힙합LE — 정의별 근거 연결 및 검증 상태"
 Cohesion: 0.02
 Nodes (93): HIPHOPLE-A001 (action), HIPHOPLE-A002 (action), HIPHOPLE-A003 (action), HIPHOPLE-A004 (action), HIPHOPLE-A005 (action), HIPHOPLE-A006 (action), HIPHOPLE-A007 (action), HIPHOPLE-A008 (action) (+85 more)
 
 ### Community 457 - "2026-11-16 문제 정의 멘토 피드백 정리"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): 2026-11-16 문제 정의 멘토 피드백 정리, R01, R02, R03, R04·R05 적용 기준, 공통 완료 기준, 독립성과 범위 경계, 이미 받은 개별 피드백 (+1 more)
 
 ### Community 458 - "7. 핵심 기능"
@@ -2997,16 +2967,16 @@ Cohesion: 0.22
 Nodes (9): ECRM 공개 후기 30건 분류 (원문 확인판), 단계별 집계 (확인 23건, 복수 선택), 먼저 읽을 점, 미확인 7건 (확인되면 추가), 이 자료가 말해 주는 것과 말하지 않는 것, 중고거래 본인 후기만 (1, 4, 5, 21, 22), 확인 상태 요약, 확인한 23건 분류 (+1 more)
 
 ### Community 463 - "WriteGuard"
-Cohesion: 0.13
-Nodes (15): attached_image_names(), same_text(), WriteGuard, fill(), run(), test_attached_image_name_is_checked_against_the_validated_file(), run(), test_dropdown_preserves_existing_values_and_waits_for_delayed_selection() (+7 more)
+Cohesion: 0.17
+Nodes (13): attached_image_names(), same_text(), fill(), test_attached_image_name_is_checked_against_the_validated_file(), run(), test_dropdown_preserves_existing_values_and_waits_for_delayed_selection(), test_dropdown_verification_is_exact_not_a_substring(), test_fills_every_field_on_a_kmong_like_form() (+5 more)
 
-### Community 465 - "시험장 부정행위 위험 탐지 및 감독 지원 시스템"
-Cohesion: 0.05
-Nodes (45): 1. 핵심 요약, 2. 대안 증거 원장 (2026-11-16 확인), 3. 페인포인트별 '해결된 부분 / 남은 부분' 판정, 4. 아직 증명되지 않은 차별화 가설, 5. 비교와 실행 가능한 검증, 6. 조사 경로와 한계, 7. 현재 의사결정용 판단, CAND-016 기존 대안 및 잔여 페인포인트 검증 기록 (+37 more)
+### Community 465 - "candidates/README.md"
+Cohesion: 0.13
+Nodes (14): 1. 타깃 사용자, 2. 페인포인트, 3. 문제 정의, 4. 핵심 피처, 기존 대안과 검증, 기획 요약 · V1.3, 시험장 부정행위 위험 탐지 및 감독 지원 시스템, CAND-016 V1.2 → V1.3 변경 기록 (+6 more)
 
 ### Community 466 - "test_work_expiry_postgres.py"
 Cohesion: 0.06
-Nodes (43): REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08 (+35 more)
+Nodes (45): load_settings(), _optional(), _parse_bool(), _parse_origins(), _parse_positive(), create_app(), lifespan(), purge_obsolete_profiles() (+37 more)
 
 ### Community 467 - "R03 플랫폼 조사 및 교차검증 업무 종합 보고서"
 Cohesion: 0.09
@@ -3041,16 +3011,12 @@ Cohesion: 0.22
 Nodes (9): 7.1 크몽, 7.2 탈잉, 7.3 숨고, 7.4 프람피, 7.5 게시글형 3곳 (뮬·힙합플레이야·힙합LE), 7.6 차자유 연계 공통 모델 (제안), 7.7 상태 전이·이력 흐름, 7.8 정규화·이력 분리 점검 (화면 한 묶음 ≠ 테이블 한 개) (+1 more)
 
 ### Community 475 - "data-contract-validation-v4.json"
-Cohesion: 0.17
-Nodes (12): common-integration-v1.json, data-contract-validation-v4.json, gate, limitations, logic, logical-validation-v5.json, mutations, results (+4 more)
-
-### Community 476 - "sqlite3"
-Cohesion: 0.11
-Nodes (9): cleanup_locked(), main(), probe_contention(), snapshot(), submit(), submit_locked(), MultiPrep, MultiRuntime (+1 more)
+Cohesion: 0.12
+Nodes (18): audit, COMMON-01 type and route references, common-integration-v1.json, data-contract-validation-v4.json, gate, kmong.service&#95;listing.mock.v2, limitations, logic (+10 more)
 
 ### Community 477 - "os"
-Cohesion: 0.17
-Nodes (10): build_report(), Case, gate_spec(), git(), main(), probe_environment(), run_probe(), verdict_for() (+2 more)
+Cohesion: 0.24
+Nodes (7): 6. 한 요구사항이 단계별로 어떻게 구체화되는가?, build_report(), Case, gate_spec(), git(), verdict_for(), GateRunnerTests
 
 ### Community 478 - "뮬(Mule) MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서"
 Cohesion: 0.09
@@ -3072,16 +3038,16 @@ Nodes (8): 1. 평가의 관리 단위, 2. 증거 발생과 기록 흐름, 3. 핵
 Cohesion: 0.25
 Nodes (7): 1. 전수 원장, 2. 발견과 보완, 3. 원본 저장소 판단 (CV04), 4. 실제 wire / 설계 후보 분리, 5. 검증, 6. 다음 단계, R01 독립 API 상세 계약 검토 v0.2 (2026-12-01)
 
-### Community 483 - "test_profile_purge.py"
-Cohesion: 0.19
-Nodes (16): attempts(), end_of(), ops(), Profiles, signed_in(), test_obligation_lookup_failure_does_not_block_other_accounts(), test_profile_store_failure_never_breaks_the_withdrawal_response(), test_profiles_without_a_purge_obligation_are_left_alone() (+8 more)
+### Community 483 - "ViewerConnection"
+Cohesion: 0.27
+Nodes (4): _apply_input(), _input_action(), _num(), ViewerConnection
 
-### Community 484 - "lesson-registration-20261126/README.md"
-Cohesion: 0.08
-Nodes (21): 11/26 · 사용자 스토리 및 7개 플랫폼 독립 조사, A. 사용자 스토리 — 서비스 기능 범위의 근거, B. 플랫폼 조사 — DB 및 후속 설계 입력, R03 오후 추가 배정, 강사 1차 의견의 실제 설계 연결 (11/26), 담당자 및 독립 작업 공간, 제출·완료 기준, 기획 산출물 (+13 more)
+### Community 484 - "e2e_review_values_r03.py"
+Cohesion: 0.26
+Nodes (6): f3(), main(), packages_match(), screen(), wait_review(), won()
 
 ### Community 485 - "V0.4 방향 결정 · 원격 브라우저 및 최초 등록 목표"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (7): V0.4 방향 결정 · 원격 브라우저 및 최초 등록 목표, 다음 설계, 변경하지 않은 범위, 상세 수용 기준 초안 (추가 검토), 원격 브라우저 구현자 위임, 최종 목표의 URL 의미 (R01 추가 설명 반영), 확정한 방향
 
 ### Community 486 - "HRESP-20261203-06 · 중간발표 제작 의도와 판단 근거 보존"
@@ -3156,9 +3122,9 @@ Nodes (7): 1. 총점, 2. 항목별 비교, 3. 필수 조건과 치명적 위험,
 Cohesion: 0.25
 Nodes (8): 11/17 팀원 전달 및 후보별 기획 작성 시작, 1차: 필수 조건(점수와 별개), 2026-11-17 최종 프로젝트 5→2 후보 수합·평가, 2차: 공통 100점 기준, 3차: 두 후보와 보류 세 후보의 이유, 관리 방법, 팀원별 원본 링크 (수합은 링크로, 답안은 독립적으로), 필수 제출 7항목
 
-### Community 505 - "DeployTests"
-Cohesion: 0.20
-Nodes (3): DeployTests, free_port(), run_module()
+### Community 505 - "tests"
+Cohesion: 0.18
+Nodes (11): AT-01, AT-02, AT-03, AT-04, AT-05, AT-06, AT-07, AT-08 (+3 more)
 
 ### Community 506 - "top-design-v1.json"
 Cohesion: 0.17
@@ -3176,13 +3142,17 @@ Nodes (18): acceptance, authority, basis, closure, date, id, logical-data-contra
 Cohesion: 0.09
 Nodes (22): 1.1 게시한 글과 복구 검증, 1.2 힙합LE 쓰기 요청 전체 (2026-12-10), 1.3 가림 처리, 1. 실행 기록, 2. 녹화 방식과 영상 구간표, 3. 목업 5단계 ↔ 힙합LE 실제 화면 대응, 4. 단계별 상세 분석 및 스크린샷, 5. 인터랙션·동작 관측 정리 (+14 more)
 
-### Community 510 - "task-intents/README.md"
-Cohesion: 0.02
-Nodes (69): 11/30~12/2 공통 및 상세 설계 TASK 인계, TASK별 R01 작업 의도, 사용 규칙, 이전 APP-A/C 작업 의도 (원본 보존), 이전 사용자 스토리·플랫폼 조사 단계 (입력 인계 이력), 이전 제품 개발 TASK (신규 구현 보류·원본 보존), AI가 실행 기준으로 해석한 내용, R01에게 남길 확인 (+61 more)
+### Community 510 - "TASK-004 · R01 작업 의도"
+Cohesion: 0.14
+Nodes (12): AI가 실행 기준으로 해석한 내용, R01에게 돌려줄 결정, R01이 중요하게 보는 의도, TASK-004 · R01 작업 의도, 과도하게 확장하지 않을 것, 담당자가 자율적으로 판단해도 되는 것, 아직 열린 항목, 2026-11-12 일일 상태 (+4 more)
+
+### Community 511 - "레슨 등록 지원 서비스 · 채택 전 고정 설계 검토 스냅샷"
+Cohesion: 0.18
+Nodes (11): 1. 목표와 범위, 2. 논리 아키텍처, 3. 업무 계약, 4. 주요 결정, 5. 상세 검토 뷰, 6. 당시 팀원 검토 요청 (이력: 담당 후보, 배정 전), 7. 검증 한계, 8. 의견 제출 (+3 more)
 
 ### Community 512 - "save"
-Cohesion: 0.11
-Nodes (5): APP-01 · MC-06 / MC-07 / MC-08 / MC-09 / MC-10 · P0 / CORE_SLICE, 같은 요청 키의 동시 최신본 확정 저장 (R01 17:40 요청, `test_lessons`, PostgreSQL, L1), HttpTests, LessonTests, save()
+Cohesion: 0.06
+Nodes (9): APP-01 · MC-06 / MC-07 / MC-08 / MC-09 / MC-10 · P0 / CORE_SLICE, 같은 요청 키의 동시 최신본 확정 저장 (R01 17:40 요청, `test_lessons`, PostgreSQL, L1), DeployTests, free_port(), run_module(), ExpiryTests, HttpTests, LessonTests (+1 more)
 
 ### Community 513 - "힙합플레이야 MVP 5단계 실제 진행 화면녹화 및 스크린샷 상세 보고서"
 Cohesion: 0.09
@@ -3220,13 +3190,13 @@ Nodes (8): 1. 타깃 사용자, 2. 페인포인트 — 관찰과 가설, 3. 기�
 Cohesion: 0.21
 Nodes (19): create_app(), app_error(), authenticate(), body(), boundary(), create_registration(), create_source(), edit_registration() (+11 more)
 
-### Community 522 - "runtime_binding.py"
-Cohesion: 0.05
-Nodes (25): KmongError, build(), _unavailable(), AssetSource, KmongContext, NavigationUnknown, PageView, ScopedPage (+17 more)
+### Community 522 - "mock_runtime_binding"
+Cohesion: 0.13
+Nodes (11): build(), _unavailable(), KmongRegistrationExecutor, ApprovedAssets, mock_runtime_binding(), identify(), make_context(), make_worker_context() (+3 more)
 
 ### Community 523 - ".updated_at"
-Cohesion: 0.06
-Nodes (46): 1. accounts — 자체 계정, 2. lessons — 레슨 및 세 저장본, 3. materials — 레슨 자료, 3. 물리 테이블 및 필드 정의, 4. external_accounts — 외부 계정, 5. external_targets — 외부 등록 대상, 6. works — 업무/승인/상태, 7. access_contexts — 외부 접근 문맥 (+38 more)
+Cohesion: 0.09
+Nodes (24): 1. accounts — 자체 계정, 2. lessons — 레슨 및 세 저장본, 3. materials — 레슨 자료, 3. 물리 테이블 및 필드 정의, 4. external_accounts — 외부 계정, 5. external_targets — 외부 등록 대상, 6. works — 업무/승인/상태, 7. access_contexts — 외부 접근 문맥 (+16 more)
 
 ### Community 524 - "R03 TASK-059 — E01~E05 조건부 피처 독립 도출"
 Cohesion: 0.25
@@ -3237,8 +3207,8 @@ Cohesion: 0.25
 Nodes (7): 1. 결과 요약, 2. 피처별 커버리지, 3. 사용자 행동 전체 명세, 5. 대표 분기별 검토, 6. R01 결정 요청, 7. 미검토·자체 점검, TASK-059 · R03 사용자 스토리 독립 도출 (F01~F29)
 
 ### Community 526 - "lesson-registration-20261123/README.md"
-Cohesion: 0.02
-Nodes (79): 담당별 작업 및 산출물 고정 위치, 완료 판단과 인계, 음악 레슨 강사 등록 서비스 · 2026-11-23 기획 작업 공간, PHASE-20261123-01 · R02 음악 레슨 등록 서비스 기획 구체화, 목적, 수행 범위, 완료와 다음 결정, 제외와 안전 (+71 more)
+Cohesion: 0.03
+Nodes (68): 담당별 작업 및 산출물 고정 위치, 완료 판단과 인계, 음악 레슨 강사 등록 서비스 · 2026-11-23 기획 작업 공간, TASK-022~042 정산 및 인계 (2026-11-24), TASK별 사유 및 인계, 재사용·재개 기준, A. 통합 완료 — 즉시 정리 후보 4개, B. 미채택·대체 — 보존 후 정리 후보 2개 (+60 more)
 
 ### Community 528 - "TASK-060 크몽 재준비 인수 사례"
 Cohesion: 0.25
@@ -3247,6 +3217,10 @@ Nodes (8): 12/1 R02 저장 시나리오 검토표, 12월 1일 모의 시험 결�
 ### Community 529 - "찾아you · WBS"
 Cohesion: 0.25
 Nodes (8): 1. 간트 차트와 현재 진척, 2. 작업 및 의존성, 3. 이전 구현 근거와 재개 시 인수·검증 계획, 4. 교육 마일스톤별 산출물 및 작업 창, 결과물 중심 WBS 상세 (현재 활성 TASK 내의 작업 구분), 소유자 보고 확인 (12/3 main 고정 관측), 찾아you · WBS, 현행 공동 검증 적용 (12/3 채택)
+
+### Community 530 - "2026-12-16_R04_TASK-073_R03접점대조_검증_v0.1.py"
+Cohesion: 0.33
+Nodes (7): candidate_inputs(), check(), git_blob_sha(), main(), walk(), read_json(), read_text()
 
 ### Community 531 - "pages"
 Cohesion: 0.16
@@ -3282,11 +3256,11 @@ Nodes (6): D-A. 요구에서 상세 계약으로, D-B. 공통 사실 사전, D-C
 
 ### Community 539 - "12/3 잠정 통합 대상 및 실행환경 (TASK-058)"
 Cohesion: 0.08
-Nodes (26): 11/25 최신 통합 인수, 11/25 팀 후속 및 점진 통합 준비, 12/3 R01 부분 통합 재현 및 R05 후보 검증, 12/3 R02 프로필 동기화 후보, 12/3 R03 인계 및 공통 의존성 채택, 12/3 공통 lock 검증 정산, 12/3 기존 회귀 결함 관측 (환경 준비), 12/3 잠정 통합 대상 및 실행환경 (TASK-058) (+18 more)
+Nodes (25): 11/25 최신 통합 인수, 11/25 팀 후속 및 점진 통합 준비, 12/3 R01 부분 통합 재현 및 R05 후보 검증, 12/3 R02 프로필 동기화 후보, 12/3 R03 인계 및 공통 의존성 채택, 12/3 기존 회귀 결함 관측 (환경 준비), 12/3 잠정 통합 대상 및 실행환경 (TASK-058), 12/3 프로필 참조 동기화 검증 결과 (+17 more)
 
 ### Community 540 - "submissions/README.md"
 Cohesion: 0.03
-Nodes (66): 2026-11-18 이전 TASK 정산 요약, 끝나지 않은 의무, 사유와 원본을 찾는 방법, 이전 형식 문서 보관 안내, 보관 문서, 12월 8일 중간 발표 — 구성 및 시연 준비안, 가이드 6칸 시연 준비 (초안), 발표의 핵심 메시지 (+58 more)
+Nodes (75): 12월 8일 중간 발표 — 구성 및 시연 준비안, 가이드 6칸 시연 준비 (초안), 발표의 핵심 메시지, 시연 확인 범위와 제품 목표 구분 (현재 NOT_RUN), 12/2 멘토링·제출·중간발표 준비, 별도 작업 목적, 제출 개정 후보 S2.0-RB03 — 12/3, 중간발표 현재 작업 — 12/4 (+67 more)
 
 ### Community 541 - "V0.3 · 설계 검토 및 결정 현황"
 Cohesion: 0.29
@@ -3301,28 +3275,28 @@ Cohesion: 0.29
 Nodes (7): 12.1. 문제 및 가치 검증, 12.2. 기능 및 안전 검증, 12.3. 비교 실험, 12.4. 데이터 및 플랫폼 확장성 검증, 12.5. 실제 사용자 확보 및 개선, 12.6. 기획 및 설계 진행 순서, 12. 검증 계획 및 성공 기준
 
 ### Community 544 - "차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.3)"
-Cohesion: 0.14
-Nodes (13): 12.1 결정이 필요한 항목, 12.2 담당자 확인, 12. 결정 요청과 담당자 협의, 14. 확인하지 못한 것, 5. 공통규칙 (마이 AI 오피스 `공통규칙` 및 차자유 도메인 안전 표준), 7.1 페이지, 7.2 겹침 화면, 7. 각 메뉴화면별 CTA 버튼 구성 명세 (주 · 세컨더리 · 서드 · 위험/취소) (+5 more)
+Cohesion: 0.05
+Nodes (39): 10.1 시안에서 가져온 디자인 원칙, 10.2 색 토큰, 10.3 글자 · 간격 · 모서리 · 크기 토큰, 10.4 v0.1 토큰과 달라진 값, 10.5 `tokens.css` (그대로 구현에 사용), 10.6 컴포넌트 상태와 다크 값 제안, 10.7 확정 시안 적용 화면, 10. 디자인시스템과 디자인 토큰 (확정 시안 기반) (+31 more)
 
-### Community 545 - "test_failure_draft.py"
-Cohesion: 0.10
-Nodes (24): ExecutorAction, AttemptFailure, collect_failure(), FailureElement, FailureLimits, _fits(), mask_text(), _page_locator() (+16 more)
+### Community 545 - "failure.py"
+Cohesion: 0.15
+Nodes (10): AttemptFailure, collect_failure(), FailureElement, _fits(), mask_text(), _page_locator(), sanitize_url(), _sensitive() (+2 more)
 
 ### Community 546 - "admission"
 Cohesion: 0.05
-Nodes (38): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-43` + `SV-01`~`SV-07` = 50건) (+30 more)
+Nodes (44): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-43` + `SV-01`~`SV-07` = 50건) (+36 more)
 
 ### Community 547 - "차자유 TASK-077 UI/UX 설계·구현 및 독립 검증 계획안 (v0.4)"
-Cohesion: 0.14
-Nodes (13): 12.1 결정이 필요한 항목, 12.2 담당자 확인, 12. 결정 요청과 담당자 협의, 14. 확인하지 못한 것, 5. 공통규칙 (마이 AI 오피스 `공통규칙` 및 차자유 도메인 안전 표준), 6.1 분류별 추천 최적화 UI 컴포넌트 규격표, 6.2 화면별 컴포넌트 구성, 6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드 (+5 more)
+Cohesion: 0.05
+Nodes (38): 11.1 영역별 선택, 11.2 코드와 대조해 새로 넣은 규칙, 11.3 v0.1에서 고친 사실 오류, 11.4 조작 수 비교 (문서상 계산), 11.5 R01안에 더 제안하는 것 (채택 전), 11.6 R01안의 미해결 항목 재확인, 11. 두 설계의 비교와 선택 근거, 12.1 결정이 필요한 항목 (+30 more)
 
 ### Community 548 - "17 · SV-W07 운영 기준 및 대응 정책 V0.3"
 Cohesion: 0.29
 Nodes (7): 17 · SV-W07 운영 기준 및 대응 정책 V0.3, 1. 공통 대응, 2. 기준별 운영 연결, 3. 무엇을 관측할 것인가, 4. 운영 개입과 종료, 5. 기존 정책 관계, 6. 검증 및 잔여 사항
 
 ### Community 549 - "TASK-072_v0.8-r05-feedback-handoff-tests-20261218.py"
-Cohesion: 0.17
-Nodes (8): example_payload(), handoff(), Observation, requested_scope(), Result, Scope, Checkpoint, worker()
+Cohesion: 0.27
+Nodes (6): example_payload(), handoff(), Observation, requested_scope(), Result, Scope
 
 ### Community 550 - "찾아you — 7개 레슨 플랫폼 통합 분석"
 Cohesion: 0.29
@@ -3345,8 +3319,8 @@ Cohesion: 0.19
 Nodes (3): handler(), ApiError, WebApiClient
 
 ### Community 555 - "산출물 품질 및 제출 게이트"
-Cohesion: 0.33
-Nodes (6): AI 사용 원칙, 두 개의 독립적 완료 상태, 산출물 유형별 추가 게이트, 산출물 품질 및 제출 게이트, 출력 품질 판정, 현재 잠정 제출 트랙에 적용
+Cohesion: 0.29
+Nodes (7): AI 사용 원칙, 공통 품질 게이트, 두 개의 독립적 완료 상태, 산출물 유형별 추가 게이트, 산출물 품질 및 제출 게이트, 출력 품질 판정, 현재 잠정 제출 트랙에 적용
 
 ### Community 556 - "레슨 등록 지원 프론트 화면 단계별 구현 계획안 (R04 · TASK-062)"
 Cohesion: 0.10
@@ -3357,8 +3331,8 @@ Cohesion: 0.12
 Nodes (17): 1.1 쓰기 요청 전체 (2026-12-11, KST), 1.2 저장 본문의 필드와 화면 칸 대응 (`PATCH /studio/talent/{id}`), 1.3 결과 검증, 1. 실행 기록, 2. 영상 구간표 (최종 MP4 기준), 3. R05 의견 대응, 4. 크몽 값 → 탈잉 칸 변환 기록 (공통 입력 실측), 5.1 실행 기록 (2026-12-11, KST) (+9 more)
 
 ### Community 558 - "강사님 FinalProject 원본 전체 보존"
-Cohesion: 0.25
-Nodes (8): 2026-11-24 동기화, 2026-12-02 동기화, 2026-12-17 동기화, 2026-12-28 동기화, 강사님 FinalProject 원본 전체 보존, 보존 범위와 원칙, 스냅샷 내 파일, 실행
+Cohesion: 0.13
+Nodes (12): 2026-11-24 동기화, 2026-12-02 동기화, 2026-12-17 동기화, 2026-12-28 동기화, 강사님 FinalProject 원본 전체 보존, 보존 범위와 원칙, 스냅샷 내 파일, 실행 (+4 more)
 
 ### Community 559 - "model"
 Cohesion: 0.23
@@ -3372,25 +3346,25 @@ Nodes (6): AI에게 요청하는 반영, HRESP-20261112-01 · Step 1 필수 제�
 Cohesion: 0.22
 Nodes (8): 1. 기준 문서 우선순위 (R03 적용 순서), 2. R03 구현 범위, 3. 구현 시 반드시 지킬 불변식 (요약), 4. 미확정·차단 항목 (추정 금지), 5. 협의 항목, 6. 환경 확인 사항, 7. 0단계 완료 기준 → 1단계 진입 조건, TASK-076 0단계 — 구현 기준 정렬 (R03)
 
-### Community 562 - "asyncio"
-Cohesion: 0.13
-Nodes (9): main(), snapshot(), wait_for_edit_tab(), test_snapshot_reads_labels_but_not_values(), test_snapshot_saves_html_screenshot_and_map(), run(), Tab, test_wait_for_edit_tab_starts_when_the_edit_page_appears() (+1 more)
+### Community 562 - "test_kmong_inspect.py"
+Cohesion: 0.33
+Nodes (3): test_snapshot_reads_labels_but_not_values(), test_snapshot_saves_html_screenshot_and_map(), run()
 
 ### Community 563 - "ExecutionGateway"
-Cohesion: 0.11
-Nodes (11): BoundGateway, _error(), ExecContext, ExecutionGateway, _store_failure(), 2. 실행 `executor`, 3. 관측 `observer` (접수의 독립 확인, 읽기 전용), 4. 시험 (+3 more)
+Cohesion: 0.23
+Nodes (4): _error(), ExecContext, ExecutionGateway, _store_failure()
 
 ### Community 564 - "뮬 — 정의별 근거 연결 및 검증 상태"
 Cohesion: 0.03
 Nodes (77): MULE-A001 (action), MULE-A002 (action), MULE-A003 (action), MULE-A004 (action), MULE-A005 (action), MULE-A006 (action), MULE-A007 (action), MULE-A008 (action) (+69 more)
 
 ### Community 565 - "찾아you 중간발표 — 서사·발표 문구 및 표현 단위 초안"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (6): 근거, 내용·필요성 및 평가 대조, 지도 A — 상위 구조의 반복 사용 규약 (논리 계약), 찾아you 중간발표 — 서사·발표 문구 및 표현 단위 초안, 표현 설계 v0.2 — 실제 제작 전 텍스트 장표 설계 (PRES-E-26), 표현 설계 후보 — 이미지/PPT 제작 전
 
-### Community 566 - "8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계"
-Cohesion: 0.17
-Nodes (12): (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (2) 구역 3·4, (2) 조회 결과와 불러오기, (3) 불러오기 메뉴 · 최신본 없음 · 빈 상태, (3) 조회 전 · 조회 중 · 실패, (4) 계정 및 보안 설정 (`SCR-060`), 8.1 공통 웹 레이아웃 골격 (온보딩·로그인 셸 / 로그인 후 5영역 셸) (+4 more)
+### Community 566 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
+Cohesion: 0.06
+Nodes (35): (10) `SCR-062` 공용 PC 경고 · `SCR-063` 탈퇴 확인 (모달 480px), (1) ① 대상 선택, (1) `SCR-013` 저장 충돌 비교 (모달 640px), (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (1) 온보딩 메인: 로그인 전 (`/`), (2) ② 검토와 승인: 등록, (2) `SCR-014` 레슨 삭제 확인 (모달 480px) (+27 more)
 
 ### Community 567 - "2026-11-26 R02 일일 계획 · TASK-055"
 Cohesion: 0.29
@@ -3434,7 +3408,7 @@ Nodes (16): 1. 4곳 재점검 결과 한눈에, 2. 이번에 새로 확인한 �
 
 ### Community 577 - "TASK-073 레슨 정보 추출·구조화·플랫폼별 변환 — AI 활용 모듈 논리 설계서 v0.2"
 Cohesion: 0.04
-Nodes (53): 10.1 LLM 노드 계약 (`llm_generate`, 모드별 프로필), 10.2 프롬프트 구성 (지시 계층 분리), 10.3 기록 정책 (CoT·ReAct 매핑), 10.4 도구와 재시도, 10. LLM·프롬프트 정책 (3칸) · 기록 정책 (4칸) · 도구·재시도 (5칸), 11. State (7칸), 12.1 공통, 12.3 `CONVERT` 요청 (+45 more)
+Nodes (49): 10.1 LLM 노드 계약 (`llm_generate`, 모드별 프로필), 10.2 프롬프트 구성 (지시 계층 분리), 10.3 기록 정책 (CoT·ReAct 매핑), 10.4 도구와 재시도, 10. LLM·프롬프트 정책 (3칸) · 기록 정책 (4칸) · 도구·재시도 (5칸), 11. State (7칸), 13.1 종료 상태, 13.2 메모리·체크포인트 (+41 more)
 
 ### Community 578 - "pg-reproduction.sh"
 Cohesion: 0.29
@@ -3445,24 +3419,24 @@ Cohesion: 0.15
 Nodes (6): ApplyingPrep, PartialEdit, drop(), mutate(), newer_edit(), _set()
 
 ### Community 580 - "R02 통합 후보 — 물리 테이블·필드 사전 v0.1"
-Cohesion: 0.12
-Nodes (15): access_contexts, accounts, attempts, command_records, effects, external_accounts, external_targets, history (+7 more)
+Cohesion: 0.13
+Nodes (14): access_contexts, accounts, attempts, effects, external_accounts, external_targets, history, lessons (+6 more)
 
 ### Community 581 - "레슨 등록 지원 디자인 시안 5종 · 레퍼런스 디자인 체계 분석 (R04)"
 Cohesion: 0.18
 Nodes (10): 1. 작업 목적과 범위, 2. 레퍼런스 디자인 체계 분석, 3. 시안별 적용과 검토 포인트, 4. 모든 시안이 지킨 화면 규칙 (기존 합의·시험 기준 추적), 5. 검증 결과, 6. 파일 구성, 7. 결정 요청, 레슨 등록 지원 디자인 시안 5종 · 레퍼런스 디자인 체계 분석 (R04) (+2 more)
 
 ### Community 582 - "test_operations_policy.py"
-Cohesion: 0.05
-Nodes (35): C. R03 `services/reference/change.py`, verify_effect(), end_payload(), write_goal_outcome(), Policy, records_api_call(), assert_safe_payload(), is_safe_business_url() (+27 more)
+Cohesion: 0.07
+Nodes (28): C. R03 `services/reference/change.py`, end_payload(), Policy, records_api_call(), assert_safe_payload(), _key_forbidden(), UnsafePayload, RuleSet (+20 more)
 
 ### Community 583 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.12
-Nodes (17): (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (1) 온보딩 메인: 로그인 전 (`/`), (2) 구역 3·4, (2) 온보딩 메인: 첫 사용 (로그인 후 레슨 0개), (2) 조회 결과와 불러오기, (3) 로그인 기본 화면 (`/login`), (3) 불러오기 메뉴 · 최신본 없음 · 빈 상태 (+9 more)
+Cohesion: 0.05
+Nodes (38): (10) `SCR-063` 탈퇴 확인 (모달 480px), (1) ① 대상 선택, (1) `SCR-013` 저장 충돌 비교 (모달 640px), (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (1) 온보딩 메인: 로그인 전 (`/`), (2) ② 검토와 승인: 등록, (2) `SCR-014` 레슨 삭제 확인 (모달 480px) (+30 more)
 
 ### Community 585 - "prototype/lesson-registration/README.md"
-Cohesion: 0.15
-Nodes (14): R04 · 숨고 독립 등록 기능 PoC (TASK-044), 작업 시작 및 격리, R05 · 크몽 독립 등록 기능 PoC (TASK-045), 작업 시작 및 격리, 개발 환경, 공통 시험 환경의 공유, 레슨 등록 플랫폼별 독립 PoC 작업 공간, 본 구현 승격 기준 (+6 more)
+Cohesion: 0.10
+Nodes (21): 2026-11-24 실행 계약 · R03 테스트 하네스 / R04 숨고 / R05 크몽, 담당·정본, 두 플랫폼이 공유할 내용과 공유하면 안 되는 내용, 실행할 최소 시험, 오늘 범위와 안전, 작업 공간 격리 및 본 구현 인계, 최소 설계→실행 순서, R04 · 숨고 독립 등록 기능 PoC (TASK-044) (+13 more)
 
 ### Community 586 - "독립 설계 통합 보완 v0.9 — RQ04~06 (2026-12-02)"
 Cohesion: 0.33
@@ -3489,8 +3463,8 @@ Cohesion: 0.33
 Nodes (5): V0.8 설계 보완 및 상태 보고, 단계 판정, 변경과 증거, 자율 처리 및 종료 기준, 재검증 결과
 
 ### Community 592 - "test_files_api.py"
-Cohesion: 0.11
-Nodes (37): Harness, create_with(), grant(), h(), image_bytes(), sha(), storage(), test_account_grant_budget_429_is_scoped_and_expires() (+29 more)
+Cohesion: 0.10
+Nodes (38): Harness, create_with(), grant(), h(), image_bytes(), sha(), storage(), test_account_grant_budget_429_is_scoped_and_expires() (+30 more)
 
 ### Community 593 - "레슨 등록 상세 설계 V2 — 상위 논리적 데이터 계약 합의"
 Cohesion: 0.33
@@ -3532,13 +3506,17 @@ Nodes (6): US22 외부 플랫폼 인증 및 권한 확인, US23 외부 계정 �
 Cohesion: 0.12
 Nodes (40): conforms(), cookie_attrs(), login(), mutate(), records(), _seed_lesson(), signed_in(), test_a01_accepts_real_google_form_fields() (+32 more)
 
+### Community 603 - "HandoffIntegrationTests"
+Cohesion: 0.11
+Nodes (16): Comparison, Controls, Effect, HandoffIntegrationTests, Notice, R03Reference, R04Plan, R05Execution (+8 more)
+
 ### Community 604 - "3. 입력 폼 및 제약"
 Cohesion: 0.05
 Nodes (40): 0. 필수 등록 준비 (KM-READY-01), 1. 전이도, 20개 저장 모듈 (기존 관측), 2. 페이지·하위 화면 및 전이 규칙, 3. 입력 폼 및 제약, 4. 근거와 R05 실측 반영 범위, 5. 정적 검증 및 미확인 범위, C (+32 more)
 
 ### Community 605 - "TASK-073 레슨 정보 플랫폼 변환(A2) — AI 활용 모듈 논리 설계서 v0.6"
 Cohesion: 0.05
-Nodes (40): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-56` + `SV-01`~`SV-07` = 63건) (+32 more)
+Nodes (41): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-56` + `SV-01`~`SV-07` = 63건) (+33 more)
 
 ### Community 606 - "TASK-073 레슨 정보 플랫폼 변환(A2) — AI 활용 모듈 논리 설계서 v0.3"
 Cohesion: 0.04
@@ -3557,8 +3535,8 @@ Cohesion: 0.33
 Nodes (5): 1. 미연결 의미와 보완 후보, 2. 구조 필요성과 최소성, 3. V0.2 분기 원장에서 읽기 명시 없는 11개 필드, 4. 실행한 검증과 한계, 미연결 계약 보완 및 구조 필요성 검토 V0.1
 
 ### Community 610 - ".code"
-Cohesion: 0.08
-Nodes (27): SCHEMA-PreparationIssue, Error, Issue, 5.1 크몽, 5.2 탈잉, 5.3 숨고, 5.4 프람피, 5.5 뮬 (+19 more)
+Cohesion: 0.10
+Nodes (15): SCHEMA-PreparationIssue, Error, Issue, tabs_of(), 5.5 뮬, 5.5 뮬, 1. 연결 방법, 2. 기존 경로 → 새 경로 (+7 more)
 
 ### Community 611 - "09 · SV-W02 서비스 가치 및 발생 원리 V0.2"
 Cohesion: 0.33
@@ -3593,8 +3571,8 @@ Cohesion: 0.16
 Nodes (10): common-integration-v1.json, runtime, state, storage, ui, 실행·저장·인증·뷰어·UI, check(), doc() (+2 more)
 
 ### Community 619 - "identity"
-Cohesion: 0.17
-Nodes (18): TrustedTarget, a01_login(), identity(), _parse_login_form(), handler(), handler(), handler(), register_result_routes() (+10 more)
+Cohesion: 0.16
+Nodes (19): TrustedTarget, identity(), _problem(), authenticate(), platforms(), handler(), handler(), handler() (+11 more)
 
 ### Community 620 - "sim-server.js"
 Cohesion: 0.27
@@ -3609,8 +3587,8 @@ Cohesion: 0.17
 Nodes (12): 1.1 쓰기 요청 전체 (2026-12-11, KST), 1.2 저장 본문의 필드와 화면 칸 대응 (`PATCH /studio/talent/{id}`), 1.3 결과 검증, 1. 실행 기록, 2. 영상 구간표 (최종 MP4 기준), 3. R05 의견 대응, 4. 크몽 값 → 탈잉 칸 변환 기록 (공통 입력 실측), 5. 탈잉 파트너스 지원(미진행) (+4 more)
 
 ### Community 623 - "ContractViolation"
-Cohesion: 0.19
-Nodes (11): ContractViolation, _design_spec(), test_contract_examples_are_valid_requests(), test_error_response_requires_null_data(), test_invalid_requests_are_rejected(), test_operation_without_json_body_has_no_request_schema(), test_response_with_undefined_field_is_rejected(), test_success_response_conforms() (+3 more)
+Cohesion: 0.09
+Nodes (19): Contract, walk(), ContractViolation, _escape(), _design_spec(), test_contract_examples_are_valid_requests(), test_contract_exposes_exactly_20_operations(), test_error_response_requires_null_data() (+11 more)
 
 ### Community 624 - "ACT 3 — 어떻게 실현하는가? (440초 예산)"
 Cohesion: 0.22
@@ -3620,9 +3598,9 @@ Nodes (9): 07 시스템이 해결할 업무 (40초), 08 전체 논리 구조 (65
 Cohesion: 0.33
 Nodes (5): AI 실행 해석 (원문과 별개), HRESP-20261118-03 · 이전 TASK 종료 정산과 원본 근거 보존, R01의 요청으로 인정하는 범위, 기록 경계, 사용자 원문
 
-### Community 626 - "ref_node_path"
-Cohesion: 0.09
-Nodes (22): checks, docs, fs, model, path, verify(), scan(), check() (+14 more)
+### Community 626 - "run_current_design_validation.mjs"
+Cohesion: 0.13
+Nodes (14): cp, dataKeys, manifest, verify(), valid(), git(), load(), opts (+6 more)
 
 ### Community 627 - "기존 모집 글이 있는데도 등록이 어려웠던 이유"
 Cohesion: 0.33
@@ -3638,11 +3616,11 @@ Nodes (34): 0. 지금까지의 질문에 대한 기준부터 정리하기, 10. �
 
 ### Community 630 - "TASK-073 레슨 정보 플랫폼 변환(A2) — AI 활용 모듈 논리 설계서 v0.5"
 Cohesion: 0.05
-Nodes (40): 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-56` + `SV-01`~`SV-07` = 63건), 11.3 스키마 기반 합성 Reference (`SV-01`~`SV-07`용), 11. 정상·실패 사례를 통한 논리 검증, 13. 자체 검증 결과, 14. 결정 요청 (`D-01`~`D-17`), 15. 하지 않은 것, 1.1 결정 (+32 more)
+Nodes (39): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 11.1 한 건 따라가기 — 프람피 등록 (실제 규칙·후보 Reference, 합의 전 재시도 0회), 11.2 시험 사례 (`CV-01`~`CV-56` + `SV-01`~`SV-07` = 63건) (+31 more)
 
 ### Community 631 - "TASK-073 레슨 정보 추출·구조화·플랫폼별 변환 — AI 활용 모듈 논리 설계서"
 Cohesion: 0.05
-Nodes (43): 10.1 종료 상태, 10.2 코드 목록 (제안), 10. 종료 조건과 오류 (9칸), 11. 메모리·체크포인트 (6칸), 12. 다른 모듈과의 연결 (인계 계약), 13. 보안 가드레일, 14.1 정상·실패 사례 ↔ 확정 기준 대조, 14.2 모델·프롬프트 평가 계획 (구현 단계용 제안) (+35 more)
+Nodes (40): 10.1 종료 상태, 10.2 코드 목록 (제안), 10. 종료 조건과 오류 (9칸), 11. 메모리·체크포인트 (6칸), 12. 다른 모듈과의 연결 (인계 계약), 13. 보안 가드레일, 14.1 정상·실패 사례 ↔ 확정 기준 대조, 14.2 모델·프롬프트 평가 계획 (구현 단계용 제안) (+32 more)
 
 ### Community 632 - "test_app.py"
 Cohesion: 0.22
@@ -3665,20 +3643,20 @@ Cohesion: 0.33
 Nodes (5): 2026-11-29 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
 ### Community 637 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.18
-Nodes (11): (10) `SCR-062` 공용 PC 경고 · `SCR-063` 탈퇴 확인 (모달 480px), (1) `SCR-013` 저장 충돌 비교 (모달 640px), (2) `SCR-014` 레슨 삭제 확인 (모달 480px), (3) `SCR-015` 자료 미리보기 (오른쪽 서랍 320px), (4) `SCR-023` 직접 등록용 작성안 (모달 880px), (5) `SCR-024` 플랫폼 로그인 (풀팝업), (6) `SCR-027` 외부 등록물 삭제 승인 (모달 640px), (7) `SCR-029` 처리 여부 확인 (모달 480px) (+3 more)
-
-### Community 638 - "TASK-073 레슨 정보 플랫폼 변환(A2) — AI 활용 모듈 논리 설계서 v0.7.1"
 Cohesion: 0.06
-Nodes (36): 10.1 비용(Cost) 및 처리 시간(Latency) 재검토, 10.2 안전성(Safety — 사실 무결성·실패 격리·비가역 부작용 방지) 재검토, 10.3 보안(Security — 권한·데이터·인젝션 가드레일) 재검토, 10.4 법률·규제·약관(Legal & Regulatory) 근거 및 설계 고려 사항, 10.5 기획 중인 에이전트 통합 설계 시 핵심 체크리스트 (팀 합의용 요약), 10. 에이전트 설계 다각도 재검토 — 비용·처리 시간, 안전성, 보안, 법률·규제 근거, 13. 자체 검증 결과, 14. 결정 요청 (`D-01`~`D-17`) (+28 more)
+Nodes (33): (10) `SCR-062` 공용 PC 경고 · `SCR-063` 탈퇴 확인 (모달 480px), (1) ① 대상 선택, (1) `SCR-013` 저장 충돌 비교 (모달 640px), (1) 기본 화면 (`/login`), (1) 목록과 편집: 구역 1·2, (1) 연결된 등록물, (2) ② 검토와 승인: 등록, (2) `SCR-014` 레슨 삭제 확인 (모달 480px) (+25 more)
 
-### Community 639 - ".unknown"
+### Community 638 - "admission"
 Cohesion: 0.04
-Nodes (93): 공통 품질 게이트, Result, cycle&#95;dependency, drop&#95;test, mutations, reintroduce&#95;resume, unknown&#95;prior, unknown&#95;source (+85 more)
+Nodes (60): admission(), SCHEMA-Store_accepted_input, 13. 자체 검증 결과, 14. 결정 요청 (`D-01`~`D-17`), 15. 하지 않은 것, 1.1 결정, 1.2 A1과 A2를 나누는 이유, 1.3 A1 설계 보존 위치 (삭제하지 않음) (+52 more)
+
+### Community 639 - ".error"
+Cohesion: 0.03
+Nodes (81): ExecutionReport, 4.1 진입 · 계정 · 인증 · 세션 (5개 기능), 4.2 레슨 3종 스냅샷 · 파일 업로드 관리 (7개 기능), 4.3 플랫폼 지원 확인 · 업무 준비 · 최종 승인 (4개 기능), 4.4 비동기 업무 진행 · 원격 브라우저 직접 인증 · 결과 대응 (5개 기능), 4.5 외부 등록물 관측 · 불러오기 및 공통 방어 (7개 기능), 4. 기능명세서 (확정 계약 20개 API 전수 연결), 1.1 작업 목적 (한 문장 재진술) (+73 more)
 
 ### Community 640 - "ReflectionTests"
-Cohesion: 0.20
-Nodes (5): BoundedReflectionExtractor, SwitchExtractor, FakeExtractor, Corrector, ReflectionTests
+Cohesion: 0.23
+Nodes (4): SwitchExtractor, FakeExtractor, Corrector, ReflectionTests
 
 ### Community 641 - "CV12 — 엄격한 입력·관측·평가 선택 모형 보완 v0.1 (2026-12-01)"
 Cohesion: 0.40
@@ -3701,8 +3679,8 @@ Cohesion: 0.17
 Nodes (12): 6.10 도메인 정의, 6.11 논리 → 물리 변환 차이·정규화 점검, 6.1 표기와 도출 규칙, 6.2 공통 논리 모델 (7곳 상위 개념), 6.3 크몽 논리 ERD, 6.4 탈잉 논리 ERD, 6.5 숨고 논리 ERD, 6.6 프람피 논리 ERD (+4 more)
 
 ### Community 647 - "사용자 흐름 및 결과 화면 정보구조(IA) 설계 (APP-A·B·C)"
-Cohesion: 0.09
-Nodes (16): 1. 개요 및 기획서 2~4장 연결 목적, 2. 전체 사용자 여정 맵 (User Journey Map), 3.1 화면 1: 요청 입력 및 조건 확인 화면 (`RequestView`), 3.2 화면 2: 에이전트 조사 진행 및 동적 분기 화면 (`ProgressView`), 3.3 화면 3: 최종 비교/발굴 결과 화면 (`ResultReportView`), 3. 화면별 정보 구조 (IA) 및 컴포넌트 와이어프레임, 4. TASK-006 백엔드/플래너 I/O 데이터 계약 필드 매핑, 5.1 APP-A (지정 비교 시나리오) (+8 more)
+Cohesion: 0.06
+Nodes (21): closure, common-integration-v1.json, integration, 통합 구조·작업 공간·책임 후보, 1. 개요 및 기획서 2~4장 연결 목적, 2. 전체 사용자 여정 맵 (User Journey Map), 3.1 화면 1: 요청 입력 및 조건 확인 화면 (`RequestView`), 3.2 화면 2: 에이전트 조사 진행 및 동적 분기 화면 (`ProgressView`) (+13 more)
 
 ### Community 648 - "10. 기술 실현 가능성 및 플랫폼 조사"
 Cohesion: 0.40
@@ -3764,9 +3742,9 @@ Nodes (5): 12 · SV-W05 측정 및 검증 설계 V0.2, 1. 공통 원칙, 2. 기�
 Cohesion: 0.40
 Nodes (5): 15 · SV-W06 판정 의미 및 조합 검증, 1. 판정 규칙, 2. 정량 방향 × 정성 근거 (35개), 3. 논리 반례 실행 결과, 4. 재현과 한계
 
-### Community 663 - "DB JSONB 상세 사전 10 — RB-03"
-Cohesion: 0.18
-Nodes (11): DB JSONB 상세 사전 10 — RB-03, SCHEMA-Store_facts_ACTION, SCHEMA-Store_facts_ATTEMPT, SCHEMA-Store_facts_CLEANUP, SCHEMA-Store_facts_ERROR, SCHEMA-Store_facts_INCIDENT, SCHEMA-Store_facts_JUDGMENT, SCHEMA-Store_facts_MEASUREMENT (+3 more)
+### Community 663 - ".value"
+Cohesion: 0.04
+Nodes (53): SCHEMA-Catalog_contact, DB JSONB 상세 사전 02 — RB-03, SCHEMA-OverrideFields, SCHEMA-PriceEdit, SCHEMA-PriceOverride, SCHEMA-PricePatch, SCHEMA-Store_applied_fact, DB JSONB 상세 사전 10 — RB-03 (+45 more)
 
 ### Community 664 - "SkyvernLiveAdapter"
 Cohesion: 0.14
@@ -3788,9 +3766,9 @@ Nodes (4): Execution, R03 RB-20261202-03 official validator record, Scope and li
 Cohesion: 0.18
 Nodes (11): 1.1 쓰기 요청 전체 (2026-12-11, KST), 1.2 다시 넣은 값과 새로 채운 값, 1.3 결과 검증, 1. 실행 기록, 2. 영상 구간표 (최종 MP4 기준), 3. 모듈 구조와 서버 검증값 (`GET …/draft` 응답), 4. 화면 동작에서 새로 확인한 것, 5. 한계 및 미확인 (+3 more)
 
-### Community 669 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.18
-Nodes (11): (10) `SCR-063` 탈퇴 확인 (모달 480px), (1) `SCR-013` 저장 충돌 비교 (모달 640px), (2) `SCR-014` 레슨 삭제 확인 (모달 480px), (3) `SCR-015` 자료 미리보기 (오른쪽 서랍 320px), (4) `SCR-023` 직접 등록용 작성안 (모달 880px), (5) `SCR-024` 플랫폼 로그인 (풀팝업), (6) `SCR-027` 외부 등록물 삭제 승인 (모달 640px), (7) `SCR-029` 처리 여부 확인 (모달 480px) (+3 more)
+### Community 669 - ".http"
+Cohesion: 0.35
+Nodes (9): connect(), path(), permit(), test_the_permit_is_in_no_address_and_no_server_log(), test_bad_message_closes_the_line_but_not_the_login(), test_dropped_line_reconnects_until_revoked(), test_page_is_owner_only_and_leaks_nothing_in_the_url(), test_stream_checks_origin_owner_and_one_time_permit_before_accepting() (+1 more)
 
 ### Community 670 - "HRESP-20261112-05 · 데이터 수집 정책 반영"
 Cohesion: 0.40
@@ -3805,12 +3783,12 @@ Cohesion: 0.40
 Nodes (5): 16. 출처 및 공식 자료(2026-11-10 조회·확인), 개발 프레임워크, 검색 API·신뢰성·보안, 제품·업계 사례, 최종 권고
 
 ### Community 673 - "GoogleProofResult"
-Cohesion: 0.18
-Nodes (6): GoogleProofResult, FakeGoogle, db(), FakeGoogle, google(), test_google_proof_sub_present_only_when_valid()
+Cohesion: 0.15
+Nodes (7): MockGoogleProofVerifier, GoogleProofResult, db(), FakeGoogle, google(), test_google_proof_sub_present_only_when_valid(), test_google_mock_checks_audience_and_nonce()
 
 ### Community 674 - "regression"
-Cohesion: 0.12
-Nodes (32): AUTH-execute-override-denied, AUTH-execute-single-pinned-scope, AUTH-no-connection, AUTH-other-connection-same-account, AUTH-stale-generation, AUTH-valid, cases, EXT-mock-only (+24 more)
+Cohesion: 0.06
+Nodes (64): AUTH-execute-override-denied, AUTH-execute-override-denied, AUTH-execute-single-pinned-scope, AUTH-execute-single-pinned-scope, AUTH-no-connection, AUTH-no-connection, AUTH-other-connection-same-account, AUTH-other-connection-same-account (+56 more)
 
 ### Community 675 - "7. 기술 구조와 프레임워크 검토"
 Cohesion: 0.40
@@ -3821,8 +3799,8 @@ Cohesion: 0.40
 Nodes (5): 10. MVP와 확장 범위, 선택 기능, 이후 확장, 필수 MVP, 학습한 내용을 활용한 기능 우선순위
 
 ### Community 678 - "크몽 MVP 단위 기능 중간점검 — R04 우선 / 팀 공통 v0.1"
-Cohesion: 0.20
-Nodes (10): 근거 목록, 기존 체크 ID 연결, 기준선 및 실행, 다른 담당자의 세부 검증, 바로 진행할 방법, 범위 및 원장 대조 결과, 중간점검 우선 결함·누락, 크몽 MVP 단위 기능 중간점검 — R04 우선 / 팀 공통 v0.1 (+2 more)
+Cohesion: 0.08
+Nodes (22): 근거 목록, 기존 체크 ID 연결, 기준선 및 실행, 다른 담당자의 세부 검증, 바로 진행할 방법, 범위 및 원장 대조 결과, 중간점검 우선 결함·누락, 크몽 MVP 단위 기능 중간점검 — R04 우선 / 팀 공통 v0.1 (+14 more)
 
 ### Community 680 - "E05. 모니터링 종료 및 세션 해제"
 Cohesion: 0.40
@@ -3845,20 +3823,20 @@ Cohesion: 0.20
 Nodes (10): 1.1 쓰기 요청 전체 (2026-12-11, KST), 1.2 결과 검증, 1. 실행 기록, 2. 영상 구간표 (최종 MP4 기준), 3. 프로필 관리 화면 구성 (입력 자원 목록), 4. 연계 설계 시사점, 5. 한계 및 미확인, 변경 이력 (+2 more)
 
 ### Community 685 - "ExecutorAction"
-Cohesion: 0.21
-Nodes (6): ReasonCode, _emitted_reason_literals(), test_attempt_reason_groups_are_disjoint_and_listed(), test_every_emitted_reason_is_in_the_closed_list(), test_executor_actions_equal_reference_action_types(), test_press_keys_are_single_keys_without_modifiers()
+Cohesion: 0.24
+Nodes (7): ExecutorAction, ReasonCode, _emitted_reason_literals(), test_attempt_reason_groups_are_disjoint_and_listed(), test_every_emitted_reason_is_in_the_closed_list(), test_executor_actions_equal_reference_action_types(), test_press_keys_are_single_keys_without_modifiers()
 
-### Community 686 - "observations.py"
-Cohesion: 0.18
-Nodes (10): empty_observation(), _field_body(), _list_item(), History, lesson_observations(), _read_requests(), _read_results(), read() (+2 more)
+### Community 686 - ".__init__"
+Cohesion: 0.29
+Nodes (6): FakeSite, do_GET(), do_POST(), _send(), _viewer(), _viewer_block()
 
-### Community 687 - "자기 성찰 로직 테스트 결과서 · PREP 시험 계획과 기록 틀"
-Cohesion: 0.22
-Nodes (9): 1. 목적·범위 및 로직, 2. 환경·조건·합격 기준, 3. 시나리오별 비교, 4. 추적 증빙, 5. 종료·비용·성능, 6. 테스트 실행 기록, 7. 실행 추적 샘플, 8. 결과 요약 (+1 more)
+### Community 687 - "TASK-072_reference-restart-recovery-tests-v0.1-20261217.py"
+Cohesion: 0.31
+Nodes (5): apply(), connect_existing(), initialize(), inspect_after_restart(), stop_at()
 
-### Community 688 - "api.py"
-Cohesion: 0.15
-Nodes (10): _problem(), register_auth_routes(), authenticate(), register_catalog_routes(), platforms(), register_retire_routes(), deletion_impact(), retirement() (+2 more)
+### Community 688 - "register_retire_routes"
+Cohesion: 0.53
+Nodes (5): register_retire_routes(), deletion_impact(), retirement(), revocation(), run()
 
 ### Community 689 - "저장·삭제 처리"
 Cohesion: 0.40
@@ -3880,9 +3858,9 @@ Nodes (28): 10. v0.7 상태전이와 연결, 11. 검증 시나리오, 12. R01·R
 Cohesion: 0.44
 Nodes (6): _check_images(), _check_packages(), _is_int(), _issue(), _text(), validate_values()
 
-### Community 694 - "R03 — 중간발표 예상 Q&amp;A"
-Cohesion: 0.12
-Nodes (14): 12/9 후속 작업, 2026-12-09 R03 일일 상태, 기록과 근거, 막힘과 다음 작업, 완료한 일, 1. AI 활용, 2. 단일·멀티 에이전트, 3. 백엔드 및 API (+6 more)
+### Community 694 - "R03 — 서비스 AI 활용 설계 및 개발 계획"
+Cohesion: 0.06
+Nodes (31): 12/9 후속 작업, 2026-12-09 R03 일일 상태, 기록과 근거, 막힘과 다음 작업, 완료한 일, 10. 기대 결과, 1. AI 활용 목적, 2. 현재 구현 현황 (+23 more)
 
 ### Community 695 - "ACT 4 — 실제 구현 결과와 처음의 질문 (415초 예산, 시연 포함)"
 Cohesion: 0.29
@@ -3937,16 +3915,16 @@ Cohesion: 0.50
 Nodes (4): 1. 자체 계정 및 접근 (V) [FE][BE], 2. 계정 정보와 설정 (G) [FE][BE], 3. 로그아웃 (G) [FE][BE], 유저스토리 10 : 가입·로그인·계정 정보를 관리하는 경우
 
 ### Community 710 - "D05Probe"
-Cohesion: 0.17
-Nodes (7): DeadlineExtractor, D05Probe, old_edit(), 2026-12-03 크몽 MOCK 회당 시간 인계, 후속 실험 자료와 deadline 후보, DeadlineTests, DelayedExtractor
+Cohesion: 0.11
+Nodes (9): DeadlineExtractor, Extractor, CandidateCorrector, D05Probe, old_edit(), 2026-12-03 크몽 MOCK 회당 시간 인계, 후속 실험 자료와 deadline 후보, DeadlineTests (+1 more)
 
 ### Community 711 - "전체 계약 합성 재검토 V0.5"
 Cohesion: 0.50
 Nodes (3): 남은 채택 조건, 재실행 및 교차 검토, 전체 계약 합성 재검토 V0.5
 
 ### Community 712 - "remote/runtime.py"
-Cohesion: 0.04
-Nodes (26): identify(), Identity, PlatformBinding, BrowserHost, _attr(), BrowserScopedPage, NavigationUnknown, origin_of() (+18 more)
+Cohesion: 0.14
+Nodes (9): PlatformBinding, NavigationUnknown, PageStructureError, PageView, UploadFile, _default_run(), _default_validate(), _hash() (+1 more)
 
 ### Community 713 - "01 · 평가 근거 조사"
 Cohesion: 0.50
@@ -3960,13 +3938,13 @@ Nodes (12): 1. 변경 결정과 범위, 2. 공통 입력·승인·검증 규칙 
 Cohesion: 0.20
 Nodes (10): 1.1 쓰기 요청 전체 (2026-12-11, KST), 1.2 결과 검증, 1. 실행 기록, 2. 영상 구간표 (최종 MP4 기준), 3. 프로필 관리 구역과 입력 형태, 4. 연계 설계 시사점, 5. 한계 및 미확인, 변경 이력 (+2 more)
 
-### Community 716 - "verify"
+### Community 716 - "2. 엔터티별 컬럼 타입·제약·의미"
 Cohesion: 0.22
-Nodes (11): verify(), all(), atom(), contradictory(), domain(), observeChange(), overlap(), test() (+3 more)
+Nodes (9): 2. 엔터티별 컬럼 타입·제약·의미, DB 제약의 실제 구현 전 확인, evidence (PK: `evidence_id`), research_request (PK: `request_id`), research_task (PK: `task_id`), source (PK: `source_id`), task_attempt (PK: `attempt_id`), verdict_evidence (PK: `verdict_id`, `evidence_id`) (+1 more)
 
 ### Community 717 - "기획→시스템 설계 통합 정보 모델 (설계 전용 V4)"
-Cohesion: 0.20
-Nodes (10): 1. 왜 이 순서인가?, 2026-11-24 보완: 설계 중 실제 검증, 2. 전체 설계 정보·검증 설계 순서도, 3. 각 단계에서 결정하는 정보와 검증·테스트 설계, 4. 정보 객체와 실제 관계, 5. 검증과 시험의 정확한 구분, 6. 한 요구사항이 단계별로 어떻게 구체화되는가?, 7. 범위 및 기존 자료 (+2 more)
+Cohesion: 0.22
+Nodes (9): 1. 왜 이 순서인가?, 2026-11-24 보완: 설계 중 실제 검증, 2. 전체 설계 정보·검증 설계 순서도, 3. 각 단계에서 결정하는 정보와 검증·테스트 설계, 4. 정보 객체와 실제 관계, 5. 검증과 시험의 정확한 구분, 7. 범위 및 기존 자료, 기획→시스템 설계 통합 정보 모델 (설계 전용 V4) (+1 more)
 
 ### Community 718 - "top-design-amendment-v1.json"
 Cohesion: 0.25
@@ -3981,8 +3959,8 @@ Cohesion: 0.50
 Nodes (3): 2026-12-03 R02 일일 상태, 아침 체크, 점심 체크
 
 ### Community 721 - "2026-12-21_R04_TASK-077_UIUX_구현_및_독립검증_계획안_v0.1.md"
-Cohesion: 0.15
-Nodes (9): Implementation allocation — 2026-12-21, TDD and verification, PHASE-20261221-01 · 구현 및 통합 검증, STEP1 검토 안내 — 2026-12-21, 검토 결과, 남은 확인, Environment readiness, Next implementation environment (+1 more)
+Cohesion: 0.24
+Nodes (6): Implementation allocation — 2026-12-21, TDD and verification, PHASE-20261221-01 · 구현 및 통합 검증, Environment readiness, Next implementation environment, Quality checks
 
 ### Community 722 - "API / DATA / TX 통합 검증 — R01"
 Cohesion: 0.50
@@ -4005,20 +3983,16 @@ Cohesion: 0.50
 Nodes (4): 검증 및 승인 게이트, 담당자 요청, 변경 범위, 팀 통합 상세 설계 검토 기준선 RB-20261202-03
 
 ### Community 727 - "pathlib"
-Cohesion: 0.04
-Nodes (25): block(), Holder, main(), write(), block(), first(), Holder, write() (+17 more)
+Cohesion: 0.02
+Nodes (56): load_schema(), run(), source(), canon(), lit(), main(), les(), plat() (+48 more)
 
 ### Community 728 - "7. 물리 ERD (추정)"
 Cohesion: 0.22
 Nodes (9): 7.1 크몽, 7.2 탈잉, 7.3 숨고, 7.4 프람피, 7.5 게시글형 3곳 (뮬·힙합플레이야·힙합LE), 7.6 차자유 연계 공통 모델 (제안), 7.7 상태 전이·이력 흐름, 7.8 정규화·이력 분리 점검 (화면 한 묶음 ≠ 테이블 한 개) (+1 more)
 
-### Community 729 - "실제 모듈 연결 (`LR_PORTS=integration`)"
-Cohesion: 0.10
-Nodes (17): create_viewer_app(), open_session(), LocalSessions, _viewer_owner(), authorize_access(), resolve_access(), resolve_owner(), attach_grant() (+9 more)
-
-### Community 730 - "verify-conversion.mjs"
-Cohesion: 0.33
-Nodes (6): candidates, lesson, load(), platforms, report, rules
+### Community 730 - "12. 실제 등록 화면 기반 입력 필드 명세 (2026-11-24 사용자 제공 캡처)"
+Cohesion: 0.22
+Nodes (9): 12.0 실제 등록 첫 화면 관찰, 12.1 기본 정보·상세 정보, 12.2 가격 정보 — **세 패키지 모두 같은 금액**, 12.3 판매 핵심 정보·추가 정보, 12.4 사용자 확인이 필요한 항목, 12.4a 실제 화면과 현재 PoC JSON 대응 점검 (2026-11-24), 12.5 업데이트된 최소 정상 시나리오, 12.6 실제 크몽 화면 시험으로 전환할 때의 확인 순서 (+1 more)
 
 ### Community 731 - "HRESP-20261126-04 · 병합 판단 오류 기록 및 팀원 작업 보호"
 Cohesion: 0.50
@@ -4033,8 +4007,8 @@ Cohesion: 0.50
 Nodes (4): HRESP-20261203-02 · 문서 정리 종료 및 유지 관리 전환, 사람의 지시 원문, 승인 대상 및 근거, 적용 범위
 
 ### Community 734 - "HRESP-20261130-03_week4_design_to_implementation.md"
-Cohesion: 0.14
-Nodes (12): HRESP-20261130-01 · 공통 설계 기준 검토 및 상세 설계 배정, 후속 적용 안내 (2026-11-30), HRESP-20261130-02 · 기존 작업의 신규 TASK 연결 및 관리 변경 최소화, HRESP-20261130-03 · 4주차 설계→구현 전환 및 2트랙 운영 의도, 기존 의도와의 관계, 사람의 지시 원문, 영향 범위 및 동기화, 채택한 운영 해석 (+4 more)
+Cohesion: 0.12
+Nodes (14): HRESP-20261126-02 · 제출용 피드백 대응과 PostgreSQL 목표 방향, 적용 경계, HRESP-20261130-01 · 공통 설계 기준 검토 및 상세 설계 배정, 후속 적용 안내 (2026-11-30), HRESP-20261130-02 · 기존 작업의 신규 TASK 연결 및 관리 변경 최소화, HRESP-20261130-03 · 4주차 설계→구현 전환 및 2트랙 운영 의도, 기존 의도와의 관계, 사람의 지시 원문 (+6 more)
 
 ### Community 735 - "점진적 기획·설계 순서 — 결정할 틀과 검증할 내용"
 Cohesion: 0.25
@@ -4054,7 +4028,7 @@ Nodes (4): 1차 타깃, 2차 타깃, 3. 타깃 사용자, 대표 사용 상황
 
 ### Community 739 - "r05-remote PLAN · TASK-053 원격 브라우저 runtime·인증·뷰어"
 Cohesion: 0.15
-Nodes (11): 1. 목적, 2026-11-25 CI 확인 및 Viewer 예외 시험 보강, 2026-11-25 POST 307·308 재전송 회귀, 2026-11-25 R03 main 089b8a4 실제 연결, 2026-11-25 Viewer WebSocket 및 입력 gate 후속, 2. 범위, 4. 구현 순서, 5. 시험·완료 조건 (+3 more)
+Nodes (11): 1. 목적, 2026-11-25 CI 확인 및 Viewer 예외 시험 보강, 2026-11-25 POST 307·308 재전송 회귀, 2026-11-25 R03 main 089b8a4 실제 연결, 2026-11-25 Viewer WebSocket 및 입력 gate 후속, 2. 범위, 3. 세부 결정과 근거, 5. 시험·완료 조건 (+3 more)
 
 ### Community 740 - "run"
 Cohesion: 0.18
@@ -4068,13 +4042,9 @@ Nodes (25): 10. 검증 시나리오, 11. 미결 협의 사항, 12. 결론 및 �
 Cohesion: 0.09
 Nodes (21): 10. 차단·보류·제외 및 잔여 검증, 11. 후속 조치 및 승인 조건 (검증자 제안), 12.1 단계별 보고서 및 증거 탐색, 12.2 재현 절차 (현재 실행하지 않음), 12.3 실제 PG 계획 구성, 12. 증거 목록과 재현 방법, 13. 최종 확인 및 보고서 완료 조건, 1.1 전체 판정 (+13 more)
 
-### Community 743 - "04 · 비교 실험 및 의미 평가 절차"
-Cohesion: 0.29
-Nodes (7): 04 · 비교 실험 및 의미 평가 절차, 기록 명세, 단계별 주장 가능 범위, 비교 조건, 시나리오, 의미 평가, arm()
-
-### Community 744 - "public/README.md"
-Cohesion: 0.25
-Nodes (5): Discord 읽기·검색 도구 사용법, 설정, 예시, 공개 문서, 프로젝트 개요 안내
+### Community 744 - "Discord 읽기·검색 도구 사용법"
+Cohesion: 0.50
+Nodes (3): Discord 읽기·검색 도구 사용법, 설정, 예시
 
 ### Community 745 - "12/1 오후 크몽 제출·복원 협의 반영"
 Cohesion: 0.50
@@ -4096,10 +4066,6 @@ Nodes (9): 0. 작업 규칙 (반드시 지킬 것), 1. 현재 상태 요약, 2. 
 Cohesion: 0.08
 Nodes (24): 10. 검증 기준 및 테스트 시나리오, 11. 미결 협의 사항, 12. 결론, 1. 목적과 범위, 2.1 판정 계층, 2.2 업무 단위(Work Unit), 2. 핵심 판정 단위, 3.1 관측 상태 (+16 more)
 
-### Community 750 - "r01-independent-architecture-v01-check.cjs"
-Cohesion: 0.20
-Nodes (6): checks, fs, m, path, run(), perms()
-
 ### Community 751 - "R03 TASK-072 — 전문 AI 활용 조건 및 권한 범위 명세 v0.1"
 Cohesion: 0.08
 Nodes (24): 10. 논리 검증 시나리오, 11. 미결 협의 사항, 12. 결론 및 적용 경계, 1. 목적 및 설계 원칙, 2.1 기본 라우팅, 2.2 일반 LLM 호출 조건, 2.3 전문 AI 호출 조건, 2. 처리 계층 및 AI 호출 결정표 (+16 more)
@@ -4113,7 +4079,7 @@ Cohesion: 0.08
 Nodes (24): 1. 화면별 입력 폼 범위, 2. 개별 필드 및 제약, 3. 복합 제약 및 적용 행동, 4. 검증 유의사항, PROMPIE-P06 — 프로필 제목, PROMPIE-P07 — 기본 정보 하위 폼 — 활동명, PROMPIE-P08 — 기본 정보 하위 폼 — 주소, PROMPIE-P09 — 기본 정보 하위 폼 — 가격 정보 (+16 more)
 
 ### Community 755 - "AppliedCopyTests"
-Cohesion: 0.23
+Cohesion: 0.33
 Nodes (3): AppliedCopyTests, keep_editing(), keep_observing()
 
 ### Community 757 - "R03 TASK-072 — 운영자 개입 및 알림 정책 명세 v0.1"
@@ -4133,8 +4099,8 @@ Cohesion: 0.33
 Nodes (5): 2026-12-02 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
 ### Community 764 - "TASK-072_reference-monitoring-integrated-design-v0.7-20261216.md"
-Cohesion: 0.05
-Nodes (38): ID를 대조한 경로와 검증 범위, TASK-072 v0.7 크몽 1~3차 카테고리 근거 검토, 캡처에서 확인한 목록, 4.1 IncidentContext (R03 → 전문 AI/제어 코드), 4.2 WorkContext (R05 → 전문 AI/브로커), 4.3 PlanProposal (전문 AI → 제어 코드/R05), 4.4 Outcome (R05/제어 코드 → R03·사용자·운영자), A2. 7개 플랫폼별 관측 프로파일 (+30 more)
+Cohesion: 0.06
+Nodes (30): ID를 대조한 경로와 검증 범위, TASK-072 v0.7 크몽 1~3차 카테고리 근거 검토, 캡처에서 확인한 목록, 4.1 IncidentContext (R03 → 전문 AI/제어 코드), 4.2 WorkContext (R05 → 전문 AI/브로커), 4.3 PlanProposal (전문 AI → 제어 코드/R05), 4.4 Outcome (R05/제어 코드 → R03·사용자·운영자), B3. 논리 저장 계약과 불변식 (+22 more)
 
 ### Community 765 - "2026-12-03 일일 상태"
 Cohesion: 0.33
@@ -4153,8 +4119,8 @@ Cohesion: 0.10
 Nodes (21): 10칸. v0.7에서 그대로 참조하는 부분, 11칸. 폐기·대체 목록, 12칸. 모듈 간 계약 상태, 13칸. 미확정·추가 검증, 1칸. 목적과 범위, 2칸. 노드·전이 개요, 3칸. LLM 및 프롬프트 정책, 4칸. 판단 근거 추적 (+13 more)
 
 ### Community 770 - "2026-12-18_R04_TASK-073_레슨정보변환_AI활용_논리설계서_v0.8.md"
-Cohesion: 0.23
-Nodes (12): 남은 확인, 정보 접근, 현행 설계 연결 기준 — 2026-12-16, 프로젝트 상태·설계 연결 확인 — 2026-12-16, PHASE-20261216-01 · API 및 AI 활용 설계, 현행 적용 확인 (2026-12-16 R01), HRESP-20261204-05 · 실험·도전 지향 판단과 외부 환경 근거의 분리, 사람의 입력 (+4 more)
+Cohesion: 0.30
+Nodes (8): 남은 확인, 정보 접근, 현행 설계 연결 기준 — 2026-12-16, 프로젝트 상태·설계 연결 확인 — 2026-12-16, PHASE-20261216-01 · API 및 AI 활용 설계, 현행 적용 확인 (2026-12-16 R01), HRESP-20261216-01 · API 및 AI 활용 설계 배정, 2026-12-16 R04 설계 범위 후속 정리
 
 ### Community 773 - "api-design-20261216/README.md"
 Cohesion: 0.10
@@ -4164,9 +4130,9 @@ Nodes (11): 외부 업무 공통 계약 — 2차 보완, 통합 보완 규칙, C
 Cohesion: 0.67
 Nodes (3): 14. 팀과 교육 담당자에게 확인할 사항, 강사·운영 매니저 확인, 팀 논의
 
-### Community 775 - "validate_planning_design_model.py"
-Cohesion: 0.20
-Nodes (9): check_slice(), load(), main(), check(), check_type(), main(), validate(), validate_component() (+1 more)
+### Community 775 - "r05-independent-external-integration-check.cjs"
+Cohesion: 0.25
+Nodes (5): fs, input, path, results, run()
 
 ### Community 776 - "멘토링 검토 사례 — 월 4회 20만 원 크몽 재준비"
 Cohesion: 0.67
@@ -4177,7 +4143,7 @@ Cohesion: 0.67
 Nodes (3): source_edits, source_revisions, 신규 데이터 사전
 
 ### Community 779 - "Step 1 WBS — 산출물별 피드백 우선 V2 (과거 계획과 투 트랙 구분)"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (10): 11/20 제출을 위한 최소 점검 단위(기존 TASK-027의 하위 체크, 새로운 TASK 발행 아님), 1.1 기존 WBS는 과거 기준으로 보존 (L27-2), 1.2 실제 주제 미선정 상태의 가까운 일정 (L27-1, 계획과 실적 구분), 1. 간트 차트 (주차별 계획·실적), 2. 일정 관리 규칙, 3. 작업 계획표, 4. 마일스톤, Step 1 WBS — 산출물별 피드백 우선 V2 (과거 계획과 투 트랙 구분) (+2 more)
 
 ### Community 780 - "verify-lineage.cjs"
@@ -4189,12 +4155,12 @@ Cohesion: 0.11
 Nodes (18): 1.1 메시지 순서, 1.2 공통 시스템 지시, 1.3 공통 출력 필드, 1.4 공통 입력 머리, 1. 공통 구성, 2.1 작업별 지시, 2.2 정책 블록, 2.3 입력 (+10 more)
 
 ### Community 804 - "KmongAdapter"
-Cohesion: 0.13
-Nodes (11): compare(), expected_snapshot(), GoalReadback, KmongAdapter, _norm_text(), readback_snapshot(), readback_values(), StepOutcome (+3 more)
+Cohesion: 0.08
+Nodes (16): compare(), expected_snapshot(), GoalReadback, KmongAdapter, _norm_text(), readback_snapshot(), readback_values(), StepOutcome (+8 more)
 
-### Community 805 - "ViewerGrantTests"
-Cohesion: 0.12
-Nodes (5): _denied(), MockAssetSource, PgHost, HostServiceTests, Proposer
+### Community 805 - "CAND-016 기존 대안 및 잔여 페인포인트 검증 기록"
+Cohesion: 0.25
+Nodes (8): 1. 핵심 요약, 2. 대안 증거 원장 (2026-11-16 확인), 3. 페인포인트별 '해결된 부분 / 남은 부분' 판정, 4. 아직 증명되지 않은 차별화 가설, 5. 비교와 실행 가능한 검증, 6. 조사 경로와 한계, 7. 현재 의사결정용 판단, CAND-016 기존 대안 및 잔여 페인포인트 검증 기록
 
 ### Community 809 - "R03 TASK-072 — Reference 모니터링·업데이트 및 전문 예외 대응 통합 설계서 v0.7 (R04·R05 연계 반영)"
 Cohesion: 0.11
@@ -4204,9 +4170,9 @@ Nodes (19): 1칸. 목적과 범위, 2칸. 상태·노드·전이 및 전체 아�
 Cohesion: 0.33
 Nodes (6): 2026-11-11 일일 상태, 기록 안내, 아침 체크, 오늘의 역할과 목표, 저녁 체크, 점심 체크
 
-### Community 813 - "Contract"
-Cohesion: 0.23
-Nodes (3): Contract, _escape(), test_contract_exposes_exactly_20_operations()
+### Community 813 - "verify-inventory.cjs"
+Cohesion: 0.25
+Nodes (7): checks, docs, fs, model, path, verify(), scan()
 
 ### Community 815 - "키오스크 메뉴 선택 도우미 — 주제 선정 후보"
 Cohesion: 0.07
@@ -4227,6 +4193,10 @@ Nodes (5): 2026-12-06 일일 상태, 기록/링크, 아침 체크, 저녁 체크
 ### Community 828 - "2026-12-07 일일 상태"
 Cohesion: 0.33
 Nodes (5): 2026-12-07 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
+
+### Community 829 - "base_accepted"
+Cohesion: 0.08
+Nodes (8): Assets, base_accepted(), data_schema(), default_assets(), SchemaChecker, OperationRegistry, ProfileMirror, ValueValidation
 
 ### Community 830 - "2026-12-08 일일 상태"
 Cohesion: 0.33
@@ -4265,8 +4235,8 @@ Cohesion: 0.12
 Nodes (16): 1. 페이지·하위 화면 및 접근 상태, 2. 공통 동작 정의, 3. 목적별 전이 정의, 4. CRUD 대상·결과 확인 기준, C — 홍보 게시글 신규 등록, D — 본인 홍보 게시글 삭제, HIPHOPPLAYA-C — 홍보 게시글 신규 등록, HIPHOPPLAYA-D — 본인 홍보 게시글 삭제 (+8 more)
 
 ### Community 839 - "2026-11-30_R04_사용자스토리_원자SVO_흐름분기_화면매핑_설계서.md"
-Cohesion: 0.08
-Nodes (23): 검토한 선택지, 결정, 근거, 레슨별 편집본·최신본·반영본 3종 관리, 배경, 이유, 재검토 조건, HRESP-20261130-05 — 레슨 3종 관리 합의 확인 (+15 more)
+Cohesion: 0.06
+Nodes (32): 검토한 선택지, 결정, 근거, 레슨별 편집본·최신본·반영본 3종 관리, 배경, 이유, 재검토 조건, HRESP-20261130-05 — 레슨 3종 관리 합의 확인 (+24 more)
 
 ### Community 840 - "2. 개별 필드 및 제약"
 Cohesion: 0.12
@@ -4280,9 +4250,9 @@ Nodes (15): 1. 협업 목표와 시스템 경계, 2. 역할 카드 (강사 가�
 Cohesion: 0.33
 Nodes (5): 2026-12-11 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
-### Community 843 - "test_adapter_failures.py"
-Cohesion: 0.23
-Nodes (9): AdapterCrash, failing(), results(), run_i01(), run_w02(), run_w03(), test_profile_release_failure_is_recorded_as_unknown_cleanup(), test_unexpected_adapter_exception_ends_like_a_lost_connection() (+1 more)
+### Community 843 - "부록 A. 관측·Reference 변환 상세 기준"
+Cohesion: 0.25
+Nodes (8): A2. 7개 플랫폼별 관측 프로파일, A4. 공통 관찰 데이터와 근거, A5.1 크몽 신규 등록 카테고리의 관측→변환 사례, A5. V06.3 추출·변환 규칙, A6. 비교 알고리즘 및 변경 분류, A7. 업데이트 구성 및 검증 게이트, AI 제안 사용, 부록 A. 관측·Reference 변환 상세 기준
 
 ### Community 844 - "V4 경량 AI 설계·실행 체계 — 변경 및 평가"
 Cohesion: 0.40
@@ -4291,6 +4261,10 @@ Nodes (5): 1. 바꾼 이유, 2. 예시 데이터와 검사 대상, 3. 인간 개
 ### Community 845 - "R03 TASK-072 — 보안 및 예외 처리 모의 검증 보고서 v0.1"
 Cohesion: 0.12
 Nodes (15): 1. 결과 요약, 2. 검증 범위 및 결과, 3.1 비신뢰 데이터와 Prompt Injection, 3.2 URL 및 redirect, 3.3 권한 분리, 3.4 중복 및 불명확 전송, 3.5 근거 및 데이터 무결성, 3.6 운영자 및 알림 상태 (+7 more)
+
+### Community 847 - "5. DB 테이블 정의 (추정)"
+Cohesion: 0.25
+Nodes (8): 5.1 크몽, 5.2 탈잉, 5.3 숨고, 5.4 프람피, 5.6 힙합플레이야 (그누보드 표준 스키마 기준), 5.7 힙합LE (라이믹스 표준 스키마 기준), 5.8 차자유 연계 측 권장 테이블 (제안), 5. DB 테이블 정의 (추정)
 
 ### Community 848 - "TASK-077 R04 요청에 대한 R03 결정 및 후속 작업 (2026-12-22)"
 Cohesion: 0.22
@@ -4310,7 +4284,7 @@ Nodes (15): 7.1 분류 집계 (최종), 7.2 확인된 정적 결함 및 문서 �
 
 ### Community 853 - "10. 디자인시스템과 디자인 토큰 (확정 시안 기반)"
 Cohesion: 0.25
-Nodes (8): 10.1 시안에서 가져온 디자인 원칙, 10.2 색 토큰, 10.3 글자 · 간격 · 모서리 · 크기 토큰, 10.4 v0.1 토큰과 달라진 값, 10.5 `tokens.css` (그대로 구현에 사용), 10.6 컴포넌트 상태와 다크 값 제안, 10.7 확정 시안 적용 화면, 10. 디자인시스템과 디자인 토큰 (확정 시안 기반)
+Nodes (8): 10.1 시안에서 가져온 디자인 원칙, 10.2 색 토큰, 10.3 글자 · 간격 · 모서리 · 크기 토큰, 10.4 v0.1 토큰과 달라진 값, 10.5 `tokens.css` (그대로 구현에 사용), 10.6 컴포넌트 상태와 다크 값 제안, 10.7 화면별 시안 적용 요소, 10. 디자인시스템과 디자인 토큰 (확정 시안 기반)
 
 ### Community 854 - "외부 플랫폼 실제 쓰기 실행 기록 및 R01 승인 요청"
 Cohesion: 0.33
@@ -4328,9 +4302,9 @@ Nodes (8): 1. 진행사항 (BLUF), 2. 요청사항, 3. 문제점, 4. 해결방�
 Cohesion: 0.33
 Nodes (6): 1. 요청 요지, 2.1 12/11 입력 절차 재점검 실행 기록 (v1.0 추가), 2. 실행 완료 기록, 3. 실행 계획 (R04 지시, 2026-12-10), 변경 이력, 외부 플랫폼 실제 쓰기 실행 기록 및 R01 승인 요청
 
-### Community 858 - "TASK-072_reference-handoff-integration-tests-v0.1-20261217.py"
-Cohesion: 0.19
-Nodes (7): Comparison, Controls, Effect, Notice, R03Reference, R04Plan, R05Execution
+### Community 858 - "HRESP-YYYYMMDD-NN"
+Cohesion: 0.29
+Nodes (6): AI에게 요청하는 반영, HRESP-YYYYMMDD-NN, 의도 또는 결정, 이유, 재검토 조건, 제약 / 반드시 지킬 것
 
 ### Community 859 - "프로젝트 진행사항 결과보고: 승인 뒤 중단 기능 추가 제안, 취소 API 계약 확정 먼저 필요"
 Cohesion: 0.22
@@ -4352,17 +4326,13 @@ Nodes (12): 2026-12-18 R03 일일 상태, 공유한 메시지, 기록과 근거,
 Cohesion: 0.40
 Nodes (4): 고정 원본, 독립 DB 검증 최종 체크포인트 — 8단계 보고서 완료 / 실제 DB·서비스 검증 차단, 잔여 및 다음 조치, 최종 발견 사항 및 실행 상태
 
-### Community 864 - "probe_v12_concurrency.py"
-Cohesion: 0.23
-Nodes (6): acceptance_sql(), lock_for(), probe(), ready(), Session, session()
-
 ### Community 865 - "3. 목적별 전이 정의"
 Cohesion: 0.13
 Nodes (15): 1. 페이지·하위 화면 및 접근 상태, 2. 공통 동작 정의, 3. 목적별 전이 정의, 4. CRUD 대상·결과 확인 기준, C — 개인레슨 신규 게시글(무료 게시 사례), D — 본인 게시글 삭제, MULE-C — 개인레슨 신규 게시글(무료 게시 사례), MULE-D — 본인 게시글 삭제 (+7 more)
 
 ### Community 866 - "esc"
-Cohesion: 0.19
-Nodes (20): ABOUT, BADGE, count(), nowBody(), overviewHTML(), row(), sideHTML(), STATE_TEXT (+12 more)
+Cohesion: 0.17
+Nodes (22): ABOUT, BADGE, count(), nowBody(), overviewHTML(), row(), sideHTML(), STATE_TEXT (+14 more)
 
 ### Community 867 - "외부 플랫폼 실제 쓰기 실행 기록 및 R01 승인 요청"
 Cohesion: 0.40
@@ -4396,17 +4366,17 @@ Nodes (7): check(), expect(), test(), valid(), fs, path, result
 Cohesion: 0.33
 Nodes (6): 0. 핵심요약, 7개 플랫폼 연계 API·DB 역분석 보고서 (공개본), 9.1 안 A 실행 결과 (v0.3), 9. 다음 진행안, 문서 정보, 변경 이력
 
-### Community 875 - "10. 디자인시스템과 디자인 토큰 (확정 시안 기반)"
-Cohesion: 0.25
-Nodes (8): 10.1 시안에서 가져온 디자인 원칙, 10.2 색 토큰, 10.3 글자 · 간격 · 모서리 · 크기 토큰, 10.4 v0.1 토큰과 달라진 값, 10.5 `tokens.css` (그대로 구현에 사용), 10.6 컴포넌트 상태와 다크 값 제안, 10.7 화면별 시안 적용 요소, 10. 디자인시스템과 디자인 토큰 (확정 시안 기반)
+### Community 875 - "5. [검토 2] 변환 과정과 입출력"
+Cohesion: 0.29
+Nodes (7): 5.1 입력 정의, 5.2 변환 과정, 5.3 규칙 하나가 입력안 항목이 되기까지 (실제 규칙·후보 Reference), 5.4 출력 정의, 5.5 Reference 활용 — 단계별, 5.6 실제 Reference 대입 결과 (데이터 미완성 명시), 5. [검토 2] 변환 과정과 입출력
 
-### Community 876 - "8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)"
-Cohesion: 0.22
-Nodes (9): (1) ① 대상 선택, (2) ② 검토와 승인: 등록, (3) ② 검토와 승인: 수정, (4) ③ 로그인과 실행, (5) ④ 결과, (6) 승인한 뒤 ②를 다시 볼 때, (7) 남은 대상 중단, 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함) (+1 more)
+### Community 876 - "S3. 인증(H6)·승인 검토·작업 수락(H7, accept)"
+Cohesion: 0.29
+Nodes (7): counting_opener(), closed(), S3-1 H6 authenticate(owner_ref, id, AuthCommand) -> AuthResponse, S3-2 review 생성, S3-3 H7 start(owner_ref, id, StartInput) -> (status, RegistrationView), S3-4 store.accept, S3. 인증(H6)·승인 검토·작업 수락(H7, accept)
 
 ### Community 877 - "TASK-072 v0.8 초안 — DB V11 기준 Reference 저장·사용 확인·복구 절차"
-Cohesion: 0.07
-Nodes (30): calendar, 1. 검증 기준, 2. 문제 보완 및 재검증, 3. 모듈 간 계약 최종 대조, 4. 기존 관측 사례, 5. 구현 이후 검증, 6. 추가 확인에 따른 변경 가능 사항, 7. 완료 기준과 실제 재검증 (+22 more)
+Cohesion: 0.06
+Nodes (35): calendar, 1. 검증 기준, 2. 문제 보완 및 재검증, 3. 모듈 간 계약 최종 대조, 4. 기존 관측 사례, 5. 구현 이후 검증, 6. 추가 확인에 따른 변경 가능 사항, 7. 완료 기준과 실제 재검증 (+27 more)
 
 ### Community 878 - "11. 두 설계의 비교와 선택 근거"
 Cohesion: 0.22
@@ -4428,9 +4398,9 @@ Nodes (15): 0. 요약, 1.1 실행 중 진입 (대체 경로 후보 대상), 1.2 
 Cohesion: 0.13
 Nodes (14): 1. 결론 요약, 2. 전이 원장 대조, 3. 교차 문서 정합성, 4. 통합 관점의 미결 위험 및 수정 필요 사항, 5. 회귀 테스트 매트릭스, 6. 우선순위별 후속 조치, 7. v0.8 확정 판단, INT-01 — 전이 원장의 NOT_RUN 상태 (+6 more)
 
-### Community 884 - "common-integration-validation-v1.json"
-Cohesion: 0.17
-Nodes (12): common-integration-validation-v1.json, failure&#95;not&#95;hidden, gate_cases, independent&#95;harness&#95;not&#95;integrated, limits, manual&#95;stub&#95;not&#95;ai, missing&#95;case, pass (+4 more)
+### Community 884 - "AGENTS.md"
+Cohesion: 0.33
+Nodes (5): 공개 저장소 보안, 이전 PoC 및 제품 구현 참고, 작업 진입 경로, 프로젝트 맥락 (일반 작업), 현행 설계 적용 및 검증
 
 ### Community 885 - "기획 → 구성요소 설계 순서도·구조도·실행도"
 Cohesion: 0.18
@@ -4589,16 +4559,16 @@ Cohesion: 0.18
 Nodes (11): 1. 목적과 범위, 2.1 제출용 V1.2 /v2 PREP 상태 전이, 2. 상태·노드·전이, 3. LLM 및 프롬프트 정책, 4. CoT·ReAct 매핑 및 기록, 5. Tool 선택 및 재추론, 6. 메모리 및 체크포인트, 7. State 정의 (+3 more)
 
 ### Community 925 - "test_remote_viewer.py"
-Cohesion: 0.05
-Nodes (55): 2026-12-14 오후 회의록 · 서비스 화면 흐름과 입력 제약 자료, 게시 자료에 기록된 내용, 기억과 대조할 부분, 11.8 4단계에 따른 DB와 API 스키마 변경, 11.8 DB와 API 스키마 변경, ViewerUnavailable, LoginSite, site() (+47 more)
+Cohesion: 0.11
+Nodes (29): LoginSite, site(), browser_installed(), on_page(), test_a_browser_that_died_while_waiting_ends_the_wait_instead_of_opening_new_ones(), test_a_button_held_by_the_lost_connection_is_let_go_without_clicking(), test_a_page_cannot_open_windows_without_limit(), test_a_start_that_took_too_long_stays_accounted_for_until_its_browser_is_gone() (+21 more)
 
 ### Community 926 - "찾아you BFCL 예상 사용 시나리오 30문항"
 Cohesion: 0.15
 Nodes (12): 10. 관련 문서, 1. 사용 제공자·예상 모델, 2. 문항 구성, 3. 평가용 함수와 공통 전제, 4. 정상 단일 업무 — 10문항, 5. 여러 업무가 연결된 요청 — 8문항, 6. 정보 부족·모호한 요청 — 4문항, 7. 장애·실패 상황 — 4문항 (+4 more)
 
-### Community 927 - "verify-reference.mjs"
-Cohesion: 0.24
-Nodes (9): after, before, conv, dbs, load(), names, oldSchema, result (+1 more)
+### Community 927 - "세부 설계 V1 — 사전 확보 절차 기반 등록 대행"
+Cohesion: 0.33
+Nodes (5): 동작, 세부 계약, 세부 설계 V1 — 사전 확보 절차 기반 등록 대행, 인계 및 미결, 추가 계약 교정 및 MVP 게이트 후보
 
 ### Community 928 - "시스템 아키텍처"
 Cohesion: 0.20
@@ -4664,9 +4634,9 @@ Nodes (9): 1. 결론, 2. 문항 목록, 3.1 답변 유무에 따른 화면 차�
 Cohesion: 0.22
 Nodes (9): 11월 12일 R04 업무 수행계획안, 1. 오늘 할 일 (한 줄 요약), [1단계: 오전] 사용자 문제 및 기존 대안 한계 분석, 2. 팀 상황 및 업무 맥락, [2단계: 오후 1차] 결과 화면 정보 구조 및 사용자 흐름 설계, 3. R01(팀장) 작업 의도 핵심 기준, [3단계: 오후 2차] TASK-003 JSON 아티팩트 구조화 및 검증, 4. 시간대별 4단계 상세 수행계획 (+1 more)
 
-### Community 944 - "8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계"
-Cohesion: 0.18
-Nodes (11): (1) 기본 화면 (`/login`), (1) 연결된 등록물, (2) 오류 안내와 이용 안내 펼침 (`/login?error=<코드>`), (2) 조회 결과와 불러오기, (3) 조회 전 · 조회 중 · 실패, (4) 계정 및 보안 설정 (`SCR-060`), 8.1 공통 웹 레이아웃 골격 (비로그인 집중 셸 / 로그인 5영역 셸), 8.2 비로그인 진입 화면 (`SCR-070`, v0.1 `SCR-000` 포함) (+3 more)
+### Community 944 - "실제 사용 예 · 2트랙과 AI 활용"
+Cohesion: 0.33
+Nodes (5): 비용 제어, 실제 사용 예 · 2트랙과 AI 활용, 예시 A · 11/20까지 잠정 API·DB 제출, 예시 B · 토요일 이후 신규 제품 선정, 예시 C · AI가 결과서를 쓰는 경우
 
 ### Community 945 - "프로젝트 진행사항 결과보고: 변환 설계서 `v0.6` 완료, 확정 대기 항목 확인 필요"
 Cohesion: 0.22
@@ -4692,9 +4662,9 @@ Nodes (5): 4.1 ObservationRun, 4.2 PageObservation, 4.3 ElementObservation, 4.4 
 Cohesion: 0.40
 Nodes (5): 9.1 노드 정의, 9.2 정상 흐름, 9.3 예외 분기, 9.4 재시도·중단 정책, 9. 상세 상태 전이 및 예외 처리
 
-### Community 951 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.18
-Nodes (11): (10) `SCR-062` 공용 PC 경고 · `SCR-063` 탈퇴 확인 (모달 480px), (1) `SCR-013` 저장 충돌 비교 (모달 640px), (2) `SCR-014` 레슨 삭제 확인 (모달 480px), (3) `SCR-015` 자료 미리보기 (오른쪽 서랍 320px), (4) `SCR-023` 직접 등록용 작성안 (모달 880px), (5) `SCR-024` 플랫폼 로그인 (풀팝업), (6) `SCR-027` 외부 등록물 삭제 승인 (모달 640px), (7) `SCR-029` 처리 여부 확인 (모달 480px) (+3 more)
+### Community 951 - "2026-11-10 킥오프 회의 기록"
+Cohesion: 0.33
+Nodes (6): 1~6교시 킥오프, 2026-11-10 킥오프 회의 기록, 다음 회의 기록, 별도 팀원 의견, 보존한 원본, 현재 운영 기준
 
 ### Community 952 - "detail-decisions-v2.json"
 Cohesion: 0.33
@@ -4732,9 +4702,9 @@ Nodes (8): 1. 전체 페이지 전이도, 2. CRUD별 관측 구간 및 결과 �
 Cohesion: 0.25
 Nodes (7): 1. 설계 원칙, 2. 60개 전이별 기본 판정 fact, 3. 추가 필수 guard, 4. 실행 결과, 5. 미확정 및 다음 단계, 6. 적용 경계, R03 TASK-072 — MT-01~MT-60 업무별 Guard 논리 명세 및 테스트 v0.1
 
-### Community 961 - "PHASE-20261124-02.md"
-Cohesion: 0.08
-Nodes (20): TASK-022~042 정산 및 인계 (2026-11-24), TASK별 사유 및 인계, 재사용·재개 기준, A. 통합 완료 — 즉시 정리 후보 4개, B. 미채택·대체 — 보존 후 정리 후보 2개, C. 삭제 전 검증 및 실행, R01 작업 브랜치 정리 기록 (2026-11-24), 실행 명령 (인증된 로컬 Git, origin이 ik-e/chaja-you인지 확인 후) (+12 more)
+### Community 961 - "회의록"
+Cohesion: 0.33
+Nodes (6): 강사 피드백, 기록 관리, 멘토링, 이전 정리본과 별도 기록, 일반 회의, 회의록
 
 ### Community 962 - "R03 TASK-072 — ST-01~ST-25 전문 AI 업무별 Guard 논리 명세 및 테스트 v0.1"
 Cohesion: 0.25
@@ -4752,12 +4722,16 @@ Nodes (7): 1. 실행 결과, 2. 생성한 실행형 테스트 자산, 3. 선택 
 Cohesion: 0.25
 Nodes (8): 12/3 R01 결정 — 발표 현장 AI 보조는 질의응답에 한정, 12/3 R01 잠정 수용 — 서사형 발표 구성, 12/3 R01 후속 잠정 수용 — 17장 및 시연 분리, 1. 발표의 핵심 메시지, 2. 시연 6칸 및 준비 조건, 기존 10개 장표 내용 목록 (근거 재사용용, 순서 대체됨), 시연 장표에서 근거 수준의 구분, 찾아you · 중간발표 내용 초안
 
-### Community 966 - "8.6 모달 · 풀팝업 · 서랍 상세 설계"
-Cohesion: 0.18
-Nodes (11): (10) `SCR-063` 탈퇴 확인 (모달 480px), (1) `SCR-013` 저장 충돌 비교 (모달 640px), (2) `SCR-014` 레슨 삭제 확인 (모달 480px), (3) `SCR-015` 자료 미리보기 (오른쪽 서랍 320px), (4) `SCR-023` 직접 등록용 작성안 (모달 880px), (5) `SCR-024` 플랫폼 로그인 (풀팝업), (6) `SCR-027` 외부 등록물 삭제 승인 (모달 640px), (7) `SCR-029` 처리 여부 확인 (모달 480px) (+3 more)
+### Community 966 - "test_wait_for_edit_tab_starts_when_the_edit_page_appears"
+Cohesion: 0.33
+Nodes (3): Tab, test_wait_for_edit_tab_starts_when_the_edit_page_appears(), test_wait_for_edit_tab_times_out_without_an_edit_page()
+
+### Community 967 - "test_revoked_while_starting_gives_no_grant"
+Cohesion: 0.40
+Nodes (4): run(), slow_opener(), test_revoked_while_starting_gives_no_grant(), test_two_opens_for_one_work_never_leave_an_unowned_browser()
 
 ### Community 968 - "HRESP-20261127-01 · Notion 기록 최소화 및 멘토 피드백 GitHub 보존"
-Cohesion: 0.40
+Cohesion: 0.50
 Nodes (4): HRESP-20261127-01 · Notion 기록 최소화 및 멘토 피드백 GitHub 보존, 반영, 사용자 요청 원문, 적용 원칙
 
 ### Community 969 - "탈잉 오프라인 클래스 운영 레퍼런스"
@@ -4780,6 +4754,10 @@ Nodes (7): 1. 화면별 입력 폼 범위, 2. 개별 필드 및 제약, 3. 복�
 Cohesion: 0.29
 Nodes (7): A-1. 전문가 접근·최초 준비, A-2. 기본 정보 하위 화면, A-3. 위치·소개·이력, A-4. 제공 분야·레슨 소개·커리큘럼, A-5. 레슨 비용·행 추가·삭제, A-6. FAQ·포트폴리오·링크·공개 프로필, A. 페이지와 버튼 전이 흐름 (Mermaid)
 
+### Community 974 - "R03 PostgreSQL 서버 실행·인계 안내 (MOCK 전용)"
+Cohesion: 0.33
+Nodes (6): 1. 준비, 3. 인증과 접근 (중요), 4. 시험, 5. R01 공통 환경 연결 시 확인할 것, 6. 검증하지 못한 것, R03 PostgreSQL 서버 실행·인계 안내 (MOCK 전용)
+
 ### Community 975 - "L6/L7 · 근거 추적·검증·결정 게이트"
 Cohesion: 0.29
 Nodes (6): L6/L7 · 근거 추적·검증·결정 게이트, V-A. 근거의 채택과 잔여 불일치, V-B. 검증 추적 매트릭스, V-C. 설계·채택 게이트, V-D. 팀원 산출물 재사용 계획 (배정 아님), 적용 경계
@@ -4788,9 +4766,9 @@ Nodes (6): L6/L7 · 근거 추적·검증·결정 게이트, V-A. 근거의 채�
 Cohesion: 0.29
 Nodes (7): 8.1 확인 결과 및 제한, 8.2 발견한 구현 정합성/측정 한계, 8.3 강사 가이드와 R01 개정안 자체 점검, 8.4 보완 사항 8개 재점검, 8.5 상위 단계 정합성 및 후속 검증 인계, 8. 결과 요약, 근거 문서 (고정 리비전)
 
-### Community 977 - "docs/meetings/README.md"
-Cohesion: 0.01
-Nodes (125): Step 1·2 V3 — 공식 가이드/계약 결함 보완 파일럿, 검토할 문서, 재생성 및 확인, 비용 제어, 실제 사용 예 · 2트랙과 AI 활용, 예시 A · 11/20까지 잠정 API·DB 제출, 예시 B · 토요일 이후 신규 제품 선정, 예시 C · AI가 결과서를 쓰는 경우 (+117 more)
+### Community 977 - "2026-11-12_사용자_문제_및_기존_대안_한계_분석.md"
+Cohesion: 0.06
+Nodes (27): HRESP-20261112-02 · TASK-003 R04 산출물 검토, 수정 요청, 완료 후보 조건, 유지할 방향, 판단, HRESP-20261112-03 · TASK-005 R03 산출물 검토, 수정·정합 요청, 완료 후보 조건 (+19 more)
 
 ### Community 978 - "R03 TASK-072 — Reference 저장·활성화·복구 상태 기반 모의 테스트 v0.1"
 Cohesion: 0.29
@@ -4804,9 +4782,9 @@ Nodes (6): 1. Python unittest 실행 결과, 2. 테스트 의미, 3. 중요한 �
 Cohesion: 0.50
 Nodes (4): 7.1 검증 계층, 7.2 후보 상태, 7.3 사람 검토 화면/보고서에 필요한 정보, 7. 후보 검증과 사람 검토
 
-### Community 981 - "AGENTS.md"
-Cohesion: 0.04
-Nodes (48): 공개 저장소 보안, 이전 PoC 및 제품 구현 참고, 작업 진입 경로, 프로젝트 맥락 (일반 작업), 현행 설계 적용 및 검증, 팀 헌장, 1. 계약 — 필수 운영 원칙, 2. 실행 환경 — 구성 방법은 권장, 실제 환경 기록은 필수 (+40 more)
+### Community 981 - "PHASE-20261209-01 · 로컬 MOCK 시연 준비"
+Cohesion: 0.25
+Nodes (8): 2026-12-10 적용 우선순위 — 중간발표 및 독립 플랫폼 조사, 2026-12-14 적용 우선순위 — 크몽 형식 기준 7개 플랫폼 레퍼런스 완성, 2026-12-16 적용 우선순위 — API 및 AI 활용 설계, PHASE-20261209-01 · 로컬 MOCK 시연 준비, 공통 완료 기준, 담당 TASK 및 순서, 목적과 우선순위, 시연 시나리오
 
 ### Community 982 - "R03 양방향 추적표 (2026-11-30)"
 Cohesion: 0.50
@@ -4824,13 +4802,9 @@ Nodes (4): 3.1 비교표, 3.2 공통점, 3.3 차이점과 설계 영향, 3. 공�
 Cohesion: 0.29
 Nodes (7): AI가 실행 기준으로 해석한 내용, R01에게 돌려줄 결정, R01이 중요하게 보는 의도, TASK-005 · R01 작업 의도, 과도하게 확장하지 않을 것, 담당자가 자율적으로 판단해도 되는 것, 아직 열린 항목
 
-### Community 986 - "8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)"
-Cohesion: 0.25
-Nodes (8): (1) ① 대상 선택, (2) ② 검토와 승인: 등록, (3) ② 검토와 승인: 수정, (4) ③ 로그인과 실행, (5) ④ 결과, (6) 승인한 뒤 ②를 다시 볼 때, (7) 단계 이동 규칙, 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
-
-### Community 987 - "8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)"
-Cohesion: 0.25
-Nodes (8): (1) ① 레슨 작성: 올릴 곳 고르기, (2) ② 확인하고 승인: 등록, (3) ② 확인하고 승인: 수정, (4) ③ 플랫폼 로그인, (5) ④ 제출 결과, (6) 승인한 뒤 ②를 다시 볼 때, (7) 단계 이동 규칙, 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
+### Community 987 - "r04-web 상세 설계 및 구현 계획 — TASK-051 (R04)"
+Cohesion: 0.33
+Nodes (6): 1. 목적 및 작업 범위, 3.1 화면 및 컴포넌트 아키텍처, 3. 상세 설계 결정, 4. WBS 및 구현 계획, 5. 수용 조건 검증 계획, r04-web 상세 설계 및 구현 계획 — TASK-051 (R04)
 
 ### Community 988 - "9. 종료 조건"
 Cohesion: 0.33
@@ -4857,16 +4831,16 @@ Cohesion: 0.33
 Nodes (5): 2026-11-20 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
 ### Community 994 - "멘토 재검토 후보 3안 평가서"
-Cohesion: 0.29
+Cohesion: 0.22
 Nodes (7): 1. 총점, 2. 항목별 비교, 3. 필수 조건과 치명적 위험, 4. 제출 양식(7항목) 충족, 5. 2개 선정 의견, 6. 추가 확인 필요, 멘토 재검토 후보 3안 평가서
 
 ### Community 997 - "2026-11-25 일일 상태"
 Cohesion: 0.20
 Nodes (9): 15시 디스코드 확인 · TASK-049 진행 계획, 2026-11-25 일일 상태, 개발 계획 초안, 기록과 근거, 다른 팀원 작업과 연결, 아침 체크, 오후 진행 · 준비 모듈 1차 모의 구현, 저녁 체크 (+1 more)
 
-### Community 998 - "1. 인증 `runtime`"
-Cohesion: 0.50
-Nodes (4): 1. 인증 `runtime`, `open(request)` — 사람이 로그인할 화면을 연다(자격 증명은 R03이 받지 않음), `verify(request)` — 사람이 로그인을 마친 뒤 독립 확인, 세션 정리 보고(R05 → R03)
+### Community 998 - "R03 ↔ R05 포트 계약 (실행에서 기록한 요청·응답)"
+Cohesion: 0.18
+Nodes (10): 1. 인증 `runtime`, 2. 실행 `executor`, 3. 관측 `observer` (접수의 독립 확인, 읽기 전용), 4. 시험, `execute(request)`, `observe(request)`, `open(request)` — 사람이 로그인할 화면을 연다(자격 증명은 R03이 받지 않음), R03 ↔ R05 포트 계약 (실행에서 기록한 요청·응답) (+2 more)
 
 ### Community 999 - "2026-11-26 일일 상태"
 Cohesion: 0.20
@@ -4900,29 +4874,29 @@ Nodes (5): 6.1 기존 시험의 기대·관찰·판정, 6.2 실제 자기 성찰
 Cohesion: 0.33
 Nodes (6): 11/17 멘토링 기록·후속 결정 템플릿, 기본 정보, 최종 정리, 피드백 → 후속 작업 (완료된 일만 체크), [후보 ID/제목], 후보별 기록 (R03·R05 각각 복사)
 
-### Community 1007 - "MVP 중간점검 — R02·R03·R05 및 R01 담당별 점검"
-Cohesion: 0.29
-Nodes (5): MVP 중간점검 — R02·R03·R05 및 R01 담당별 점검, QA-01 · MC-34 / MC-35 · P0 / CORE, R01 — 1개 세부 확인, 공통 사용법, 원자 행동 추적 한계
+### Community 1007 - "V0.5 WBS · 점진 통합 및 AI 책임 보완"
+Cohesion: 0.40
+Nodes (5): V0.5 WBS · 점진 통합 및 AI 책임 보완, 가용성/공수 위험, 마일스톤, 작업 일정, 통합 체크포인트 (기존 작업 창 내)
 
-### Community 1008 - "R05 — 6개 세부 확인"
-Cohesion: 0.29
-Nodes (7): R05 — 6개 세부 확인, RES-01 · MC-03 / MC-04 / MC-38 · P0 / CORE, RES-02 · MC-05 / MC-17 / MC-18 / MC-19 / MC-20 / MC-38 · P0 / CORE, RES-03 · MC-25 / MC-26 / MC-27 / MC-28 / MC-31 / MC-38 · P0 / CORE, RES-04 · MC-14 / MC-15 / MC-16 / MC-33 / MC-34 · P0 / CORE, RES-05 · MC-39 · P1 / LATER, RES-06 · MC-39 / MC-41 · P1 / LATER
+### Community 1008 - "설계 정본 공간"
+Cohesion: 0.40
+Nodes (5): 설계 계층 (기존 방법론 및 이력 참조), 설계 정본 공간, 이전 설계와 재사용 근거, 하위 설계 문서 규칙, 현행 설계에서 사용하는 자료
 
 ### Community 1009 - "5. 변경 감지 및 요소 대응"
 Cohesion: 0.40
 Nodes (5): 5.1 비교 영역, 5.2 요소 매칭 우선순위, 5.3 정규화 원칙, 5.4 판정 결과, 5. 변경 감지 및 요소 대응
 
-### Community 1010 - ".pending"
-Cohesion: 0.50
-Nodes (4): closure, common-integration-v1.json, integration, 통합 구조·작업 공간·책임 후보
+### Community 1010 - "독립 검증 — 별도 작업 진입 경로"
+Cohesion: 0.40
+Nodes (5): 1. 계약 — 필수 운영 원칙, 2. 실행 환경 — 구성 방법은 권장, 실제 환경 기록은 필수, 3. 검증자용 중립 입력 (이 부분만 대상·기준과 전달), 4. 결과 및 환경 기록, 독립 검증 — 별도 작업 진입 경로
 
 ### Community 1011 - "2026-11-11 일일 상태"
 Cohesion: 0.40
 Nodes (4): 2026-11-11 일일 상태, 아침 체크, 저녁 체크, 점심 체크
 
-### Community 1012 - "8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계"
-Cohesion: 0.20
-Nodes (10): (1) 목록과 편집: 구역 1·2, (2) 구역 3·4, (3) 불러오기 메뉴 · 최신본 없음 · 빈 상태, 8.1 공통 웹 레이아웃 골격 (온보딩·로그인 셸 / 로그인 후 5영역 셸), 8.3 레슨 화면 (`SCR-010`, v0.1 `SCR-001`·`011`·`012` 포함), 8.8 모바일 배치 (360px), 8. 화면배치구성도 및 각 진행단계별 화면 · 모달 다이얼로그 상세 설계, 강조색 바꾸기 (+2 more)
+### Community 1012 - "HRESP-20261118-01 · 토요일 기획 결정과 기한 대응의 투 트랙 운영"
+Cohesion: 0.40
+Nodes (5): AI의 실행 해석 (R01 원문과 구분), HRESP-20261118-01 · 토요일 기획 결정과 기한 대응의 투 트랙 운영, R01가 대화에서 밝힌 운영 방향 (원문), 근거 및 재검토, 후속 적용 안내 (2026-11-30)
 
 ### Community 1013 - "MockModelProvider"
 Cohesion: 0.27
@@ -4936,9 +4910,9 @@ Nodes (10): register_lesson_v03_routes(), command_result(), commit_latest(), dis
 Cohesion: 0.50
 Nodes (4): HRESP-20261210-01 · 중간발표 및 7개 플랫폼 독립 조사, 사람 지시 원문, 적용 범위, 판정 및 보존
 
-### Community 1016 - "담당자 공통 경계 확인 · TASK-048"
-Cohesion: 0.22
-Nodes (9): 11/25 R01 공동 개발 기준 전달, 11/25 최신 구현 검토 및 실제 조립 인수, D01~D06 공통 세부 기준 후보, R02·R04 후속 통합 검토 (2026-11-25), R03 PLAN 검토 (2026-11-25), R03 진행 보고 후속 (2026-11-25), R05 구현 보고 및 공통 접점 후속 (2026-11-25), 담당자 공통 경계 확인 · TASK-048 (+1 more)
+### Community 1016 - "2026-12-10 중간발표 Q&A · 차별성·운영·법률 검토 의견"
+Cohesion: 0.40
+Nodes (4): 2026-12-10 중간발표 Q&A · 차별성·운영·법률 검토 의견, 강사 후속 의견 · 최종발표 준비, 전사문만으로 판단할 수 없는 내용, 전사문에서 확인되는 질문과 답변 취지
 
 ### Community 1017 - "MEET-20261216-01.md"
 Cohesion: 0.50
@@ -4960,9 +4934,9 @@ Nodes (3): 2026-12-18 설계 통합·검증 계획 논의, 게시 자료에 기�
 Cohesion: 0.50
 Nodes (3): 2026-12-19 API 설계 멘토링 자료, 게시글 설명에서 확인된 주제, 기억과 대조할 부분
 
-### Community 1022 - "작업 패키지 (배정 완료 · 수신/착수 미확인)"
-Cohesion: 0.22
-Nodes (8): common — R01 · [TASK-048](../../docs/artifacts/tasks/TASK-048.json), r02-preparation — R02 · [TASK-049](../../docs/artifacts/tasks/TASK-049.json), r03-app — R03 · [TASK-050](../../docs/artifacts/tasks/TASK-050.json), r04-soomgo — R04 · [TASK-052](../../docs/artifacts/tasks/TASK-052.json), r04-web — R04 · [TASK-051](../../docs/artifacts/tasks/TASK-051.json), r05-kmong — R05 · [TASK-054](../../docs/artifacts/tasks/TASK-054.json), r05-remote — R05 · [TASK-053](../../docs/artifacts/tasks/TASK-053.json), 작업 패키지 (배정 완료 · 수신/착수 미확인)
+### Community 1022 - "5. 시나리오(Use Case) [제안]"
+Cohesion: 0.40
+Nodes (5): 5. 시나리오(Use Case) [제안], UC-01. AI 도구 비교 조사 — 첫 MVP 시연 권장, UC-02. 지원사업 공고 비교 — 두 번째 시연 후보, UC-03. 나이키 샥스 290mm 중고 시세 — 도전 과제, UC-04. 간단 질문 — 과도한 팀 구성 방지
 
 ### Community 1023 - "Internal contract resolution V01"
 Cohesion: 0.50
@@ -4981,20 +4955,20 @@ Cohesion: 0.50
 Nodes (4): 3.1 기존 실행 확인: 코드/대역 회귀 사례 (A/B 아님), 3.2 자기 성찰 비교 시나리오 — 실제 미실행, 3.3 후속 시험 데이터 정의 (문서상 계획; 실행 및 최종 fixture 동결 전), 3. 시나리오별 비교
 
 ### Community 1027 - "WriteResult"
-Cohesion: 0.06
-Nodes (12): 공통 규칙, 5.1 협의 결과 (2026-12-21), MockObjectStorage, _Obj, WriteResult, ObjectFacts, ObjectStorage, UploadGrant (+4 more)
+Cohesion: 0.10
+Nodes (6): MockObjectStorage, _Obj, WriteResult, ObjectFacts, ObjectStorage, UploadGrant
 
 ### Community 1028 - "앱 탐색·기획 방향 회의록"
 Cohesion: 0.25
 Nodes (8): 관련 문서, 구현 범위 논의에 반영할 쟁점, 미확인 사항, 앱 탐색·기획 방향 회의록, 요약, 전사문에 기록된 합의, 제안으로 남은 기능, 후속 작업 초안
 
-### Community 1029 - "4. API 명세"
-Cohesion: 0.25
-Nodes (8): 4.1 크몽 (PL01), 4.2 탈잉 (PL02), 4.3 숨고 (PL03), 4.4 프람피 (PL04), 4.5 뮬 (PL05), 4.6 힙합플레이야 (PL06), 4.7 힙합LE (PL07), 4. API 명세
+### Community 1029 - "7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)"
+Cohesion: 0.05
+Nodes (42): 0. 핵심요약, 1.1 범위, 1.2 방법, 1.3 근거 등급 (이 문서 전체에 적용), 1.4 하지 않은 것 (경계), 1.5 수집 규모와 REA 근거 ID, 1. 분석 범위·방법·경계, 2.1 단계별 대응 (+34 more)
 
-### Community 1030 - "2026-12-04 R03 일일 상태"
-Cohesion: 0.29
-Nodes (7): 2026-12-04 R03 일일 상태, 기록과 근거, 막힘과 다음 작업, 아침 체크 (회고), 완료한 일, 점심 체크, 점심 체크 이후
+### Community 1030 - "2026-11-11 일일 상태"
+Cohesion: 0.40
+Nodes (5): 2026-11-11 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
 ### Community 1031 - "3. 플랫폼별 정밀 검토"
 Cohesion: 0.29
@@ -5048,9 +5022,9 @@ Nodes (3): 8.1 Request, 8.2 Response, 8. 레슨 삭제 (L06)
 Cohesion: 0.67
 Nodes (3): 9.1 Request, 9.2 Response, 9. 초안 저장 (L04)
 
-### Community 1045 - "실제 크몽 최초 등록 제한적 검증 — 별도 실험 기록 (R03)"
-Cohesion: 0.29
-Nodes (7): 로컬 검증 (실제 사이트 접속 없음), 수행하지 않은 것, 승인 범위 (R01, 2026-12-04), 실제 크몽 최초 등록 제한적 검증 — 별도 실험 기록 (R03), 실행 순서 (R01 실행 결정 후), 실행 조건 확인 상태, 안전 장치
+### Community 1045 - "2026-11-18 일일 상태"
+Cohesion: 0.40
+Nodes (5): 2026-11-18 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
 ### Community 1046 - "2026-11-17 R03/R05 후보별 8주 WBS 예비안"
 Cohesion: 0.40
@@ -5064,9 +5038,9 @@ Nodes (5): 2026-11-17 일일 상태, 기록/링크, 아침 체크, 저녁 체크
 Cohesion: 0.29
 Nodes (6): Coverage, Database, Layout, Open, Run the tests, Status (2026-12-21, R05)
 
-### Community 1077 - "8. [검토 5] 처리 흐름과 상태 전이"
-Cohesion: 0.29
-Nodes (7): 8.1 처리 단계, 8.2 전체 흐름도 (정상·예외·루프), 8.3 전이표 (그림의 선 19개 = 표 19행), 8.4 항목 상태 전이, 8.5 준비 상태 규칙, 8.6 루프, 8. [검토 5] 처리 흐름과 상태 전이
+### Community 1077 - "2026-11-19 일일 상태"
+Cohesion: 0.40
+Nodes (5): 2026-11-19 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
 ### Community 1078 - "10. 디자인시스템과 디자인 토큰 (확정 시안 기반)"
 Cohesion: 0.25
@@ -5077,16 +5051,16 @@ Cohesion: 0.40
 Nodes (4): 2026-11-17 R02 추가 검토: R04 v0.2와 제출 가이드, R03·R05 교차 검토 버전, R04 v0.2 — 이전 평가 보완, 교육 산출물·제출 가이드 대조
 
 ### Community 1080 - "register_work_routes"
-Cohesion: 0.43
-Nodes (7): register_work_routes(), accept_work(), create_work(), edit_work(), get_work(), list_works(), run()
+Cohesion: 0.36
+Nodes (8): register_work_routes(), accept_work(), create_work(), edit_work(), get_work(), list_works(), run(), 2026-12-02 · 4단계 업무 준비 (W01, W02, W05, W06)
 
 ### Community 1081 - "11. AI 모델·도구·서비스 평가 계획"
 Cohesion: 0.40
 Nodes (5): 11.1 비교 대상, 11.2 평가 데이터셋, 11.3 측정 지표, 11.4 평가 실행 기록, 11. AI 모델·도구·서비스 평가 계획
 
-### Community 1083 - "2026-11-24 실행 계약 · R03 테스트 하네스 / R04 숨고 / R05 크몽"
-Cohesion: 0.29
-Nodes (7): 2026-11-24 실행 계약 · R03 테스트 하네스 / R04 숨고 / R05 크몽, 담당·정본, 두 플랫폼이 공유할 내용과 공유하면 안 되는 내용, 실행할 최소 시험, 오늘 범위와 안전, 작업 공간 격리 및 본 구현 인계, 최소 설계→실행 순서
+### Community 1082 - "공개 저장소 운영 안내 — 팀 공유용"
+Cohesion: 0.40
+Nodes (5): 공개 저장소 운영 안내 — 팀 공유용, 저장소에 기록하지 않을 내용, 저장소에 기록할 내용, 코드 작업 방식, 팀에 전달할 메시지 초안
 
 ### Community 1084 - "HRESP-20261112-02"
 Cohesion: 0.33
@@ -5096,17 +5070,9 @@ Nodes (6): AI에게 요청하는 반영, HRESP-20261112-02, 의도 또는 결정
 Cohesion: 0.33
 Nodes (6): AI에게 요청하는 반영, HRESP-20261112-04, 의도 또는 결정, 이유, 재검토 조건, 제약 / 반드시 지킬 것
 
-### Community 1086 - "R01 개발환경 안내 — 공통 환경·통합"
-Cohesion: 0.29
-Nodes (7): 1. 참조, 2. 물리 경로, 3. 연결 및 변화 영향, 4. 역할별 확인, 5. 담당자 계획 반환 (작성/실행 전), common, R01 개발환경 안내 — 공통 환경·통합
-
-### Community 1087 - "R02 개발환경 안내 — 데이터·정보 준비"
-Cohesion: 0.29
-Nodes (7): 1. 참조, 2. 물리 경로, 3. 연결 및 변화 영향, 4. 역할별 확인, 5. 담당자 계획 반환 (작성/실행 전), r02-preparation, R02 개발환경 안내 — 데이터·정보 준비
-
-### Community 1089 - "R03 개발환경 안내 — API·시스템 동작·저장"
-Cohesion: 0.29
-Nodes (7): 1. 참조, 2. 물리 경로, 3. 연결 및 변화 영향, 4. 역할별 확인, 5. 담당자 계획 반환 (작성/실행 전), r03-app, R03 개발환경 안내 — API·시스템 동작·저장
+### Community 1089 - "📌 유저스토리 6 : 기존 외부 등록물을 수정하거나 노출을 갱신하는 경우"
+Cohesion: 0.50
+Nodes (4): 1. 레슨 상세 화면, 2. 외부 업무 준비 공간, 3. 업무 진행·결과 상세, 📌 유저스토리 6 : 기존 외부 등록물을 수정하거나 노출을 갱신하는 경우
 
 ### Community 1090 - "15. 독립 자체 검증 계획 및 현재 결과"
 Cohesion: 0.67
@@ -5129,16 +5095,20 @@ Cohesion: 0.50
 Nodes (4): 11/17(화) 팀 공지 — R05 임시 진행·R03/R05 멘토 준비, R03·R05 작성 시작 링크, 공유·검토 시간, 내일 권장 업무 (유연하게 조정)
 
 ### Community 1096 - "r04-soomgo 상세 설계 및 구현 계획 — TASK-052 (R04)"
-Cohesion: 0.33
-Nodes (6): 1. 목적 및 작업 범위, 3.1 모듈 및 Fixture 구조, 3. 상세 설계 결정, 4. WBS 및 구현 계획, 5. 수용 조건 검증 계획, r04-soomgo 상세 설계 및 구현 계획 — TASK-052 (R04)
-
-### Community 1098 - "설계 정제·합성·변경 검증 루프"
-Cohesion: 0.50
-Nodes (4): 검증 및 종료, 설계 정제·합성·변경 검증 루프, 실행 방법, 운영 규칙
-
-### Community 1099 - "2026-12-08 중간발표회 — 공식 안내 보존"
 Cohesion: 0.29
-Nodes (7): 2026-12-08 중간발표회 — 공식 안내 보존, A. Discord 공지 — 이번 발표회 일정과 필수 제출, B. Notion — 준비·진행·발표 내용, 관련 가이드, 중간발표 평가 기준 (11개, Notion 기준의 의미 요약), 출처 간 차이와 준비 기준, 필수 PPT 내용
+Nodes (7): 1. 목적 및 작업 범위, 2. 공통 설계 준수 규칙, 3.1 모듈 및 Fixture 구조, 3. 상세 설계 결정, 4. WBS 및 구현 계획, 5. 수용 조건 검증 계획, r04-soomgo 상세 설계 및 구현 계획 — TASK-052 (R04)
+
+### Community 1097 - "HRESP-20261118-02 · 현재 단계 의도와 프로젝트 기준 전체 동기화"
+Cohesion: 0.50
+Nodes (4): HRESP-20261118-02 · 현재 단계 의도와 프로젝트 기준 전체 동기화, 경계 및 재검토, 사용자 원문, 이번 동기화의 실행 해석 (AI 작성, 원문과 분리)
+
+### Community 1098 - "HRESP-20261204-05 · 실험·도전 지향 판단과 외부 환경 근거의 분리"
+Cohesion: 0.50
+Nodes (4): HRESP-20261204-05 · 실험·도전 지향 판단과 외부 환경 근거의 분리, 사람의 입력, 재검토 조건, 현행 판단 적용 변경
+
+### Community 1099 - "guidelines/README.md"
+Cohesion: 0.11
+Nodes (14): 2026-12-08 중간발표회 — 공식 안내 보존, A. Discord 공지 — 이번 발표회 일정과 필수 제출, B. Notion — 준비·진행·발표 내용, 관련 가이드, 중간발표 평가 기준 (11개, Notion 기준의 의미 요약), 출처 간 차이와 준비 기준, 필수 PPT 내용, Notion 원문 보존 — AIO 1기 최종 프로젝트 가이드 (+6 more)
 
 ### Community 1100 - "14. 기획서에 바로 사용할 문단 초안 [제안]"
 Cohesion: 0.40
@@ -5152,13 +5122,13 @@ Nodes (5): 6.1 역할 분류, 6.2 역할 생성 규칙 예시, 6.3 구성 예시
 Cohesion: 0.29
 Nodes (7): PHASE-20261118-01 · 실제 기획 탐색과 잠정 제출의 투 트랙, 갱신과 종료 조건, 실행 기준과 의도 계층, 원본 및 근거 연결, 지금 이루려는 것, 트랙 A · 실제 기획 탐색, 트랙 B · 공식 제출 의무 대응
 
-### Community 1103 - "HRESP-20261112-03 · TASK-005 R03 산출물 검토"
-Cohesion: 0.29
-Nodes (6): HRESP-20261112-03 · TASK-005 R03 산출물 검토, 수정·정합 요청, 완료 후보 조건, 유지할 방향, 판단, 현재 근거
+### Community 1103 - "HRESP-20261209-01 · 시연 우선 범위 및 담당 작업 배정"
+Cohesion: 0.50
+Nodes (4): HRESP-20261209-01 · 시연 우선 범위 및 담당 작업 배정, 보존 및 재검토, 사람의 지시 원문, 적용 결정
 
-### Community 1104 - "HRESP-20261119-01 · R01 관리 문서 동기화 범위"
-Cohesion: 0.29
-Nodes (5): HRESP-20261119-01 · R01 관리 문서 동기화 범위, 근거, 범위와 보호, 적용할 지시, Step1·Step2 제출 전 최종 대조표 (2026-11-19)
+### Community 1104 - "HRESP-20261214-02 · 크몽 형식 기준 7개 플랫폼 레퍼런스 완성"
+Cohesion: 0.50
+Nodes (4): HRESP-20261214-02 · 크몽 형식 기준 7개 플랫폼 레퍼런스 완성, 사람 지시 원문, 적용 결정, 적용 경계
 
 ### Community 1105 - "2026-11-17 R02 교차 검토 — R03·R05 멘토 초안"
 Cohesion: 0.50
@@ -5172,45 +5142,45 @@ Nodes (4): 18.1 실행 범위, 18.2 상태 영역 분리, 18.3 기존 Reference 
 Cohesion: 0.50
 Nodes (4): 6.1 후보 논리 구조, 6.2 증거 원장(Evidence Ledger), 6.3 중복 후보 및 변경 이력, 6. 변경 후보와 근거 이력
 
-### Community 1108 - "대표 시나리오 — 온라인 접수와 경찰서 방문을 위한 사전 준비"
-Cohesion: 0.29
-Nodes (7): 1) 실제 이용 경험과 문제의 출발점, 2) 가상 사용자와 시작 상황, 3) 단계별 서비스 이용, 4) 시간 만료나 정보 부족이 발생할 때, 5. 사용자 흐름과 출처 구분, 5) 시나리오에서 확인할 결과와 가설, 대표 시나리오 — 온라인 접수와 경찰서 방문을 위한 사전 준비
+### Community 1108 - "2026-12-01 회의 기록 · 임시저장과 추가 목표 검토"
+Cohesion: 0.50
+Nodes (3): 2026-12-01 회의 기록 · 임시저장과 추가 목표 검토, 기억과 대조할 부분, 주요 내용
 
 ### Community 1109 - "test_dropdowns_use_units_and_a_failed_one_does_not_stop_the_fill"
 Cohesion: 0.29
 Nodes (5): 1차 `fill` — 2026-12-07 16:31~16:57 KST (Skyvern + OpenAI, 저장 차단 상태), 2차 `fill` — 2026-12-09 (Playwright 직접 입력, AI 없음, 저장 차단 상태), 실행 기록, test_dropdowns_use_units_and_a_failed_one_does_not_stop_the_fill(), select_option()
 
-### Community 1113 - "레슨 등록 지원 서비스 메뉴구조도"
-Cohesion: 0.29
-Nodes (7): 1. 범례, 2. 전체 메뉴구조도, 3. 메뉴 그룹별 화면 수, 4. 텍스트 트리, 레슨 등록 지원 서비스 메뉴구조도, 문서 정보, 변경 이력
+### Community 1113 - "2026-12-02 회의 기록 · 임시저장 재시도와 데이터 충돌 논의"
+Cohesion: 0.50
+Nodes (3): 2026-12-02 회의 기록 · 임시저장 재시도와 데이터 충돌 논의, 기억과 대조할 부분, 주요 내용
 
 ### Community 1114 - "10. 12/11 입력 절차 재점검 추가 관측 (v0.6)"
-Cohesion: 0.29
-Nodes (7): 10. 12/11 입력 절차 재점검 추가 관측 (v0.6), 10.1 범위와 결과, 10.3 크몽 폼 모듈 20개의 서버 검증값 (조회 응답 `validation`), 10.4 탈잉 화면 칸 ↔ 저장 필드, 10.5 이 보고서 앞 절의 정정·보완, 10.6 공통 입력·사용자 입력 최소화에 주는 의미, 10.7 남은 미확인
+Cohesion: 0.25
+Nodes (8): 10. 12/11 입력 절차 재점검 추가 관측 (v0.6), 10.1 범위와 결과, 10.2 쓰기 API (실호출 확인, 2026-12-11), 10.3 크몽 폼 모듈 20개의 서버 검증값 (조회 응답 `validation`), 10.4 탈잉 화면 칸 ↔ 저장 필드, 10.5 이 보고서 앞 절의 정정·보완, 10.6 공통 입력·사용자 입력 최소화에 주는 의미, 10.7 남은 미확인
 
-### Community 1115 - "DB JSONB 상세 사전 02 — RB-03"
-Cohesion: 0.40
-Nodes (5): DB JSONB 상세 사전 02 — RB-03, SCHEMA-OverrideFields, SCHEMA-PriceEdit, SCHEMA-PriceOverride, SCHEMA-PricePatch
+### Community 1115 - "2026-12-03 회의 기록 · 구현 진입과 발표 준비"
+Cohesion: 0.50
+Nodes (3): 2026-12-03 회의 기록 · 구현 진입과 발표 준비, 기억과 대조할 부분, 주요 내용
 
 ### Community 1116 - "11. 두 설계의 비교와 선택 근거"
 Cohesion: 0.29
 Nodes (7): 11.1 영역별 선택, 11.2 코드와 대조해 새로 넣은 규칙, 11.3 v0.1에서 고친 사실 오류, 11.4 조작 수 비교 (문서상 계산), 11.5 R01안에 더 제안하는 것 (채택 전), 11.6 R01안의 미해결 항목 재확인, 11. 두 설계의 비교와 선택 근거
 
-### Community 1117 - "11. 두 설계의 비교와 선택 근거"
-Cohesion: 0.29
-Nodes (7): 11.1 영역별 선택, 11.2 코드와 대조해 새로 넣은 규칙, 11.3 v0.1에서 고친 사실 오류, 11.4 조작 수 비교 (문서상 계산), 11.5 R01안에 더 제안하는 것 (채택 전), 11.6 R01안의 미해결 항목 재확인, 11. 두 설계의 비교와 선택 근거
+### Community 1117 - "2026-12-05 멘토링 · ERD·API 및 발표 자료 피드백"
+Cohesion: 0.50
+Nodes (3): 2026-12-05 멘토링 · ERD·API 및 발표 자료 피드백, 기억과 대조할 부분, 주요 내용
 
 ### Community 1118 - "11. 두 설계의 비교와 선택 근거"
-Cohesion: 0.29
-Nodes (7): 11.1 영역별 선택, 11.2 코드와 대조해 새로 넣은 규칙, 11.3 v0.1에서 고친 사실 오류, 11.4 조작 수 비교 (문서상 계산), 11.5 R01안에 더 제안하는 것 (채택 전), 11.6 R01안의 미해결 항목 재확인, 11. 두 설계의 비교와 선택 근거
+Cohesion: 0.12
+Nodes (14): 2026-12-14 오후 회의록 · 서비스 화면 흐름과 입력 제약 자료, 게시 자료에 기록된 내용, 기억과 대조할 부분, 11.1 영역별 선택, 11.2 코드와 대조해 새로 넣은 규칙, 11.3 v0.1에서 고친 사실 오류, 11.4 조작 수 비교 (문서상 계산), 11.5 R01안에 더 제안하는 것 (채택 전) (+6 more)
 
-### Community 1119 - "팀 엑셀 대시보드 자동 작성 및 동기화 표준 규칙"
-Cohesion: 0.29
-Nodes (6): 1. 내용 구조 및 줄바꿈 규칙, 2. 글머리 기호 (불릿) 표준, 3. 외부 공유용 정제 (보안 및 가독성), 4. 구글 스프레드시트 셀 서식 및 반영, 5. 로컬 산출물 동기화, 팀 엑셀 대시보드 자동 작성 및 동기화 표준 규칙
+### Community 1119 - "2026-12-09 회의 기록 · 인증·데이터 및 발표 준비 논의"
+Cohesion: 0.50
+Nodes (3): 2026-12-09 회의 기록 · 인증·데이터 및 발표 준비 논의, 기억과 대조할 부분, 주요 내용
 
-### Community 1120 - "AI 보안 가드레일 설계 문서 · 레슨 등록 지원"
-Cohesion: 0.29
-Nodes (7): 1. 보호 대상 및 신뢰 경계, 2. 위협과 통제, 3. 역할·권한 및 가드 위치, 4. 세션 생명주기와 운영 조건, 5. 검증 근거와 잔여 위험, 6. 변경 관리, AI 보안 가드레일 설계 문서 · 레슨 등록 지원
+### Community 1120 - "2026-12-09 오후 회의 · 시연과 발표 준비"
+Cohesion: 0.50
+Nodes (3): 2026-12-09 오후 회의 · 시연과 발표 준비, 기억과 대조할 부분, 주요 내용
 
 ### Community 1121 - "ACT 1 — 왜 이 문제를 해결해야 하는가? (150초 예산)"
 Cohesion: 0.50
@@ -5220,69 +5190,57 @@ Nodes (4): 01 문제 제기 (30초), 02 사용자의 실제 상황 (55초), 03 �
 Cohesion: 0.50
 Nodes (4): 04 기존 해결 방법 (40초), 05 관리 관점의 전환 (35초), 06 찾아you가 제공하려는 경험 (60초), ACT 2 — 어떤 관점으로 해결할 것인가? (135초 예산)
 
-### Community 1123 - "멀티 에이전트 협업 아키텍처 설계서 · 레슨 등록 지원"
-Cohesion: 0.29
-Nodes (7): 1. 협업 목표와 필요성, 2. 역할·책임·권한, 3. 협업 패턴 및 상태 전달, 4. 메시지·도구·실행 계약, 5. 실패·반복·종료, 6. 검증 및 추가 역할 채택 조건, 멀티 에이전트 협업 아키텍처 설계서 · 레슨 등록 지원
-
-### Community 1125 - "test_request_models.py"
-Cohesion: 0.33
-Nodes (3): test_every_operation_with_a_body_has_a_model(), test_model_fields_and_required_match_contract(), test_models_reject_undefined_fields()
-
-### Community 1127 - "개발환경 준비 — 기존 자산 전수 목록 및 재사용 조사 (R01)"
-Cohesion: 0.33
-Nodes (6): 개발환경 준비 — 기존 자산 전수 목록 및 재사용 조사 (R01), 다음 작업 후보 (아직 실행/승인 아님), 범위 및 원본, 브랜치 조사, 우선 결함·운영 주의, 자산별 분류 (KEEP=환경/패턴 재사용, ADAPT=변경·대조 후 승격, ARCHIVE=역사 근거, NEW=준비 필요, HOLD=실행 제한)
-
-### Community 1128 - "2. '리서치'는 무엇이며 어떻게 수행되는가?"
+### Community 1123 - "2026-12-09 멘토링 · 데이터 모델과 플랫폼 입력 근거 검토"
 Cohesion: 0.50
-Nodes (4): 2.1 일반 검색과 리서치의 차이, 2.2 권장 리서치 단계 [제안], 2.3 RAG와 다른 점, 2. '리서치'는 무엇이며 어떻게 수행되는가?
+Nodes (3): 2026-12-09 멘토링 · 데이터 모델과 플랫폼 입력 근거 검토, 기억과 대조할 부분, 주요 내용
 
-### Community 1129 - "9. 데이터 설계와 API 초안 [제안]"
+### Community 1125 - "2026-12-10 오전 회의 · 플랫폼 입력 흐름 조사"
 Cohesion: 0.50
-Nodes (4): 9.1 주요 데이터, 9.2 API 계약 예시, 9.3 화면 구성, 9. 데이터 설계와 API 초안 [제안]
+Nodes (3): 2026-12-10 오전 회의 · 플랫폼 입력 흐름 조사, 기억과 대조할 부분, 주요 내용
+
+### Community 1126 - "2026-12-11 오전 회의 · 플랫폼 조사 근거와 교차 검토"
+Cohesion: 0.50
+Nodes (3): 2026-12-11 오전 회의 · 플랫폼 조사 근거와 교차 검토, 게시 자료에 기록된 내용, 기억과 대조할 부분
+
+### Community 1127 - "2026-12-12 오프라인 멘토링 · 요구사항 검증과 발표 피드백"
+Cohesion: 0.50
+Nodes (3): 2026-12-12 오프라인 멘토링 · 요구사항 검증과 발표 피드백, 게시 자료에 기록된 내용, 기억과 대조할 부분
+
+### Community 1128 - "2026-12-14 아침 회의 · 플랫폼 관측 체크리스트 검토"
+Cohesion: 0.50
+Nodes (3): 2026-12-14 아침 회의 · 플랫폼 관측 체크리스트 검토, 게시 자료에 기록된 내용, 기억과 대조할 부분
+
+### Community 1129 - "2026-12-15 오후 회의록 · 레슨 데이터와 플랫폼 입력 흐름 자료"
+Cohesion: 0.50
+Nodes (3): 2026-12-15 오후 회의록 · 레슨 데이터와 플랫폼 입력 흐름 자료, 게시 자료에 기록된 내용, 기억과 대조할 부분
 
 ### Community 1130 - "현재 서비스 평가 기준"
 Cohesion: 0.40
 Nodes (5): 레슨 등록 지원 서비스, 상세 근거 (필요할 때), 이전 제품 평가 (이력), 판정 원칙, 현재 서비스 평가 기준
 
-### Community 1131 - "DEV-BASELINE-20261202 — 설계 및 공통 개발 세팅 기준 확정"
-Cohesion: 0.33
-Nodes (6): 1. 고정 참조 및 권위, 2. 공통 개발 기준, 3. 배포 기본 방향 확정, 4. 팀 전달 및 다음 단계, 5. 검증 상태, DEV-BASELINE-20261202 — 설계 및 공통 개발 세팅 기준 확정
+### Community 1131 - "2026-12-15 멘토링 · 레슨 데이터와 자동화 이력 범위 검토"
+Cohesion: 0.50
+Nodes (3): 2026-12-15 멘토링 · 레슨 데이터와 자동화 이력 범위 검토, 게시 자료에 기록된 내용, 기억과 대조할 부분
 
 ### Community 1132 - "레슨 및 외부 관측 필드 카탈로그 — RB-03"
 Cohesion: 0.50
 Nodes (4): 값과 상태를 구별하는 예, 레슨 및 외부 관측 필드 카탈로그 — RB-03, 외부 관측 값, 입력/플랫폼별 값
 
-### Community 1133 - "1. 담당별 빠른 참조"
-Cohesion: 0.33
-Nodes (6): 1. 담당별 빠른 참조, R01 — 공통 작업 환경·계약 관리·조립·수용 검증, R02 — 정보 준비·데이터 의미·물리 데이터 제약 검토, R03 — 자체 API·업무 조정·상태·영속화·결과, R04 — 사용자 화면·API 소비·기존 숨고 어댑터, R05 — 외부 인증·접근·원격 브라우저·크몽 어댑터
+### Community 1137 - "2026-11-18 이전 TASK 정산 요약"
+Cohesion: 0.67
+Nodes (3): 2026-11-18 이전 TASK 정산 요약, 끝나지 않은 의무, 사유와 원본을 찾는 방법
 
-### Community 1134 - "공통 로컬 개발환경 구축 안내"
-Cohesion: 0.33
-Nodes (6): 1. 준비 순서와 기준, 2. 기존 로컬 환경 재현, 3. 독립 실행/연결 방법, 4. 로컬 자원과 종료, 5. 담당자 반환할 계획/근거, 공통 로컬 개발환경 구축 안내
+### Community 1138 - "2026-11-18 이전 TASK 종료 정산 · 원본 근거 보존"
+Cohesion: 0.67
+Nodes (3): 2026-11-18 이전 TASK 종료 정산 · 원본 근거 보존, 보존 범위, 보존하지 않는 것과 검증 한계
 
-### Community 1135 - "📌 유저스토리 10 : 플랫폼에서 별도의 등록 관련 업무를 수행하는 경우"
-Cohesion: 0.50
-Nodes (4): 1. 외부 업무 준비 공간, 2. 업무 진행·결과 상세 — 수락된 업무인 경우, 3. 업무 진행·결과 상세 — 대행 불가인 경우, 📌 유저스토리 10 : 플랫폼에서 별도의 등록 관련 업무를 수행하는 경우
+### Community 1139 - "2026-11-18-v3/README.md"
+Cohesion: 0.16
+Nodes (9): Step 1·2 V3 — 공식 가이드/계약 결함 보완 파일럿, 검토할 문서, 재생성 및 확인, V2에서 발견한 결함과 V3 조치, V3 개선 검토 및 목차 흐름, 검토 목적, 목차 검토할 때 볼 결정 사항, 산출물별 읽기 흐름 (+1 more)
 
-### Community 1136 - "R01 — 팀 회신 전 구현 전환·공통 준비"
-Cohesion: 0.33
-Nodes (6): R01 — 팀 회신 전 구현 전환·공통 준비, W01 단계 및 TASK 전환 준비, W02/W03 공통 제품 기준 및 로컬 준비, W05 MVP 범위 및 W06 통합 시험 준비, W07 강사 VM 및 W08 AWS 사전 준비, 다음 행동과 제약
-
-### Community 1137 - "개발 작업 환경 준비 — 범위 재정의"
-Cohesion: 0.33
-Nodes (6): 1. 참조, 2. 로컬 작업 공간 후보, 3. 물리 경로, 4. 상호 영향, 5. 마무리할 준비 순서, 개발 작업 환경 준비 — 범위 재정의
-
-### Community 1138 - "12/2 멘토링·제출·중간발표 준비"
-Cohesion: 0.33
-Nodes (6): 12/2 멘토링·제출·중간발표 준비, 별도 작업 목적, 제출 개정 후보 S2.0-RB03 — 12/3, 중간발표 현재 작업 — 12/4, 피드백 판단 및 적용 — 12/3, 현재 멘토링 자료 — 검토 목적별 대표 문서
-
-### Community 1139 - "V3 개선 검토 및 목차 흐름"
-Cohesion: 0.33
-Nodes (6): V2에서 발견한 결함과 V3 조치, V3 개선 검토 및 목차 흐름, 검토 목적, 목차 검토할 때 볼 결정 사항, 산출물별 읽기 흐름, 여전히 남은 실패/미확인
-
-### Community 1140 - "8. 비교·구현 상태·중단 기준"
-Cohesion: 0.33
-Nodes (6): 8. 비교·구현 상태·중단 기준, 구현 후 비교할 방법, 안내 접근성 선행 확인, 임시 중단·축소 기준, 조건부 일정, 현재 완료한 것과 미구현
+### Community 1140 - "12/2 이전 설계 보관"
+Cohesion: 0.67
+Nodes (3): 12/2 이전 설계 보관, 12/2 참조 검토 후속, 12/3 논리 보관 우선 확정
 
 ### Community 1141 - "TASK-072 v0.8 저장·사용 시점 실패·복구 전이 원장 (R03)"
 Cohesion: 0.33
@@ -5292,205 +5250,117 @@ Nodes (6): 1. 노드, 2. 전이, 3. 한도와 불변 조건, 4. 시나리오, 5.
 Cohesion: 0.33
 Nodes (5): 2026-11-16 일일 상태, 기록/링크, 아침 체크, 저녁 체크, 점심 체크
 
-### Community 1143 - "레슨 등록 지원 서비스 화면목록 (IA)"
-Cohesion: 0.33
-Nodes (6): 1. 작성 규칙, 2. 화면목록, 3. 화면별 기능·스토리 연결, 레슨 등록 지원 서비스 화면목록 (IA), 문서 정보, 변경 이력
+### Community 1144 - "현재 상태 원본"
+Cohesion: 0.67
+Nodes (3): 담당자 직접 진행 보고, 운영 사건 기록, 현재 상태 원본
 
-### Community 1144 - "7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)"
-Cohesion: 0.33
-Nodes (6): 0. 핵심요약, 7개 플랫폼 연계 API·DB 역분석 보고서 (공개본), 9.1 안 A 실행 결과 (v0.3), 9. 다음 진행안, 문서 정보, 변경 이력
+### Community 1146 - "TASK 작업 공간"
+Cohesion: 0.67
+Nodes (3): TASK 작업 공간, 이전 TASK · 종료 정산/증거 보존, 현재 활성 TASK
 
-### Community 1146 - "1. 분석 범위·방법·경계"
-Cohesion: 0.33
-Nodes (6): 1.1 범위, 1.2 방법, 1.3 근거 등급 (이 문서 전체에 적용), 1.4 하지 않은 것 (경계), 1.5 수집 규모와 REA 근거 ID, 1. 분석 범위·방법·경계
-
-### Community 1147 - "8. 추론 근거·이슈"
-Cohesion: 0.33
-Nodes (6): 8.1 근거 출처 (Evidence), 8.2 가정 (Assumption), 8.3 확인 필요 (Unknown), 8.4 후속 검증 쿼리·절차, 8.5 약관·보안 이슈, 8. 추론 근거·이슈
+### Community 1147 - "PHASE-20261124-03 · 실제 PoC 결과 정리 및 설계 기준선 검토"
+Cohesion: 0.67
+Nodes (3): PHASE-20261124-03 · 실제 PoC 결과 정리 및 설계 기준선 검토, 목표와 현재 작업, 적용 제한과 후속 게이트
 
 ### Community 1148 - "DB JSONB 상세 사전 06 — RB-03"
 Cohesion: 0.67
 Nodes (3): DB JSONB 상세 사전 06 — RB-03, SCHEMA-InputFields, SCHEMA-Store_issue
 
-### Community 1149 - "8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)"
-Cohesion: 0.33
-Nodes (6): (1) ① 대상 선택, (2) ② 검토와 승인: 등록, (3) ② 검토와 승인: 수정, (4) ③ 실행 중, (5) ③ 결과, 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
-
-### Community 1150 - "9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획"
-Cohesion: 0.33
-Nodes (6): 9.1 Vanilla HTML/CSS/JS 디렉터리 구조 (`product/lesson-registration-next/frontend/`), 9.2 타 담당자 직접 협의 인터페이스 (`IF-UI-01` ~ `IF-UI-07`), 9.3 공통 TDD 및 장애 주입(Fault Injection) 검증 기준, 9.4 독립 검증 실행 계획 (`docs/development/INDEPENDENT-VERIFICATION.md` 준수), 9.5 단계별 구현 일정 로드맵 (`I0` ~ `I6`), 9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획
-
-### Community 1151 - "8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)"
-Cohesion: 0.33
-Nodes (6): (1) ① 대상 선택, (2) ② 검토와 승인: 등록, (3) ② 검토와 승인: 수정, (4) ③ 실행 중, (5) ③ 결과, 8.5 대행 업무 단계별 화면 (`SCR-020`, v0.1 `SCR-021`·`022`·`028` 포함)
-
-### Community 1152 - "9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획"
-Cohesion: 0.33
-Nodes (6): 9.1 Vanilla HTML/CSS/JS 디렉터리 구조 (`product/lesson-registration-next/frontend/`), 9.2 타 담당자 직접 협의 인터페이스 (`IF-UI-01` ~ `IF-UI-07`), 9.3 공통 TDD 및 장애 주입(Fault Injection) 검증 기준, 9.4 독립 검증 실행 계획 (`docs/development/INDEPENDENT-VERIFICATION.md` 준수), 9.5 단계별 구현 일정 로드맵 (`I0` ~ `I6`), 9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획
-
-### Community 1153 - "9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획"
-Cohesion: 0.33
-Nodes (6): 9.1 Vanilla HTML/CSS/JS 디렉터리 구조 (`product/lesson-registration-next/frontend/`), 9.2 타 담당자 직접 협의 인터페이스 (`IF-UI-01` ~ `IF-UI-08`), 9.3 공통 TDD 및 장애 주입(Fault Injection) 검증 기준, 9.4 독립 검증 실행 계획 (`docs/development/INDEPENDENT-VERIFICATION.md` 준수), 9.5 단계별 구현 일정 로드맵 (`I0` ~ `I6`), 9. 프론트엔드 모듈 구조 · 인터페이스 협의 · 공통 TDD · 독립 검증 계획
-
-### Community 1154 - "Auto-Healing 구현 결과서 · 시험 준비"
-Cohesion: 0.33
-Nodes (6): 1. 목적 및 범위, 2. 장애 유형 및 복구 전략 후보, 3. 구현 및 검증 절차, 4. 실행 기록과 결과, 5. 완료 전 확인, Auto-Healing 구현 결과서 · 시험 준비
-
-### Community 1155 - "R03 TASK-050 · 연동 준비"
+### Community 1149 - "사람 작업 공간"
 Cohesion: 0.67
-Nodes (3): mock 서버 실행, R03 TASK-050 · 연동 준비, 연결 순서
+Nodes (3): 사람 작업 공간, 사람이 쓰는 입력, 사람이 읽는 화면 — 목적에 맞는 문서 하나부터
 
-### Community 1158 - "L2~L6 · 시험 설계·결정 대기"
-Cohesion: 0.40
-Nodes (4): L2~L6 · 시험 설계·결정 대기, 근거가 필요한 결정, 정적 구조 검사, 최신 시험 기준
+### Community 1150 - "2026-11-10 킥오프 · 역할과 프로젝트 방향"
+Cohesion: 0.67
+Nodes (3): 2026-11-10 킥오프 · 역할과 프로젝트 방향, 기억과 대조할 부분, 주요 내용
 
-### Community 1159 - "개발 운영 책임 및 협의 경계"
-Cohesion: 0.40
-Nodes (5): D01 우선순위 규칙만, D04 책임 경계, D05 계약 변경, 개발 운영 책임 및 협의 경계, 나머지
+### Community 1151 - "2026-11-10 2차 킥오프 · 시연 사례와 범위"
+Cohesion: 0.67
+Nodes (3): 2026-11-10 2차 킥오프 · 시연 사례와 범위, 기억과 대조할 부분, 주요 내용
 
-### Community 1160 - "통합 개발환경 및 배포 연결 기준"
-Cohesion: 0.40
-Nodes (5): ENV-01 — 통합 실행, ENV-02 — 환경별 설정 및 데이터 분리, ENV-03 — 구현·배포 연결, 준비 종료 범위, 통합 개발환경 및 배포 연결 기준
+### Community 1152 - "2026-11-11 앱 탐색 · 초기 기획 방향"
+Cohesion: 0.67
+Nodes (3): 2026-11-11 앱 탐색 · 초기 기획 방향, 기억과 대조할 부분, 주요 내용
+
+### Community 1153 - "2026-11-11 강사 피드백 · 개인화 앱 탐색"
+Cohesion: 0.67
+Nodes (3): 2026-11-11 강사 피드백 · 개인화 앱 탐색, 기억과 대조할 부분, 주요 내용
+
+### Community 1154 - "2026-11-12 오전 회의 · AI와 사람의 역할"
+Cohesion: 0.67
+Nodes (3): 2026-11-12 오전 회의 · AI와 사람의 역할, 기억과 대조할 부분, 주요 내용
+
+### Community 1155 - "2026-11-12 온라인 멘토링 · 사용자 문제와 품질 검증"
+Cohesion: 0.67
+Nodes (3): 2026-11-12 온라인 멘토링 · 사용자 문제와 품질 검증, 기억과 대조할 부분, 주요 내용
+
+### Community 1156 - "2026-11-13 오전 회의 · 제출과 사용자 문제 구체화"
+Cohesion: 0.67
+Nodes (3): 2026-11-13 오전 회의 · 제출과 사용자 문제 구체화, 기억과 대조할 부분, 주요 내용
+
+### Community 1157 - "2026-11-14 2차 온라인 멘토링 · 후보 비교와 압축"
+Cohesion: 0.67
+Nodes (3): 2026-11-14 2차 온라인 멘토링 · 후보 비교와 압축, 기억과 대조할 부분, 주요 내용
+
+### Community 1158 - "2026-11-16 오전 회의 · PoC와 후보 검토"
+Cohesion: 0.67
+Nodes (3): 2026-11-16 오전 회의 · PoC와 후보 검토, 기억과 대조할 부분, 주요 내용
+
+### Community 1159 - "2026-11-17 멘토링 · 실제 사용자 근거와 구현 제약"
+Cohesion: 0.67
+Nodes (3): 2026-11-17 멘토링 · 실제 사용자 근거와 구현 제약, 기억과 대조할 부분, 주요 내용
+
+### Community 1160 - "2026-11-18 아침 회의 · 기존 기획 보완과 새 주제 탐색"
+Cohesion: 0.67
+Nodes (3): 2026-11-18 아침 회의 · 기존 기획 보완과 새 주제 탐색, 기억과 대조할 부분, 주요 내용
 
 ### Community 1161 - "📌 유저스토리 5 : 저장된 레슨을 추가 플랫폼에 등록하는 경우"
 Cohesion: 0.40
 Nodes (5): 1. 레슨 상세 화면, 2. 외부 업무 준비 공간, 3. 외부 업무 준비 공간 — 적용 정보 검토 및 승인, 4. 업무 진행·결과 상세, 📌 유저스토리 5 : 저장된 레슨을 추가 플랫폼에 등록하는 경우
 
-### Community 1162 - "아침 체크"
-Cohesion: 0.40
-Nodes (5): 아침 체크, 오늘 목표, 오늘 할 일, 완료 목표·일정, 의존 작업·예상 막힘
+### Community 1162 - "2026-11-20 아침 회의 · 문제 정의 우선순위와 자동화 접근"
+Cohesion: 0.67
+Nodes (3): 2026-11-20 아침 회의 · 문제 정의 우선순위와 자동화 접근, 기억과 대조할 부분, 주요 내용
 
-### Community 1163 - "2026-11-24 일일 상태"
-Cohesion: 0.40
-Nodes (5): 2026-11-24 일일 상태, 기록/링크, 아침 체크 · 사후 정리, 저녁 체크 · 사후 정리, 점심 체크 · 사후 정리
+### Community 1163 - "2026-11-23 오후 회의 · 등록 흐름과 기술 제약"
+Cohesion: 0.67
+Nodes (3): 2026-11-23 오후 회의 · 등록 흐름과 기술 제약, 기억과 대조할 부분, 주요 내용
 
-### Community 1164 - "3. 숨고 고수 등록 및 교육신청 실서비스 구조 분석"
-Cohesion: 0.40
-Nodes (5): 3.1 단일 계정 기반 전환(Role Switching) 메커니즘, 3.2 고수 프로필 완성도(Gamified Completion) 유도 구조, 3.3 교육(음악 레슨) 카테고리 신청 및 세부 질문지(Questionnaire) 구조, 3.4 공개 프로필 게시(Public Profile Preview), 3. 숨고 고수 등록 및 교육신청 실서비스 구조 분석
+### Community 1164 - "2026-11-25 멘토링 · 서비스 범위와 사용자 스토리·데이터 설계"
+Cohesion: 0.67
+Nodes (3): 2026-11-25 멘토링 · 서비스 범위와 사용자 스토리·데이터 설계, 기억과 대조할 부분, 주요 내용
 
-### Community 1165 - "5. 상태와 안전 규칙"
-Cohesion: 0.40
-Nodes (5): 5.1 대상 선택 조건, 5.2 대행 업무의 상태, 5.5 오류 처리, 5.6 브라우저에 보관하는 값, 5. 상태와 안전 규칙
-
-### Community 1166 - "13. v0.1 → v0.3 대응표"
-Cohesion: 0.40
-Nodes (5): 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트, 13. v0.1 → v0.3 대응표
-
-### Community 1167 - "13. v0.1 → v0.4 대응표"
-Cohesion: 0.40
-Nodes (5): 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트, 13. v0.1 → v0.4 대응표
-
-### Community 1168 - "8.2 온보딩 메인화면(`SCR-000`)과 로그인 화면(`SCR-070`)"
-Cohesion: 0.40
-Nodes (5): (1) 온보딩 메인: 로그인 전 (`/`), (2) 온보딩 메인: 첫 사용 (로그인 후 레슨 0개), (3) 로그인 기본 화면 (`/login`), (4) 로그인 오류 안내 (`/login?error=<코드>`), 8.2 온보딩 메인화면(`SCR-000`)과 로그인 화면(`SCR-070`)
-
-### Community 1169 - "13. v0.1 → v0.5 대응표"
-Cohesion: 0.40
-Nodes (5): 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트, 13. v0.1 → v0.5 대응표
-
-### Community 1170 - "13. v0.1 → v0.7 대응표"
-Cohesion: 0.40
-Nodes (5): 13.1 화면 23개, 13.2 기능 27개, 13.3 CTA 버튼, 13.4 규칙과 컴포넌트, 13. v0.1 → v0.7 대응표
-
-### Community 1171 - "8.4 플랫폼 화면(`SCR-030`)과 계정 화면(`SCR-060`)"
-Cohesion: 0.40
-Nodes (5): (1) 연결된 등록물, (2) 조회 결과와 불러오기, (3) 조회 전 · 조회 중 · 실패, (4) 계정 및 보안 설정 (`SCR-060`), 8.4 플랫폼 화면(`SCR-030`)과 계정 화면(`SCR-060`)
-
-### Community 1172 - "8.2 온보딩 메인화면(`SCR-000`)과 로그인 화면(`SCR-070`)"
-Cohesion: 0.40
-Nodes (5): (1) 온보딩 메인: 로그인 전 (`/`), (2) 온보딩 메인: 첫 사용 (로그인 후 레슨 0개), (3) 로그인 기본 화면 (`/login`), (4) 로그인 오류 안내 (`/login?error=<코드>`), 8.2 온보딩 메인화면(`SCR-000`)과 로그인 화면(`SCR-070`)
+### Community 1168 - "찾아you 프로젝트 기준"
+Cohesion: 0.67
+Nodes (3): 이전 제품 기준 (이력), 찾아you 프로젝트 기준, 현재 제품 — 음악 레슨 강사 다중 플랫폼 등록·관리 지원 서비스
 
 ### Community 1174 - ".prettierrc.json"
 Cohesion: 0.40
 Nodes (4): printWidth, singleQuote, tabWidth, trailingComma
 
-### Community 1177 - "개발환경 준비 검토 결과"
-Cohesion: 0.50
-Nodes (4): 개발환경 준비 검토 결과, 정적 검증, 준비 종료 판정, 확인해야 할 실제 환경 차이
-
-### Community 1178 - "📌 유저스토리 11 : 실패·부분 성공·결과 불명 후 후속 확인 또는 새 업무가 필요한 경우"
-Cohesion: 0.50
-Nodes (4): 1. 업무 진행·결과 상세, 2. 외부 업무 준비 공간 — 새 업무일 때만, 3. 업무 진행·결과 상세 — 후속 조회 또는 새 업무 결과, 📌 유저스토리 11 : 실패·부분 성공·결과 불명 후 후속 확인 또는 새 업무가 필요한 경우
-
 ### Community 1179 - "PHASE-20261229-01 — QA·운영 배포 및 최종 제출 준비"
 Cohesion: 0.50
 Nodes (3): PHASE-20261229-01 — QA·운영 배포 및 최종 제출 준비, 업무 배정, 완료 판정
 
-### Community 1180 - "저녁 체크 — 17:25 기준 중간 정리"
-Cohesion: 0.50
-Nodes (4): 남은 일과 사유, 다음 작업, 완료한 일, 저녁 체크 — 17:25 기준 중간 정리
-
-### Community 1181 - "2. 목업 5단계 ↔ 7개 플랫폼 매핑"
-Cohesion: 0.50
-Nodes (4): 2.1 단계별 대응, 2.2 목업 입력 항목 ↔ 플랫폼 필드, 2.3 목업의 차자유 내부 API ↔ 플랫폼 호출, 2. 목업 5단계 ↔ 7개 플랫폼 매핑
-
-### Community 1182 - "3. 공통점·차이점"
-Cohesion: 0.50
-Nodes (4): 3.1 비교표, 3.2 공통점, 3.3 차이점과 설계 영향, 3. 공통점·차이점
-
-### Community 1183 - "1. 작업 목적 재진술 및 구현·검증 원칙"
-Cohesion: 0.50
-Nodes (4): 1.1 작업 목적 (한 문장 재진술), 1.2 기준 정합 및 경계 확인, 1.4 설계 판단 순서, 1. 작업 목적 재진술 및 구현·검증 원칙
-
-### Community 1184 - "8.3 레슨 화면 (`SCR-010`, v0.1 `SCR-001`·`011`·`012` 포함)"
-Cohesion: 0.50
-Nodes (4): (1) 목록과 편집: 구역 1·2, (2) 구역 3·4, (3) 불러오기 메뉴 · 최신본 없음 · 빈 상태, 8.3 레슨 화면 (`SCR-010`, v0.1 `SCR-001`·`011`·`012` 포함)
-
-### Community 1185 - "2. 정보 구조(IA) 및 메뉴구조도"
-Cohesion: 0.50
-Nodes (4): 2.1 정보 구조도, 2.2 메뉴구조도, 2.3 화면 사이 이동과 넘기는 값, 2. 정보 구조(IA) 및 메뉴구조도
-
-### Community 1186 - "1. 작업 목적 재진술 및 구현·검증 원칙"
-Cohesion: 0.50
-Nodes (4): 1.1 작업 목적 (한 문장 재진술), 1.2 기준 정합 및 경계 확인, 1.4 설계 판단 순서, 1. 작업 목적 재진술 및 구현·검증 원칙
-
-### Community 1187 - "2. 정보 구조(IA) 및 메뉴구조도"
-Cohesion: 0.50
-Nodes (4): 2.1 정보 구조도, 2.2 메뉴구조도, 2.3 화면 사이 이동과 넘기는 값, 2. 정보 구조(IA) 및 메뉴구조도
-
-### Community 1188 - "1. 작업 목적 재진술 및 구현·검증 원칙"
-Cohesion: 0.50
-Nodes (4): 1.1 작업 목적 (한 문장 재진술), 1.2 기준 정합 및 경계 확인, 1.4 설계 판단 순서, 1. 작업 목적 재진술 및 구현·검증 원칙
-
-### Community 1189 - "2. 정보 구조(IA) 및 메뉴구조도"
-Cohesion: 0.50
-Nodes (4): 2.1 정보 구조도, 2.2 메뉴구조도, 2.3 화면 사이 이동과 넘기는 값, 2. 정보 구조(IA) 및 메뉴구조도
-
-### Community 1190 - "6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드"
-Cohesion: 0.50
-Nodes (4): 6.1 분류별 추천 최적화 UI 컴포넌트 규격표, 6.2 화면별 컴포넌트 구성, 6.3 화면·영역별 UI 모션과 디자인 추천, 6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드
-
-### Community 1191 - "3. 사용자 흐름 설계 (User Flow Design)"
-Cohesion: 0.67
-Nodes (3): 3.1 마이 AI 오피스 사용자 흐름 9대 심볼 및 선 규격, 3.2 상세 엔드투엔드 사용자 흐름도 (User Flow Diagram), 3. 사용자 흐름 설계 (User Flow Design)
-
-### Community 1192 - "6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드"
-Cohesion: 0.67
-Nodes (3): 6.1 분류별 추천 최적화 UI 컴포넌트 규격표, 6.2 화면별 컴포넌트 구성, 6. UI컴포넌트규격 및 표현도감(「UI 디자인 320」) 기반 최적화 컴포넌트 구성 가이드
-
-### Community 1193 - "7. 각 메뉴화면별 CTA 버튼 구성 명세 (주 · 세컨더리 · 서드 · 위험/취소)"
-Cohesion: 0.67
-Nodes (3): 7.1 페이지, 7.2 겹침 화면, 7. 각 메뉴화면별 CTA 버튼 구성 명세 (주 · 세컨더리 · 서드 · 위험/취소)
-
 ## Knowledge Gaps
 - **17 isolated node(s):** `PGHOST`, `PGPORT`, `PGUSER`, `chajayou-next-backend`, `eslint` (+12 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12347 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 12342 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **132 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AI 작업 계약` connect `pytest` to `test_mock_adapters.py`, `.scope`, `CURRENT.md`, `.updated_at`, `.ctx`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Why does `AI 작업 계약` connect `.input` to `Purpose`, `CURRENT.md`, `pytest`, `change_work.py`, `.updated_at`, `.ctx`?**
+  _High betweenness centrality (0.073) - this node is a cross-community bridge._
 - **Are the 63 inferred relationships involving `AppError` (e.g. with `CapabilityCatalog` and `is_valid()`) actually correct?**
   _`AppError` has 63 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `PGHOST`, `PGPORT`, `PGUSER` to the rest of the system?**
   _17 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `PortFailure` be split into smaller, more focused modules?**
-  _Cohesion score 0.022099039172209903 - nodes in this community are weakly interconnected._
-- **Why does `AppError` connect `AppError` to `PortFailure`, `atomic.py`, `S8. HTTP 계층·통합 연결`, `create_app`, `runtime_binding.py`, `Base`, `.ctx`, `mock_image`, `Upload`, `conn`, `ValidatorRejects`, `request`, `Coordinator`, `ViewerGrantTests`, `.request`, `running`, `app/contract.py`, `api.py`, `PostgresStore`, `register_work_routes`, `re`, `DetailView`, `PartialEdit`, `RegistrationPort`, `D05Probe`, `R02PreparationAdapter`, `invalid`, `LessonRetireTests`, `.register`, `pathlib`, `실제 모듈 연결 (`LR_PORTS=integration`)`, `pg_serve.py`, `coordinator.py`, `Base`, `sqlite3`, `RegistrationSummaryTests`, `ViewerGrantTests`, `identity`, `HostViewerRuntime`, `LessonConfirmTests`, `AppliedCopyTests`, `register_lesson_v03_routes`, `.unknown`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
-- **Should `test_mock_adapters.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.0409158650589351 - nodes in this community are weakly interconnected._
-- **Why does `7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)` connect `7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)` to `2026-12-10_R04_외부플랫폼_실제쓰기_실행기록_및_R01승인요청_v1.1.md`, `.code`, `4. API 명세`, `1. 분석 범위·방법·경계`, `6. 논리 ERD (추정)`, `7. 물리 ERD (추정)`, `10. 12/11 입력 절차 재점검 추가 관측 (v0.6)`, `8. 추론 근거·이슈`, `2. 목업 5단계 ↔ 7개 플랫폼 매핑`, `3. 공통점·차이점`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Should `unittest` be split into smaller, more focused modules?**
+  _Cohesion score 0.015115709693214963 - nodes in this community are weakly interconnected._
+- **Why does `7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)` connect `7개 플랫폼 연계 API·DB 역분석 보고서 (공개본)` to `7. 물리 ERD (추정)`, `2026-12-10_R04_외부플랫폼_실제쓰기_실행기록_및_R01승인요청_v1.1.md`, `6. 논리 ERD (추정)`, `10. 12/11 입력 절차 재점검 추가 관측 (v0.6)`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Should `Purpose` be split into smaller, more focused modules?**
+  _Cohesion score 0.02654229964678852 - nodes in this community are weakly interconnected._
+- **Why does `AppError` connect `AppError` to `unittest`, `MockRegistry`, `atomic.py`, `create_app`, `mock_runtime_binding`, `.updated_at`, `Base`, `$defs`, `.ctx`, `Upload`, `ValidatorRejects`, `request`, `Coordinator`, `KmongAdapter`, `test/app.py`, `.request`, `running`, `register_retire_routes`, `register_work_routes`, `DetailView`, `PartialEdit`, `RegistrationPort`, `D05Probe`, `invalid`, `LessonRetireTests`, `.register`, `pathlib`, `Providers`, `build_services`, `OneSourceTwoPlatforms`, `Base`, `RegistrationSummaryTests`, `ViewerGrantTests`, `identity`, `R02AdapterTests`, `LessonConfirmTests`, `AppliedCopyTests`, `register_lesson_v03_routes`, `.error`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
