@@ -61,7 +61,7 @@ from app.services.operations.outcomes import Outcome, write_goal_outcome
 from app.services.operations.safety import is_safe_business_url
 from app.services.operations.writer import RECORD_VERSION, OperationWriter
 from app.services.read_work import work_rows
-from app.services.reference.service import NoEvidenceSupport, group_platforms
+from app.services.reference.service import NoEvidenceSupport, board_import_excluded, group_platforms
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_recovery import recover_expired_work, recover_owned_work
 from app.services.work_resources import release_work_resources
@@ -429,6 +429,9 @@ class ChangeWorkService:
             if not external <= eligible_import_targets(final):
                 raise Unprocessable("확인된 미연결 외부 등록물만 선택할 수 있습니다.")
             groups = group_platforms(uow.platforms.list_all())
+            excluded = {g.anchor_id for g in groups if board_import_excluded(g.homepage_url)}
+            if any(platform_id in excluded for platform_id, _ in external):
+                raise Unprocessable("게시글형 플랫폼은 레슨 불러오기를 지원하지 않습니다.")
             anchors = {
                 row.id: group.anchor_id for group in groups for row in group.rows
             }

@@ -16,7 +16,7 @@ from app.services.operations.digest import canonical_digest
 from app.services.operations.outcomes import Outcome
 from app.services.operations.writer import OperationWriter
 from app.services.reference.service import (
-    NoEvidenceSupport, ReferenceMissing, ReferenceService, ReferenceSnapshot, group_platforms,
+    NoEvidenceSupport, ReferenceMissing, ReferenceService, ReferenceSnapshot, board_import_excluded, group_platforms,
 )
 from app.services.transaction import Lock, run_read, run_transaction
 from app.services.work_resources import release_work_resources
@@ -249,6 +249,8 @@ class ImportWork:
         platform_id = goal["platform_id"]
         group = next((row for row in groups if row.anchor_id == platform_id), None)
         current = group.current if group else None
+        if group is not None and board_import_excluded(group.homepage_url):
+            return None
         if (current is None or current.id != snapshot.row_id
                 or canonical_digest(current.reference) != snapshot.digest):
             return None

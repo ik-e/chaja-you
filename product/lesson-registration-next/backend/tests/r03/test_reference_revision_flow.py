@@ -364,10 +364,9 @@ def test_verified_reference_change_live_service_without_restart(
             "targets": [{"platform_id": row.id, "url": IMPORT_URL, "lesson_id": None}],
         },
     )
-    assert imported.status_code == 202, imported.text
-    result = client.get(imported.headers["location"]).json()["data"]["results"][0]
-    assert result["result"] == "confirmed", result
-    assert h.db.lessons.get(UUID(result["lesson_id"]), owner).draft["lesson"]["title"] == "Imported"
+    assert imported.status_code == 422, imported.text
+    assert {lesson.id for lesson in h.db.lessons.list_active(owner)} == {lid}
+    assert ReferenceService(h.db, services.support_policy).snapshot(row.id, Purpose.IMPORT)[1].availability == "unsupported"
     run("DELETE")
     assert calls == ["CREATE", "UPDATE", "DELETE"] and not state["exists"]
     # Unobserved direct insertion does not inherit the prior proof or support.

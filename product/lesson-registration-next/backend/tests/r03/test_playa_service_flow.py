@@ -150,18 +150,10 @@ def test_playa_service_create_update_read_import_delete(materialize,unknown_upda
     read=client.get(observed.headers["location"])
     assert read.status_code==200
     imported=mutate(client,"POST","/imports",csrf,json={"work_id":observed.json()["data"]["work_id"],"targets":[{"platform_id":2,"url":IMPORT_URL,"lesson_id":None}]})
-    assert imported.status_code==202,imported.text
-    end=client.get(imported.headers["location"]).json()["data"]["results"][0]
-    assert end["result"]=="confirmed",end
-    from uuid import UUID
-    row2=harness.db.lessons.get(UUID(end["lesson_id"]),account)
-    assert row2.draft["lesson"]["description"]=="Imported freeform price"
-    assert row2.materials[0]["url"]==(stable if materialize else IMAGE)
+    assert imported.status_code==422, imported.text
+    assert all(row.id == lid for row in harness.db.lessons.list_active(account))
     if materialize:
-        assert imported_images==[IMAGE]
-        assert set(row2.materials[0]["targets"])=={"/draft/lesson","/applied/0/content/lesson"}
-        metadata=json.loads(row2.draft["lesson"]["summary"][len("Board fields: "):])
-        assert metadata["image_material_urls"]==[stable]
+        assert not imported_images
     run("DELETE")
     assert not state["exists"] and state["calls"]==["CREATE","UPDATE","DELETE"]
     assert not harness.db.lessons.get(lid,account).applied

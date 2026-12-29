@@ -67,6 +67,17 @@ class PlatformGroup:
         return (self.current or self.rows[0]).name
 
 
+# Board content is not a lossless structured lesson import. Keep its read and
+# forward-write capabilities separate, including in development QA.
+_BOARD_IMPORT_EXCLUDED = frozenset({
+    "https://hiphopplaya.com", "https://hiphople.com", "https://www.mule.co.kr",
+})
+
+
+def board_import_excluded(homepage_url: str) -> bool:
+    return homepage_url in _BOARD_IMPORT_EXCLUDED
+
+
 class SupportPolicy:
     def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
         raise NotImplementedError
@@ -127,10 +138,10 @@ class DevelopmentQASupport(SupportPolicy):
         purposes = {
             "https://kmong.com": (14, frozenset(Purpose)),
             "https://prompie.com": (3, frozenset(Purpose)),
-            "https://hiphopplaya.com": (3, frozenset(Purpose)),
+            "https://hiphopplaya.com": (3, frozenset(Purpose) - {Purpose.IMPORT}),
             # All five have synthetic end-to-end/browser evidence; real-site
             # access and write verification remain development QA tasks.
-            "https://hiphople.com": (3, frozenset(Purpose)),
+            "https://hiphople.com": (3, frozenset(Purpose) - {Purpose.IMPORT}),
             "https://soomgo.com": (4, frozenset({Purpose.READ, Purpose.IMPORT, Purpose.UPDATE})),
         }
         for origin, (version, allowed) in purposes.items():
@@ -144,6 +155,8 @@ class DevelopmentQASupport(SupportPolicy):
                 (row.homepage_url, _version(row), canonical_digest(row.reference)) in self._qa_seeds)
 
     def facts(self, anchor, row, purpose, target=None):
+        if purpose is Purpose.IMPORT and board_import_excluded(row.homepage_url):
+            return SupportFacts("unsupported", "board_reverse_conversion_excluded")
         if row.homepage_url == "https://soomgo.com" and purpose in {Purpose.CREATE, Purpose.DELETE}:
             return SupportFacts("unsupported", "profile_has_no_listing_create_delete")
         version = _version(row)
@@ -180,6 +193,8 @@ class LocalPlayaValidationSupport(SupportPolicy):
         self.pin=canonical_digest(reference)
 
     def facts(self, anchor, row, purpose, target=None):
+        if purpose is Purpose.IMPORT and board_import_excluded(row.homepage_url):
+            return SupportFacts("unsupported", "board_reverse_conversion_excluded")
         if row.homepage_url=="https://hiphopplaya.com" and _version(row)==3 and canonical_digest(row.reference)==self.pin:
             return SupportFacts("supported", "local_validation_only")
         return self.ordinary.facts(anchor,row,purpose,target)
@@ -200,9 +215,11 @@ class LocalLEValidationSupport(SupportPolicy):
         self.pin = canonical_digest(reference)
 
     def facts(self, anchor, row, purpose, target=None):
+        if purpose is Purpose.IMPORT and board_import_excluded(row.homepage_url):
+            return SupportFacts("unsupported", "board_reverse_conversion_excluded")
         if (row.homepage_url == "https://hiphople.com" and _version(row) == 3
                 and canonical_digest(row.reference) == self.pin
-                and purpose in {Purpose.READ, Purpose.IMPORT}):
+                and purpose is Purpose.READ):
             return SupportFacts("supported", "local_validation_only")
         return self.ordinary.facts(anchor, row, purpose, target)
 
@@ -290,6 +307,8 @@ class ReferenceService:
         raise NotFound()
 
     def _facts(self, group: PlatformGroup, purpose: Purpose, target: Target | None = None) -> SupportFacts:
+        if purpose is Purpose.IMPORT and board_import_excluded(group.homepage_url):
+            return SupportFacts("unsupported", "board_reverse_conversion_excluded")
         if group.current is None:
             return SupportFacts("unverified", "reference_missing")
         return self._support.facts(group.anchor_id, group.current, purpose, target)

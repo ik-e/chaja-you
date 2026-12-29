@@ -133,7 +133,7 @@ def test_runtime_connects_identity_lessons_and_sweeper(pg_conninfo, tmp_path):
         assert client.get("/platforms").status_code == 200
 
 
-def test_p01_returns_all_six_postgres_seeded_platforms_as_unverified(pg_conninfo, tmp_path):
+def test_p01_returns_all_six_postgres_seeded_platforms_with_board_import_excluded(pg_conninfo, tmp_path):
     from fastapi.testclient import TestClient
     from app.adapters.platform_seed import seed_all
     from app.main import create_runtime_app
@@ -153,7 +153,11 @@ def test_p01_returns_all_six_postgres_seeded_platforms_as_unverified(pg_conninfo
     assert len(rows) == 6
     assert len({row["platform_id"] for row in rows}) == 6
     assert all(set(row["operations"]) == {"CREATE", "READ", "UPDATE", "DELETE", "IMPORT"} for row in rows)
-    assert all(set(row["operations"].values()) == {"unverified"} for row in rows)
+    from app.adapters.platform_seed import load_seeds
+    board_names = {seed.name for seed in load_seeds() if seed.key in {"hiphopplaya", "hiphople", "mule"}}
+    for row in rows:
+        assert all(value == ("unsupported" if purpose == "IMPORT" and row["name"] in board_names else "unverified")
+                   for purpose, value in row["operations"].items())
 
 
 def test_runtime_wires_s3_only_with_a_configured_budget(pg_conninfo, monkeypatch):

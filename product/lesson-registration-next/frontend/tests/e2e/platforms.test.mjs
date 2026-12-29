@@ -128,7 +128,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('지원 확인 전인 플랫폼은 조회를 잠그고 이유를 적는다', async () => {
     await open('#/platforms/1', { ready: { ...SUPPORTED, READ: 'unverified' } }); assert.equal(await page.run(() => document.querySelector('.platform-login-actions .ui-btn--primary').disabled), true); assert.match(await text('.app-main'), /조회를 지원하는지 확인 전입니다/);
-    await open('#/platforms/1', { ready: { ...SUPPORTED, IMPORT: 'unsupported' } }); await press('로그인 요청'); await main(/방금 조회한/); assert.match(await text('.pick'), /가져오기를 지원하지 않습니다/); assert.equal(await page.run(() => [...document.querySelectorAll('.pick input')].every((x) => x.disabled)), true); clean();
+    for (const p of t.server.state.platforms) p.qa_enabled = true; await open('#/platforms/1', { ready: { ...SUPPORTED, IMPORT: 'unsupported' } }); await press('로그인 요청'); await main(/방금 조회한/); assert.match(await text('.pick'), /가져오기를 지원하지 않습니다/); assert.equal(await page.run(() => [...document.querySelectorAll('.pick input')].every((x) => x.disabled)), true); for (const p of t.server.state.platforms) delete p.qa_enabled; clean();
   });
   test('수정·삭제·등록은 고른 값만 넘기고 플랫폼으로 돌아올 수 있다', async () => {
     const from = () => page.run(() => { const { operation, picks, from: { platform_id } } = JSON.parse(sessionStorage.getItem('cju.work')); return { operation, platform_id, lesson_id: picks[0]?.lesson_id ?? null }; });

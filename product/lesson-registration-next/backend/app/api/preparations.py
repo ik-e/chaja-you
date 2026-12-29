@@ -67,9 +67,17 @@ def test_external_detail(request: Request, lesson_id: UUID, platform_id: int, ct
 
 @router.get("/lessons/{lesson_id}/reverse-conversion/{platform_id}", include_in_schema=False)
 def test_reverse_conversion(request: Request, lesson_id: UUID, platform_id: int, ctx: AuthContext=Depends(current_auth)):
-    from app.services.import_projection import project_kmong_form,project_playa_form,project_le_form,project_prompie_form,project_soomgo_form
+    from app.services.import_projection import project_kmong_form,project_prompie_form,project_soomgo_form
+    from app.services.reference.service import ReferenceService, board_import_excluded
+    services = request.app.state.services
+    if os.environ.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() != "true":
+        raise HTTPException(status_code=404)
+    group = next((g for g in ReferenceService(services.uow_factory, services.support_policy).groups()
+                  if g.anchor_id == platform_id), None)
+    if group is not None and board_import_excluded(group.homepage_url):
+        raise HTTPException(status_code=422, detail="Board reverse conversion is excluded")
     data=_test_external_form(request,ctx.account.id,lesson_id,platform_id)
-    candidate={"https://kmong.com":project_kmong_form,"https://hiphopplaya.com":project_playa_form,"https://hiphople.com":project_le_form,"https://prompie.com":project_prompie_form,"https://soomgo.com":project_soomgo_form}[data["platform_url"]](data["fields"])
+    candidate={"https://kmong.com":project_kmong_form,"https://prompie.com":project_prompie_form,"https://soomgo.com":project_soomgo_form}[data["platform_url"]](data["fields"])
     return success({**data,"content":candidate.content if candidate else None,"media_urls":list(candidate.media_urls) if candidate else [],"limitations":list(candidate.limitations) if candidate else ["INSUFFICIENT_READBACK"]},"Reverse conversion preview")
 
 

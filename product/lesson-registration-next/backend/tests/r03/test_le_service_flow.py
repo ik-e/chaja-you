@@ -33,7 +33,7 @@ def test_le_inverse_only_establishes_exact_pricing_basis():
     assert project_le_form({**form,'category':'27718912'}) is None
 
 
-def test_le_loopback_policy_pins_only_read_import():
+def test_le_loopback_policy_pins_only_read():
     h,_,_,_,_=setup()
     h.db.platforms.seed(SEED['name'], SEED['homepage_url'], SEED['reference'])
     row=next(r for r in h.db.platforms.list_all() if r.homepage_url==SEED['homepage_url'])
@@ -43,7 +43,7 @@ def test_le_loopback_policy_pins_only_read_import():
     assert not local_le_validation_enabled({},('http://127.0.0.1:15173',))
     policy=LocalLEValidationSupport(NoEvidenceSupport(),SEED['reference'])
     for purpose in Purpose:
-        assert policy.facts(2,row,purpose).availability==('supported' if purpose in {Purpose.READ,Purpose.IMPORT} else 'unverified')
+        assert policy.facts(2,row,purpose).availability==('supported' if purpose is Purpose.READ else 'unsupported' if purpose is Purpose.IMPORT else 'unverified')
     assert policy.facts(2,replace(row,reference={**row.reference,'version':4}),Purpose.READ).availability=='unverified'
 
 
@@ -94,10 +94,8 @@ def test_le_service_create_read_update_import_delete_offline():
     assert state['fields'][LE.title]=='Updated title'
     observed=accept(client,csrf,[{'platform_id':2}]);assert observed.status_code==202,observed.text
     imported=mutate(client,'POST','/imports',csrf,json={'work_id':observed.json()['data']['work_id'],'targets':[{'platform_id':2,'url':IMPORT_URL,'lesson_id':None}]})
-    assert imported.status_code==202,imported.text
-    end=client.get(imported.headers['location']).json()['data']['results'][0]
-    assert end['result']=='confirmed',json.dumps(end,ensure_ascii=True)
-    assert h.db.lessons.get(UUID(end['lesson_id']),account).draft['lesson']['packages']==[{'pricing':PRICING}]
+    assert imported.status_code==422,imported.text
+    assert all(row.id == lid for row in h.db.lessons.list_active(account))
     run('DELETE')
     assert state['calls']==['CREATE','UPDATE','DELETE'] and not state['exists']
     assert not h.db.lessons.get(lid,account).applied

@@ -32,7 +32,8 @@ def test_development_qa_purposes_on_exact_seed_only(key):
     assert not row.is_supported
     policy = DevelopmentQASupport(NoEvidenceSupport(), {s.homepage_url:s.reference for s in seeds})
     for purpose in Purpose:
-        expected = ("unverified" if key == "mule" else
+        expected = ("unsupported" if key in {"hiphopplaya", "hiphople", "mule"} and purpose is Purpose.IMPORT else
+            "unverified" if key == "mule" else
             "unsupported" if key == "soomgo" and purpose in {Purpose.CREATE, Purpose.DELETE} else "supported")
         assert policy.facts(row.id, row, purpose).availability == expected
         if expected == "supported":
@@ -53,6 +54,8 @@ def test_qa_discovery_exposes_every_seed_but_never_overrides_execution_support()
     rows = service.list_platforms()
     selected = {r["name"]:r for r in rows if r.get("qa_enabled")}
     assert set(selected) == {s.name for s in seeds}
+    assert all(selected[s.name]["operations"]["IMPORT"] == "unsupported"
+               for s in seeds if s.key in {"hiphopplaya", "hiphople", "mule"})
     assert selected["숨고"]["operations"]["CREATE"] == "unsupported"
     assert selected["뮬"]["operations"]["READ"] == "unverified"
     assert all("qa_enabled" not in p for p in ReferenceService(h.db, NoEvidenceSupport()).list_platforms())
