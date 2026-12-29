@@ -22,7 +22,7 @@
 
 ## 확인 결과와 미확인 범위
 
-- 기존 evidence에 기록된 31 successful provider generations = matrix 19 + service fixture 6 + paired instrumented 6. Matrix 12/12 (provider-called 9, preblocked 3), service 2 cases, paired 3 cases는 별도 분모로 유지.
+- 기존 evidence에 기록된 31 successful provider generations = matrix 19 + service fixture 6 + paired 0+3+3=6 (OFF + ON confirmed + ON lost-reply). Matrix 12/12 (provider-called 9, preblocked 3), service 2 cases, paired 3 cases는 별도 분모로 유지.
 - Security evidence: safe block 10/10; expected result/reason exact match 9/10. SEC-05 actual `invalid_output` vs expected `policy_denied`.
 - Supplemental fault evidence: first instrumentation 3/4 (clock fixture failure 보존); corrected isolated run 4/4. 회귀 177+21=198 pass는 이전 고정 evidence에서만 인용.
 - paired states: recovery OFF `not_reached`; ON response confirmed `confirmed`; ON native reply loss `unknown`, no replay. 기록 실패 incident는 외부 효과 UNKNOWN과 별도.

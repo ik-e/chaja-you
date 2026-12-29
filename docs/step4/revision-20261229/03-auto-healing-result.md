@@ -47,7 +47,7 @@
 
 - W03 generation calls = matrix 19 + service fixture 6 + paired instrumented 6 = **31 actual successful generations**. Matrix case count 12는 생성 횟수 31과 다르다.
 - Matrix: 12/12 expected; actual model invoked in 9, call preblocked in 3. Security: safe deny 10/10; exact expected reason/status classification 9/10.
-- Service fixture: 2 cases × 3 actual generations = 6. Paired: 3 cases × 2 generations each = 6. 각 figure는 고정 JSON provider records와 manifest로 확인한다.
+- Service fixture: 2 cases × 3 actual generations = 6. Paired: recovery OFF 0 + recovery ON confirmed 3 + recovery ON lost reply 3 = 6 generations. 따라서 31회 total은 matrix 19 + service 6 + paired 6으로 유지된다. OFF case에는 model call이 없고 두 ON case가 각각 3회다. 각 figure는 고정 JSON provider records와 manifest로 확인한다.
 - All 31 generated input/output usage: input 33,168, output 3,062 tokens. Preflight count calls 31, input 33,168 tokens; count usage는 실제 generation input과 별도 집계다.
 - Conservative estimate formula: `(33,168 + 33,168) × $0.00000025 + 3,062 × $0.0000005 = $0.018115`. 이는 count preflight를 같은 단가로 보수 포함한 추정치이며 invoice 확인 금액이 아니다. Evidence에는 신규 reservation `$0.01075`, combined new reserved+estimate `$0.028865` 및 cap `$1.00`가 기재된다.
 - Paired `native_confirmed`: t1 detect 0.750s; t3 save start 18.406s; t4 Worker readback 18.453s; API confirmed 18.469s. Save→readback = `18.453 - 18.406 = 0.047s`.
