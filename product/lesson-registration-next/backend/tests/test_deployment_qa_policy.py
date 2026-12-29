@@ -16,16 +16,20 @@ def test_development_policy_is_pinned_to_exact_seed_and_purpose_matrix():
     seeds = {seed.key: seed for seed in load_seeds()}
     expected = {
         "kmong": {Purpose.READ, Purpose.IMPORT, Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE},
-        "hiphopplaya": {Purpose.READ, Purpose.IMPORT, Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE},
+        "hiphopplaya": {Purpose.READ, Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE},
         "prompie": {Purpose.READ, Purpose.IMPORT, Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE},
         "soomgo": {Purpose.READ, Purpose.IMPORT, Purpose.UPDATE},
-        "hiphople": set(Purpose),
+        "hiphople": set(Purpose) - {Purpose.IMPORT},
         "mule": set(),
     }
     for index, (name, purposes) in enumerate(expected.items(), 1):
         row = platform_row(seeds[name], index)
         assert support.qa_candidate(row)
         assert {p for p in Purpose if support.facts(index, row, p).availability == "supported"} == purposes
+        if name in {"hiphopplaya", "hiphople", "mule"}:
+            facts = support.facts(index, row, Purpose.IMPORT)
+            assert facts.availability == "unsupported"
+            assert facts.reason_code == "board_reverse_conversion_excluded"
 
     changed = platform_row(seeds["kmong"], 99)
     changed.reference["version"] = changed.reference["version"] + 1
