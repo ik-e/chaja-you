@@ -134,7 +134,7 @@ def test_price_capability_cannot_expand_into_unapproved_inputs_or_materials():
 
 
 @pytest.mark.parametrize(
-    "mode", ["single", "multi", "no_price", "wrong_type", "unstable"]
+    "mode", ["single", "disabled_placeholders", "active_placeholder", "filled_placeholder", "mode_mismatch", "multi", "no_price", "wrong_type", "unstable"]
 )
 def test_narrow_native_reader_uses_pinned_grade_controls_only(monkeypatch, mode):
     import json
@@ -166,12 +166,23 @@ def test_narrow_native_reader_uses_pinned_grade_controls_only(monkeypatch, mode)
             control = Mock()
             control.count.return_value = 1 if grade == 0 else 0
             control.is_visible.return_value = True
+            control.is_enabled.return_value = True
+            control.input_value.return_value = ""
             control.key = key
+            if mode in ("disabled_placeholders", "active_placeholder", "filled_placeholder") and key == PRICE and grade > 0:
+                control.count.return_value = 1
+                control.is_enabled.return_value = mode == "active_placeholder"
+                control.input_value.return_value = "1" if mode == "filled_placeholder" else ""
             if mode == "multi" and grade == 1:
                 control.count.return_value = 1
             if mode == "no_price" and key == PRICE and grade == 0:
                 control.count.return_value = 0
             locators[selector] = control
+    switch = Mock()
+    switch.count.return_value = 1
+    switch.evaluate.return_value = mode == "mode_mismatch"
+    locators["#package-type-switch"] = switch
+    locators["css=#package-type-switch"] = switch
     page = Mock()
     page.locator.side_effect = lambda selector: locators[selector]
     seen = []
@@ -196,7 +207,7 @@ def test_narrow_native_reader_uses_pinned_grade_controls_only(monkeypatch, mode)
         page, seed["reference"], "Title", ["A", "B", "C"], 10
     )
     witness = package_witness(form)
-    assert (witness is not None) == (mode == "single")
+    assert (witness is not None) == (mode in ("single", "disabled_placeholders"))
     if witness is not None:
         assert witness["price"] == [120000]
     assert set(seen) <= {name, PRICE}

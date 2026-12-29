@@ -25,6 +25,24 @@ def _control_value(locator, kind, field_id):
     return value
 
 
+def _package_mode(page, reference, binding):
+    """Read the pinned native package switch, including the visually hidden input."""
+    selector = binding["locator"]
+    pinned = sum(
+        a.get("type") == "READ" and a.get("property") == "checked"
+        for spec in reference.get("pages", []) if spec.get("page_url") == binding["page_url"]
+        for item in spec.get("items", []) if item.get("locator", {}).get("fixed") == selector
+        for a in item.get("actions", [])
+    ) == 1
+    if not pinned:
+        return None
+    control = page.locator(execution_selector(selector))
+    if control.count() != 1:
+        return None
+    mode = control.evaluate("node => node.matches('input[type=checkbox]') ? node.checked : null")
+    return mode if type(mode) is bool else None
+
+
 def read_kmong_form(page, reference, title, categories, timeout_ms):
     from app.adapters.browser.writer import _open_kmong_edit_sections, _tag_values
     rules=next(s.rules for s in candidate_rule_sets() if s.platform_key=="https://kmong.com")
@@ -46,7 +64,13 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
         if action is None:absent(key,"unknown");continue
         raw=binding["locator"];kind=action.get("value_type")
         try:
-            if kind=="file[]":
+            if rule.transform == "kmong_package_setting":
+                mode = _package_mode(page, reference, binding)
+                if mode is None:
+                    absent(key, "unknown")
+                else:
+                    present(key, mode)
+            elif kind=="file[]":
                 module={"KMONG-P08.2-F03":"MAIN_GALLERY","KMONG-P08.2-F04":"IMAGE_GALLERY"}.get(key)
                 if module is None:absent(key,"unsupported");continue
                 selector=f"css=#{module} button > img[alt][src]"
@@ -76,13 +100,38 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
                 slot="grade" if "{grade}" in raw else "index";first=1 if slot=="index" and raw.startswith("xpath=") else 0
                 bound=3 if slot=="grade" else 50 if rule.repeated else 1
                 observed=[]
-                for index in range(first,first+bound):
-                    selector=execution_selector(raw.replace("{"+slot+"}",str(index)));control=page.locator(selector)
-                    if control.count()==0:break
-                    val=_control_value(control,kind,key)
-                    if val is None:raise ValueError("unconfirmed control")
-                    if val=="":break
-                    observed.append(val)
+                if slot == "grade":
+                    mode = values.get("KMONG-P08.3.1-F01", {}).get("value")
+                    if type(mode) is not bool:
+                        raise ValueError("package mode not confirmed")
+                    active = 3 if mode else 1
+                    for index in range(3):
+                        control = page.locator(execution_selector(raw.replace("{grade}", str(index))))
+                        if index >= active:
+                            # React leaves the remaining two grade slots in
+                            # the DOM as disabled placeholders. Never reverse
+                            # those defaults as real package values.
+                            if control.count() == 0:
+                                continue
+                            if control.count() != 1 or control.is_enabled():
+                                raise ValueError("unexpected active grade")
+                            if key == "KMONG-P08.3.1-F04" and control.input_value() != "":
+                                raise ValueError("inactive price populated")
+                            continue
+                        if control.count() != 1 or not control.is_enabled():
+                            raise ValueError("active grade unavailable")
+                        val = _control_value(control, kind, key)
+                        if val is None or val == "":
+                            raise ValueError("active grade unconfirmed")
+                        observed.append(val)
+                else:
+                    for index in range(first,first+bound):
+                        selector=execution_selector(raw.replace("{"+slot+"}",str(index)));control=page.locator(selector)
+                        if control.count()==0:break
+                        val=_control_value(control,kind,key)
+                        if val is None:raise ValueError("unconfirmed control")
+                        if val=="":break
+                        observed.append(val)
                 if observed:present(key,observed if rule.repeated else observed[0])
                 else:absent(key,"unknown" if rule.required else "not_applicable")
             elif kind=="string[]":
@@ -106,16 +155,30 @@ def read_kmong_price_form(page, reference, title, categories, timeout_ms, *, gra
     """Read only unique owner-editor package name and numeric amount.
 
     Do not open unrelated sections or infer a missing value; the exact pinned
-    grade controls must match the exact expected count. The independent
-    recovery path continues to require exactly one grade.
+    grade controls must match the observed package mode and expected count.
+    Disabled blank placeholders are not active grades. The independent
+    recovery path continues to require exactly one active grade.
     Require a stable repeated observation to avoid early React hydration.
     """
     import time
     from app.services.kmong_reconcile import PRICE, package_witness
     rules={r.field_id:r for s in candidate_rule_sets() if s.platform_key=="https://kmong.com" for r in s.rules}
     name="KMONG-P08.3.1-F02"
+    mode_binding = rules["KMONG-P08.3.1-F01"].binding
     if grade_count not in (1, 3):
         return {}
+
+    def mode_matches():
+        return _package_mode(page, reference, mode_binding) is (grade_count == 3)
+
+    def inactive_placeholder(control):
+        # One-product forms keep two disabled, blank numeric controls.
+        # They are not additional products and must never be filled.
+        return control.count() == 0 or (
+            grade_count == 1 and control.count() == 1
+            and not control.is_enabled() and control.input_value() == ""
+        )
+
     def valid(form):
         if grade_count == 1:
             return package_witness(form) is not None
@@ -132,6 +195,11 @@ def read_kmong_price_form(page, reference, title, categories, timeout_ms, *, gra
             form[f"KMONG-P07-F0{i+2}"] = (
                 {"state":"present","value":categories[i]} if len(categories)==3
                 else {"state":"unknown"})
+        try:
+            if not mode_matches():
+                return {**form, name: {"state": "unknown"}, PRICE: {"state": "unknown"}}
+        except (PlaywrightError, ValueError, TypeError):
+            return {**form, name: {"state": "unknown"}, PRICE: {"state": "unknown"}}
         for key,kind in ((name,"string"),(PRICE,"integer")):
             binding=rules[key].binding
             action=_reference_input_action(reference,binding)
@@ -141,10 +209,11 @@ def read_kmong_price_form(page, reference, title, categories, timeout_ms, *, gra
                 continue
             try:
                 controls=[page.locator(execution_selector(raw.replace("{grade}",str(i)))) for i in range(3)]
-                # A second grade indicates multi-package (including unhydrated
-                # hidden template controls; fail closed, not guess its intent).
-                if (any(c.count()!=1 or not c.is_visible() for c in controls[:grade_count])
-                        or any(c.count()!=0 for c in controls[grade_count:])):
+                # Count only active grades when the exact package mode is
+                # observed. Extra enabled, populated or ambiguous controls
+                # contradict the switch and cannot be accepted.
+                if (any(c.count()!=1 or not c.is_visible() or not c.is_enabled() for c in controls[:grade_count])
+                        or any(not inactive_placeholder(c) for c in controls[grade_count:])):
                     form[key]={"state":"unknown"}
                     continue
                 values=[_control_value(c,kind,key) for c in controls[:grade_count]]

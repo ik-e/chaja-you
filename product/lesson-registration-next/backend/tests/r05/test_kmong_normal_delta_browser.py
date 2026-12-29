@@ -20,7 +20,8 @@ from app.services.preparation.platform_rules import candidate_rule_sets
 
 
 @pytest.mark.parametrize("field,mode", [
-    (PRICE,"one"), (PRICE,"three"), (PRICE,"stale_price"), (PRICE,"wrong_package"),
+    (PRICE,"one"), (PRICE,"one_placeholders"), (PRICE,"three"), (PRICE,"stale_price"), (PRICE,"wrong_package"),
+    (PRICE,"filled_placeholder"), (PRICE,"mode_mismatch"),
     (PRICE,"wrong_count"), (PRICE,"published"), (PRICE,"lost_readback"),
     (TITLE,"success"), (TITLE,"stale_title"), (TITLE,"published"), (TITLE,"lost_readback"),
     (TITLE,"missing_reference"),
@@ -94,10 +95,15 @@ def test_scoped_update_native_compare_and_readback(monkeypatch, field, mode):
                 body=f'<div id="owner">Signed in</div><main><div class="py-6"><h3>{html.escape(state["title"])}</h3><nav aria-label="카테고리">{category}</nav><span>#123</span><span class="font-bold typo-14">{status}</span><a href="{edit}">edit</a></div></main>'
             elif path=="/my-gigs/edit/123":
                 controls="".join(f'<textarea name="PACKAGE_OPTION_GROUP.valueData.packages.0.values.{i}.packageValue">{html.escape(n)}</textarea><div><label>금액(VAT 포함)</label><input class="price" value="{v}"></div>' for i,(n,v) in enumerate(zip(state["names"],state["prices"])))
+                if mode in ("one_placeholders", "filled_placeholder"):
+                    controls += "".join(
+                        f'<textarea name="PACKAGE_OPTION_GROUP.valueData.packages.0.values.-1.packageValue" disabled></textarea><div><label>금액(VAT 포함)</label><input class="price-placeholder" disabled value="{v}"></div>'
+                        for v in (("1","") if mode=="filled_placeholder" else ("","")))
+                mode_checked = "checked" if len(names)==3 or mode=="mode_mismatch" else ""
                 t=html.escape(state["title"],quote=True)
                 body=f'''<!doctype html><meta charset=utf-8><h2>{t}</h2><button id=edit>편집</button>
                 <section role=dialog hidden><input placeholder="제목을 입력해 주세요" value="{t}"><span id=count>{len(t)}/30</span><button id=submit>변경하기</button></section>
-                <div id="PACKAGE_OPTION_GROUP">{controls}</div><div id=media>{state["media"]}</div>
+                <input id="package-type-switch" role="switch" type="checkbox" {mode_checked}><div id="PACKAGE_OPTION_GROUP">{controls}</div><div id=media>{state["media"]}</div>
                 <button id=save>임시 저장하기</button><div id=saved hidden>지금까지 작성한 내용이 저장됐어요</div>
                 <script>
                   const d=document.querySelector('section'),t=d.querySelector('input');
@@ -116,7 +122,7 @@ def test_scoped_update_native_compare_and_readback(monkeypatch, field, mode):
     settings=BrowserSettings(channel=channel,executable_path=executable,navigation_timeout_ms=2500,settle_timeout_ms=1200,block_service_workers=True)
     executor=writer.ReferenceBrowserWriter({1:profile},ephemeral_opener(settings),settings,enabled=True)
     result=executor.execute(command,ref)
-    if mode in ("one","three","success"):
+    if mode in ("one","one_placeholders","three","success"):
         assert result.effect is EffectState.CONFIRMED,result
         assert len(writes)==1 and result.observed[0].value==guard["after"]
     elif mode=="lost_readback":
@@ -126,3 +132,51 @@ def test_scoped_update_native_compare_and_readback(monkeypatch, field, mode):
         assert result.effect is EffectState.NOT_REACHED,result
         assert not writes
     assert state["media"]=="keep untouched"
+
+
+@pytest.mark.parametrize("mode", ["single", "three", "enabled_extra", "filled_extra"])
+def test_full_detail_reads_only_active_grades(monkeypatch, mode):
+    from app.adapters.browser.kmong_detail import read_kmong_form
+    seed_dir = Path(__file__).parents[2] / "app/adapters/platform_seed"
+    ref = json.loads((seed_dir/"references/kmong.json").read_text(encoding="utf8"))["reference"]
+    # The unrelated expandable sections are outside this fixture.
+    monkeypatch.setattr(writer, "_open_kmong_edit_sections", lambda *_: True)
+    channel = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel=channel, headless=True)
+        except Error:
+            pytest.skip("test browser unavailable")
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        count = 3 if mode=="three" else 1
+        checked = "checked" if count==3 else ""
+        chunks = [f'<input id="package-type-switch" role="switch" type="checkbox" {checked}>']
+        for i in range(3):
+            active = i<count
+            disabled = "" if active or mode=="enabled_extra" else "disabled"
+            grade = i if active else -1
+            chunks.append(f'<textarea name="PACKAGE_OPTION_GROUP.valueData.packages.0.values.{grade}.packageValue" {disabled}>{"Package "+str(i) if active else ""}</textarea>')
+            chunks.append(f'<textarea name="PACKAGE_OPTION_GROUP.valueData.packages.1.values.{grade}.packageValue" {disabled}>{"Description "+str(i) if active else ""}</textarea>')
+            for name, value in [
+                ("금액(VAT 포함)", str(150000+i*10000)),
+                ("작업 기간","30"),
+                ("수정 횟수","0"),
+                ("1회당 레슨시간","60"),
+                ("레슨 횟수","4"),
+            ]:
+                raw_value=value if active else ("1" if mode=="filled_extra" and name.startswith("금액") else "")
+                chunks.append(f'<div><label>{name}*</label><input value="{raw_value}" {disabled}></div>')
+            chunks.append(f'<div><label>강의실 제공 포함</label><input type="checkbox" {disabled}></div>')
+        page.set_content('<div id="PACKAGE_OPTION_GROUP">'+''.join(chunks)+'</div>')
+        result=read_kmong_form(page,ref,"Title",["A","B","C"],500)
+        browser.close()
+        assert result["KMONG-P08.3.1-F01"]=={"state":"present","value":count==3}
+        if mode in ("enabled_extra","filled_extra"):
+            assert result[PRICE]["state"]=="unknown"
+        else:
+            assert result[PRICE]=={"state":"present","value":[150000+i*10000 for i in range(count)]}
+            assert result["KMONG-P08.3.1-F02"]["value"]==["Package "+str(i) for i in range(count)]
+            assert result["KMONG-P08.3.1-F10"]["value"]==[False]*count
+            for key in ("F03","F05","F06","F07","F08"):
+                assert len(result["KMONG-P08.3.1-"+key]["value"])==count
