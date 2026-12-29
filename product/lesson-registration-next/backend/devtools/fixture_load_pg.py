@@ -17,6 +17,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from fastapi.testclient import TestClient
 from app.adapters.postgres import PostgresSettings, PostgresUnitOfWorkFactory
+from app.adapters.postgres.migrate import _material_purpose_ddl, _material_filename_ddl
 from app.config import load_settings
 from app.main import create_app
 from app.ports.external import AttemptEvidence, EffectState, FieldState, ObservedField
@@ -47,6 +48,10 @@ def test_fixture_load(pg_conninfo):
     origins=("https://platform.invalid","https://second.invalid")
     with psycopg.connect(pg_conninfo,autocommit=True) as conn:
         conn.execute("SET search_path = chajayou, pg_catalog")
+        # Existing pg_conninfo creates V12. Apply the deployed V13/V14 pinned DDL only in this disposable DB.
+        with conn.transaction():
+            conn.execute(_material_purpose_ddl(), prepare=False)
+            conn.execute(_material_filename_ddl(), prepare=False)
         ids=[conn.execute("INSERT INTO chajayou.platforms(version,name,is_supported,homepage_url,reference) VALUES (1,%s,true,%s,%s) RETURNING id",
                           (f"Fixture{i}",origin,Jsonb({"version":1,"pages":[{"page_url":origin+"/lessons","items":[]}]}))).fetchone()[0] for i,origin in enumerate(origins)]
     def execute(command,reference):
@@ -186,7 +191,7 @@ def test_fixture_load(pg_conninfo):
     with (output/"requests.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["route","status","expected","ms"]);w.writeheader();w.writerows(rows)
     result=dict(stage=stage,release=os.environ.get("GITHUB_SHA"),runner=platform.python_version(),transport="ASGI TestClient, not wire HTTP",
-                database="disposable PostgreSQL real UOW",w03_latency_scope="ASGI response includes BackgroundTasks; not wire acceptance latency",w03_accepted=w03_accepted,w04_expected_terminal=terminal_expected,mock_effects=effects,external_adapter="deterministic in-process fixture",storage="fake",ai_calls=0,real_external_calls=0,
+                database="disposable PostgreSQL real UOW, V12 baseline + exact V13/V14 material migrations",w03_latency_scope="ASGI response includes BackgroundTasks; not wire acceptance latency",w03_accepted=w03_accepted,w04_expected_terminal=terminal_expected,mock_effects=effects,external_adapter="deterministic in-process fixture",storage="fake",ai_calls=0,real_external_calls=0,
                 vus=vus,duration_s=duration,actual_s=time.monotonic()-start,resource_stop=stopped.is_set(),workflows=len(flows),completed=sum(f["ok"] for f in flows),
                 requests=len(rows),throughput_rps=len(rows)/max(time.monotonic()-start,.001),workflow_throughput_per_min=len(flows)*60/max(time.monotonic()-start,.001),peak_http_concurrency=concurrency['http_peak'],peak_workflow_concurrency=concurrency['workflow_peak'],expected_responses=sum(r["status"]==r["expected"] for r in rows),p95_ms=p95([r["ms"] for r in rows]),
                 workflow_p95_ms=p95([r["ms"] for r in flows]),mock_write_attempts=len(attempts),duplicate_claims=sum(v>1 for v in attempts.values()),
