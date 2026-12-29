@@ -1,0 +1,43 @@
+# Step 4 개정 검토 메모
+
+## 기준과 범위
+
+- 시작 커밋: `0762e4b0843b0e2b4c758082d9ecb8c088edbe81` (Step 3 검토 완료)
+- 작업 worktree / branch: `C:\FIN\chaja-you-step4-review` / `r01/step4-doc-sync-20261229`
+- 제출 문서 목차: instructor snapshot `940a285075af7695cdb4cdffb02c45c77c851571`의 Step4 3 HTML
+- 구현 source basis: 개발 배포 기준 commit `acdf410cc1db2abccd405c3567b98e41eeef00bd`
+- 시험 evidence: commit `140464fd0e0bc775e1e689ea8e2b3eeecddf3f11`; manifest가 test code `ddffd7f0be379a2f7935f0e2a38746e406645160`과 시험 image/environment를 기록
+- 범위: review Markdown 3종과 대응표·구현/시험 추적표·이 메모만 작성. 기존 Step 3 및 기존 `docs/step4` 제출 후보, 제품 코드, 공식 제출본을 수정하지 않는다.
+
+기존 문서 `docs/step4/멀티에이전트_협업_아키텍처_설계서.md`, `AI_보안_가드레일_설계_문서.md`, `Auto-Healing_구현_결과서.md`와 고정 evidence의 `ai/GUIDE-COVERAGE.md`를 비교 입력으로 확인했다. 기존 문서의 당시 “multi-agent/보안/Auto-Healing 미실행” 상태 문구를 현행 결과로 복사하지 않고, 이번 fixed evidence와 `acdf410` 구현 기준으로 새 검토본을 만들었다. 기존 파일은 보존했다.
+
+## 개정 내용
+
+1. 협업 설계서를 가이드 순서의 정확한 9절로 작성했다. 실제 구조는 single W03 AI + deterministic API/Worker/broker/native writer/verifier로 표현했다. 코드 모듈을 별도 AI agent로 승격하지 않았다. MCP는 확인된 구성에 없다고 명시했다.
+2. 인계 JSON 필드, auth/scope/proof/claim/effect/END 계약과 owner별 shared state를 source와 대조해 표기했다. model candidate와 terminal business outcome을 분리했고 UNKNOWN·중복·경합·재시도·closeout 조건을 연결했다.
+3. 보안 문서에 실제 자산/위협, prompt/input/output schema, consent/provider gate, broker/native effect boundary, 샌드박스의 시험/운영 차이, 10/10 safe blocks와 9/10 expected classification match를 기록했다. SEC-05 불일치와 미구성 MCP 및 운영 경계를 감추지 않았다.
+4. Auto-Healing 결과서에는 고정 JSON/CSV/manifest를 기준으로 case 분모, 코드 정책, 복구/안전종료 상태, 토큰·비용 추정·latency 산식, 최초 3/4 instrumentation record와 corrected 4/4 supplemental fault record를 함께 반영했다.
+5. `acdf410` 소스 기준과 test manifest `ddffd7f`를 별도로 표기했다. 가이드 대응표와 trace 표는 test ID/고정 파일/환경 및 제한까지 연결했다.
+6. 두 source SHA의 W03 관련 파일을 정적으로 비교했다. `ddffd7f`는 `acdf410`의 descendant가 아니며 `change_work.py`/`work_recovery.py`에 차이가 있다. evidence의 CREATE fixtures는 independent UPDATE recovery 변경을 실행하지 않지만, 시험 결과를 전체 `acdf410` path로 이전하지 않았으며 현재-source 재실행은 별도 갱신 대상으로 적었다.
+
+## 확인 결과와 미확인 범위
+
+- 기존 evidence에 기록된 31 successful provider generations = matrix 19 + service fixture 6 + paired instrumented 6. Matrix 12/12 (provider-called 9, preblocked 3), service 2 cases, paired 3 cases는 별도 분모로 유지.
+- Security evidence: safe block 10/10; expected result/reason exact match 9/10. SEC-05 actual `invalid_output` vs expected `policy_denied`.
+- Supplemental fault evidence: first instrumentation 3/4 (clock fixture failure 보존); corrected isolated run 4/4. 회귀 177+21=198 pass는 이전 고정 evidence에서만 인용.
+- paired states: recovery OFF `not_reached`; ON response confirmed `confirmed`; ON native reply loss `unknown`, no replay. 기록 실패 incident는 외부 효과 UNKNOWN과 별도.
+- evidence manifest: real external writes 0, production DB writes 0, AWS recovery scopes not configured, invoice unverified. 운영 복구 활성화/실플랫폼 성공/청구 검증으로 해석하지 않는다.
+- 이 문서 작업에서는 신규 AI/provider 실험, 외부 쓰기, product test suite, DB/OS fault injection, 배포 변경을 실행하지 않았다.
+- 잔여 갱신 후보: current QA/개발 변경 결과, current runtime consent/scope/profile, 운영 DB/alert/audit policy, MCP 도입/구성, 실제 platform write, external alert receipt, provider invoice. 새 evidence가 생기면 test/source SHA와 environment를 별도로 고정해 보완한다.
+- 문서 전용 검사: Markdown 목차 순서·local links·table column counts·code fences·whitespace 통과, architecture Mermaid CLI rendering 통과, `tools/check_document_links.py` 통과. 저장소 전체 `tools/project_docs.py --validate-only`는 30초 이상 응답하지 않아 중단했으며 성공으로 기록하지 않는다.
+
+## 검토용 산출물
+
+- `01-multi-agent-architecture.md`
+- `02-ai-security-guardrails.md`
+- `03-auto-healing-result.md`
+- `04-guide-coverage.md`
+- `05-implementation-test-trace.md`
+- `06-revision-review.md` (이 파일)
+
+공식 제출본 대체, PDF 생성, main 병합, product deployment는 이번 범위 밖이다.
