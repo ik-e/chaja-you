@@ -1,9 +1,7 @@
-# 단일 에이전트 상태 전이 그래프 설계서 — 사용자 검토본
-
-기준 구현 acdf410cc1db2abccd405c3567b98e41eeef00bd, 시험 구현 ddffd7f0be379a2f7935f0e2a38746e406645160, 가이드 5f45ac51257f2111c3293ebcc66c2eca934d05f5. 기존 제출본은 보존한다. 지정 핵심 AI 파일 비교에서 `services/work_recovery.py` 변경을 확인했다. 다른 의존·배포 설정 전체가 두 기준에서 동일하다고 간주하지 않는다.
+# 단일 에이전트 상태 전이 그래프 설계서
 
 ## 1. 목적과 범위
-규칙 기반 외부 업무 실행 중 화면 구조가 달라 첫 시도가 `NOT_REACHED`인 경우에만, 독립 no-effect proof와 재접근/동의/claim 검증을 거쳐 W03가 저장 컨트롤의 제한된 후보 binding을 제시한다. Worker의 code-owned native writer와 독립 readback이 실제 효과를 결정한다. A2·MA는 범위 밖이다. 사용자 요청→업무 수락→첫 시도는 바깥 경계이고, 그래프는 복구 후보 조건 확인부터 final `AttemptEvidence`, per-goal END, work aggregate END/결과 반환까지 다룬다.
+기본 업무 처리는 규칙 기반으로 수행한다. 첫 외부 실행에서 화면 구조 변경으로 입력 요소를 찾지 못하고 효과가 발생하지 않았음이 증명될 때 W03가 복구를 시도한다. W03는 허용된 화면을 관측해 저장 컨트롤 후보를 제안하고, Worker의 코드 기반 writer가 실제 입력·저장을 수행한다. API가 독립 증거로 외부 효과와 내부 반영 결과를 확인한다. A2·MA 및 critique/revise 방식의 답변 개선은 이 설계 범위에 포함하지 않는다.
 
 ## 2. 상태·노드·전이
 ```mermaid
@@ -44,12 +42,12 @@ flowchart TD
  N13 -.->|T25 예외| E05
  N14 -.->|T25 예외| E05
 ```
-N01~N17 및 E01~E07은 문서용 식별자이며 코드 enum이 아니다. 이 흐름은 W03 진입 전 1차 외부 시도에서 `reason_code=structure_changed`, `failure_stage=input_element_check`, `effect=not_reached`가 확인되고 Worker가 완전 범위 no-effect proof를 보관한 경우에만 시작한다. T01~T03은 proof·접근성·동의·version·소유권 확인과 2차 claim 기록을 나타낸다. T04부터 Worker 세션 승격과 모델 루프가 이어진다. N04~N10은 AI 판단/도구 루프, N11~N15는 effect evidence 판정, N16~N17은 API persistence/aggregate 결과 경계다. T25는 W03/Worker 실행 예외의 대표 묶음이다. T29는 외부 효과 불명과 구별되는 durable work-record 문제다. S04 만료 업무 봉합은 W03 복원 경로와 별도다.
+그래프의 흐름은 다음과 같다. (1) 첫 실행에서 구조 변경과 `not_reached`를 확인하고 완전한 no-effect proof를 만든다. (2) API가 접근 권한, 동의, 대상 버전, 소유권과 proof를 다시 검사하고 두 번째 claim을 기록한다. (3) Worker가 격리된 기존 브라우저 문맥에서 모델의 관측·binding 후보 제안을 제한된 도구로 처리한다. (4) 모델이 `candidate_complete`를 내더라도 Worker의 native writer가 승인된 입력과 저장 동작을 실행하고, 모든 경로에서 독립 readback으로 효과를 확인한다. (5) API가 claim에 묶인 증거를 검사해 goal 결과와 work aggregate를 기록한다. 문서용 N/E 식별자는 코드 enum이 아니다. 만료 업무의 S04 정리는 모델 문맥을 복원하지 않는 별도 경로다.
 
-첫 시도의 proof는 Worker의 same-owner-thread native staging이 만든다. complete before/after snapshot digest 일치, complete scope, effect gate never opened, dispatch count 0 및 exact command digest/claim이 필요하다. API는 이 Worker proof를 다시 검증하고 access를 재조회한 뒤 first claim END와 attempt 2 TASK를 트랜잭션에 기록한다. second call은 consent, live lease, owner, operation, first/second claim chain, no END, goal/reference pin, lesson version을 재검증한 뒤 Worker가 보유한 staged opportunity를 promote한다. 구성할 수 있는 native operation 코드는 Kmong CREATE, HiphoPle CREATE, HiphopPlaya CREATE, Prompie CREATE, Soomgo UPDATE의 reviewed save path다. 실제 플랫폼 활성 상태는 별도며 W03 evidence에서 AWS recovery scope configured는 false다.
+재시도는 정확한 대상의 전체 범위 proof가 있을 때만 허용한다. proof에는 before/after scope digest 일치, effect gate 미개방, dispatch 0회, command 및 claim 일치가 포함된다. 최초 시도를 포함한 외부 쓰기는 최대 2회다. effect `unknown`이면 절대 재실행하지 않는다.
 
 ## 3. LLM 및 프롬프트 정책
-OpenAI Responses API, 시험 모델 gpt-6-luna, strict `agent_w03`, `store=false`, provider tool 없음. 모델은 한 번에 `tool_call` 또는 `final_disposition` 하나만 반환한다. 관측은 신뢰하지 않는 데이터이며 승인된 불투명 ref만 사용한다. 인증값·업무값·원시 DOM·URL은 model payload/tool arguments로 전달하지 않는다. AIRuntime이 입력/출력과 정책/자원 guard를 적용한다. evidence matrix의 호출은 reasoning effort medium, output cap 1500, 최대 3 model turns/2 tool calls 조건이다. 이 campaign 설정을 profile env 또는 배포값으로 단정하지 않는다.
+모델은 한 번에 `tool_call` 또는 `final_disposition` 하나를 strict schema로 반환한다. 모델은 승인된 불투명 참조와 제한된 관측만 받으며, 인증정보·업무 입력값·원시 DOM·URL은 전달하지 않는다. 모델 출력은 업무 성공이 아니라 후속 처리 후보를 뜻한다. 실제 외부 동작과 성공 판정은 Worker 및 API 코드가 수행한다.
 
 ### 공통 런타임 제어
 | 단계 | 실제 guard 및 실패 결과 |
@@ -63,9 +61,9 @@ OpenAI Responses API, 시험 모델 gpt-6-luna, strict `agent_w03`, `store=false
 | G07 | 검증된 구조화 응답만 `ok`로 반환. 이 값은 업무 완료 판정이 아니다 |
 | G08 | 알려진 usage는 예약 반환, provider outcome/usage 불명은 reserved token을 retained 상태로 보존; 별도 reconcile가 일회 정산 |
 
-**코드와 시험 설정 구분:** `AIRuntime` 기본 admission 값은 위 표와 같고, runtime composition은 별도 override 없이 구성한다. W03 profile의 input/output caps는 `W03_MAX_INPUT_TOKENS`/`W03_MAX_OUTPUT_TOKENS`로 둘 다 지정해야 생성된다. 코드 native staged broker의 `max_calls=8`, second 경로 `max_turns=min(16,max_calls+1)`이므로 해당 경로 상한은 8도구/9턴이다. 이는 전체 업무 write 최대 시도 수(초기+재시도 2회)와 다른 한도다. 증거의 **12-case matrix campaign**은 3 model turns/2 tools 및 1500 output cap으로 실행되었다. service/paired fixtures는 실제 관측 호출·fixture별 집계이고, 그 수치를 matrix campaign config와 동일한 broker 상한으로 일반화하지 않는다. 배포 profile caps, reviewed scopes, key, budget env 상태는 evidence에 확인되지 않는다.
+`AIRuntime`은 전역 동시 실행 4, 계정당 1, 기본 예약 token pool 100,000으로 admission을 제어한다. W03 profile은 입력·출력 token cap을 모두 지정해야 생성할 수 있다. 코드의 staged broker 한도는 8 tool calls, 최대 9 model turns이며 전체 외부 쓰기 한도(최초 포함 최대 2회)와 별개다. 구체 시험 환경과 campaign 한도는 결과서 2절에 기록한다.
 
-`OpenAICostBudget`은 개발 호출 gate가 활성화된 경우 모델 `gpt-6-luna`, 월 $20/중단 $18, input/output 32768/2048 hard cap, 고정 ledger 경로 조건을 강제한다. 캠페인 evidence의 $1 test cap/추정 사용량은 코드 gate 및 별도 campaign budget wrapper와 구분한다. 배포 env 상태와 실제 invoice는 확인되지 않았다.
+개발 비용 gate가 활성화되면 월 예산, hard token cap과 ledger 조건을 추가 적용한다. 개발 gate 값과 배포 설정은 런타임 실행 정책과 구분한다.
 
 ## 4. CoT·ReAct 매핑
 판단(N05)→행동 요청(N07)→독립 관측/검증(N08)→피드백(N09)→후속 판단. 내부 추론 원문이 아니라 구조화된 결정과 도구 결과만 증빙한다. ambiguous 시험에서 observe→preflight_rejected→needs_user가 관찰되었다.
@@ -116,27 +114,7 @@ Provider request는 `store=false`; AI transcript/checkpoint를 DB에 영속화�
 | candidate_only | bool=false 기본값 | Worker 정책 설정 |
 bindings, consumed, candidate_only는 Worker 측 상태이며 API mirror에 동일 필드가 있다고 가정하지 않는다.
 
-이 표는 모델 input projection과 Worker broker 내부 필드를 분리해 읽는다. 입력 schema는 `recovery_profile`에서 `additionalProperties=false`, ref pattern 1~128, evidence/ref 배열 최대 32, `observation` 최대 64, `prior_tool_calls`/`tool_results` 최대 16으로 제한한다. `error`는 구조 변경/input_element_check/not_reached 상수이고 `reference.version>=1`; output `decision`은 tool_call 또는 final_disposition 중 하나다. worker-only fields: `bindings`, `completed`, `consumed`, `candidate_only`, `unknown`, `partial_effect`, `calls`; API remote mirror에는 일부만 있다. DB Operations claim/version/state는 이 transient State가 아니다. 코드와 7절의 나머지 필드/초기값은 설명용 projection이므로 정확 저장 스키마를 뜻하지 않는다.
-
-### 전체 모델 입력·출력 contract
-
-| 필드 | 타입·초기/제약 | 생성·읽기·쓰기 주체 |
-|---|---|---|
-| input `invocation_id`, `work_ref`, `goal_ref`, `target_ref` | required opaque ref string, `[A-Za-z0-9_.:-]{1,128}`; recovery invocation마다 생성 | API/Worker composition 생성; runtime/model input 읽음 |
-| `operation` | required enum CREATE/UPDATE/DELETE | code가 `WriteCommand.purpose`에서 생성; profile schema 검사 |
-| `error` | required object, `structure_changed`, `input_element_check`, `not_reached` const | first attempt/validated proof가 만든 고정 code projection |
-| `reference` | `row_ref` ref, `version` integer≥1, `digest` 64-hex(+optional sha256 prefix) | API pin에서 생성, model input only |
-| `approved_scope` | required pages/ref arrays; actions/fields typed mapping의 array projection | Worker staged native candidate에서 scope를 만들고 API가 projection, model은 읽기 |
-| `current_page_ref` | ref 또는 null; 생성 시 broker의 current page( native 경로 시작은 `form`) | Worker Broker 소유, API mirror projection, 각 tool 결과 후 갱신 |
-| `observation` | required array, element schema, max 64; 처음 비어 있거나 scoped snapshot | Worker Host→Broker 작성, API RemoteBroker 검증/투영, next model turn 읽음 |
-| `limits` | required: allowed_tools enum array, ISO datetime deadline, remaining_turns 1..16, remaining_tools 0..16 | code가 매 turn 재작성, model은 읽기만 |
-| `prior_tool_calls`, `tool_results` | required arrays, each max 16; `run_recovery` entry에서 `[]` | API loop가 매 응답/Worker 결과 후에만 append; loop 끝나면 ephemeral |
-| output `decision` | strict union: `{tool_call}` xor `{final_disposition}` | provider structured output, AIRuntime + TURN_SCHEMA 검증 |
-| `tool_call` | call ID ref, enum tool name, tool별 required typed ref arguments, no extra props | model 생성, Broker schema/active/deadline/call budget/scope로 재검증 |
-| `final_disposition` | enum `needs_user`/`hold`/`candidate_complete`, `evidence_refs`와 `unresolved` ref arrays max32 | model 생성, `evidence_refs`가 Broker evidence set의 subset인지 code 검사 |
-| Worker internal Broker/session | calls=0, unknown=false, partial_effect=false, observation/binding/completed/consumed empty; candidate_only defaults false but native build explicitly true | Worker thread mutates; API RemoteBroker has separate mirror/counter/cache; neither is DB state |
-
-`candidate_only`가 true인 staged native session에서는 `click`/`fill`/`select_option` 요청을 Broker가 `native_candidate_only`로 거부한다. `native_continuation`은 `navigate`/`observe`/`propose_runtime_binding`만 model에 허용한다. 입력/출력 JSON schema가 구현 source of truth다. 이 문서 표는 그 contract의 구조 요약이며 각 schema object의 완전한 JSON 사본은 아니다.
+State 표는 모델 입력 projection과 Worker broker 내부 상태를 나눠 보인다. 입력은 strict schema로 extra fields를 거부하며 관측은 최대 64개, turn history는 최대 16개로 제한된다. Worker만 소유하는 binding, consumed call, unknown 및 partial-effect 상태는 API의 mirror나 DB 상태와 동일하지 않다. 도구별 입력·출력과 선택/차단 규칙은 5절에 정리했다.
 
 ## 8. 노드 및 전이
 | ID | 전이 | 조건/구현 |
