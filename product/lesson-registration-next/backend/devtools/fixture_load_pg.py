@@ -98,6 +98,7 @@ def test_fixture_load(pg_conninfo):
             finished.wait(10)
     resource_thread=threading.Thread(target=resources,daemon=True)
     resource_thread.start()
+    wave=threading.Barrier(vus,timeout=15) if stage.startswith('D') else None
     def worker(idx):
         nonlocal slot
         account,token,csrf=users[idx]
@@ -163,6 +164,7 @@ def test_fixture_load(pg_conninfo):
                 assert read_result.get("status")=="ended"
         next_due=start
         try:
+            if wave is not None: wave.wait()
             while not stopped.is_set():
                 if rate:
                     with lock: due=max(slot,time.monotonic());slot=due+60/rate
@@ -177,16 +179,19 @@ def test_fixture_load(pg_conninfo):
                     concurrency['workflow_peak']=max(concurrency['workflow_peak'],concurrency['workflow_active'])
                 try:
                     flow()
-                    with lock:flows.append(dict(ms=round((time.monotonic()-t)*1000,3),ok=True))
+                    with lock:flows.append(dict(vu=idx,start_s=round(t-start,3),ms=round((time.monotonic()-t)*1000,3),ok=True))
                 except Exception as exc:
-                    with lock:flows.append(dict(ms=round((time.monotonic()-t)*1000,3),ok=False,reason=type(exc).__name__))
+                    with lock:flows.append(dict(vu=idx,start_s=round(t-start,3),ms=round((time.monotonic()-t)*1000,3),ok=False,reason=type(exc).__name__))
                     stopped.set();break
                 finally:
                     with lock:concurrency['workflow_active']-=1
                 if stage=="SMOKE":break
         finally:client.close()
     with ThreadPoolExecutor(max_workers=vus) as pool:list(pool.map(worker,range(vus)))
+    # Include the final paced idle interval in the sustained observation window.
+    if stage!="SMOKE" and not stopped.is_set(): stopped.wait(max(0,start+duration-time.monotonic()))
     finished.set();resource_thread.join(timeout=5)
+    (output/"workflows.json").write_text(json.dumps(flows,indent=2))
     (output/"resources.json").write_text(json.dumps(samples,indent=2))
     with (output/"requests.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=["route","status","expected","ms"]);w.writeheader();w.writerows(rows)
@@ -201,5 +206,9 @@ def test_fixture_load(pg_conninfo):
     assert samples and "postgres_version" in samples[0]
     assert p95([r["ms"] for r in rows])<=2000
     assert flows and all(f["ok"] for f in flows), "fixture flow failed; inspect non-sensitive summary"
+    if stage.startswith("D"):
+        for vu in range(vus):
+            offsets=sorted(f["start_s"] for f in flows if f["vu"]==vu)
+            assert all(b-a>=59.999 for a,b in zip(offsets,offsets[1:])), "per-user pacing violated"
     assert not any(v!=1 for v in attempts.values())
     assert len(attempts)==(2*len(flows) if stage.startswith('D') or stage=='SMOKE' else 0), 'unexpected mock effect attempts'
