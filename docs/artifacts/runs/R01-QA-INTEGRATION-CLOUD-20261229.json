@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "R01-QA-INTEGRATION-CLOUD-20261229",
   "kind": "document",
-  "status": "프론트 전체 통과; 백엔드 정식 CI 대기",
+  "status": "프론트 전체 통과; 정식 GitHub CI 통과; 실제 외부 플랫폼 및 AWS 배포 검증 미완료",
   "owner": "R01",
   "date": "2026-12-29",
   "code_branch": "codex/r01-qa-frontend-integration-20261229",
@@ -60,13 +60,46 @@
     "canonical_ci": {
       "run_id": 52488713376,
       "workflow": "lesson-product-next-check",
-      "status": "in_progress_at_recording",
-      "url": "https://github.com/ik-e/chaja-you/actions/runs/52488713376"
+      "status": "completed",
+      "url": "https://github.com/ik-e/chaja-you/actions/runs/52488713376",
+      "conclusion": "success",
+      "verified_at": "2026-12-29T09:23:20Z",
+      "baseline_code_commit": "dcfd9fcba5040bbb497e1a779c5d4dee9a1184ec",
+      "browser": "Pinned Playwright Chromium 161.0.8219.4",
+      "jobs": {
+        "environment": {
+          "job_id": 162381149747,
+          "conclusion": "success",
+          "backend": {
+            "passed": 1839,
+            "skipped": 2,
+            "deselected_for_separate_postgresql": 52
+          },
+          "postgresql": {
+            "passed": 52
+          },
+          "r05_constraints": {
+            "passed": 28
+          },
+          "static_frontend": {
+            "passed": 163
+          },
+          "cdk_offline_synthesis": "success",
+          "ddl_and_compose_isolation": "success",
+          "boot_containers_and_check_schema": "success"
+        },
+        "frontend_browser_regression": {
+          "job_id": 162381149155,
+          "conclusion": "success",
+          "passed": 49
+        }
+      },
+      "interpretation": "All canonical CI jobs passed on code commit dcfd9fcb. The cloud alternate browser failures remain recorded; their individual environmental causes are not all proven. Cloud frontend 429 tests are a separate scope from canonical CI frontend tests. No actual external platform write or AWS deployment."
     }
   },
   "limits": [
     "No live external platform registration, update, deletion, or external account authentication tests.",
     "Cloud fixture integrations do not claim AWS PostgreSQL/worker production effects.",
-    "No deployment until canonical CI and QA gates are reviewed."
+    "No AWS deployment executed; canonical CI green, live QA/development deployment requires separate authorization and review."
   ]
 }
