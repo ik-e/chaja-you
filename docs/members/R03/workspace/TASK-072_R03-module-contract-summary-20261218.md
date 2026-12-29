@@ -170,7 +170,7 @@ R05가 정상 경로 실행 중 Reference 실패를 관측하면 아래 정보�
 
 R03은 같은 대상·역할·범위를 허용된 읽기 경로로 재현해 직전 버전 사용 가능 여부와 내부 `screen_snapshot`을 만든다. 스냅샷에서도 실패 폼의 태그·역할·라벨·안정 속성·표시 및 활성 상태 등 판정에 필요한 값만 마스킹해 사용한다. 같은 화면이나 조건을 재현할 수 없거나 관측 근거가 부족하면 `UNKNOWN`으로 기록하고 복구 판단을 보류한다. 과거 버전 피드백은 해당 버전의 이력으로만 남긴다.
 
-I2의 예시를 사용한 [합성 인계 시험](./TASK-072_v0.8-r05-feedback-handoff-tests-20261218.py) 10/10 통과. 같은 범위·직전 버전 근거에서 복구, 재현 불가·범위 불일치·근거 부족에서 보류, 미해소 재검증에서 `INCIDENT_REMAINS_OPEN`, 전송 불명에서 결과 조회만 수행하는 분기를 확인했다. [검증 근거](../../../artifacts/planning/lesson-registration-20261130/R03/TASK-072-r05-feedback-handoff-validation-20261218.json)
+I2의 예시를 사용한 [합성 인계 시험](./TASK-072_v0.8-r05-feedback-handoff-tests-20261218.py) 10/10 통과. 같은 범위·직전 버전 근거에서 복구, 재현 불가·범위 불일치·근거 부족에서 보류, 미해소 재검증에서 `INCIDENT_REMAINS_OPEN`, 전송 불명에서 결과 조회만 수행하는 분기를 확인했다. 실제 모듈·API 호출은 이 합성 시험의 검증 범위 밖이다. [검증 근거](../../../artifacts/planning/lesson-registration-20261130/R03/TASK-072-r05-feedback-handoff-validation-20261218.json)
 
 ## 3. 다른 모듈에 요청하거나 제공할 것
 
