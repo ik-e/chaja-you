@@ -41,3 +41,12 @@
 - `06-revision-review.md` (이 파일)
 
 공식 제출본 대체, PDF 생성, main 병합, product deployment는 이번 범위 밖이다.
+
+
+## 제출 PDF 피드백 반영 및 최종 코드 대조
+
+- 본문은 가이드의 지정 목차만 유지하고 개정 메타, 상세 계약 원본 및 코드·시험 버전 추적은 부속자료에 보존한다. Step3 그래프의 역할 구분, 자기 성찰 미충족, Step4 멀티에이전트 미채택, RISK/SEC 구분, 유형별 복구 판정률 및 계측 시각을 보완했다.
+- 시험 소스 `ddffd7f0`에서 배포 `acdf410c`까지 관련 소스 차이는 `change_work.py`, `external.py`, `work_recovery.py`, `work_status.py`, `write_projection.py`다. A의 로컬 수정 `0ffae4f0`은 아직 배포되지 않았으며 이들 가운데 change_work, external, work_status, write_projection과 work_runtime 및 외부 포트를 변경했다. 따라서 완료·취소·독립 관측·변경분 처리에 관련된 최종 통합 회귀는 필요하다. 기존 모델 시험의 분모·결과를 새 코드 시험으로 이전하지 않는다.
+- 이번 작업은 문서 정정이며 신규 AI 호출·제품 시험·공식 PDF 교체를 하지 않았다. 기존 원본 및 공유 드라이브 PDF는 유지한다.
+
+- 정적 재검증: 가이드 목차 9/8/9/9/7 유지(총 42절), 상세 그래프 17노드·23간선 원본과 일치, Mermaid 3개 렌더링 성공, 정확한 JSON 예시 4개는 원본과 동일하게 부속자료로 이동, 위험 9개/원본 보안 시험 10개 ID 분리.
