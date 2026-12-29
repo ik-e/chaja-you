@@ -79,21 +79,29 @@ def install_write_host_guard(
     context: BrowserContext, allowed_hosts: frozenset[str], *, playa_editor: bool = False
 ):
     """Permit platform requests needed by an approved write; reject every other host."""
+    metrics = context_metrics(context)
+    def note(request, reason):
+        if metrics is not None:
+            metrics.guard(request, "write", reason)
 
     def guard(route: Route) -> None:
         url = route.request.url
         if urlsplit(url).hostname == _PLAYA_EDITOR_HOST:
             if playa_editor and _playa_editor_asset(route.request):
+                note(route.request, "allowed")
                 route.continue_()
             else:
+                note(route.request, "editor_scope_denied")
                 route.abort("blockedbyclient")
             return
         if (
             url.startswith(("data:", "blob:"))
             or urlsplit(url).hostname in allowed_hosts
         ):
+            note(route.request, "allowed")
             route.continue_()
         else:
+            note(route.request, "host_outside_scope")
             route.abort("blockedbyclient")
 
     context.route("**/*", guard)

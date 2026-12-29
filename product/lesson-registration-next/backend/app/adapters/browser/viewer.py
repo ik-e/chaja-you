@@ -32,6 +32,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import BrowserContext, Error as PlaywrightError, Page, Route
 
+from app.observability.external_http import context_metrics
 from app.adapters.browser.profile import ReadProfile
 from app.adapters.browser.session import BrowserSettings, ContextOpener, browser_context
 from app.ports.external import AccessObservation, Tri, ViewerGrant
@@ -157,12 +158,17 @@ def parse_input(event: object, width: int, height: int) -> tuple:
 
 def _install_host_guard(context: BrowserContext, allowed_hosts) -> None:
     """Platform and login hosts only. Unlike the read-only guard, POST passes: a login form needs it."""
+    metrics = context_metrics(context)
     def guard(route: Route) -> None:
         url = route.request.url
         hosts = allowed_hosts() if callable(allowed_hosts) else allowed_hosts
         if url.startswith(("data:", "blob:")) or "*" in hosts or urlsplit(url).hostname in hosts:
+            if metrics is not None:
+                metrics.guard(route.request, "viewer", "allowed")
             route.continue_()
         else:
+            if metrics is not None:
+                metrics.guard(route.request, "viewer", "host_outside_scope")
             route.abort("blockedbyclient")
     context.route("**/*", guard)
 

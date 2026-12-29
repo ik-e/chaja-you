@@ -1,6 +1,7 @@
 from copy import deepcopy
 from types import SimpleNamespace
 import json
+import logging
 import os
 
 import pytest
@@ -10,13 +11,13 @@ from app.adapters.browser.worker_client import BrowserWorkerClient
 from app.adapters.platform_seed import load_read_roles
 from app.browser_worker import create_browser_worker_app
 from app.observability.external_http import (
-    ExternalHttpMetrics, REQUEST, RESPONSE, FAILURE, validated_counters,
+    ExternalHttpMetrics, REQUEST, RESPONSE, FAILURE, METHOD, GUARD, DROPPED, validated_counters, safe_retry_after,
 )
 from tests.r03.support import Harness
 
 
-def _req(url, resource="document", failure=None):
-    return SimpleNamespace(url=url, resource_type=resource, failure=failure)
+def _req(url, resource="document", failure=None, method="GET"):
+    return SimpleNamespace(url=url, resource_type=resource, failure=failure, method=method)
 
 
 def _row(snapshot, metric, platform, dest="primary", resource="document", source="browser", detail=""):
@@ -33,6 +34,9 @@ class FakeContext:
 
     def emit(self, event, value):
         self.handlers[event](value)
+
+    def route(self, pattern, handler):
+        self.guard_handler = handler
 
 
 def test_observed_http_counts_status_dependency_failures_and_privacy():
@@ -59,7 +63,7 @@ def test_observed_http_counts_status_dependency_failures_and_privacy():
     assert _row(snapshot, REQUEST, "hiphopplaya") == 1
     assert _row(snapshot, RESPONSE, "hiphopplaya", detail="429") == 1
     assert _row(snapshot, RESPONSE, "hiphople", detail="403") == 1
-    assert _row(snapshot, FAILURE, "kmong", "dependency", "subresource", detail="blocked_by_client") == 1
+    assert _row(snapshot, FAILURE, "kmong", "login_only", "subresource", detail="blocked_by_client") == 1
     assert _row(snapshot, FAILURE, "other", "other", "subresource", detail="other") == 1
     assert _row(snapshot, REQUEST, "other", "other", "document") == 0
     assert _row(snapshot, RESPONSE, "prompie", source="reference", detail="302") == 1
@@ -142,10 +146,11 @@ def test_private_api_metrics_scrape_counters_not_double_counted_and_loss_visible
         assert RESPONSE not in text and 'browser_active{service="backend"} 1' in text
 
 
-def test_real_chromium_passive_events_on_synthetic_platform_responses():
+def test_real_chromium_passive_events_on_synthetic_platform_responses(caplog):
     # Never contact a platform: intercept all URLs; Chromium produces real events
     # from local fulfills and route aborts, which are synthetic response evidence.
     from playwright.sync_api import sync_playwright, Error
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
     collector = ExternalHttpMetrics(load_read_roles())
     with sync_playwright() as pw:
         executable = os.environ.get("BROWSER_EXECUTABLE_PATH")
@@ -163,7 +168,7 @@ def test_real_chromium_passive_events_on_synthetic_platform_responses():
                 if route.request.url.endswith("/blocked"):
                     route.abort("blockedbyclient")
                 else:
-                    route.fulfill(status=429 if host == "hiphopplaya.com" else 403, body="synthetic")
+                    route.fulfill(status=429 if host == "hiphopplaya.com" else 403, headers={"retry-after": "120", "set-cookie": "DO_NOT_LOG"}, body="synthetic")
             context.route("**/*", guard)
             page = context.new_page()
             page.goto("https://hiphopplaya.com/test")
@@ -177,6 +182,74 @@ def test_real_chromium_passive_events_on_synthetic_platform_responses():
             assert _row(snap, RESPONSE, "hiphople", detail="403") == 1
             assert _row(snap, REQUEST, "hiphople") == 2
             assert _row(snap, FAILURE, "hiphople", detail="blocked_by_client") == 1
+            events = [json.loads(r.getMessage().split("external_http_event ", 1)[1]) for r in caplog.records if r.getMessage().startswith("external_http_event ")]
+            response = next(e for e in events if e["event"] == "response" and e.get("status") == 429)
+            assert response["retry_after_seconds"] == 120
+            assert any(e["event"] == "request" and e["request_id"] == response["request_id"] for e in events)
+            assert "DO_NOT_LOG" not in caplog.text
             context.close()
         finally:
             browser.close()
+
+
+def test_auth_trace_correlates_request_guard_response_or_failure_without_secrets(caplog):
+    from app.adapters.browser.reader import GuardLog, install_read_only_guard
+    from app.adapters.browser.viewer import _install_host_guard
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
+    collector = ExternalHttpMetrics(load_read_roles())
+    ctx = FakeContext()
+    collector.install(ctx)
+    class Route:
+        def __init__(self, request):
+            self.request, self.outcome = request, None
+        def abort(self, _reason): self.outcome = "blocked"
+        def continue_(self): self.outcome = "allowed"
+    log = GuardLog()
+    install_read_only_guard(ctx, frozenset({"kmong.com"}), log)
+    request = _req("https://kid.kmong.com/api/authentication/v1/refresh/private-identifier?token=DO_NOT_LOG", "xhr", "net::ERR_BLOCKED_BY_CLIENT", "POST")
+    ctx.emit("request", request)
+    route = Route(request)
+    ctx.guard_handler(route)
+    ctx.emit("requestfailed", request)
+    assert route.outcome == "blocked" and log.blocked_methods == 1
+    _install_host_guard(ctx, frozenset({"kmong.com", "kid.kmong.com"}))
+    allowed = _req(request.url, "xhr", method="POST")
+    ctx.emit("request", allowed)
+    route = Route(allowed)
+    ctx.guard_handler(route)
+    ctx.emit("response", SimpleNamespace(request=allowed, status=200, headers={"authorization": "DO_NOT_LOG"}))
+    ctx.emit("requestfinished", allowed)
+    assert route.outcome == "allowed"
+    events = [json.loads(r.getMessage().split("external_http_event ", 1)[1]) for r in caplog.records if r.getMessage().startswith("external_http_event ")]
+    groups = {rid: [e for e in events if e["request_id"] == rid] for rid in {e["request_id"] for e in events}}
+    assert len(groups) == 2
+    assert sorted(sorted(e["event"] for e in es) for es in groups.values()) == [["failed", "guard", "request"], ["guard", "request", "response"]]
+    assert all(e["path_template"] == "/api/authentication/v1/refresh/:redacted" and e["destination"] == "login_only" and e["method"] == "POST" and e["route_class"] == "auth_candidate" for e in events)
+    assert "DO_NOT_LOG" not in caplog.text and "private-identifier" not in caplog.text
+    snap = collector.snapshot()
+    assert _row(snap, METHOD, "kmong", "login_only", "subresource", detail="POST") == 2
+    assert _row(snap, GUARD, "kmong", "login_only", "subresource", detail="POST|read_only|method_not_read|auth_candidate") == 1
+    assert _row(snap, GUARD, "kmong", "login_only", "subresource", detail="POST|viewer|allowed|auth_candidate") == 1
+    assert validated_counters(snap) is not None
+
+
+def test_trace_bound_reports_dropped_events_and_masks_unknown_hosts(caplog):
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
+    collector = ExternalHttpMetrics(load_read_roles())
+    collector.trace.MAX_EVENTS_PER_MINUTE = 1
+    request = _req("https://private-host.example/api/token/private-account?secret=sensitive", "fetch", method="POST")
+    collector.request(request)
+    collector.response(request, 403)
+    assert "private-host" not in caplog.text and "private-account" not in caplog.text and "sensitive" not in caplog.text
+    assert '"host":"other"' in caplog.text
+    snapshot = collector.snapshot()
+    assert snapshot["trace_dropped"] == 1
+    assert validated_counters(snapshot)[DROPPED, ()] == 1
+
+
+def test_retry_after_only_normalizes_safe_numeric_or_date():
+    from datetime import datetime, timezone
+    assert safe_retry_after("120") == 120
+    assert safe_retry_after("Wed, 30 Dec 2026 00:02:00 GMT", datetime(2026,12,30,tzinfo=timezone.utc)) == 120
+    assert safe_retry_after("private-token-123") is None
+    assert safe_retry_after("99999999999") is None

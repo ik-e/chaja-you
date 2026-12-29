@@ -21,6 +21,7 @@ from playwright.sync_api import BrowserContext, Page, Route
 from playwright.sync_api import Error as PlaywrightError
 
 from app.adapters.browser.profile import STATUS_FIELDS, ReadProfile
+from app.observability.external_http import context_metrics
 from app.adapters.browser.session import BrowserSettings, ContextOpener, browser_context
 from app.adapters.profile_store import ProfileMissing, ProfileStoreError
 from app.ports.external import (
@@ -59,22 +60,30 @@ class GuardLog:
 
 
 def install_read_only_guard(context: BrowserContext, allowed_hosts: frozenset[str], log: GuardLog):
+    metrics = context_metrics(context)
+    def note(request, reason):
+        if metrics is not None:
+            metrics.guard(request, "read_only", reason)
     def guard(route: Route) -> None:
         request = route.request
         if request.method.upper() not in READ_METHODS:
             log.blocked_methods += 1
+            note(request, "method_not_read")
             route.abort("blockedbyclient")
             return
         parts = urlsplit(request.url)
         host = parts.hostname
         if (request.resource_type == "media"
                 or re.search(r"\.(?:mp4|webm|m3u8|mp3|aac|wav|m4a|ts)(?:$|/)", parts.path, re.I)):
+            note(request, "media_omitted")
             route.abort("blockedbyclient")
             return
         if request.url.startswith(("data:", "blob:")) or host in allowed_hosts:
+            note(request, "allowed")
             route.continue_()
             return
         log.blocked_hosts += 1
+        note(request, "host_outside_scope")
         route.abort("blockedbyclient")
     context.route("**/*", guard)
     return guard

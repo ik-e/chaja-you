@@ -2057,6 +2057,117 @@
           "expr": "increase(browser_external_http_observation_errors_total[5m])"
         }
       ]
+    },
+    {
+      "id": 55,
+      "type": "timeseries",
+      "title": "External HTTP attempts by method / 5m",
+      "description": "Browser request attempts grouped by GET/POST/etc; login-only dependency is explicit.",
+      "gridPos": {
+        "x": 0,
+        "y": 222,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by (platform, method, destination) (increase(browser_external_http_methods_total{source=\"browser\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "type": "timeseries",
+      "title": "Authentication-candidate guard decisions / 5m",
+      "description": "Hints from masked static path vocabulary, not evidence of a genuine token refresh; read-only and interactive guards are distinct.",
+      "gridPos": {
+        "x": 12,
+        "y": 222,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by (platform, destination, method, guard, reason) (increase(browser_external_http_guard_decisions_total{route_class=\"auth_candidate\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "type": "timeseries",
+      "title": "HTTP trace events dropped / 5m",
+      "description": "Trace quota or active correlation capacity exhausted; absence of logged events does not prove absence of requests.",
+      "gridPos": {
+        "x": 0,
+        "y": 230,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "increase(browser_external_http_trace_dropped_total[5m])"
+        }
+      ]
     }
   ],
   "time": {
