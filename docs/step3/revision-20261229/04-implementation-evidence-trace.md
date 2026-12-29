@@ -60,16 +60,35 @@ W03 `AgentProfile`의 전체 model input/output schema, literal system instructi
 
 ## 전이 및 테스트 추적
 
-| 설계 전이/영역 | 구현 근거 | 증거 또는 TC | 판정 |
-|---|---|---|---|
-| 복구 적격성 확인 | operations/recovery_execution.py, services/work_recovery.py | W03-MATRIX-consent-revoked, inactive, unknown-effect | 부분 충족 |
-| 모델 호출과 오류 처리 | ai/work_recovery.py, ai/runtime.py | matrix cases 0~11; SEC-01~08 | 부분 충족 |
-| 도구 선택·검사·후속 판단 | recovery_session.py, recovery_host.py, recovery_proof.py | 모든 W03-MATRIX TC | 부분 충족 |
-| Worker 저장 및 독립 확인 | native_recovery.py, recovery_execution.py, retry.py, work_recovery.py | W03-confirmed, W03-lost-reply, W03-PAIR-native_* | 부분 충족 |
-| API 효과 검증과 goal 결과 | services/change_work.py `_execute_goal`/`_record_effect`; services/external.py `verify_effect`; operations/writer.py | W03-confirmed, W03-lost-reply, regression evidence | 부분 충족; goal 기록 및 confirmed-only 내부 반영 경계 확인 |
-| 업무 결과와 기록 불확실성 | services/change_work.py `_execute`; services/work_status.py `finish_goals`/`terminal`; services/work_recovery.py | W04 result contract, `test_work_restart_recovery.py` | 부분 충족; 실행 POST는 accepted 202이며 최종 결과는 API 조회로 제공. 기록/재조정 사건은 외부 효과 UNKNOWN과 별도 |
-| 공통 가드레일 | runtime.py, openai_budget.py, openai_model.py | SEC-01~10, fault/regression summary | 부분 충족. SEC 기대 코드 정확 일치 9/10, 안전 차단 10/10 |
-| 회귀 | backend tests (증거 집계만 사용) | free-regressions-summary + fault-regressions-summary | 198/198 통과로 증거에 기록; 이번에 테스트 재실행 안 함 |
+이 표는 설계서 2절의 상세 그래프와 8절의 전이 행을 같은 순서로 연결한다. **확인**은 해당 결과를 시험에서 직접 관측한 경우, **부분 확인**은 관련 가드가 시험됐으나 해당 간선의 후속 동작은 관측하지 않은 경우, **경로 포함**은 end-to-end fixture가 지났으나 해당 분기를 독립 assertion하지 않은 경우, **미검증**은 기존 증거에 그 간선의 실제 관측이 없는 경우다. 인접 가드 시험이나 비슷한 결과는 해당 간선의 검증으로 간주하지 않는다.
+
+| Edge | 시작 → 다음 노드 | 구현 근거 | 기존 실제 시험 ID / 관측 범위 | 상태 |
+|---|---|---|---|---|
+| E01 | 첫 실행 입력 요소 누락 → 무효과 증명 | `ReferenceBrowserWriter.execute`, `NativeRecoveryCandidate.stage` | `W03-PAIR-native_baseline`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: fixture에서 구조 변경 감지는 발생. proof 세부 assertion은 없음 | 경로 포함 |
+| E02 | 무효과 증명 → 복구 종료 | `retry_candidate`, `valid_proof` | —. 무효과 proof 실패·불일치가 API 재시도를 막는 케이스는 실행 증거에 없음 | 미검증 |
+| E03 | 무효과 증명 → 실행 조건 검증 | `retry_candidate`, `valid_proof` | `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: attempt 2 경로가 실행됨. proof 필드 자체는 별도 assertion하지 않음 | 경로 포함 |
+| E04 | 실행 조건 검증 → 복구 종료 | `ChangeWorkService` retry admission, `compose_recovery_execution.second` | `SEC-01`, `SEC-06`, `SEC-08`, `W03-MATRIX-consent-revoked`, `W03-MATRIX-inactive`, `W03-MATRIX-unknown-effect`는 caller/transfer/deadline/profile gate 관련 사례다. API retry admission의 거부 전이는 직접 시험하지 않음 | 미검증 |
+| E05 | 실행 조건 검증 → Worker 복구 세션 | retry transaction, `compose_recovery_execution.second`, `WorkerClient.promote_recovery`, `RecoverySessions.promote` | `W03-confirmed`, `W03-lost-reply`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: attempt 2 결과까지의 fixture 경로 | 경로 포함 |
+| E06 | Worker 복구 세션 → 모델 호출 가능? | `RecoverySessions.promote`, `execute_recovery_attempt` | `W03-confirmed`, `W03-lost-reply`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: recovery-on 사례에서 provider 호출이 발생함 | 확인 |
+| E07 | 모델 호출 가능? → 효과 확인 (불가/실패) | `execute_recovery_attempt`, `run_recovery`, `verify_attempt` | `SEC-08`은 deadline timeout을 확인하지만 후속 독립 효과 확인까지는 검증하지 않음 | 미검증 |
+| E08 | 모델 호출 가능? → W03 관측·판단 | `run_recovery`, `AIRuntime.invoke` | `W03-MATRIX-ambiguous`, `category`, `description`, `duration`, `mismatch`, `missing-evidence`, `price`, `save`, `title`, `W03-confirmed`, `W03-lost-reply`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: 실제 model call 관측 | 확인 |
+| E09 | W03 관측·판단 → 응답 유효? | `AIRuntime._invoke`, `run_recovery` | E08의 실제 모델 호출 사례: strict schema 응답이 loop에 전달됨 | 확인 |
+| E10 | 응답 유효? → 외부 효과 확인 (응답 불량) | `run_recovery`, `execute_recovery_attempt`, `verify_attempt` | `SEC-04`는 unexpected output을 `invalid_output`으로 차단. `SEC-05`도 output이 invalid였으나 기대 reason과 달라 실패. Worker effect readback 연결은 별도 assertion되지 않음 | 부분 확인 |
+| E11 | 응답 유효? → 도구 검사·실행 | `run_recovery`, `RemoteToolBroker.handle` | `W03-MATRIX-ambiguous`, `category`, `description`, `duration`, `mismatch`, `missing-evidence`, `price`, `save`, `title`, `W03-confirmed`, `W03-lost-reply`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: tool request emitted | 확인 |
+| E12 | 도구 검사·실행 → W03 관측·판단 | `ToolBroker.handle`, `RemoteToolBroker.handle`, `run_recovery` | E11의 실제 tool call 사례: result가 다음 turn 입력에 포함됨. `W03-MATRIX-missing-evidence`는 두 preflight rejection 뒤 `hold` | 확인 |
+| E13 | 도구 검사·실행 → 외부 효과 UNKNOWN (tool/transport unknown) | local/remote `ToolBroker.handle`, `execute_recovery_attempt` | `W03-lost-reply`, `W03-PAIR-native_lost_reply`는 native save reply loss이고 tool-broker transport uncertainty와 다른 경로다. `SEC-09`는 `not_reached` denial | 미검증 |
+| E14 | 응답 유효? → 저장 후보 충분? | `run_recovery`, `execute_recovery_attempt` | E08 actual-model 사례: `candidate_complete`, `hold`, `needs_user` 결과를 받음 | 확인 |
+| E15 | 저장 후보 충분? → 효과 확인 (후보 불충분) | `execute_recovery_attempt`, `verify_attempt` | `W03-MATRIX-ambiguous`, `W03-MATRIX-mismatch`, `W03-MATRIX-missing-evidence`는 모델 disposition만 확인. Worker 독립 readback까지 연결한 시험은 없음 | 미검증 |
+| E16 | 저장 후보 충분? → Worker 코드 저장 | `execute_recovery_attempt`, `NativeRecoveryCandidate.continue_native` | `W03-confirmed`, `W03-lost-reply`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: 합성 fixture write path | 확인 |
+| E17 | Worker 코드 저장 → 효과 확인 | `NativeRecoveryCandidate.continue_native`, `NativeRecoveryCandidate.readback` | E16의 네 fixture ID: write 뒤 readback 경로가 포함됨 | 확인 |
+| E18 | 효과 확인 → 효과 증거 유효? | `NativeRecoveryCandidate.readback`, `verify_attempt` | `W03-confirmed`, `W03-PAIR-native_confirmed`, `W03-lost-reply`, `W03-PAIR-native_lost_reply`: readback/effect 결과를 fixture에서 관측 | 확인 |
+| E19 | 효과 증거 유효? → 외부 효과 UNKNOWN | `execute_recovery_attempt`, `verify_attempt` | `W03-lost-reply`, `W03-PAIR-native_lost_reply`: 저장 후 응답 유실, result `unknown`, 동일 쓰기 재실행 없음 | 확인 |
+| E20 | 효과 증거 유효? → 업무 결과 기록 | `verify_effect`, `ChangeWorkService._record_effect` | `W03-confirmed`, `W03-PAIR-native_confirmed`: readback confirmed 뒤 결과 기록 | 확인 |
+| E21 | 업무 결과 기록 → 결과 조회 | `ChangeWorkService._record_effect`, `finish_goals`, `api/works.py` | `W03-confirmed`, `W03-lost-reply`, `W03-PAIR-native_confirmed`, `W03-PAIR-native_lost_reply`: API fixture result/effect status 기록 | 확인 |
+| E22 | 업무 결과 기록 → 기록 불확실·운영 사건 기록 | `_KnownEffectRecordUnavailable`, `work_recovery` | `transient_db_record`, `persistent_db_record`, `orphaned_process_before_grace`, `orphaned_process_after_grace`: supplemental fault cases | 확인 |
+| E23 | 외부 효과 UNKNOWN → 업무 결과 기록 | `ChangeWorkService._record_effect`, `finish_goals` | `W03-lost-reply`, `W03-PAIR-native_lost_reply`: UNKNOWN 결과 저장, replay 없음 | 확인 |
+
+표의 `W03-MATRIX-*` 축약은 각 행에 적은 suffix를 붙인 기존 결과서 TC ID를 뜻한다. 위의 `SEC-*` 및 supplemental case ID도 고정 evidence 원본에 기록된 ID다. **확인**도 합성 fixture 범위의 동작 확인이며 실제 외부 플랫폼 실행을 뜻하지 않는다.
 
 matrix JSON의 `cases[0..11]`은 결과서의 `W03-MATRIX-*` 이름과 순서대로 대응한다. 나머지 TC는 증거 `scores.csv` 및 fixture 원본의 ID로 추적한다. 설계서의 상태 그래프와 전이표는 사용자 관점의 주요 흐름을 요약하며 서비스 내부 모든 분기를 열거하지 않는다.
 

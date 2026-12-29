@@ -2,7 +2,7 @@
 
 ## 상태
 
-사용자 최종 검토 대기. 기준 문서 브랜치는 `r01/step3-doc-sync-20261229`, 시작점 `bc0c08d1af867a82577be1d75f74792d4c618dd7`이다. 이 패키지는 제출용 두 문서와 검증 보조 자료이며 공식 제출본 교체가 아니다.
+사용자 최종 검토 대기. 기준 문서 브랜치는 `r01/step3-doc-sync-20261229`, 이번 이어쓰기 기준은 `56751008357a8f219038795af2954038c01a9ede`이다. 이 패키지는 제출용 두 문서와 검증 보조 자료이며 공식 제출본 교체가 아니다.
 
 ## 개정 사항
 
@@ -26,12 +26,12 @@
 
 - remote branch를 fetch해 지정 커밋을 확인했다. 기존 사용자 작업이 있던 다른 checkout을 보존하고 별도 worktree를 사용했다.
 - 가이드 HTML, 기존 초안, 고정 증거 JSON/CSV, 시험 commit의 코드 변경 목록을 정적으로 대조했다. 신규 모델/외부 실행 및 테스트는 하지 않았다.
-- W03 핵심 path는 ChangeWork API, retry/proof gate, worker promotion/session, runtime, broker, native candidate, effect verification, durable END와 S04 closeout까지 정적으로 추적했다. 단, 모든 platform adapter 하위 함수와 모든 예외 조합을 실제 실행으로 재현하지 않았다. AI turn State는 code schema/Worker transient state로 정리했고 DB Operations가 별도 durable contract임을 구분했다. 환경별 배포 secrets/실제 W03 profile cap/reviewed scopes 구성 상태는 증거에 없다.
-- 그래프와 전이표를 정적으로 대조해 23개 간선:23개 행을 확인했다. 결과서 TC ID 집합도 시나리오/증빙/실행기록/추적샘플 네 위치에서 각각 17개로 동일함을 확인했다. 현재 환경에 Mermaid CLI가 없어 그래프 렌더링은 확인하지 않았다.
+- W03 핵심 path는 ChangeWork API, retry/proof gate, worker promotion/session, runtime, broker, native candidate, effect verification, durable END와 S04 closeout까지 정적으로 추적했다. 상세 전이 23개를 각 구현 근거와 시험 ID에 매핑하고 직접 확인/부분 확인/경로 포함/미검증을 구분했다. 단, 모든 platform adapter 하위 함수와 모든 예외 조합을 실제 실행으로 재현하지 않았다. AI turn State는 code schema/Worker transient state로 정리했고 DB Operations가 별도 durable contract임을 구분했다. 환경별 배포 secrets/실제 W03 profile cap/reviewed scopes 구성 상태는 증거에 없다.
+- Mermaid 개념도와 상세도를 CLI로 렌더링했다. 상세도는 17개 노드·23개 간선이며 전이표의 노드명을 일치시켰다. 설계서 JSON 예시 4개를 고정 W03 코드 schema로 검증해 4/4 통과했다.
 - 구현 자료에서 확인할 수 없는 배포 profile 활성/자원 설정과 Operations 보존기간은 임의로 채우지 않고 설계서·대응표에서 미확정으로 표시했다. `needs_user` 결과가 별도 사용자 알림으로 전달되는 실행 증거도 없어 알림 성공을 주장하지 않는다.
 - 가이드의 자기 성찰 전후 동일 채점, BFCL 공식 30 및 팀 자체 30은 NOT_RUN/미충족이다. W03 12/12는 기대 동작 통과이지 답변 품질 개선 점수가 아니다.
 - 실제 AWS/플랫폼 쓰기·운영 DB 쓰기는 0으로 증거에 기록되어 있다. 비용은 추정과 미정산 예약이며 청구액이 아니다.
-- evidence commit `88fef588...`은 문서 브랜치의 조상이 아니다. 고정 증거를 별도 checkout에서 참조했다. 이를 문서 브랜치에 merge하지 않았다.
+- evidence commit `88fef588...`은 문서 브랜치의 조상이 아니다. 고정 증거를 별도 checkout에서 참조했다. 이를 문서 브랜치에 merge하지 않았다. 예시 schema 검증은 evidence checkout의 pinned code를 import해 수행했으며 문서 브랜치 제품 코드는 변경하지 않았다.
 - 기능 코드가 존재하는 것과 runtime에서 켜진 것을 구분한다. AWS에 scope가 없어도 synthetic API/model/fixture 평가가 실제 외부 플랫폼 복구 실행을 증명하지 않는다.
 
 ## 사용자 결정 및 다음 단계
