@@ -579,6 +579,10 @@ class PlaywrightReadAdapter:
                   fact("registration_status", FieldState.PRESENT, registration_status)]
         if isinstance(reference, dict) and reference.get("version",0)>=5:
             fields.append(fact("kmong_form",FieldState.PRESENT,form) if form is not None else fact("kmong_form",FieldState.UNKNOWN))
+        if is_draft and form is not None:
+            # Private W02 reconciliation capability: only an authenticated exact
+            # owner-list/editor traversal may attest this (never public detail).
+            fields.append(fact("kmong_owner_draft", FieldState.PRESENT, target.url))
         fields.extend(fact(k,FieldState.UNSUPPORTED) for k in STATUS_FIELDS if k != "registration_status")
         return ObservationEvidence(target, ObservationScope.DETAIL, ObservationStatus.CONFIRMED,
                                    items=[{"url":target.url,"title":title}], fields=tuple(fields), observed_at=at)

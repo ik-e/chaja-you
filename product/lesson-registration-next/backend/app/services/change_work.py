@@ -351,6 +351,10 @@ class ChangeWorkService:
                 {"file_id": material["file_id"], "sha256": material["sha256"]}
                 for material in material_files
             ]
+        if purpose is Purpose.UPDATE and pins.get("independent_update_basis") is not None:
+            from app.services.kmong_reconcile import recheck_price_basis
+            if not recheck_price_basis(uow,account_id,platform_id,lesson_id,url,self._s.clock(),basis,applied[0]):
+                raise stale
         if purpose is Purpose.DELETE:
             recovery=basis["pins"].get("independent_delete_basis")
             if recovery is not None and independent_delete_basis(
@@ -652,20 +656,25 @@ class ChangeWorkService:
                 current_goal != goal
                 or not self._s.write_admission(uow, target, purpose)
                 or (self._active_scope(uow, scope, excluding_claim=retry_first) and not (
-                    retry_first is None and purpose is Purpose.DELETE and basis["pins"].get("independent_delete_basis") is not None
-                    and independent_delete_basis(uow,account_id,platform_id,lesson_id,target.url,self._s.clock())
-                        ==basis["pins"]["independent_delete_basis"]
+                    retry_first is None and (
+                        purpose is Purpose.DELETE and basis["pins"].get("independent_delete_basis") is not None
+                        and independent_delete_basis(uow,account_id,platform_id,lesson_id,target.url,self._s.clock())
+                            ==basis["pins"]["independent_delete_basis"]
+                        or purpose is Purpose.UPDATE and basis["pins"].get("independent_update_basis") is not None
+                        # _recheck_basis above already revalidated fresh proof under this claim lock.
+                    )
                 ))
             ):
                 return None
             if purpose is not Purpose.DELETE:
+                from app.services.kmong_reconcile import full_authority_basis
                 lesson = uow.lessons.get(lesson_id, account_id)
                 if (
                     plan is None
                     or plan != approved_text_plan(basis, self._write_mappings(uow, basis))
                     or lesson is None
                     or not approved_material_routes_match(
-                        lesson.materials, basis, purpose.value,
+                        lesson.materials, full_authority_basis(basis), purpose.value,
                         next((row.homepage_url for row in uow.platforms.list_all()
                               if row.id == basis["pins"]["reference_row_id"]), None)
                     )
@@ -903,6 +912,7 @@ class ChangeWorkService:
                         proof_adapter = self._s.write_retry_proof
                         retry_executor = self._s.write_retry_executor
                         if (proof_adapter is not None and retry_executor is not None and effect is EffectState.NOT_REACHED
+                                and not basis["pins"].get("independent_update_basis")
                                 and retry_candidate(command, attempt) and self._s.clock() < deadline):
                             # A trusted independent verifier may return a scoped no-effect proof.
                             # A model proposal or a reason string alone never admits another write.

@@ -1255,6 +1255,50 @@ class ReferenceBrowserWriter:
             ),
         )
 
+    @staticmethod
+    def _price_guard(command):
+        # This capability is issued only for a single exact UPDATE input.
+        from app.services.kmong_reconcile import PRICE, package_witness, price_values
+        rows=[i for i in command.inputs if "kmong_price_guard" in i]
+        if not rows:return None
+        if (len(command.inputs)!=1 or len(rows)!=1 or rows[0].get("field_id")!=PRICE
+                or command.purpose is not Purpose.UPDATE or not isinstance(command.target,LinkedDetail)
+                or command.materials or not price_values(rows[0].get("value"))
+                or not isinstance(rows[0]["kmong_price_guard"],dict)
+                or not price_values(rows[0]["kmong_price_guard"].get("price"))
+                or rows[0].get("expected_previous")!=rows[0]["kmong_price_guard"]["price"]
+                or rows[0]["value"]==rows[0]["expected_previous"]):
+            raise WritePlanRejected("approved_input_invalid")
+        guard = rows[0]["kmong_price_guard"]
+        fields = guard.get("fields")
+        if not isinstance(fields, dict) or package_witness({
+            **{key: {"state": "present", "value": value} for key, value in fields.items()},
+            PRICE: {"state": "present", "value": guard["price"]},
+        }) != {"fields": fields, "price": guard["price"]}:
+            raise WritePlanRejected("approved_input_invalid")
+        return guard
+
+    @staticmethod
+    def _owner_price_guard(row, profile, guard):
+        fields=guard["fields"]
+        mark=profile.list_status_selectors.get("registration_status")
+        return bool(mark and _value(row.locator(mark))=="승인 전"
+                    and _value(row.locator(profile.item_title_selector))==fields["KMONG-P07-F01"]
+                    and _read_kmong_categories(row,[fields[f"KMONG-P07-F0{i}"] for i in (2,3,4)]) is not None)
+
+    def _price_form_matches(self,page,command,reference,guard,*,after):
+        from app.adapters.browser.kmong_detail import read_kmong_form
+        from app.services.kmong_reconcile import package_witness
+        fields=guard["fields"]
+        price=command.inputs[0]["value"] if after else guard["price"]
+        def observed():
+            return package_witness(read_kmong_form(page,reference,fields["KMONG-P07-F01"],
+                [fields[f"KMONG-P07-F0{i}"] for i in (2,3,4)],self.settings.settle_timeout_ms))
+        expected={"fields":fields,"price":price}
+        if observed()!=expected:return False
+        page.wait_for_timeout(150)
+        return observed()==expected
+
     def _kmong_independent_readback(self, context, command, profile, reference, plan, contract, filenames):
         """One bounded, read-only fresh edit page and authenticated owner-list check."""
         self._read_guard(context, profile.allowed_hosts, GuardLog())
@@ -1269,6 +1313,9 @@ class ReferenceBrowserWriter:
                     phase="independent_readback")
             ):
                 return False
+            price_guard=self._price_guard(command)
+            if price_guard is not None and not self._price_form_matches(readback,command,reference,price_guard,after=True):
+                return False
             owner_response = readback.goto(profile.list_path, wait_until="domcontentloaded")
             if owner_response is None or owner_response.status != 200 or readback.url != profile.list_path:
                 return False
@@ -1277,8 +1324,9 @@ class ReferenceBrowserWriter:
             gid = command.target.url.rsplit("/", 1)[1]
             deadline = time.monotonic() + self.settings.settle_timeout_ms / 1000
             while time.monotonic() < deadline:
-                if _own_list_row(readback, profile, command.target.url, gid) is not None:
-                    return True
+                owner_row=_own_list_row(readback, profile, command.target.url, gid)
+                if owner_row is not None:
+                    return price_guard is None or self._owner_price_guard(owner_row,profile,price_guard)
                 readback.wait_for_timeout(100)
             return False
         except (PlaywrightError, ValueError, TypeError):
@@ -1341,6 +1389,9 @@ class ReferenceBrowserWriter:
                 row = _own_list_row(page, profile, command.target.url, match[1])
             if row is None:
                 raise WritePlanRejected("reference_page_url_parameter_unresolved")
+            price_guard=self._price_guard(command)
+            if price_guard is not None and not self._owner_price_guard(row,profile,price_guard):
+                raise WritePlanRejected("precondition_failed")
             links = row.locator(link_selector).evaluate_all("nodes => nodes.map(node => node.href)")
             if links:
                 return [resolve_kmong_edit_url(command.target.url, links)]
@@ -1820,6 +1871,9 @@ class ReferenceBrowserWriter:
             if command.purpose is Purpose.UPDATE and new_inputs and edit_inputs:
                 return self._update_full_form(command, reference, profile, new_inputs, edit_inputs)
         try:
+            if any("kmong_price_guard" in i for i in command.inputs):
+                if profile.origin != "https://kmong.com" or self._price_guard(command) is None:
+                    raise WritePlanRejected("approved_input_invalid")
             edit_links = None
             if (
                 command.purpose is Purpose.UPDATE
@@ -1926,6 +1980,10 @@ class ReferenceBrowserWriter:
                                                url=command.target.url, reason_code="precondition_failed",
                                                failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
                     self._preview(page, "edit_sections_ready")
+                price_guard=self._price_guard(command)
+                if price_guard is not None and not self._price_form_matches(page,command,reference,price_guard,after=False):
+                    return AttemptEvidence(EffectState.NOT_REACHED,command.claim_record_id,url=command.target.url,
+                        reason_code="precondition_failed",failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
                 fields = []
                 uploaded_names = {}
                 kmong_prewrite_difference = (
@@ -2054,6 +2112,15 @@ class ReferenceBrowserWriter:
                         )
                         if uncertain is not None:
                             return uncertain
+                    if price_guard is not None:
+                        if not self._kmong_independent_readback(context,command,profile,reference,plan,edit_readback,uploaded_names):
+                            return AttemptEvidence(EffectState.UNKNOWN,command.claim_record_id,url=command.target.url,
+                                reason_code="response_lost",failure_stage=WriteFailureStage.SAVE)
+                        return AttemptEvidence(EffectState.CONFIRMED,command.claim_record_id,url=command.target.url,
+                            effects=tuple(command.expected_effects),observed=tuple(
+                                ObservedField(row["field_id"],FieldState.PRESENT,row["value"],
+                                    f"browser:{command.target.platform_id}:{command.claim_record_id}:reload:{row['field_id']}")
+                                for row in command.inputs))
                     response = page.goto(plan.page_url, wait_until="domcontentloaded")
                     if (
                         response is None or response.status != 200 or page.url != plan.page_url

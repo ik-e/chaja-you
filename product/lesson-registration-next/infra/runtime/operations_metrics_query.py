@@ -113,17 +113,23 @@ WHERE r.type='REQUEST' AND r.account_id IS NOT NULL
  AND p.data->>'http_status' IN ('200','201','202','204')
 """
 QUANTILE_SQL = BASE + """
-, ended AS (
+, unique_work_tasks AS MATERIALIZED (
+ SELECT t.record_refs[1] AS request_id
+ FROM chajayou.operations t
+ JOIN (SELECT DISTINCT id FROM accepted) a ON a.id=t.record_refs[1]
+ WHERE t.type='TASK' AND t.action='EXTERNAL_WORK'
+ GROUP BY t.record_refs[1]
+ HAVING count(*)=1
+), ended AS (
  SELECT extract(epoch from e.created_at-a.created_at) AS elapsed
- FROM accepted a JOIN chajayou.operations t ON t.type='TASK' AND t.action='EXTERNAL_WORK'
+ FROM accepted a JOIN unique_work_tasks u ON u.request_id=a.id
+ JOIN chajayou.operations t ON t.type='TASK' AND t.action='EXTERNAL_WORK'
  AND t.record_refs[1]=a.id AND t.account_id=a.account_id AND t.version=a.version
  AND t.data->>'operation'=a.operation
  JOIN chajayou.operations e ON e.type='END' AND e.record_refs[1]=t.id
  AND e.account_id=a.account_id AND e.version=a.version AND e.created_at>=a.created_at
  AND e.data->>'outcome' IN ('SUCCESS','FAILED','UNKNOWN')
  AND e.data#>>'{result,operation}'=a.operation
- WHERE (SELECT count(*) FROM chajayou.operations x WHERE x.type='TASK'
- AND x.action='EXTERNAL_WORK' AND x.record_refs[1]=a.id)=1
 )
 SELECT count(*),percentile_cont(0.5) within group(order by elapsed),
  percentile_cont(0.95) within group(order by elapsed) FROM ended

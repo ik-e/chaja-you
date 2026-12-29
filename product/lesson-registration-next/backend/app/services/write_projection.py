@@ -166,6 +166,19 @@ def approved_text_plan(
 ) -> TextPlan | None:
     pins = basis["pins"]
     items = basis["plan_items"]
+    if pins.get("independent_update_basis") is not None:
+        from app.services.kmong_reconcile import PRICE, price_values
+        guard=pins.get("independent_update_guard", {})
+        expected=pins["independent_update_basis"].get("witness")
+        if (not isinstance(expected,dict) or not isinstance(guard,dict)
+                or len(items)!=1 or items[0].get("field_id")!=PRICE or not price_values(items[0].get("value"))
+                or items[0].get("kmong_price_guard")!=expected or items[0].get("expected_previous")!=expected.get("price")
+                or not element_is_safe("Content", {"lesson":{"packages":guard.get("packages")}})):
+            return None
+        matches=[m for m in mappings if m.platform_id==basis["platform_id"] and m.reference_version==pins["reference_version"]
+                 and m.rules_blob==pins.get("rules_blob") and m.field_id==PRICE and m.destination==f"kmong-edit:{PRICE}"]
+        if len(matches)!=1:return None
+        return TextPlan(tuple(items),{"packages":guard["packages"]},{PRICE:matches[0].destination})
     # Board text is a lossy presentation. Preserve verified platform values
     # explicitly instead of reconstructing a price/keyword or package that was
     # not read back independently.

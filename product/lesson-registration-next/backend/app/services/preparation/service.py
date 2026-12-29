@@ -422,8 +422,16 @@ class PreparationService:
             if purpose is Purpose.DELETE and snapshot.homepage_url in {"https://hiphopplaya.com", "https://prompie.com"}:
                 recovery_basis=run_read(self._s.uow_factory,lambda uow: independent_delete_basis(
                     uow,account_id,snapshot.platform_id,lesson_id,target_url,self._s.clock()))
+            if purpose is Purpose.UPDATE and snapshot.homepage_url == "https://kmong.com":
+                from app.services.kmong_reconcile import independent_update_basis
+                recovery_basis=run_read(self._s.uow_factory,lambda uow: independent_update_basis(
+                    uow,account_id,snapshot.platform_id,lesson_id,target_url,self._s.clock()))
             if recovery_basis is None:
-                return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url)
+                extra = {"message": _MESSAGES["EXTERNAL_SCOPE_UNRESOLVED"] +
+                    " 크몽 승인 전 등록물의 금액만 새로 수정하려면 해당 등록물 상세를 다시 조회한 뒤 다른 금액으로 준비해 주세요."} if (
+                    purpose is Purpose.UPDATE and snapshot.homepage_url == "https://kmong.com"
+                ) else {}
+                return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url, **extra)
 
         pins = {
             "lesson_id": str(lesson_id),
@@ -587,6 +595,20 @@ class PreparationService:
                           "errors": [*outcome.public["errors"], _error("WRITE_PLAN_UNAVAILABLE")]}
                 basis = {**base, "executable": False, "missing": public["missing"], "errors": public["errors"]}
                 return self._finish(public, basis, blocked, target_url)
+        if purpose is Purpose.UPDATE and recovery_basis is not None:
+            from app.services.kmong_reconcile import narrow_price_plan, PRICE
+            if not outcome.basis.get("executable"):
+                return self._finish(outcome.public, outcome.basis, blocked, target_url)
+            narrowed = narrow_price_plan(outcome.basis, recovery_basis, applied)
+            if narrowed is None:
+                return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url,
+                    message=_MESSAGES["EXTERNAL_SCOPE_UNRESOLVED"] +
+                    " 이전 요청·현재 등록물과 다른 새 금액 한 항목만, 기타 항목이 동일한 경우에만 새로 실행할 수 있습니다.")
+            outcome = _Outcome({**outcome.public,
+                "inputs": [i for i in outcome.public["inputs"] if i.get("field_id")==PRICE],
+                "changes": narrowed["changes"],
+            }, narrowed)
+            outcome.public.pop("material_routes", None)
         return self._finish(outcome.public, outcome.basis, blocked, target_url)
 
     def _delete(

@@ -131,6 +131,7 @@ class ReadObservation:
     status: ObservationStatus
     items: tuple[JsonObject, ...] = ()
     reason_code: str | None = None
+    kmong_update_observation: JsonObject | None = None
 
     @property
     def error(self) -> JsonObject | None:
@@ -247,7 +248,14 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     status = evidence.status
     if incomplete and status is ObservationStatus.CONFIRMED:
         status = ObservationStatus.PARTIAL
-    return ReadObservation(status, tuple(items))
+    witness = None
+    if status is ObservationStatus.CONFIRMED and isinstance(target, LinkedDetail):
+        from app.services.kmong_reconcile import verified_witness
+        witness = verified_witness(target, evidence)
+        if witness is not None:
+            try: assert_safe_payload(witness)
+            except UnsafePayload: witness = None
+    return ReadObservation(status, tuple(items), kmong_update_observation=witness)
 
 
 def await_login(services: Services, account_id: int, work_id: int, target: Target,

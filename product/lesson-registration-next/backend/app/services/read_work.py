@@ -326,6 +326,8 @@ class ReadWorkService:
             ObservationStatus.PARTIAL: Outcome.UNKNOWN, ObservationStatus.UNKNOWN: Outcome.UNKNOWN,
         }[observation.status]
         data = {"goal_index": index, "read_status": observation.status.value, "result": wire}
+        if self._action == "W02" and observation.kmong_update_observation is not None:
+            data["kmong_update_observation"] = observation.kmong_update_observation
         end_id = self._end(task_id, outcome, data, [error] if error else None, locks)
         if self._action == "W02" and observation.status is ObservationStatus.NOT_FOUND and goal.get("lesson_id") and goal.get("url"):
             from app.services.lesson.reconciliation import confirmed_absence, reconcile_deleted_link
