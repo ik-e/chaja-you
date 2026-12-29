@@ -56,7 +56,7 @@ Worker session은 account/platform/work/claim/invocation에 묶이고 원 browse
 
 business result path: Worker returns `AttemptEvidence(effect, claim_record_id, url, effects, observed, reason_code, failure_stage)`; API `verify_effect` checks claim/url/expected effects; known `confirmed` can update internal applied lesson state only after approved version/value checks, `not_reached`/`failed` stay unsuccessful and `unknown` logs an incident without replay. API persists per-goal END and work aggregate END. A lost DB commit is reconciled from durable operation records; a possibly superseded claim is never ended or executed again. S04 sweep only closes expired unresolved accepted work and does not resume W03 state.
 
-함수/행 단위 전수 호출 그래프, API와 Worker의 모든 예외 반환, 전체 State 필드와 DB 스키마 대조는 현재 자료에서 완료되지 않았다. 최종본은 이를 완료한 것으로 표시하지 않는다.
+W03 `AgentProfile`의 전체 model input/output schema, literal system instruction 및 Worker transient broker State는 고정 구현과 설계서 3·7절 사이를 정적으로 대조했다. 함수/행 단위 전수 호출 그래프, API와 Worker의 모든 예외 반환, DB durable schema와 보존기간까지의 전체 대조는 완료되지 않았다. 최종본은 그 범위를 완료한 것으로 표시하지 않는다.
 
 ## 전이 및 테스트 추적
 
