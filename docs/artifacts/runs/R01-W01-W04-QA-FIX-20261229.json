@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "id": "R01-W01-W04-QA-FIX-20261229",
+  "kind": "document",
+  "status": "로컬 검증 완료; 실제 플랫폼 검증 미완료",
+  "owner": "R01",
+  "date": "2026-12-29",
+  "source_request": "A — 백엔드 수정 및 계약 확정 지시; 기존 W01-W04 QA 보완 요청",
+  "code_branch": "codex/r01-qa-backend-20261229",
+  "baseline_design_commit": "acdf410cc1db2abccd405c3567b98e41eeef00bd",
+  "environment": "Windows worktree; 합성 SQLite/브라우저 경계 및 loopback API fixtures. 외부 플랫폼 호출·재로그인·쓰기 없음.",
+  "summary": {
+    "modified_scope": [
+      "W01 UPDATE 변경분 검증과 계획 생성",
+      "W02/W04 구조화 상세 관측 계약",
+      "W03 목표별 로그인 취소",
+      "숨고 프로필 상세 상태 projection",
+      "HTTP 403/429 및 목표 취소 사유 분리"
+    ],
+    "focus_failures": {
+      "reproduced": 3,
+      "fixed": 3,
+      "remaining": 0
+    },
+    "python_suite": {
+      "passed": 1838,
+      "skipped": 55,
+      "failed": 0,
+      "warnings": 2
+    },
+    "newman": {
+      "collections": 8,
+      "assertions_passed": 188,
+      "failed": 0
+    },
+    "database": "PostgreSQL integration 55 cases skipped because CHAJA_DB_TEST_DSN was not configured; no live DB constraint run.",
+    "commit": "See final local commit; no remote push or deployment."
+  },
+  "focus_failures": [
+    {
+      "id": "F-UPDATE-PROMPIE-DELTA",
+      "observed": "Prompie UPDATE with changed fields only returned WRITE_PLAN_UNAVAILABLE.",
+      "reproduction": "Synthetic owned lesson; ended confirmed W02 detail for same target with the complete 11-field form; one current DB latest field changed and all other fields SAME; call W01 UPDATE.",
+      "root_cause": "The plan converter treated the delta as a complete Prompie form and passed it to project_prompie_form, which requires all 11 PROMPIE-P18 IDs. The prior safety path therefore failed to create a plan after conversion and field validation.",
+      "fix": "Require exact target and confirmed independently read field IDs, values and common observation time; compare against current latest and form changed-only items. During projection, merge the validated delta with the exact observation witness, validate expected_previous, and emit only changed destinations. Unchanged F10 description bypasses only the unrelated private-info gate; a changed F10 keeps that gate.",
+      "outcome": "Pass; stale, incomplete, conflicting or unsupported witnesses remain blocked."
+    },
+    {
+      "id": "F-W02-STRUCTURED-DETAIL",
+      "observed": "Prompie and Soomgo reader-specific form evidence was omitted by common read projection; Soomgo profile existence was also liable to become generic partial/present form evidence.",
+      "reproduction": "Synthetic confirmed detail evidence with one structured form and observed timestamp; compare W04 detail projection against listing scope and unsupported/partial variants.",
+      "root_cause": "Common projection accepted only generic observation fields and did not carry the structured form envelope into ReadItem; Soomgo non-applicable review/request fields were not distinguished from confirmed profile presence.",
+      "fix": "W04 now exposes only exact typed fields of kmong_form/prompie_form/soomgo_form; Soomgo registration_status=profile_exists is distinct from NOT_APPLICABLE review/student request facts. Unknown fields stay unknown, and list scope has no platform_fields.",
+      "outcome": "Pass in synthetic tests; no additional external reads performed."
+    },
+    {
+      "id": "F-W03-TARGET-CANCEL",
+      "observed": "Whole-work login cancellation could conflate multiple targets and did not prove per-target auth-completion race behavior.",
+      "reproduction": "Two-goal W03 with one goal waiting for auth and another already successful; race cancellation with auth completion and with effect claim.",
+      "root_cause": "Cancellation state was previously scoped to a whole work Event rather than a target goal, making unrelated target state vulnerable to shared cancellation.",
+      "fix": "Added target-scoped cancel endpoint and goal-specific event/effect boundary under one lock. Cancel only a goal whose external effect has not started; retain other goals and already successful results.",
+      "outcome": "Pass; auth completion, cancellation and effect start are atomic at the goal boundary."
+    }
+  ],
+  "contracts": {
+    "common_rules": [
+      "W02 list reads and independent detail reads are distinct. Only a detail read can return platform_fields; a list item never implies a detailed field observation.",
+      "A read never writes or overwrites a saved lesson. W01 compares current DB latest against independently observed external detail and sends only CHANGED fields.",
+      "Field states are present, unknown, unsupported, or not_applicable. Only present carries a typed value. An error is reported on its target result and read_status remains confirmed, not_found, partial, blocked, auth_required, or unknown.",
+      "No-op UPDATE has no write effects. UNKNOWN, target mismatch, read conflict, incomplete field set, unsupported transformation or failed safety checks block the affected write."
+    ],
+    "W01": {
+      "request": "POST /preparations (CSRF-authenticated). Body: {operation,targets:[{lesson_id,platform_id,supplement?,omit_materials?,update_fields?,observation_work_id?}]}. Prompie UPDATE supplies no full-form replay: W01 derives changed values from current DB latest relative to applied lesson and requires observation_work_id for an account-owned ended W02 detail read on the same lesson/platform/URL. update_fields is the explicit Kmong price-only path.",
+      "response_contract": "Per target: executable, target_url, inputs/plan_items, changes[{field_id,label,before,after}], errors, effects. Only CHANGED fields appear as write inputs. SAME fields are omitted. Unknown/conflicting values or failed required validation yield executable=false and a blocking error. An empty change list yields no external write effect.",
+      "example": {
+        "operation": "UPDATE",
+        "targets": [
+          {
+            "lesson_id": "00000000-0000-4000-8000-000000000145",
+            "platform_id": 31,
+            "observation_work_id": 204
+          }
+        ]
+      },
+      "example_result_fragment": {
+        "executable": true,
+        "changes": [
+          {
+            "field_id": "PROMPIE-P18-F08",
+            "label": "가격",
+            "before": "62500",
+            "after": "65000"
+          }
+        ],
+        "inputs": [
+          {
+            "field_id": "PROMPIE-P18-F08",
+            "value": "65000"
+          }
+        ],
+        "effects": [
+          "UPDATE"
+        ]
+      }
+    },
+    "W02": {
+      "request": "POST /external-targets/observe (CSRF-authenticated): {targets:[{platform_id,lesson_id?}]}. lesson_id selects linked detail; omission selects platform listing.",
+      "accepted": "202 {work_id}; poll GET /works/{work_id} (W04).",
+      "detail_result": {
+        "operation": "READ",
+        "status": "ended",
+        "results": [
+          {
+            "platform_id": 31,
+            "lesson_id": "00000000-0000-4000-8000-000000000145",
+            "read_status": "confirmed",
+            "items": [
+              {
+                "url": "https://example.invalid/synthetic/lesson-145",
+                "title": "합성 레슨",
+                "lesson_id": "00000000-0000-4000-8000-000000000145",
+                "observation": {},
+                "platform_fields": [
+                  {
+                    "field_id": "PROMPIE-P18-F08",
+                    "state": "present",
+                    "value": "62500",
+                    "observed_at": "2026-12-29T10:00:00+09:00",
+                    "evidence_ref": "synthetic:detail-field-1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "field_contract": "platform_fields[] = {field_id:string,state:present,value:typed JSON,observed_at:offset datetime,evidence_ref?:safe reference}. Only independently read exact fields are present. ReadResult.read_status preserves detail success/partial/block/auth/not-found status. Target identity is platform_id + lesson_id when linked, and exact target URL on the item. Adapter/worker failure remains a result error and is never synthesized as an authenticated read."
+    },
+    "W04": {
+      "request": "GET /works/{work_id}; account ownership is enforced.",
+      "readback": "Returns the accepted work operation/status and per-target results. W02 detail uses the W02 detail_result above. List reads contain list items and observation fields but omit platform_fields. CREATE/UPDATE/DELETE results include goal_index, lesson_id, platform_id, target state and independent readback/effect status where available.",
+      "unsupported": "Return unsupported/blocked status or field state with a reason; never convert unsupported or unobserved to present."
+    },
+    "W03": {
+      "request": "POST /executions (CSRF-authenticated): {preparation_id,targets:[{lesson_id,platform_id}]}; accepted response {work_id}; GET /works/{work_id} reports target_progress by goal_index.",
+      "login_wait_example": {
+        "operation": "CREATE",
+        "status": "interaction_required",
+        "interaction": {
+          "platform_id": 31,
+          "url": "https://viewer.example.invalid/synthetic/session",
+          "expires_at": "2026-12-29T10:10:00+09:00"
+        },
+        "target_progress": [
+          {
+            "goal_index": 0,
+            "lesson_id": "00000000-0000-4000-8000-000000000145",
+            "platform_id": 31,
+            "state": "login_required"
+          },
+          {
+            "goal_index": 1,
+            "lesson_id": "00000000-0000-4000-8000-000000000146",
+            "platform_id": 33,
+            "state": "succeeded"
+          }
+        ]
+      },
+      "cancel_request": {
+        "method": "POST",
+        "path": "/works/205/targets/0/cancel-login",
+        "body": null,
+        "csrf_required": true
+      },
+      "cancel_response": {
+        "success": true,
+        "data": {
+          "goal_index": 0,
+          "cancel_requested": true
+        },
+        "message": "로그인 취소가 요청되었습니다."
+      },
+      "race": "Per-goal cancellation is accepted only while that goal has not crossed external-effect start. Auth completion and cancellation contend under the same lock. Other goals and their successful results remain unchanged."
+    }
+  },
+  "prompie_comparison_example": {
+    "sources": {
+      "external_detail": "independently observed W02",
+      "saved_latest": "current DB latest; never mutated by W02",
+      "temporary_draft": "separate DB draft version"
+    },
+    "external_detail": {
+      "PROMPIE-P18-F07": "90",
+      "PROMPIE-P18-F08": "62500",
+      "PROMPIE-P18-F11": [
+        "기초",
+        "적용",
+        "실전"
+      ],
+      "PROMPIE-P18-F12": [
+        "기본 개념",
+        "핵심 연습",
+        "종합 적용"
+      ]
+    },
+    "saved_latest": {
+      "PROMPIE-P18-F07": "90",
+      "PROMPIE-P18-F08": "65000",
+      "PROMPIE-P18-F11": [
+        "기초",
+        "적용",
+        "실전"
+      ],
+      "PROMPIE-P18-F12": [
+        "기본 개념",
+        "핵심 연습",
+        "종합 적용"
+      ]
+    },
+    "expected_diff": [
+      "PROMPIE-P18-F08 only: external 62500 -> latest 65000"
+    ],
+    "curriculum_rule": "Preserve each stage title, matching content, and sequence. A curriculum round-trip is only claimed when all observed titles/content preserve order and the 11-field converter round-trip is equivalent. Missing original value, observation failure, unsupported field and imported value are separate states.",
+    "boundary": "No reverse conversion for board/posting platforms. Common expert intro, FAQ, media, and separate-cost menus are not mapped without platform-specific reference evidence; not implemented by inference."
+  },
+  "soomgo_profile": {
+    "observation": "Profile existence is distinct from lesson title/product price. Fields not applicable to a public profile (review/student requests) remain not_applicable; unobserved fields remain unknown.",
+    "import_handoff": "Profile activity/display name is a profile-scoped field (SOOMGO-P06.1-F01) and must render as profile display name. It is not lesson.title. #1404 import evidence had profile activity name saved while lesson.title and product price were not saved; frontend should bind the profile field separately.",
+    "frequent_estimates": "Not implemented. Estimate identity, input form, stable external ID, reference fields, CRUD and independent readback are unverified. Keep account-level public profile separate from lesson/estimate-level data; no customer send or payment is in scope."
+  },
+  "prior_qa_crosswalk": [
+    {
+      "platform": "뮬",
+      "prior_evidence": "QA-CLOUD QA-18 and R03 3.3: listing route not verified; no login request was started; UI could offer login again.",
+      "local_change": "Preserve unsupported/unverified access reason into read/write result; safe stop and duplicate prevention remain.",
+      "remaining": "Actual route and viewer compatibility unverified; no live retry or bypass."
+    },
+    {
+      "platform": "힙합LE",
+      "prior_evidence": "QA-CLOUD QA-19: platform access failure, login state not established; no relogin requested.",
+      "local_change": "Transport/access failure stays separate from auth_required; no login gate relaxation.",
+      "remaining": "Actual platform access and login detection unverified."
+    },
+    {
+      "platform": "힙합플레이야",
+      "prior_evidence": "R03 TEST-007 #1119: external page access not confirmed and effect not reached; earlier W03 HTTP429. QA-CLOUD forbade repeated request.",
+      "local_change": "HTTP429 remains http_429; failed access remains not-reached; safe stop retained.",
+      "remaining": "No new platform requests; actual 429 behavior not retested."
+    },
+    {
+      "platform": "프람피",
+      "prior_evidence": "QA-CLOUD QA-20 reports W02 cancel worked, W03 expiry was misreported as login complete and W03 cancel unsupported; R02 confirms detail #1456 was confirmed but form omitted from common projection.",
+      "local_change": "Structured detail projection and per-goal cancel/auth race fixed in synthetic tests.",
+      "remaining": "No live login/viewer/expiry retest; actual viewer/session restoration remains unverified."
+    },
+    {
+      "platform": "크몽",
+      "prior_evidence": "QA-CLOUD QA-15 cancel preserved prior result; later user login enabled list/detail reads and D8 reported login_required yes then no; worker restart count was zero.",
+      "local_change": "W02 detail contract and separate auth/access statuses retained; UPDATE remains bound to current DB latest plus exact independent read evidence.",
+      "remaining": "Cookie refresh/expiry behavior after nominal one-hour session was not established by live access; synthetic expiry/restart/session tests do not prove platform renewal."
+    },
+    {
+      "platform": "숨고",
+      "prior_evidence": "QA-CLOUD QA-16/17 observed public-profile read/import and profile activity name; R02 #1420 had D8 HTTP200 and Worker confirmed but common projection returned partial.",
+      "local_change": "Profile existence is confirmed separately from non-applicable fields; fields with no evidence remain unknown. #1404 profile name has profile-scoped frontend contract.",
+      "remaining": "Live W02/W04 projection and lesson/product-price import completeness not retested."
+    }
+  ],
+  "verification": {
+    "focused": "Synthetic regression cases cover the three reproduced defects, Prompie changed-only UPDATE and no-op, observation missing/conflict/unsupported, price external-change/equal/unobserved, latest user edit preservation, 11-field reverse conversion and ordered curriculum, detail error, Soomgo profile projection, and W03 cancel/auth/effect races.",
+    "full_suite": "uv run --locked --group dev python -m pytest -xq: 1838 passed, 55 skipped, 0 failed, 2 warnings.",
+    "newman": "Eight local loopback synthetic Postman collections: 188 assertions passed, 0 failed.",
+    "database": "No configured CHAJA_DB_TEST_DSN; PostgreSQL-only tests skipped."
+  },
+  "limitations": [
+    "All external platform interactions, writes, login attempts and browser viewer tests were prohibited and not performed.",
+    "The above public QA evidence is historical and does not prove current live platform behavior.",
+    "#1015219 CREATE existence versus detailed field confirmation and #1296 image/description UNKNOWN were not retrospectively declared successful or failed.",
+    "W01/W02/W03/W04 are backend contracts. Frontend must consume profile display name separately and expose goal-level cancel/result handling; no frontend changes are included.",
+    "PostgreSQL integration was skipped because a DSN was absent."
+  ],
+  "evidence_refs": [
+    "https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/QA-CLOUD-20261229.md",
+    "https://github.com/ik-e/chaja-you/blob/b0516e1b/docs/members/R03/workspace/TEST-20261229-retest/TEST-20261229-retest.md"
+  ]
+}

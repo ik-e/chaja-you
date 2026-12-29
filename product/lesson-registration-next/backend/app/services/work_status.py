@@ -272,15 +272,18 @@ def _progress(uow, request, tasks, claims, lease):
                 wire=data["result"]
                 if not _goal_result(request.data["operation"],goal,wire) or _goal_outcome(request.data["operation"],data,wire).value!=ends[0].data.get("outcome"):
                     raise ServiceUnavailable()
-                rows.append({"lesson_id":goal["lesson_id"],"platform_id":goal["platform_id"],"state":"ended",
-                             "external_effect":wire["external_effect"],"applied_update":wire["applied_update"]})
+                row={"goal_index":index,"lesson_id":goal["lesson_id"],"platform_id":goal["platform_id"],"state":"ended",
+                     "external_effect":wire["external_effect"],"applied_update":wire["applied_update"]}
+                if isinstance(wire.get("execution_diagnostic"),dict):
+                    row["execution_diagnostic"]=wire["execution_diagnostic"]
+                rows.append(row)
                 continue
             state="running"
             if (lease and lease.interaction and index not in claims and
                     goal["platform_id"]==lease.interaction.platform_id and
                     goal.get("url",lease.interaction.target_url)==lease.interaction.target_url):
                 state="login_required"
-        rows.append({"lesson_id":goal["lesson_id"],"platform_id":goal["platform_id"],"state":state})
+        rows.append({"goal_index":index,"lesson_id":goal["lesson_id"],"platform_id":goal["platform_id"],"state":state})
     return rows
 
 
@@ -310,7 +313,7 @@ def work_status(services: Services, account_id: int, work_id: int) -> JsonObject
                 "platform_id": lease.interaction.platform_id, "url": lease.interaction.viewer_url,
                 "expires_at": lease.interaction.expires_at.isoformat(),
             })
-        if request.data["operation"] in ("CREATE", "UPDATE", "DELETE") and len(request.data["targets"])>1:
+        if request.data["operation"] in ("CREATE", "UPDATE", "DELETE"):
             result["target_progress"]=_progress(uow, request, tasks, claims, lease)
         return result
 

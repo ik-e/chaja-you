@@ -21,9 +21,13 @@ def batch(operation, *, latest=LATEST):
     services = harness.app.state.services
     services.write_admission = lambda uow, target, purpose: True
     services.write_text_mappings = tuple(LessonTextMapping(i, 1, "sha256:rules", "title") for i in (1, 2))
-    services.converter = FakeConverter(ready([{**item("title", TITLE), "binding": {"field": "fixture_title"}}]))
+    candidate = {**item("title", TITLE), "binding": {"field": "fixture_title"}}
+    if operation == "UPDATE":
+        candidate.update(applied_diff="CHANGED", applied_value="old")
+    services.converter = FakeConverter(ready([candidate]))
     applied = None if operation == "CREATE" else [
-        linked(URL), linked(SECOND_URL, platform_id=2),
+        linked(URL, content={"lesson": {"title": "old"}}),
+        linked(SECOND_URL, platform_id=2, content={"lesson": {"title": "old"}}),
     ]
     lesson_id = seed_lesson(harness, account, latest=latest, applied=applied)
     prepared = prepare((client, csrf, account), operation, (lesson_id, 1), (lesson_id, 2))

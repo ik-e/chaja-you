@@ -9,6 +9,7 @@ OPERATIONS = {
     "A01", "A02", "A03", "A04", "A05",
     "L01", "L02", "L03", "L04", "L05", "L06", "L07",
     "P01", "W01", "W02", "W03", "W04", "I01", "F01", "F02", "W02_CANCEL",
+    "W03_CANCEL_TARGET_LOGIN",
 }
 UUID = "550e8400-e29b-41d4-a716-446655440000"
 SHA = "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
@@ -26,7 +27,7 @@ def test_vendored_spec_is_byte_identical_to_pinned_baseline():
     assert SPEC_PATH.read_bytes() == _design_spec().read_bytes()
 
 
-def test_contract_exposes_exactly_21_operations():
+def test_contract_exposes_exactly_22_operations():
     assert CONTRACT.operation_ids() == OPERATIONS
 
 

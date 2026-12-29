@@ -19,7 +19,7 @@ test('조회 → 불러오기: 새 레슨은 반영본만 생기고, 기존 레�
   assert.deepEqual(results[0].items.map((i) => i.lesson_id), [null, null, uuid(1), undefined]); assert.equal(results[0].error.code, 'OBSERVATION_PARTIAL'); assert.equal(results[1].items.length, 1);
   const before = structuredClone(server.state.lessons.find((l) => l.lesson_id === uuid(2)).latest); const r = await bring(id, pick(11), pick(12, uuid(2))); assert.equal(r.status, 202);
   const done = (await api.call('W04', { params: { work_id: r.data.work_id } })).data; assert.deepEqual(done.results.map((x) => x.result), ['confirmed', 'confirmed']);
-  const fresh = (await api.call('L03', { params: { lesson_id: done.results[0].lesson_id } })).data; assert.deepEqual([fresh.latest, fresh.draft, fresh.applied[0].content.lesson.title], [null, null, '재즈 화성학 1:1']);
+  const fresh = (await api.call('L03', { params: { lesson_id: done.results[0].lesson_id } })).data; assert.deepEqual([fresh.latest, fresh.draft, fresh.applied[0].content.lesson.title], [null, { lesson: { title: '재즈 화성학 1:1' } }, '재즈 화성학 1:1']);
   assert.deepEqual(server.state.lessons.find((l) => l.lesson_id === uuid(2)).latest, before); assert.deepEqual(server.contractErrors, []);
 });
 test('서버가 받지 않는 불러오기: 확인 못한 등록물, 중복, 이미 연결된 레슨, 끝나지 않은 조회', async (t) => {

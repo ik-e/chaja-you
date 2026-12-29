@@ -5,8 +5,24 @@ from tests.r03.support import NOW, mutate
 from tests.test_backend_candidate_conversion import _seed
 from app.main import compose_import_projector
 from app.ports.external import ObservationEvidence,ObservationStatus,ObservationScope,ObservedField,FieldState
-from app.ports.types import Purpose
+from app.ports.types import ExternalDetail, Purpose
+from app.services.external import verify_read
 from app.services.reference.service import LocalSoomgoValidationSupport, NoEvidenceSupport
+
+
+def test_soomgo_profile_projection_distinguishes_profile_from_non_applicable_fields():
+    target=ExternalDetail(2,"https://soomgo.com/profile/users/123")
+    evidence=ObservationEvidence(target,ObservationScope.DETAIL,ObservationStatus.CONFIRMED,
+        fields=(ObservedField("soomgo_form",FieldState.PRESENT,{"SOOMGO-P06.1-F01":"Teacher"}),
+                ObservedField("registration_status",FieldState.PRESENT,"profile_exists"),
+                *(ObservedField(key,FieldState.NOT_APPLICABLE) for key in
+                  ("exposure_status","review","student_requests"))),observed_at=NOW)
+    read=verify_read(target,ObservationScope.DETAIL,evidence,{})
+    assert read.status is ObservationStatus.CONFIRMED
+    body=read.items[0]["observation"]
+    assert body["registration_status"]["value"]=="profile_exists"
+    assert all(body[key]["state"]=="not_applicable" for key in
+               ("exposure_status","review","student_requests"))
 
 def test_own_profile_read_import_without_new_entity_or_category_url(monkeypatch):
     monkeypatch.setattr("app.adapters.mock.in_memory._now",lambda:NOW)

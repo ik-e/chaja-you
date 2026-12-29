@@ -59,7 +59,7 @@ function pageFor(route, entry) {
   if (entry.kind === 'failed') return failedPage(entry.failure, () => render());
   if (entry.kind === 'guest') return onboardingPage('guest');
   if (route === 'settings') return settingsPage({ api, settings: entry.settings, theme, toast, onLogout: logout, onRetired: retired });
-  if (route === 'platforms' || route === 'platform') { const id = platformIdOf(location.hash); const lookNow = desk.look !== null && desk.look === id; const detailTarget = desk.detailLook?.platform_id === id ? desk.detailLook.lesson_id : null; desk.look = null; desk.detailLook = null; return platformsPage({ lookNow, detailTarget, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => go(`#/platforms/${id}`) }); }
+  if (route === 'platforms' || route === 'platform') { const id = platformIdOf(location.hash); const lookNow = desk.look !== null && desk.look === id; const detailTarget = desk.detailLook?.platform_id === id ? desk.detailLook.lesson_id : null; desk.look = null; desk.detailLook = null; return platformsPage({ lookNow, detailTarget, api, store: tabStore, platformId: platformIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', onRetry: () => render(), startWork, lookAt: (id) => go(`#/platforms/${id}`), onDetailObserved: (observed) => { const key = `${observed.lesson_id}:${observed.platform_id}`; if (Number.isSafeInteger(observed.work_id)) desk.detailObservations.set(key, observed); else desk.detailObservations.delete(key); }, onApplyExternal: (packet) => { desk.externalApply = packet; go(`#/lessons/${packet.lesson_id}`); } }); }
   if (route === 'entry' && entry.kind === 'first') return onboardingPage('first');
   if (route === 'home') return onboardingPage(entry.kind === 'first' ? 'first' : 'member');
   if (route === 'works') return workRunPage({ api, desk, toast, workId: workIdOf(location.hash), lessons: entry.lessons ?? [], go });
@@ -70,7 +70,7 @@ function pageFor(route, entry) {
   }
   // 첫 화면을 정하다 실패했으면 다시 조회할 때도 처음부터 정한다. 레슨이 없는 사람은 온보딩을 봐야 한다.
   const onRetry = () => { if (route === 'entry') history.replaceState(null, '', './'); render(); };
-  return lessonsPage({ api, desk, toast, route: route === 'entry' ? 'lessons' : route, lessonId: lessonIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', go, toWork, onRetry });
+  return lessonsPage({ api, desk, toast, route: route === 'entry' ? 'lessons' : route, lessonId: lessonIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', go, toWork, onRetry, externalApply: desk.externalApply });
 }
 function go(hash, { replace = false } = {}) { if (replace) location.replace(hash); else location.hash = hash; }
 function startWork(start) { desk.fromPlatform(start); go('#/work'); }

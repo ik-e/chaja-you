@@ -4747,6 +4747,275 @@
           }
         ]
       }
+    },
+    "/works/{work_id}/targets/{goal_index}/cancel-login": {
+      "post": {
+        "operationId": "W03_CANCEL_TARGET_LOGIN",
+        "description": "Cancel only the selected W03 target while its owned login interaction is pending. Other targets and completed results are preserved; a target with a committed external-effect claim cannot be cancelled.",
+        "security": [
+          {
+            "ownSession": [],
+            "ownCsrfCookie": [],
+            "ownCsrfHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "cancel_requested": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "goal_index": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 99
+                        }
+                      },
+                      "required": [
+                        "goal_index",
+                        "cancel_requested"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "work_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "goal_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -7512,6 +7781,25 @@
           },
           "message": {
             "type": "string"
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "goal_cancelled",
+              "http_403",
+              "http_429",
+              "http_error",
+              "login_cancelled",
+              "login_required",
+              "login_state_unclear",
+              "platform_unreachable",
+              "profile_busy",
+              "read_support_unverified",
+              "read_support_unsupported",
+              "structure_changed",
+              "unsupported_target",
+              "viewer_session_unavailable"
+            ]
           }
         },
         "required": [
@@ -8767,6 +9055,14 @@
           },
           "error": {
             "$ref": "#/components/schemas/Error"
+          },
+          "platform_fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformDetailField"
+            },
+            "minItems": 1,
+            "description": "Observed platform-specific detail fields for structured own-detail readers. Present on detail reads only; each value retains its observed field ID and time."
           }
         },
         "required": [
@@ -8809,6 +9105,18 @@
           },
           "error": {
             "$ref": "#/components/schemas/Error"
+          },
+          "read_status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "not_found",
+              "partial",
+              "blocked",
+              "auth_required",
+              "unknown"
+            ],
+            "description": "Per-target W02 observation result. Only confirmed detail reads can be supplied to W01 UPDATE."
           }
         },
         "required": [
@@ -8904,7 +9212,8 @@
                   "current_values_match_effect_unknown",
                   "structure_changed",
                   "worker_failure",
-                  "worker_unavailable"
+                  "worker_unavailable",
+                  "goal_cancelled"
                 ]
               },
               "stage": {
@@ -9127,6 +9436,51 @@
                         "not_required",
                         "unknown"
                       ]
+                    },
+                    "goal_index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99
+                    },
+                    "execution_diagnostic": {
+                      "type": "object",
+                      "properties": {
+                        "reason_code": {
+                          "type": "string",
+                          "enum": [
+                            "goal_cancelled",
+                            "http_403",
+                            "http_429",
+                            "http_error",
+                            "login_cancelled",
+                            "login_required",
+                            "login_state_unclear",
+                            "platform_unreachable",
+                            "profile_busy",
+                            "read_support_unverified",
+                            "read_support_unsupported",
+                            "structure_changed",
+                            "unsupported_target",
+                            "viewer_session_unavailable"
+                          ]
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "browser_creation",
+                            "page_access",
+                            "input_element_check",
+                            "input",
+                            "save",
+                            "unknown"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason_code",
+                        "stage"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -9222,6 +9576,51 @@
                         "not_required",
                         "unknown"
                       ]
+                    },
+                    "goal_index": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99
+                    },
+                    "execution_diagnostic": {
+                      "type": "object",
+                      "properties": {
+                        "reason_code": {
+                          "type": "string",
+                          "enum": [
+                            "goal_cancelled",
+                            "http_403",
+                            "http_429",
+                            "http_error",
+                            "login_cancelled",
+                            "login_required",
+                            "login_state_unclear",
+                            "platform_unreachable",
+                            "profile_busy",
+                            "read_support_unverified",
+                            "read_support_unsupported",
+                            "structure_changed",
+                            "unsupported_target",
+                            "viewer_session_unavailable"
+                          ]
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "browser_creation",
+                            "page_access",
+                            "input_element_check",
+                            "input",
+                            "save",
+                            "unknown"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "reason_code",
+                        "stage"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -9588,11 +9987,48 @@
                 "KMONG-P08.3.1-F04"
               ]
             }
+          },
+          "observation_work_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Completed owned W02 read used for exact target-bound external comparison by W01 UPDATE."
           }
         },
         "required": [
           "lesson_id",
           "platform_id"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformDetailField": {
+        "type": "object",
+        "properties": {
+          "field_id": {
+            "type": "string",
+            "pattern": "^(KMONG|PROMPIE|SOOMGO)-[A-Z0-9.-]+$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "present"
+            ]
+          },
+          "value": {},
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence_ref": {
+            "type": "string",
+            "pattern": "^browser:[0-9]+:[a-f0-9]{24}$"
+          }
+        },
+        "required": [
+          "field_id",
+          "state",
+          "value",
+          "observed_at"
         ],
         "additionalProperties": false
       }

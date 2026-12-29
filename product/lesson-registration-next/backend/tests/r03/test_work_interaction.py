@@ -5,9 +5,26 @@ import pytest
 
 from app.ports.external import AttemptEvidence, EffectState, ViewerGrant
 from app.ports.types import OperationType, Purpose
+from app.services.work_runtime import LiveWork
 from tests.r03.support import NOW, conforms, mutate
 from tests.r03.test_external_read import accept, database_clock, records, setup
 from tests.r03.test_work_admission import prepped
+
+
+def test_live_work_target_cancel_is_atomic_and_does_not_cancel_neighbor_or_success():
+    live=LiveWork();deadline=NOW+timedelta(minutes=1);grant=ViewerGrant(
+        "https://viewer.invalid/target",1,"https://platform.invalid/item",deadline)
+    with live.claim(7,99,deadline) as owned:
+        assert owned and live.publish(99,grant,0)
+        assert live.cancel_goal_login(7,99,0,NOW)
+        assert live.goal_cancelled(7,99,0,NOW)
+        assert not live.goal_cancelled(7,99,1,NOW)
+        assert not live.complete_goal_login(99,0)
+        assert not live.start_goal_effect(7,99,0,NOW)
+        assert live.publish(99,grant,1)
+        assert live.complete_goal_login(99,1)
+        assert live.start_goal_effect(7,99,1,NOW)
+        assert not live.cancel_goal_login(7,99,1,NOW)
 
 
 def test_login_wait_exposes_only_owned_viewer_and_reobserves_before_d1():
@@ -166,6 +183,43 @@ def test_w03_persists_start_before_waiting_and_fences_claim_until_verified_login
     else:
         assert not sent and wire["external_effect"] == "not_reached"
         assert harness.db.lessons.get(lesson_id, account).applied
+
+
+def test_w03_target_cancel_wins_login_race_without_claim_or_effect():
+    harness, client, csrf, account, browser = setup()
+    services = harness.app.state.services
+    services.write_admission = lambda uow, target, purpose: True
+    _, body = prepped(harness, client, csrf, account)
+    browser.login_required = True
+    revoked, sent = [], []
+
+    class Viewer:
+        def open(self, owner, work, platform, target_url, expires_at):
+            return ViewerGrant("https://viewer.invalid/goal", platform, target_url, NOW + timedelta(seconds=10))
+        def revoke(self, owner, work_record_id=None):
+            revoked.append(work_record_id)
+
+    services.external_viewer = Viewer()
+    original = browser.observe_access
+    def observe(owner, target, purpose, work):
+        result = original(owner, target, purpose, work)
+        if len(browser.probes) > 1:
+            cancel = mutate(client, "POST", f"/works/{work}/targets/0/cancel-login", csrf)
+            assert cancel.status_code == 200, cancel.text
+        return result
+    def execute(command, reference):
+        sent.append(command)
+        return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, command.target.url, command.expected_effects)
+    browser.observe_access = observe
+    browser.execute = execute
+    accepted = mutate(client, "POST", "/executions", csrf, json=body)
+    work_id = accepted.json()["data"]["work_id"]
+    response = client.get(accepted.headers["location"])
+    conforms("W04", response)
+    wire = response.json()["data"]["results"][0]
+    assert wire["external_effect"] == "not_reached"
+    assert wire["execution_diagnostic"]["reason_code"] == "goal_cancelled"
+    assert not sent and revoked == [work_id]
 
 
 def test_w03_revokes_a_viewer_even_when_the_grant_response_is_lost():

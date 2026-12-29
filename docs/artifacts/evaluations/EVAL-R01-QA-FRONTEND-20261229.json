@@ -1,0 +1,109 @@
+{
+  "id": "EVAL-R01-QA-FRONTEND-20261229",
+  "kind": "evaluation",
+  "status": "frontend_fixes_verified_with_contract_blocker",
+  "date": "2026-12-29",
+  "baseline_commit": "acdf410cc1db2abccd405c3567b98e41eeef00bd",
+  "branch": "codex/r01-qa-frontend-20261229",
+  "purpose": "Reproduce frontend QA issues in a local synthetic browser/API and minimally fix the frontend; report backend contract gaps to A.",
+  "safety_scope": {
+    "external_platform_calls": false,
+    "real_platform_create_update_delete": false,
+    "frontend_product_source_changed": true,
+    "backend_or_api_contract_changed": false,
+    "remote_push_or_deploy": false,
+    "local_commit": "created_on_requested_branch"
+  },
+  "evidence": [
+    {
+      "id": "QA06-DIRECT-SAVE",
+      "observation": "In local Chrome UI, numeric input was followed by pointerdown, change, blur, pointerup, click. The Save node stayed connected and identical; no footer child-list mutation occurred. One L03 and one L05 request ran; mock latest pricing.amount persisted as 51000. Repeated entry persisted 53000 with one L03/L05 pair.",
+      "certainty": "observed_and_regression_passed",
+      "limitations": ["Mock server records request route/body and persisted state, not HTTP response status/body.", "Input insertion used Chromium CDP keyboard input and Save used Chromium CDP pointer input; no external site was contacted."]
+    },
+    {
+      "id": "W01-KMONG-REFERENCE-SUPPLEMENTS",
+      "observation": "Synthetic W01 supplement_fields returned KMONG-P07-F02/F03/F04 with value_choices. UI rendered those exact choices and sent selected values as target.supplement in the second W01 request.",
+      "certainty": "observed_and_regression_passed",
+      "limitations": ["Choice values are synthetic fixtures matching the A response shape; no production reference values were invented or asserted.", "Prompie W01 F06/F08 responses were not available as A-authored fixtures."]
+    },
+    {
+      "id": "W02-W04-LOGIN-AND-RESULT",
+      "observation": "Local UI tests cover W02 lookup failure/requery, unsupported read, issued interaction, user-click-only viewer opening, cancellation, W04 unavailable, expired interaction, and mixed ended target outcomes. W03 ended no longer marks login complete.",
+      "certainty": "observed_and_regression_passed",
+      "limitations": ["Cross-origin iframe HTTP 4xx/5xx status is not observable reliably from browser load/error events. Viewer load is not treated as authentication success; W04 is authoritative.", "W02_CANCEL contract is work-level; no per-target cancellation UI was added."]
+    },
+    {
+      "id": "PROMPIE-DETAIL-COMPARISON",
+      "observation": "The A backend response projection in backend/app/services/external.py::_field_body only projects status keys from empty_observation. W04 item observations omit the prompie_form raw form value, so the frontend cannot compare external price/curriculum content or apply selected observed values.",
+      "certainty": "source_and_contract_confirmed",
+      "limitations": ["No 62500/65000 synthetic compare was presented as an actual observation.", "No API or backend contract was changed. A must confirm an authorized response shape before field-level compare/apply can be implemented."]
+    },
+    {
+      "id": "SOOMGO-ACTIVITY-NAME",
+      "observation": "Synthetic W02 item title was displayed as the Soomgo public profile activity name, separate from connected lesson title.",
+      "certainty": "observed_and_regression_passed"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-QA06-FOOTER-REPLACE",
+      "source": "product/lesson-registration-next/frontend/src/ui/lesson/edit-view.js:49-50",
+      "mechanism": "A field refresh replaced footer children, detaching and reinserting the existing Save button during pointer input. The button object itself was reused.",
+      "minimal_fix": "Keep the static save actions mounted while the editor is unchanged.",
+      "verification": "Real browser pointer event sequence, node identity, zero footer child mutations, one L03/L05 call pair, and persisted value were verified.",
+      "regression": ["Direct numeric click", "Repeated numeric edits", "Existing editor, file, conflict, platform selection suites"]
+    },
+    {
+      "id": "F-LOGIN-REQUERY-LABEL",
+      "source": "product/lesson-registration-next/frontend/src/ui/pages/platforms.js:180-190",
+      "mechanism": "A failed lookup's button called W02 again while being labeled as a login request.",
+      "minimal_fix": "Use '다시 조회' in failed/auth-required states without an issued viewer interaction.",
+      "verification": "Synthetic browser tests assert retry causes W02 once and viewer is not created without an issued interaction."
+    },
+    {
+      "id": "F-VIEWER-STATUS",
+      "source": "product/lesson-registration-next/frontend/src/ui/overlays/login.js:10-18,29-44",
+      "mechanism": "UI now distinguishes an issued interaction from pending viewer connection, reports iframe load/error, and disables expired interaction. Cross-origin HTTP status remains unavailable to the frontend.",
+      "certainty": "frontend_states_verified; viewer_http_status_unobservable"
+    },
+    {
+      "id": "F-W03-ENDED-PERCENT",
+      "source": "product/lesson-registration-next/frontend/src/ui/pages/work-run.js:45-65",
+      "mechanism": "Ended work previously made the login step look complete. Login step now remains open for per-platform authentication/result interpretation and target rows use W04 results.",
+      "verification": "Synthetic mixed confirmed/failed/unknown W04 results were shown accurately."
+    },
+    {
+      "id": "F-W01-SUPPLEMENT-FIELDS",
+      "source": "product/lesson-registration-next/frontend/src/ui/pages/work.js:149-186; product/lesson-registration-next/frontend/tests/e2e/w01-runtime-errors.test.mjs",
+      "mechanism": "W01 response supplement fields and value choices are rendered and resubmitted without inventing reference values. Prompie F06/F08 meaning is mapped to stored participants/pricing with separate field guidance.",
+      "certainty": "Kmong_response_shape_verified; Prompie_A_response_unobserved"
+    },
+    {
+      "id": "F-PROMPIE-DETAIL-VALUES-ABSENT",
+      "source": "product/lesson-registration-next/backend/app/services/external.py::_field_body; product/lesson-registration-next/backend/app/adapters/browser/reader.py:385-390",
+      "mechanism": "Reader may observe prompie_form internally, but the W02 response projection only exposes observation status keys; raw price and curriculum fields do not reach frontend.",
+      "minimal_fix": "A to confirm an authorized detail-value response/evidence contract. No UI apply action can be safely added until this exists."
+    }
+  ],
+  "handoff": [
+    "W01: Confirm exact Prompie F06/F08 issue fields, whether current saved participants/pricing are sufficient, and whether category/address response paths require any distinct input contract.",
+    "W02/W04 detail: Confirm an approved response shape for observed Prompie price and stage title/text/order, including observation time and evidence reference, plus partial target failures. Current projection strips these values.",
+    "Viewer: Confirm whether W04 or an existing contracted response can distinguish interaction issued from viewer GET HTTP/transport failure. Cross-origin iframe events cannot provide a dependable HTTP status.",
+    "W02_CANCEL: Current contract cancels the whole work_id. Confirm separately before any target-specific cancel control is added.",
+    "W03/W04: Existing per-target result semantics are used for ended-state UI. Confirm auth-required and not-reached code meanings if the backend revises them."
+  ],
+  "verification": {
+    "focused_browser_and_unit_regressions": "109/109 passed",
+    "frontend_unit_tests": "158/158 passed",
+    "syntax_checks": "all changed JS/MJS passed node --check",
+    "git_diff_check": "passed",
+    "full_repository_e2e": "not green; see report for unrelated acceptance failures",
+    "lint": "unavailable: eslint executable not installed locally"
+  },
+  "report": "docs/members/R01/workspace/QA-FRONTEND-20261229.md",
+  "source_evidence": [
+    "https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/QA-CLOUD-20261229.md",
+    "https://github.com/ik-e/chaja-you/blob/b0516e1b/docs/members/R03/workspace/TEST-20261229-retest/TEST-20261229-retest.md"
+  ]
+}

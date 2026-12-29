@@ -32,6 +32,9 @@ export function createDesk(store, onWorks = () => {}) {
     look: null,
     /** 기존 대상만 확인할 때의 상세 조회. { platform_id, lesson_id } */
     detailLook: null,
+    // W01 Prompie UPDATE is pinned to a confirmed same-target W02 detail read.
+    detailObservations: new Map(),
+    externalApply: null,
     get session() { return session; }, get prep() { return prep; }, get works() { return works; }, get lostPrep() { return lostPrep; },
     // 접수 여부를 모르는 승인이 있으면 새로 시작하지 않는다. 번호를 되찾을 길이 이 기록뿐이다.
     fromLesson(id) { if (session?.submit) return; if (session && !session.work && session.from.lesson_id === id) return; if (session && !session.work && this.fix?.lesson_id === id && session.lessons.includes(id)) return; begin({ from: { lesson_id: id }, lessons: [id] }); },

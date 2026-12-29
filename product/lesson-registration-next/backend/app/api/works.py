@@ -78,6 +78,21 @@ def w02_cancel_login(request: Request, work_id: Annotated[int, Path(ge=1, le=900
     return success({"cancel_requested": True}, "로그인 취소가 요청되었습니다.")
 
 
+@router.post("/works/{work_id}/targets/{goal_index}/cancel-login")
+def w03_cancel_goal_login(request: Request, work_id: Annotated[int, Path(ge=1, le=9007199254740991)],
+                          goal_index: Annotated[int, Path(ge=0, le=99)],
+                          ctx: AuthContext = Depends(csrf_guard)):
+    services = request.app.state.services
+    if services is None:
+        raise ServiceUnavailable()
+    owned, _ = run_read(services.uow_factory, lambda uow: accepted(uow, ctx.account.id, work_id))
+    if owned.action != "W03" or goal_index >= len(owned.data.get("targets", [])):
+        raise Conflict("해당 W03 목표를 찾을 수 없습니다.")
+    if not services.live_work.cancel_goal_login(ctx.account.id, work_id, goal_index, services.clock()):
+        raise Conflict("해당 목표의 로그인 대기가 끝났거나 외부 작업이 시작되었습니다. 상태를 확인해 주세요.")
+    return success({"goal_index": goal_index, "cancel_requested": True}, "목표의 로그인 취소가 요청되었습니다.")
+
+
 def _test_worker(request: Request, account_id: int, work_id: int):
     if os.environ.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() != "true":
         raise HTTPException(status_code=404)

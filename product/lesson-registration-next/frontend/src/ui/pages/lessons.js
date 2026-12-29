@@ -29,7 +29,7 @@ export function createList({ lessons, names, currentId, notice = null, openAtFir
 }
 
 /** SCR-010. route: lessons(목록) | lesson | lesson-new */
-export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, failed = false, go, toWork, onRetry }) {
+export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, failed = false, go, toWork, onRetry, externalApply = null }) {
   const head = (title, text) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('h1', {}, title), text && el('p', {}, text));
   let now = null; let made = null; // 지금 서버에 있는 레슨과 마지막 진행률
   const steps = createStepCards({ onOpen: (id) => { if (id === 'approve') go('#/work/review'); else scrollTo({ top: 0 }); }, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
@@ -66,5 +66,5 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
     onDeleted: () => go('#/lessons'), onNext: toWork,
   });
   const shell = createShell({ current: 'lessons', steps, left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, main: view.main, footStart: view.footStart, footEnd: view.footEnd, back: { href: '#/lessons', label: '레슨 목록으로' } });
-  return Object.assign(page, { element: shell.element, guard: view.guard, leave: view.leave, dispose: () => { doing.dispose(); view.dispose(); }, shown: () => { list.panel.body.scrollTop = memory.panel; view.showFix(); } });
+  return Object.assign(page, { element: shell.element, guard: view.guard, leave: view.leave, dispose: () => { doing.dispose(); view.dispose(); }, shown: () => { list.panel.body.scrollTop = memory.panel; view.showFix(); if (externalApply && externalApply.lesson_id === lessonId) { desk.externalApply = null; view.applyExternal(externalApply); } } });
 }

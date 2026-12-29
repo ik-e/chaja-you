@@ -15,7 +15,7 @@ def test_w04_projects_end_and_is_read_only_and_owner_scoped():
     assert observed.status_code == 200
     conforms("W04", observed)
     assert observed.json()["data"] == {
-        "operation": "READ", "status": "ended", "results": [{"platform_id": 1, "items": []}],
+        "operation": "READ", "status": "ended", "results": [{"platform_id": 1, "read_status": "confirmed", "items": []}],
     }
     foreign, _, _ = harness.sign_in(harness.new_client(), "another")
     assert foreign.get(path).status_code == 404

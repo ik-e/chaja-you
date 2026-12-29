@@ -107,7 +107,13 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
       const supplements = desk.pendingPreparation ?? [];
       desk.pendingPreparation = null;
       const byTarget = new Map(supplements.map((t) => [keyOf(t), t]));
-      const preparedTargets = sent.picks.map((t) => preparationTarget(t, byTarget.get(keyOf(t))));
+      const preparedTargets = sent.picks.map((t) => {
+        const target = preparationTarget(t, byTarget.get(keyOf(t)));
+        const exactLink = chosen.find((lesson) => lesson.lesson_id === t.lesson_id)?.applied?.find((applied) => applied.platform_id === t.platform_id);
+        const detail = desk.detailObservations?.get(`${t.lesson_id}:${t.platform_id}`);
+        if (sent.operation === 'UPDATE' && nameOf(t.platform_id) === '프람피' && detail?.url === exactLink?.url && Number.isSafeInteger(detail.work_id)) target.observation_work_id = detail.work_id;
+        return target;
+      });
       const r = await api.call('W01', { body: { operation: sent.operation, targets: preparedTargets } }); if (gone) return; busy = false; setButtonBusy(goButton, false);
       // 기다리는 동안 고른 곳을 바꿨으면 이 결과는 지금 선택과 맞지 않는다.
       if (r.ok && usableNow(sent) && (!scopeResponseMatches(sent.operation,sent.picks,r.data.targets) || (sent.picks.some(priceOnly)&&r.data.targets.some((t)=>t.executable)&&!Number.isSafeInteger(r.data.preparation_id)))) { desk.drop(); update(); frame.say('error','요청한 수정 범위와 준비 결과가 다릅니다. 승인하지 않았습니다. 다시 준비해 주세요.'); return; }
@@ -136,7 +142,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     const prevButton = button('‹ 이전 단계', { grade: 'secondary', onClick: () => go('#/work') }); const again = () => button('다시 준비', { grade: 'primary', onClick: () => { desk.auto = true; go('#/work', { replace: true }); } });
     const checkBox = el('input', { type: 'checkbox', on: { change: () => { mainButton.disabled = !checkBox.checked || on.size === 0; frame.sync(); } } }); const keepBox = el('input', { type: 'checkbox' });
     const fixAt = (t, more) => { desk.fix = { lesson_id: t.lesson_id, ...more }; go(`#/lessons/${t.lesson_id}`); };
-    const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } const link=linkButton(priceOnly(t)?'연결된 크몽 등록물 상세 조회':'플랫폼 등록물과 연결 확인',{grade:'tertiary',href:`#/platforms/${t.platform_id}`}); link.addEventListener('click',()=>{desk.look=t.platform_id;desk.detailLook=priceOnly(t)?{platform_id:t.platform_id,lesson_id:t.lesson_id}:null;});actions.push(link); return actions; };
+    const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } const detailRequired = nameOf(t.platform_id) === '프람피' && ['EXTERNAL_OBSERVATION_REQUIRED','EXTERNAL_OBSERVATION_UNCONFIRMED','EXTERNAL_OBSERVATION_TARGET_MISMATCH','EXTERNAL_OBSERVATION_INCOMPLETE','EXTERNAL_OBSERVATION_CONFLICT'].includes(code); const link=linkButton(detailRequired?'프람피 등록물 상세 다시 확인':priceOnly(t)?'연결된 크몽 등록물 상세 조회':'플랫폼 등록물과 연결 확인',{grade:'tertiary',href:`#/platforms/${t.platform_id}`}); link.addEventListener('click',()=>{desk.look=t.platform_id;desk.detailLook=detailRequired||priceOnly(t)?{platform_id:t.platform_id,lesson_id:t.lesson_id}:null;});actions.push(link); return actions; };
     const noChanges = targets.length>0 && targets.every((t)=>t.state==='no_change');
     const firstFix = targets.find((t) => t.state === 'fix'); const firstManual = targets.find((t) => t.manual && chosen.some((l) => l.lesson_id === t.lesson_id && l.latest));
     const mainButton = ready.length > 0 ? (removing ? button('외부 등록물 삭제', { grade: 'danger', onClick: () => askRemoval({ label: label(), targets: picks().map((t) => ({ name: nameOf(t.platform_id), title: removalTitle(t), url: t.target_url, effects: t.effects })), onConfirm: approve }) }) : button('', { grade: 'primary', onClick: () => approve() }))

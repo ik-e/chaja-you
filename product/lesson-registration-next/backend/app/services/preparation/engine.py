@@ -1003,16 +1003,13 @@ def _prompie_single_duration(values: list[Any]) -> str:
 def _prompie_single_price(values: list[Any]) -> str:
     package = _one_package(values)
     price = package.get("pricing") or {}
-    people = package.get("participants") or {}
     amount, unit = price.get("amount"), price.get("price_time_unit")
     # Prompie's curriculum form exposes the per-class amount, not a VAT
     # selection. Use the saved amount without adding or deducting VAT. In a
     # verified private lesson, per-person and per-group prices are identical.
     # Neither missing fact should block this mapping or be fabricated on import.
-    if (type(amount) is not int or amount < 0
-            or type(people.get("min")) is not int or people.get("min") != 1
-            or type(people.get("max")) is not int or people.get("max") != 1):
-        raise UnresolvedMapping("explicit one-to-one pricing required")
+    if type(amount) is not int or amount < 0:
+        raise UnresolvedMapping("explicit non-negative amount required")
     if ("price_group_scope" in price
             and price["price_group_scope"] not in ("PER_PERSON", "PER_GROUP")):
         raise TransformError("invalid price group scope")
@@ -1969,6 +1966,8 @@ class ConversionEngine:
             if not previous and isinstance(prior,str) and prior.startswith("Prompie fields: "):
                 try: previous=json.loads(prior.removeprefix("Prompie fields: "))
                 except ValueError: pass
+            if isinstance(request.observed_fields, dict):
+                previous = request.observed_fields
             preserved = _prompie_preserved_fields(request, previous) if isinstance(previous, dict) else {}
             form = self._convert(FormConversionInput(request.latest, request.snapshot.platform_id,
                 request.snapshot, list(request.materials), supplement=request.supplement, preserved_form=preserved))
@@ -2310,15 +2309,19 @@ class ConversionEngine:
 
         for item in items:
             if item.value is not None and item.status in ("READY", "NEEDS_CONFIRM"):
-                self._check_value(item)
                 preserved = getattr(request, "preserved_form", {})
+                if (item.rule.field_id == "PROMPIE-P18-F10"
+                        and item.rule.field_id in preserved
+                        and item.value == preserved[item.rule.field_id]):
+                    continue
+                self._check_value(item)
                 if item.rule.field_id in preserved and item.value != preserved[item.rule.field_id]:
                     item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
 
         supplement = getattr(request, "supplement", {})
         eligible = {}
         allowed_supplements = (_KMONG_SUPPLEMENT_FIELDS if rule_set.platform_key == "https://kmong.com" else
-                               {"PROMPIE-P18-F02", "PROMPIE-P18-F03"} if rule_set.platform_key == "https://prompie.com" else set())
+                               {"PROMPIE-P18-F02", "PROMPIE-P18-F03", "PROMPIE-P18-F06"} if rule_set.platform_key == "https://prompie.com" else set())
         if allowed_supplements:
             for item in items:
                 if item.rule.field_id not in allowed_supplements or not item.unresolved:
@@ -2336,6 +2339,8 @@ class ConversionEngine:
                 if field_id == "PROMPIE-P18-F03" and value not in ("초급","중급","고급"):
                     continue
                 if field_id == "PROMPIE-P18-F02" and value not in _PROMPIE_PURPOSE_PHRASES:
+                    continue
+                if field_id == "PROMPIE-P18-F06" and value not in ("private", "small_group", "big_group"):
                     continue
                 item.status, item.value, item.produced_by = "NEEDS_CONFIRM", value, "USER"
                 item.unresolved.clear()
@@ -2365,7 +2370,7 @@ class ConversionEngine:
                 {**i.to_json(), **({"form_page": i.form_page} if full_form else {}),
                  **({"supplement_field": {"field_id": i.rule.field_id, "label": i.rule.field_name,
                      "value_type": i.rule.value_type, "repeated": i.rule.repeated,
-                     "constraints": list(i.rule.constraints) + ([{"kind": "value_choices", "value": {"values": [{"label": v} for v in _PROMPIE_PURPOSE_PHRASES]}}] if i.rule.field_id == "PROMPIE-P18-F02" else [{"kind":"value_choices","value":{"values":[{"label":v} for v in ("초급","중급","고급")]}}] if i.rule.field_id == "PROMPIE-P18-F03" else [])}} if i.rule.field_id in eligible and i.unresolved else {})}
+                     "constraints": list(i.rule.constraints) + ([{"kind": "value_choices", "value": {"values": [{"label": v} for v in _PROMPIE_PURPOSE_PHRASES]}}] if i.rule.field_id == "PROMPIE-P18-F02" else [{"kind":"value_choices","value":{"values":[{"label":v} for v in ("초급","중급","고급")]}}] if i.rule.field_id == "PROMPIE-P18-F03" else [{"kind":"value_choices","value":{"values":[{"label":"개인레슨","value":"private"},{"label":"소그룹(2~4명)","value":"small_group"},{"label":"대그룹(5명이상)","value":"big_group"}]}}] if i.rule.field_id == "PROMPIE-P18-F06" else [])}} if i.rule.field_id in eligible and i.unresolved else {})}
                 for i in items
             ],
             unresolved,

@@ -84,7 +84,7 @@ def compile_prompie_plan(command,reference,service_code):
         rows[selector]=(field,val)
     scalar_bindings={f'css=input[name="{k}"]' if base==ADD else f"css=#id_{k}":k for k in SCALARS if k!="description"}
     moved_title=None
-    if command.locator_bindings:
+    if command.locator_bindings and op is Purpose.CREATE:
         from app.services.reference.rebinding import _supported_selector
         if len(command.locator_bindings)!=1:
             raise WritePlanRejected("approved_input_reference_mismatch")
@@ -101,7 +101,9 @@ def compile_prompie_plan(command,reference,service_code):
     scalar_bindings['css=textarea[name="description"]' if base==ADD else 'css=#id_description']="description"
     scalars=[]
     for selector,name in scalar_bindings.items():
-        if selector not in rows:raise WritePlanRejected("required_create_input_missing")
+        if selector not in rows:
+            if op is Purpose.CREATE:raise WritePlanRejected("required_create_input_missing")
+            continue
         field,value=rows.pop(selector)
         if not isinstance(value,str) or not value.strip() or len(value)>(10000 if name=="description" else 20):
             raise WritePlanRejected("approved_input_invalid")
@@ -119,20 +121,33 @@ def compile_prompie_plan(command,reference,service_code):
         choices=[]
         for i,val in enumerate(("private","small_group","big_group")):
             c=rows.pop(f"css=#id_type_{i}",None)
-            if not c or type(c[1]) is not bool:raise WritePlanRejected("approved_input_invalid")
+            if c is None:
+                continue
+            if type(c[1]) is not bool:raise WritePlanRejected("approved_input_invalid")
             if c[1]:choices.append(val)
             scalars.append((c[0],f"#id_type_{i}",c[1]))
-        if len(choices)!=1:raise WritePlanRejected("approved_input_invalid")
-    def pair(left,right,limit,validator):
+        if choices and len(choices)!=1:raise WritePlanRejected("approved_input_invalid")
+        if op is Purpose.CREATE and len(choices)!=1:raise WritePlanRejected("approved_input_invalid")
+    def pair(left,right,limit,valid_left,valid_right):
         a=rows.pop("css="+left,None);b=rows.pop("css="+right,None)
-        if not a or not b:raise WritePlanRejected("required_create_input_missing")
-        av=a[1] if isinstance(a[1],list) else [a[1]]
-        bv=b[1] if isinstance(b[1],list) else [b[1]]
-        if not 1<=len(av)==len(bv)<=limit or not all(validator(x,y) for x,y in zip(av,bv,strict=True)):
+        if op is Purpose.CREATE and (not a or not b):raise WritePlanRejected("required_create_input_missing")
+        if not a and not b:return None
+        av=(a[1] if isinstance(a[1],list) else [a[1]]) if a else []
+        bv=(b[1] if isinstance(b[1],list) else [b[1]]) if b else []
+        counts=[len(values) for values in (av,bv) if values]
+        if (not counts or min(counts)<1 or max(counts)>limit or len(set(counts))>1
+                or a and not all(valid_left(x) for x in av)
+                or b and not all(valid_right(y) for y in bv)):
             raise WritePlanRejected("approved_input_invalid")
-        return a[0],b[0],tuple(zip(av,bv,strict=True)),isinstance(a[1],list),isinstance(b[1],list)
-    prices=pair(DURATION,PRICE_INPUT,10,lambda x,y:isinstance(x,str) and x in {str(n)+"분" for n in (15,30,45,60,90,120,150,180,240,300)} and isinstance(y,str) and re.fullmatch(r"[0-9]{1,10}",y))
-    stages=pair(STAGE_TITLE,STAGE_TEXT,10,lambda x,y:isinstance(x,str) and 1<=len(x)<=50 and isinstance(y,str) and len(y)<=1000)
+        count=max(counts)
+        return (a[0] if a else None,b[0] if b else None,
+                tuple((av[i] if av else None,bv[i] if bv else None) for i in range(count)),
+                bool(a and isinstance(a[1],list)),bool(b and isinstance(b[1],list)))
+    prices=pair(DURATION,PRICE_INPUT,10,
+        lambda x:isinstance(x,str) and x in {str(n)+"분" for n in (15,30,45,60,90,120,150,180,240,300)},
+        lambda y:isinstance(y,str) and re.fullmatch(r"[0-9]{1,10}",y))
+    stages=pair(STAGE_TITLE,STAGE_TEXT,10,
+        lambda x:isinstance(x,str) and 1<=len(x)<=50,lambda y:isinstance(y,str) and len(y)<=1000)
     if rows:raise WritePlanRejected("approved_input_invalid")
     return PrompiePlan(op,service_code,target,tuple(scalars),prices,stages,previous)
 
@@ -264,8 +279,9 @@ def execute_prompie_page(page,plan,command,reference,settings, *, permit=None, r
         stage = "form_ready"
         title_selector=next((after for url,before,after in command.locator_bindings if url==ADD),"#id_title") if plan.operation is Purpose.CREATE else "#id_title"
         _wait_form_controls(page, require_checked=plan.operation is Purpose.UPDATE, title_selector=title_selector)
-        pairs=((plan.price_rows,".price-element",DURATION,PRICE_INPUT,"a.add-price"),
-               (plan.stages,".step-element",STAGE_TITLE,STAGE_TEXT,"a.add-step"))
+        pairs=tuple((spec,scope,first,second,add) for spec,scope,first,second,add in (
+               (plan.price_rows,".price-element",DURATION,PRICE_INPUT,"a.add-price"),
+               (plan.stages,".step-element",STAGE_TITLE,STAGE_TEXT,"a.add-step")) if spec is not None)
         if plan.operation is Purpose.UPDATE:
             for field,selector,_ in plan.rows:
                 stage = "previous_field:" + field
@@ -273,19 +289,25 @@ def execute_prompie_page(page,plan,command,reference,settings, *, permit=None, r
                     return result(EffectState.NOT_REACHED,"structure_changed")
             for spec,scope,first,second,_ in pairs:
                 left,right,_,left_array,right_array=spec
-                stage = "previous_rows:" + left
+                stage = "previous_rows:" + (left or right)
                 raw=[]
                 for idx in range(page.locator(scope).count()):
                     row=page.locator(scope).nth(idx);a=_one(row,first);b=_one(row,second)
                     x=a.evaluate("n=>n.selectedOptions[0]?.textContent?.trim()") if first==DURATION else a.input_value()
                     raw.append((x,canonical_price_input(b.input_value()) if second==PRICE_INPUT else b.input_value()))
-                old_left=plan.previous[left];old_right=plan.previous[right]
-                if raw!=list(zip(old_left if left_array else [old_left],old_right if right_array else [old_right],strict=True)):
+                old_left=plan.previous.get(left) if left else None
+                old_right=plan.previous.get(right) if right else None
+                expected_left=(old_left if left_array else [old_left]) if left else None
+                expected_right=(old_right if right_array else [old_right]) if right else None
+                if ((left and any(a[0]!=b for a,b in zip(raw,expected_left,strict=True)))
+                        or (right and any(a[1]!=b for a,b in zip(raw,expected_right,strict=True)))):
                     return result(EffectState.NOT_REACHED,"structure_changed")
 
         stage = "row_count"
         for spec,scope,first,second,add in pairs:
             desired=spec[2]; count=page.locator(scope).count()
+            if plan.operation is Purpose.UPDATE and count!=len(desired):
+                return result(EffectState.NOT_REACHED,"structure_changed")
             if count>len(desired) or count<1:return result(EffectState.NOT_REACHED,"structure_changed")
             while count<len(desired):
                 _one(page,add).click()
@@ -301,9 +323,10 @@ def execute_prompie_page(page,plan,command,reference,settings, *, permit=None, r
         for spec,scope,first,second,_ in pairs:
             for index,(x,y) in enumerate(spec[2]):
                 row=page.locator(scope).nth(index);a=_one(row,first);b=_one(row,second)
-                if first==DURATION:a.select_option(label=x)
-                else:a.fill(x)
-                b.fill(y)
+                if x is not None:
+                    if first==DURATION:a.select_option(label=x)
+                    else:a.fill(x)
+                if y is not None:b.fill(y)
         def readback(saved=False):
             evidence=[]
             for field,selector,value in plan.rows:
@@ -319,9 +342,10 @@ def execute_prompie_page(page,plan,command,reference,settings, *, permit=None, r
                     row=page.locator(scope).nth(index);a=_one(row,first);b=_one(row,second)
                     x=a.evaluate("n=>n.selectedOptions[0]?.textContent?.trim()") if first==DURATION else a.input_value()
                     actual.append((x,canonical_price_input(b.input_value()) if second==PRICE_INPUT else b.input_value()))
-                if actual!=list(expected):return None
-                evidence.extend(((left,[x for x,_ in actual] if left_array else actual[0][0]),
-                                 (right,[y for _,y in actual] if right_array else actual[0][1])))
+                if (left and any(got[0]!=want[0] for got,want in zip(actual,expected,strict=True))) or (
+                        right and any(got[1]!=want[1] for got,want in zip(actual,expected,strict=True))):return None
+                if left:evidence.append((left,[x for x,_ in actual] if left_array else actual[0][0]))
+                if right:evidence.append((right,[y for _,y in actual] if right_array else actual[0][1]))
             return evidence
         stage = "input_readback"
         if readback() is None:return result(EffectState.NOT_REACHED,"structure_changed")

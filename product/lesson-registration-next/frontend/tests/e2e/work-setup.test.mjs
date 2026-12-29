@@ -33,7 +33,7 @@ workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { pag
   });
   test('① 플랫폼에서 레슨을 먼저 선택하고 준비 화면에서는 레슨 추가가 없다', async () => {
     for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED };
-    await start('#/settings', { lessons: workLessons() }); await seen('.switch'); await page.run(() => { sessionStorage.setItem('cju.lookup-auth.2','confirmed'); location.hash='#/platforms/2'; }); await seen('.app-foot');
+    await start('#/settings', { lessons: workLessons() }); await seen('.switch'); await page.run(() => { sessionStorage.setItem('cju.lookup-auth.2','confirmed'); location.hash='#/platforms/2'; }); await until('레슨 등록 버튼', async () => page.run(() => [...document.querySelectorAll('.app-foot button')].some((button) => button.checkVisibility() && button.textContent.trim() === '레슨 등록')));
     await press('레슨 등록', '.app-foot'); await seen('dialog');
     assert.match(await text('dialog'), /등록할 레슨 선택/); assert.equal(await page.run(() => document.querySelector('dialog .ui-btn--primary').disabled), true);
     await page.run(() => { const controls = [...document.querySelectorAll('dialog input[type=checkbox]:not(:disabled)')]; controls.slice(0, 2).forEach((x) => x.click()); });

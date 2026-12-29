@@ -6,17 +6,18 @@ import { KMONG_PRICE_FIELD } from '../../src/core/work-targets.js';
 
 const url='https://kmong.com/gig/1003605', id=uuid(1), pick={lesson_id:id,platform_id:1}, scoped={...pick,update_fields:[KMONG_PRICE_FIELD]};
 const observations={...observed(),registration_status:{state:'present',value:'승인 전',observed_at:'2026-12-28T00:00:00Z'},review:{state:'unsupported'}};
-const fixture=()=>lesson(1,{latest:structuredClone(FULL),applied:[{platform_id:1,url,content:short('크몽 임시등록물')}],observations:[{platform_id:1,url,...observations}]});
+const fixture=()=>lesson(1,{latest:structuredClone(FULL),applied:[{platform_id:1,url,content:short('크몽 임시등록물')}],observations:[{platform_id:1,url,...structuredClone(observations)}]});
 const input={field_id:KMONG_PRICE_FIELD,label:'금액',value:[55000]};
 const response=(equal=false)=>({target_url:url,update_status:equal?'no_change':'ready',executable:!equal,inputs:[input],missing:[],errors:[],changes:equal?[]:[{field_id:KMONG_PRICE_FIELD,label:'금액',before:[50000],after:[55000]}],effects:equal?[]:['EXTERNAL_UPDATE']});
 
-workSuite('크몽 금액만 수정: 플랫폼→준비→승인 계약',(t,{page,start,press,heading,seen,main,text,foot,works,sent,called,count,primary,approve,clean})=>{
+workSuite('크몽 금액만 수정: 플랫폼→준비→승인 계약',(t,{page,start,press,heading,seen,main,text,foot,works,sent,called,count,primary,approve,clean,until})=>{
   async function open(){
     for(const p of t.server.state.platforms) p.operations={...SUPPORTED};
     await start('#/settings',{lessons:[fixture()]});
     works().listings[1]=[{url,title:'크몽 임시등록물',observation:observations}];
     await page.run(()=>{sessionStorage.setItem('cju.lookup-auth.1','confirmed');location.hash='#/platforms/1';});
     await seen('.listing');
+    await until('금액만 수정 버튼', async () => page.run(() => [...document.querySelectorAll('.listing button')].some((button) => button.checkVisibility() && button.textContent.trim() === '금액만 수정')));
   }
   test('실제 카드에서 금액만 수정 선택, 준비에는 범위 1개, 승인은 기존 W03 ID 계약',async()=>{
     await open(); works().prep.forced={1:response()};
@@ -44,8 +45,8 @@ workSuite('크몽 금액만 수정: 플랫폼→준비→승인 계약',(t,{page
     await page.go(t.server.origin+'/?scope-stale#/work');await heading(/등록할 플랫폼 고르기/);await main(/금액만 수정 선택을 해제했습니다/);
     assert.deepEqual(await primary(),[['준비 검사',true]]);assert.equal(called('W01'),0);clean();
   });
-  test('범위 응답이 누락되면 승인 화면으로 이동하지 않는다',async()=>{
-    await open();works().prep.forced={1:{...response(),update_fields:undefined}};
+  test('준비 응답에서 요청 수정 범위가 빠지면 승인 화면으로 이동하지 않는다',async()=>{
+    await open();works().prep.forced={1:{...response(),omit_update_fields:true}};
     await press('금액만 수정','.listing');await heading(/등록할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');
     await main(/요청한 수정 범위와 준비 결과가 다릅니다/);assert.equal(called('W03'),0);clean();
   });

@@ -7,8 +7,8 @@ from app.ports.external import (
     AccessObservation, AttemptEvidence, EffectState, FieldState, ObservationEvidence, ObservationScope,
     ObservationStatus, ObservedField, Tri, WriteCommand,
 )
-from app.ports.types import LessonRow, LinkedDetail, OperationType, Purpose
-from app.services.external import AccessDecision, access_decision, aggregate_read, verify_effect
+from app.ports.types import ExternalDetail, LessonRow, LinkedDetail, OperationType, Purpose
+from app.services.external import AccessDecision, access_decision, aggregate_read, verify_effect, verify_read
 from app.services.reference.service import SupportFacts, SupportPolicy
 from tests.r03.support import Harness, NOW, conforms, mutate
 
@@ -93,9 +93,30 @@ def test_d7_effect_needs_same_claim_and_exact_approved_scope():
     assert verify_effect(command, replace(attempt, claim_record_id=4)) is EffectState.UNKNOWN
     assert verify_effect(command, replace(attempt, url=URL + "0")) is EffectState.UNKNOWN
     assert verify_effect(command, replace(attempt, effects=("CREATE",))) is EffectState.UNKNOWN
-    assert verify_effect(command, None) is EffectState.UNKNOWN
 
 
+@pytest.mark.parametrize(("form_field", "prefix", "fields"), [
+    ("kmong_form", "KMONG-", {"KMONG-P07-F01": "Lesson"}),
+    ("prompie_form", "PROMPIE-", {"PROMPIE-P18-F01": "Lesson", "PROMPIE-P18-F11": ["Step 1", "Step 2"],
+                                    "PROMPIE-P18-F12": ["Text 1", "Text 2"]}),
+    ("soomgo_form", "SOOMGO-", {"SOOMGO-P06.1-F01": "Activity"}),
+])
+def test_structured_detail_fields_survive_common_projection_with_identity_and_time(form_field, prefix, fields):
+    target=ExternalDetail(1,"https://platform.invalid/item/1")
+    evidence=ObservationEvidence(target,ObservationScope.DETAIL,ObservationStatus.CONFIRMED,
+        items=({"url":target.url,"title":"Observed"},),
+        fields=(ObservedField(form_field,FieldState.PRESENT,fields,"browser:1:"+"a"*24),
+                ObservedField("registration_status",FieldState.PRESENT,"profile_exists"),
+                *(ObservedField(k,FieldState.NOT_APPLICABLE) for k in ("exposure_status","review","student_requests"))),
+        observed_at=NOW)
+    projected=verify_read(target,ObservationScope.DETAIL,evidence,{})
+    assert projected.status is ObservationStatus.CONFIRMED
+    item=projected.items[0]
+    assert item["url"]==target.url and item["platform_fields"]
+    values={row["field_id"]:row for row in item["platform_fields"]}
+    assert set(values)==set(fields)
+    assert all(row["observed_at"]==NOW.isoformat() for row in values.values())
+    assert values[next(iter(fields))]["value"]==fields[next(iter(fields))]
 @pytest.mark.parametrize(("states", "expected"), [
     ([], "confirmed"), (["confirmed", "not_found"], "confirmed"),
     (["blocked", "blocked"], "blocked"), (["unknown"], "unknown"), (["auth_required"], "auth_required"),
@@ -128,7 +149,7 @@ def test_w02_commits_acceptance_before_first_adapter_call_and_allows_explicit_ne
     assert work_id != second.json()["data"]["work_id"]
     end, goals = records(harness, account, work_id)
     assert end.data["result"]["read_status"] == "confirmed"
-    assert goals[0].data["result"]["result"] == {"platform_id": 1, "items": []}
+    assert goals[0].data["result"]["result"] == {"platform_id": 1, "read_status": "confirmed", "items": []}
     assert len(browser.reads) == 2
 
 

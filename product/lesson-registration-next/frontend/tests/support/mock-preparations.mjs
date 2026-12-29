@@ -10,7 +10,7 @@ const SENT = ['레슨 제목', '한 줄 요약', '상세 소개', '상품 1 · �
 export function mockPrepare(state, { operation, targets }, MockError) {
   if (new Set(targets.map((t) => `${t.lesson_id} ${t.platform_id}`)).size !== targets.length) throw new MockError('UNPROCESSABLE', '준비 대상이 중복됩니다.');
   const { prep } = state.works;
-  const rows = targets.map((base) => {
+  const rows = targets.map(({ observation_work_id: _observedWork, ...base }) => {
     const l = state.lessons.find((x) => x.lesson_id === base.lesson_id); const p = state.platforms.find((x) => x.platform_id === base.platform_id);
     const blocked = (code, more, extra) => ({ ...base, executable: false, inputs: [], missing: [], errors: [{ code, message: MESSAGES[code], ...more }], effects: [], changes: [], ...extra });
     if (!l) return blocked('LESSON_NOT_FOUND'); if (!p) return blocked('PLATFORM_NOT_FOUND');
@@ -24,7 +24,13 @@ export function mockPrepare(state, { operation, targets }, MockError) {
     const old = operation === 'UPDATE' ? new Map(read(links[0].content).map((x) => [x.field_id, x.value])) : null; const changes = old ? inputs.filter((x) => old.get(x.field_id) !== x.value).map((x) => ({ field_id: x.field_id, label: x.label, ...(old.has(x.field_id) ? { before: old.get(x.field_id) } : {}), after: x.value })) : [];
     return { ...base, executable, ...url, inputs, missing, errors, changes, effects: executable ? ['EXTERNAL_' + operation] : [], ...(files.length && supportedFiles ? { material_routes: files.map((m) => ({ field_id: 'f9', label: prep.files?.[base.platform_id] ?? '사진·자료', urls: [m.url] })) } : {}), ...(files.length && base.omit_materials ? { omitted_material_count: files.length } : {}) };
   });
-  const outputRows = rows.map((row) => { const { supplement, omit_materials, ...publicRow } = row; return { ...publicRow, ...(prep.forced?.[row.platform_id] ?? {}) }; });
+  const outputRows = rows.map((row) => {
+    const { supplement, omit_materials, ...publicRow } = row;
+    const { omit_update_fields = false, ...forced } = prep.forced?.[row.platform_id] ?? {};
+    const result = { ...publicRow, ...forced };
+    if (omit_update_fields) delete result.update_fields;
+    return result;
+  });
   const data = { targets: outputRows };
   if (outputRows.some((r) => r.executable)) {
     const id = state.works.next; state.works.next += 1; data.preparation_id = id; const mark = (l) => JSON.stringify(l ?? null, (k, v) => (['draft', 'observations'].includes(k) ? undefined : v));

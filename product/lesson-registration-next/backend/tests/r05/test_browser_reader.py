@@ -200,7 +200,7 @@ def test_detail_http_status_precedes_login_form_classification(adapter, site, pa
     )
     assert evidence.status is expected
     if expected is ObservationStatus.UNKNOWN:
-        assert evidence.reason_code == "http_error"
+        assert evidence.reason_code == ("http_403" if path.endswith("403") else "http_429")
 
 
 def test_detail_url_outside_platform_is_never_opened(adapter):
@@ -368,5 +368,5 @@ def test_access_http_denial_is_not_login_or_structure_change(adapter, profile):
     result = read._read_access(Mock(), profile, ALICE)
     assert result.login_reachable is Tri.NO
     assert result.login_required is Tri.UNKNOWN
-    assert result.reason_code == 'platform_unreachable'
+    assert result.reason_code == 'http_403'
     read._settle.assert_not_called()

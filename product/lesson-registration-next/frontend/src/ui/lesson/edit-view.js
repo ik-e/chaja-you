@@ -1,4 +1,4 @@
-import { identicalImportedDraft, linksFor, sameView, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
+import { identicalImportedDraft, linksFor, sameView, stable, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
 import { platformName } from '../../core/lesson-list.js';
 import { idsOf, targetState } from '../../core/work-targets.js';
 import { readPrepared } from '../../core/preparation.js';
@@ -46,7 +46,9 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   function refresh() {
     title.textContent = nameNow(); onTitle(title.textContent); loadButton.hidden = !editor || !base; remove.hidden = !base;
     chips.replaceChildren(...[editor && ['accent', `편집 중: ${sourceName(source)}`], base?.draft && ['outline', '작성 중이던 레슨 있음'], base?.applied && ['outline', `올린 곳: ${platforms()}`]].filter(Boolean).map(([tone, text]) => el('span', { class: `ui-badge ui-badge--${tone}` }, text)));
-    footEnd.replaceChildren(...(editor ? [why, ...saves] : [])); if (!editor) { banner.replaceChildren(); return; }
+    if (editor && why.parentElement !== footEnd) footEnd.append(why, ...saves);
+    else if (!editor && footEnd.childNodes.length) footEnd.replaceChildren();
+    if (!editor) { banner.replaceChildren(); return; }
     const now = current(); const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
     for (const b of saves) b.disabled = busy || Boolean(blocked);
     nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix && !fix.beforeSelection ? '다시 준비' : '등록할 플랫폼 고르기'}`; side.syncAction(nextButton);
@@ -57,6 +59,40 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   function open(view) {
     editor?.materials.dispose(); start = view === EMPTY ? EMPTY : tidy(view); form = view === EMPTY ? blankForm() : toForm(view.content); links = structuredClone(view.links); editor = null;
     editor = createEditor({ form, links, api, toast, onChange: changed, onPreview: side.preview, onUnlink: () => side.clear() }); side.clear(); body.replaceChildren(...editor.elements); refresh();
+  }
+  function applyExternal(packet) {
+    if (!base || base.lesson_id !== packet.lesson_id || !editor) return false;
+    const exactLink = (base.applied ?? []).filter((a) => a.platform_id === packet.platform_id && a.url === packet.url);
+    if (exactLink.length !== 1 || JSON.stringify(stable(base.latest)) !== JSON.stringify(stable(packet.latest_snapshot))) { say('warn', '상세 비교 뒤 저장 내용이나 외부 연결이 달라졌습니다. 외부값을 반영하지 않았습니다. 다시 상세 조회해 주세요.'); return false; }
+    const changes = (packet.values ?? []).flatMap((choice) => choice.values ?? []);
+    const allowed = new Set(['lesson.title', 'lesson.description', 'profile.activity_name', 'profile.summary', 'packages.0.title', 'packages.0.amount', 'packages.0.minutes', 'packages.0.purposes', 'packages.0.levels', 'packages.0.group_kind', 'packages.0.items', 'packages.0.stages']);
+    if (changes.length === 0 || changes.some((change) => !allowed.has(change.path))) return false;
+    // A package index cannot identify a different draft package safely.
+    if (changes.some((change) => change.path.startsWith('packages.')) && base.draft && JSON.stringify(stable(base.draft.lesson?.packages)) !== JSON.stringify(stable(base.latest?.lesson?.packages))) { say('warn', '임시저장 상품과 저장된 상품이 달라 외부 상품값을 반영하지 않았습니다. 임시저장을 먼저 확인해 주세요.'); return false; }
+    // Keep an existing draft as the base and change only the explicitly selected fields.
+    if (base.draft && source.kind !== 'draft') load({ kind: 'draft' });
+    for (const { path, value } of changes) {
+      if (path === 'lesson.title' || path === 'lesson.description' || path === 'profile.activity_name' || path === 'profile.summary') {
+        const [section, key] = path.split('.'); form[section][key] = value;
+      } else if (path === 'packages.0.group_kind') {
+        const pkg = form.packages[0];
+        if (value === 'private') Object.assign(pkg, { min: '1', max: '1', noMax: false });
+        else if (value === 'small_group') Object.assign(pkg, { min: '2', max: '4', noMax: false });
+        else if (value === 'big_group') Object.assign(pkg, { min: '5', max: '', noMax: true });
+        else return false;
+      } else {
+        const [, , key] = path.split('.'); const pkg = form.packages[0];
+        if (key === 'amount' || key === 'minutes') pkg[key] = Number(value).toLocaleString('ko-KR');
+        else if (key === 'title') pkg.title = value;
+        else if (key === 'purposes' || key === 'levels') pkg[key] = Array.isArray(value) ? [...value] : [value];
+        else if (key === 'items' || key === 'stages') pkg[key] = structuredClone(value);
+      }
+    }
+    editor.materials.dispose();
+    editor = createEditor({ form, links, api, toast, onChange: changed, onPreview: side.preview, onUnlink: () => side.clear() });
+    body.replaceChildren(...editor.elements); refresh();
+    say('warn', `선택한 ${changes.length}개 외부값을 편집본에 반영했습니다. 아직 저장하지 않았습니다. 내용을 확인한 뒤 저장을 눌러 주세요.`);
+    return true;
   }
   const viewFor = (s) => (s.kind === 'new' ? EMPTY : viewOf(base, s.kind, s.index) ?? EMPTY);
   /** 저장한 레슨이 없으면 다른 저장본을 대신 열지 않고 고르게 한다. */
@@ -179,6 +215,7 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
       if (/상세 이미지/.test(label ?? '')) return ['material:detail_image'];
       if (!path) return [];
       const curriculum = fieldId === 'KMONG-P08.5-F04' || /커리큘럼/.test(label ?? '');
+      if (fieldId === 'PROMPIE-P18-F06') return form.packages.flatMap((_, i) => [`packages.${i}.min`, `packages.${i}.max`]);
       const packagePath = /\/lesson\/packages(?:\[\]|\/\d+)?(?:\/|$)/.test(path);
       if (curriculum && packagePath && !/\/curriculum\//.test(path)) {
         const index = path.match(/\/packages\/(\d+)/);
@@ -197,6 +234,12 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
       'KMONG-P08.2-F07': '/latest/lesson/packages[]/preparations[]',
       'PROMPIE-P18-F02': '/latest/lesson/packages[]/participants/purposes',
       'PROMPIE-P18-F03': '/latest/lesson/packages[]/participants/levels',
+      'PROMPIE-P18-F06': '/latest/lesson/packages[]/participants',
+      'PROMPIE-P18-F08': '/latest/lesson/packages[]/pricing/amount',
+    };
+    const fieldGuidance = {
+      'PROMPIE-P18-F06': '모집 형태는 저장된 수강 인원으로 확인합니다. 현재 확인된 범위는 1:1 또는 2~4명입니다.',
+      'PROMPIE-P18-F08': '회당 레슨비용은 저장된 금액을 사용합니다. 1:1 수강 인원과 회당 금액을 각각 확인해 주세요.',
     };
     const common = new Map();
     const specific = new Map();
@@ -217,7 +260,7 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
     for (const { name, result } of problems) {
       const missing = (result?.missing ?? []).filter((m) => m.required);
       const supplements = result?.supplement_fields ?? [];
-      for (const m of missing) add(name, m, m.lesson_path ?? hints[m.field_id], m.field_id);
+      for (const m of missing) add(name, m, m.lesson_path ?? hints[m.field_id], m.field_id, fieldGuidance[m.field_id] ?? '');
       for (const f of supplements) {
         if (!missing.some((m) => (m.field_id && m.field_id === f.field_id) || m.label === f.label))
           add(name, f, hints[f.field_id], f.field_id);
@@ -227,7 +270,9 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
         const row = reported.find((x) => x.field_id && x.field_id === error.field_id);
         if (row) {
           // Keep specific constraint messages on their corresponding row; duplicate missing labels are not a second task.
-          const detail = [row.label, row.label + ' 입력이 필요합니다.'].includes(error.message) ? '' : error.message;
+          const detail = fieldGuidance[error.field_id]
+            ? fieldGuidance[error.field_id]
+              : [row.label, row.label + ' 입력이 필요합니다.'].includes(error.message) ? '' : error.message;
           add(name, row, row.lesson_path ?? error.lesson_path ?? hints[row.field_id], row.field_id, detail);
         } else if (!reported.some(({label}) => error.message === label || error.message === label + ' 입력이 필요합니다.')) {
           add(name, { label: error.message }, error.lesson_path, error.field_id);
@@ -300,6 +345,7 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
     footStart: [remove], footEnd: [footEnd], next: () => nextButton.click(),
     /** 화면이 붙은 뒤 보완할 곳을 연다. 가리키는 칸이 없으면 레슨만 보인다. */
     showFix() { if (!fix || !editor) return; const field = fix.path && fieldForPointer(fix.path); if (fix.files) editor.openFiles(); else if (field) editor.focusField(field); },
+    applyExternal,
     goTo: (m) => editor.focusField(fieldForPointer(m.targets[0])), unlink: (m) => { editor.materials.unlink(m); side.clear(m); },
     /** null: 떠나도 됨, busy: 저장 중, unsaved: 먼저 물어야 함 */
     guard: () => (busy ? 'busy' : unsaved() || editor?.materials.blocked() && !released ? 'unsaved' : null),

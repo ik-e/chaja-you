@@ -37,6 +37,7 @@ class AccessDecision(Enum):
     INTERACTION_REQUIRED = "interaction_required"
     DENIED = "denied"
     UNKNOWN = "unknown"
+    CANCELLED = "cancelled"
 
 
 def access_decision(facts: AccessObservation) -> AccessDecision:
@@ -153,7 +154,14 @@ class ReadObservation:
             message = "외부 플랫폼에서 로그인 여부를 확인할 수 없습니다. 상태 확인 후 다시 조회해 주세요."
         elif self.reason_code == "viewer_session_unavailable":
             message = "조회에 필요한 브라우저 세션을 열지 못했습니다. 다시 조회해 주세요."
-        return {"code": code, "message": message}
+        elif self.reason_code == "http_429":
+            message = "외부 플랫폼이 요청을 제한했습니다. 추가 요청 없이 상태를 확인해 주세요."
+        elif self.reason_code == "http_403":
+            message = "외부 플랫폼이 접근을 거부했습니다. 로그인 오류로 처리하지 않았습니다."
+        result = {"code": code, "message": message}
+        if self.reason_code is not None:
+            result["reason_code"] = self.reason_code
+        return result
 
 
 def _field_body(evidence: ObservationEvidence) -> JsonObject:
@@ -208,9 +216,9 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
     if target != evidence.target or scope is not evidence.scope:
         return ReadObservation(ObservationStatus.UNKNOWN)
     if evidence.status in (ObservationStatus.BLOCKED, ObservationStatus.AUTH_REQUIRED, ObservationStatus.UNKNOWN):
-        return ReadObservation(evidence.status)
+        return ReadObservation(evidence.status, reason_code=evidence.reason_code)
     if evidence.observed_at is None or evidence.observed_at.utcoffset() is None:
-        return ReadObservation(ObservationStatus.UNKNOWN)
+        return ReadObservation(ObservationStatus.UNKNOWN, reason_code=evidence.reason_code)
 
     if isinstance(target, PlatformList):
         if evidence.status is ObservationStatus.NOT_FOUND:
@@ -236,6 +244,9 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
         item = {"url": target.url, "title": evidence.items[0].get("title") if evidence.items else None,
                 "lesson_id": str(target.lesson_id) if isinstance(target, LinkedDetail) else links.get(target.url),
                 "observation": body}
+        platform_fields = _platform_detail_fields(evidence)
+        if platform_fields:
+            item["platform_fields"] = platform_fields
         if not element_is_safe("ReadItem", item):
             return ReadObservation(ObservationStatus.UNKNOWN)
         items = [item]
@@ -263,9 +274,33 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
                            kmong_update_diagnostic=diagnostic)
 
 
+def _platform_detail_fields(evidence: ObservationEvidence) -> list[JsonObject]:
+    """Project only observed form fields from the three structured detail adapters."""
+    allowed = {"kmong_form", "prompie_form", "soomgo_form"}
+    rows: list[JsonObject] = []
+    for observed in evidence.fields:
+        if observed.field_id not in allowed or observed.state is not FieldState.PRESENT or not isinstance(observed.value, dict):
+            continue
+        for field_id, value in observed.value.items():
+            if not isinstance(field_id, str) or not field_id.startswith(("KMONG-", "PROMPIE-", "SOOMGO-")):
+                continue
+            row: JsonObject = {"field_id": field_id, "state": FieldState.PRESENT.value,
+                               "value": value, "observed_at": evidence.observed_at.isoformat()}
+            if observed.evidence_ref is not None:
+                row["evidence_ref"] = observed.evidence_ref
+            try:
+                assert_safe_payload(row)
+            except UnsafePayload:
+                continue
+            if element_is_safe("PlatformDetailField", row):
+                rows.append(row)
+    return rows
+
+
 def await_login(services: Services, account_id: int, work_id: int, target: Target,
                 purpose: Purpose, target_url: str | None, deadline: datetime,
-                *, retain_for_observation: bool = False, retain_for_write: bool = False) -> AccessDecision:
+                *, retain_for_observation: bool = False, retain_for_write: bool = False,
+                goal_index: int | None = None) -> AccessDecision:
     viewer = services.external_viewer
     if viewer is None or not is_safe_business_url(target_url):
         return AccessDecision.INTERACTION_REQUIRED
@@ -290,18 +325,22 @@ def await_login(services: Services, account_id: int, work_id: int, target: Targe
                 or any(char.isspace() for char in grant.viewer_url)
                 or grant.platform_id != target.platform_id or grant.target_url != target_url
                 or grant.expires_at.utcoffset() is None or not services.clock() < grant.expires_at <= deadline
-                or not services.live_work.publish(work_id, grant)):
+                or not services.live_work.publish(work_id, grant, goal_index)):
             return AccessDecision.INTERACTION_REQUIRED
         # The common writer uses this exact authenticated viewer when requested;
         # legacy callers that do not retain it must release the profile lock first.
         hold_viewer = services.viewer_diagnostic_hold_seconds > 0 and not write_purpose
         expires = monotonic() + (grant.expires_at - services.clock()).total_seconds()
-        while not lease.cancelled.is_set() and monotonic() < expires and services.clock() < grant.expires_at:
+        while (not lease.cancelled.is_set()
+               and (goal_index is None or not services.live_work.goal_cancelled(account_id, work_id, goal_index, services.clock()))
+               and monotonic() < expires and services.clock() < grant.expires_at):
             observed = services.external_access.observe_access(account_id, target, purpose, work_id)
             decision = access_decision(observed)
             if decision is not AccessDecision.INTERACTION_REQUIRED:
-                if lease.cancelled.is_set() or monotonic() >= expires or services.clock() >= grant.expires_at:
+                if lease.cancelled.is_set() or (goal_index is not None and services.live_work.goal_cancelled(account_id, work_id, goal_index, services.clock())) or monotonic() >= expires or services.clock() >= grant.expires_at:
                     return AccessDecision.INTERACTION_REQUIRED
+                if goal_index is not None and not services.live_work.complete_goal_login(work_id, goal_index):
+                    return AccessDecision.CANCELLED
                 keep_viewer_for_observation = (
                     decision is AccessDecision.AVAILABLE and ((retain_for_observation and not write_purpose) or (retain_for_write and write_purpose))
                 )
@@ -311,18 +350,24 @@ def await_login(services: Services, account_id: int, work_id: int, target: Targe
                     viewer.revoke(account_id, work_id)
                     released_for_write = True
                 return decision
-            lease.cancelled.wait(max(0, min(1.0, expires - monotonic())))
+            if goal_index is not None:
+                if lease.cancelled.wait(max(0, min(0.1, expires - monotonic()))):
+                    break
+            else:
+                lease.cancelled.wait(max(0, min(1.0, expires - monotonic())))
     except ServiceError:
         raise
     except Exception as exc:
         adapter_failure(exc)
         return AccessDecision.INTERACTION_REQUIRED
     finally:
-        services.live_work.publish(work_id, None)
+        services.live_work.publish(work_id, None, goal_index)
         if not keep_viewer_for_observation and not released_for_write:
             release_login_viewer(services, account_id, work_id, diagnostic_hold=hold_viewer and not lease.cancelled.is_set())
     logger.info("external platform login wait ended work_id=%s reason=%s", work_id,
-                "cancelled" if lease.cancelled.is_set() else "deadline")
+                "cancelled" if (lease.cancelled.is_set() or (goal_index is not None and services.live_work.goal_cancelled(account_id, work_id, goal_index, services.clock()))) else "deadline")
+    if goal_index is not None and services.live_work.goal_cancelled(account_id, work_id, goal_index, services.clock()):
+        return AccessDecision.CANCELLED
     return AccessDecision.INTERACTION_REQUIRED
 
 

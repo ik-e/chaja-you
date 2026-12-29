@@ -3,8 +3,10 @@ import test from 'node:test';
 import { createValidator } from '../support/schema.mjs';
 import { operations, validate, openapi } from '../support/contract.mjs';
 
-test('제품 API 20개와 조회 로그인 취소 1개의 식별자가 겹치지 않는다', () => {
-  assert.equal(operations.length, 21); assert.equal(new Set(operations.map((o) => o.id)).size, 21); assert.equal(operations.find(o=>o.id==="W02_CANCEL").path,"/works/{work_id}/cancel-login");
+test('제품 API와 W02/W03 로그인 취소 식별자는 겹치지 않고 A 계약 경로를 따른다', () => {
+  assert.equal(operations.length, 22); assert.equal(new Set(operations.map((o) => o.id)).size, 22);
+  assert.equal(operations.find(o=>o.id==="W02_CANCEL").path,"/works/{work_id}/cancel-login");
+  assert.equal(operations.find(o=>o.id==="W03_CANCEL_TARGET_LOGIN").path,"/works/{work_id}/targets/{goal_index}/cancel-login");
 });
 test('계약의 모든 스키마를 검사기가 읽을 수 있다', () => {
   const walk = (node) => {

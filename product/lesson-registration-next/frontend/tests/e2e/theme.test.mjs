@@ -38,7 +38,7 @@ appSuite('I7 화면 밝기', (t, { page, count, lowContrast, text, until, seen, 
     await page.key('Escape'); assert.deepEqual(await token('accent'), ['#ff8db4']); assert.deepEqual(page.errors, []);
   });
   test('S61 계정 구역은 보관, 로그아웃, 탈퇴, 화면 밝기 순서이고 자판으로 고를 수 있다', async () => {
-    await account(); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-main .ui-card h2')].map((e) => e.textContent)), ['플랫폼 로그인 정보 보관', '로그아웃', '탈퇴', '화면 밝기']);
+    await account(); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-main .ui-card h2')].map((e) => e.textContent)), ['플랫폼 로그인 정보 보관', '로그아웃', '탈퇴', '화면 밝기', '약관과 개인정보']);
     await page.run(() => document.querySelector('.themes button').focus()); await page.key('Tab'); await page.key('Space'); assert.deepEqual(await look(), DARK); assert.equal(await page.run(() => document.activeElement.textContent.trim()), '어둡게', '초점이 남는다');
     await start('#/settings', { lessons: 1, size: [360, 740] }); await seen('.themes'); assert.ok(await page.run(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.themes button')].every((b) => b.getBoundingClientRect().height >= 43.5)));
   });

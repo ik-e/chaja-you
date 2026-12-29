@@ -4,11 +4,11 @@ export const OPERATIONS = Object.freeze({
   L01: ['POST', '/lessons'], L02: ['GET', '/lessons'], L03: ['GET', '/lessons/{lesson_id}'], L04: ['PUT', '/lessons/{lesson_id}/draft'],
   L05: ['PUT', '/lessons/{lesson_id}/latest'], L06: ['DELETE', '/lessons/{lesson_id}'], L07: ['DELETE', '/lessons/{lesson_id}/draft'],
   P01: ['GET', '/platforms'], W01: ['POST', '/preparations'], W02: ['POST', '/external-targets/observe'], W03: ['POST', '/executions'],
-  W04: ['GET', '/works/{work_id}'], W02_CANCEL: ['POST', '/works/{work_id}/cancel-login'], I01: ['POST', '/imports'], F01: ['POST', '/materials/uploads'],
+  W04: ['GET', '/works/{work_id}'], W02_CANCEL: ['POST', '/works/{work_id}/cancel-login'], W03_CANCEL_TARGET_LOGIN: ['POST', '/works/{work_id}/targets/{goal_index}/cancel-login'], I01: ['POST', '/imports'], F01: ['POST', '/materials/uploads'],
 });
 
 const isUuid = (v) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
-const PARAMS = { lesson_id: isUuid, file_id: isUuid, work_id: (v) => Number.isSafeInteger(v) && v > 0 };
+const PARAMS = { lesson_id: isUuid, file_id: isUuid, work_id: (v) => Number.isSafeInteger(v) && v > 0, goal_index: (v) => Number.isSafeInteger(v) && v >= 0 && v <= 99 };
 
 function fillPath(template, params) {
   return template.replace(/\{(\w+)\}/g, (_, name) => {

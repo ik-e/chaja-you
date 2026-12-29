@@ -43,19 +43,19 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('플랫폼 선택으로 원격 조회를 시작하지 않고 로그인 요청을 누른 경우만 시작한다', async () => {
     await open('#/platforms/1'); const groups = () => page.run(() => [...document.querySelectorAll('.platform-item')].map((e) => `${e.querySelector('a').textContent}:${e.dataset.kind}`)); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:before']); assert.equal(await count('.platform-item__state'), 3); assert.equal(await count('.platform-item button'), 0);
-    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고', '.panel--left'); await main(/로그인 상태가 확인되지 않았습니다/); assert.equal(called('W02'),0); assert.equal(await count('.app-foot:not([hidden])'),0); await press('로그인 요청'); await main(/숨고 로그인이 필요합니다/); assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:check']); assert.match(await text('.platform-item[data-auth-required=true]'), /숨고\s*로그인 필요/); assert.equal(await count('.platform-item__state'), 3); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|확인하기/); assert.deepEqual(await lowContrast(), []);
+    works().readErrors[3] = 'EXTERNAL_AUTH_REQUIRED'; await press('숨고', '.panel--left'); await main(/로그인 상태가 확인되지 않았습니다/); assert.equal(called('W02'),0); assert.equal(await count('.app-foot:not([hidden])'),0); await press('로그인 요청'); try { await main(/숨고 로그인이 필요합니다/); } catch (e) { throw new Error(`${e.message}; page=${await text('.app-main')}; W02=${JSON.stringify(sent('W02'))}; W04=${called('W04')}; contractErrors=${JSON.stringify(t.server.contractErrors)}`); } assert.match(await at(), /#\/platforms\/3$/); assert.equal(called('W02'), 1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:check']); assert.match(await text('.platform-item[data-auth-required=true]'), /숨고\s*로그인 필요/); assert.equal(await count('.platform-item__state'), 3); assert.doesNotMatch(await text('.panel--left'), /등록 안 됨|확인하기/); assert.deepEqual(await lowContrast(), []);
     await page.run(() => { location.hash = '#/platforms/1'; }); await seen('.listing'); assert.equal((await groups())[2], '숨고:check', '다른 플랫폼을 봐도 실패를 잊지 않는다');
-    works().readErrors = {}; works().listings[3] = []; await press('숨고', '.panel--left'); await main(/마지막 조회에서 로그인이 필요했습니다/); assert.equal(called('W02'),1); await press('로그인 요청'); await main(/등록물을 찾지 못했습니다/); assert.equal(await count('.app-foot:not([hidden])'),1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); assert.equal(await count('.platform-item__state'), 3); clean();
+    works().readErrors = {}; works().listings[3] = []; await press('숨고', '.panel--left'); await main(/마지막 조회에서 로그인이 필요했습니다/); assert.equal(called('W02'),1); await press('다시 조회'); await main(/등록물을 찾지 못했습니다/); assert.equal(await count('.app-foot:not([hidden])'),1); assert.deepEqual(await groups(), ['크몽:ok', '탈잉:ok', '숨고:empty']); assert.equal(await count('.platform-item__state'), 3); clean();
   });
   test('조회 실패와 정상 빈 결과는 플랫폼 전환 후에도 다르고, 실패가 현재 로그인 성공을 뜻하지 않는다', async () => {
     await open('#/platforms/3'); works().readErrors[3] = 'OBSERVATION_UNKNOWN';
     const state = () => text('.platform-item:has(a[href="#/platforms/3"])');
     await press('로그인 요청'); await main(/조회를 끝내지 못했습니다/);
     assert.match(await state(), /조회 실패/); assert.doesNotMatch(await state(), /등록물 없음/);
-    await press('크몽','.panel--left'); await until('크몽',async()=> (await at()).endsWith('/1'));
+    const beforeOtherPlatform = called('P01'); await page.run(() => { location.hash = '#/platforms/1'; }); await until('크몽 화면 재조회',async()=> called('P01') > beforeOtherPlatform);
     assert.match(await state(), /조회 실패/); const n=called('W02');
-    await press('숨고','.panel--left'); await main(/마지막 조회에 실패했습니다/); assert.equal(called('W02'),n);
-    works().readErrors={}; works().listings[3]=[]; await press('로그인 요청'); await main(/등록물을 찾지 못했습니다/);
+    const beforeReturn = called('P01'); await page.run(() => { location.hash = '#/platforms/3'; }); await until('숨고 화면 재조회',async()=> called('P01') > beforeReturn); assert.match(await text('.app-main'), /마지막 조회에 실패했습니다[\s\S]*다시 조회/); assert.equal(called('W02'),n);
+    works().readErrors={}; works().listings[3]=[]; await press('다시 조회'); await main(/등록물을 찾지 못했습니다/);
     await press('크몽','.panel--left'); await until('크몽',async()=> (await at()).endsWith('/1'));
     assert.match(await state(), /조회 결과 등록물 없음[\s\S]*마지막 확인/); assert.doesNotMatch(await state(),/로그인 성공/);
     clean();
@@ -67,8 +67,8 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('조회 실패: 이전 확인값을 그대로 두고, 다시 조회는 직접 눌러야 한다', async () => {
     await open(); works().readErrors[1] = 'EXTERNAL_AUTH_REQUIRED'; await press('로그인 요청'); await main(/크몽 로그인이 필요합니다[\s\S]*이전에 확인한 내용은 그대로 둡니다/); assert.match(await text('.app-main'), /외부 플랫폼 로그인이 필요합니다/); assert.match(await text('.listing'), /심사중/); assert.equal(called('W02'), 1);
-    assert.equal(await count('.app-foot:not([hidden])'),0); assert.match(await text('.app-main'), /이전 확인 내용 보기[\s\S]*로그인 요청/); await press('이전 확인 내용 보기'); await until('저장된 정보', async () => /저장된 정보입니다/.test(await text('.app-main'))); assert.match(await text('.listing'), /심사중/);
-    await press('로그인 요청'); await main(/크몽 로그인이 필요합니다/); works().readErrors = {}; await press('로그인 요청'); await main(/방금 조회한 결과/); assert.equal(called('W02'), 3); clean();
+    assert.equal(await count('.app-foot:not([hidden])'),0); assert.match(await text('.app-main'), /이전 확인 내용 보기[\s\S]*다시 조회/); assert.doesNotMatch(await text('.app-main'), /로그인 요청/); await press('이전 확인 내용 보기'); await until('저장된 정보', async () => /저장된 정보입니다/.test(await text('.app-main'))); assert.match(await text('.listing'), /심사중/);
+    await press('다시 조회'); await main(/크몽 로그인이 필요합니다/); works().readErrors = {}; await press('다시 조회'); await main(/방금 조회한 결과/); assert.equal(called('W02'), 3); clean();
   });
   test('목록 누락은 삭제가 아니며 이전 연결과 시각을 유지한다. 상세 조회만 정확한 대상에 대해 실행한다', async () => {
     await open(); works().missing.add(urlAt(1, 1)); await press('로그인 요청'); await main(/방금 조회한/);
@@ -83,6 +83,74 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await main(/선택한 등록물을 찾지 못했습니다/);
     assert.deepEqual(sent('W02').at(-1), {targets:[{platform_id:1,lesson_id:uuid(1)}]});
     assert.match(await text('.app-main'),/외부 등록물 없음/); clean();
+  });
+  test('개별 상세 성공은 전체 레슨의 동일성이나 변경을 주장하지 않는다', async () => {
+    await open(); await press('로그인 요청'); await main(/방금 조회한 결과/);
+    await page.run(() => { const card = [...document.querySelectorAll('.platform-stage .listing')].find((item) => item.innerText.includes('힙합 기초 크몽판')); [...card.querySelectorAll('button')].find((button) => button.textContent.trim() === '상세 확인').click(); });
+    await main(/상세 확인을 마쳤습니다/); assert.deepEqual(sent('W02').at(-1), { targets: [{ platform_id: 1, lesson_id: uuid(1) }] });
+    assert.match(await text('.app-main'), /상세 조회 성공은 저장 레슨의 모든 값이 같거나 달라졌다는 뜻이 아닙니다/);
+    assert.match(await text('.listing'), /심사 상태/); assert.equal(called('W02'), 2); clean();
+  });
+  test('숨고 상세는 프로필 활동명만 비교하고 선택한 외부값은 저장 전 편집본에 적용한다', async () => {
+    const url = 'https://soomgo.com/profile/synthetic-1';
+    const value = lesson(88, { latest: { lesson: { title: '차자유 레슨 제목', description: '레슨 설명' }, profile: { activity_name: '차자유 활동명', summary: '차자유 프로필 소개' } }, applied: [{ ...applied(3, short('숨고 프로필')), url }] });
+    works().hold = null; works().readErrors = {}; works().rows.clear(); works().next = 100;
+    await open('#/platforms/1', { lessons: [value], authenticated: true });
+    const platformReads = called('P01'); await page.run(() => { sessionStorage.clear(); sessionStorage.setItem('cju.lookup-auth.3', 'confirmed'); location.hash = '#/platforms/3'; });
+    await until('Soomgo platform page loaded', async () => called('P01') > platformReads); await seen('.listing');
+    works().listings[3] = [{ url, title: '외부 프로필 제목', observation: observed() }];
+    works().platformFields[url] = [{ field_id: 'SOOMGO-P06.1-F01', state: 'present', value: '확인된 외부 활동명', observed_at: '2026-12-29T01:00:00Z', evidence_ref: 'browser:17:0123456789abcdef01234567' }];
+    await page.run(() => { const card = document.querySelector('.platform-stage .listing'); const detail = [...(card?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === '상세 확인'); if (!detail) throw new Error('상세 확인 버튼이 없습니다.'); detail.click(); });
+    await seen('.detail-comparison');
+    assert.match(await text('.detail-comparison'), /프로필 활동명[\s\S]*차이 있음[\s\S]*확인된 외부 활동명[\s\S]*차자유 활동명/);
+    assert.doesNotMatch(await text('.detail-comparison'), /차자유 레슨 제목/);
+    const writes = called('L05'); await page.run(() => document.querySelector('[aria-label="프로필 활동명 외부값 가져오기"]').click()); await press('외부값을 편집본에 적용', '.detail-comparison');
+    await until('lesson editor', async () => (await at()).endsWith(`#/lessons/${uuid(88)}`)); await seen('.ed-section');
+    assert.equal(await page.run(() => document.querySelector('[data-field="profile.activity_name"] input').value), '확인된 외부 활동명');
+    assert.equal(called('L05'), writes, 'detail read and preview do not save');
+    await press('저장', '.app-foot'); await until('L05 save', async () => called('L05') === writes + 1);
+    assert.equal(t.server.state.lessons.find((row) => row.lesson_id === uuid(88)).latest.profile.activity_name, '확인된 외부 활동명'); clean();
+  });
+  test('프람피 62500원 상세 비교는 65000원 저장값을 자동 변경하지 않고 선택 후 명시 저장한다', async () => {
+    const url = 'https://prompie.com/partners/profile/me/lesson/synthetic-1/';
+    const latest = { lesson: { title: '프람피 합성 레슨', packages: [{ title: '상품 이름', pricing: { amount: 65000, price_time_unit: 'PER_CLASS', minutes_per_class: 90 }, participants: { min: 1, max: 1 } }] } };
+    const value = lesson(89, { latest, applied: [{ platform_id: 4, url, content: latest }] });
+    t.server.state.platforms.push({ platform_id: 4, name: '프람피', operations: { ...SUPPORTED } });
+    try {
+      works().hold = null; works().readErrors = {}; works().rows.clear(); works().next = 100;
+      await open('#/platforms/1', { lessons: [value], authenticated: true });
+      const reads = called('P01'); await page.run(() => { sessionStorage.setItem('cju.lookup-auth.4', 'confirmed'); location.hash = '#/platforms/4'; });
+      await until('Prompie page loaded', async () => called('P01') > reads); await seen('.listing');
+      works().listings[4] = [{ url, title: '프람피 합성 레슨', observation: observed() }];
+      works().platformFields[url] = [{ field_id: 'PROMPIE-P18-F08', state: 'present', value: '62500', observed_at: '2026-12-29T01:00:00Z' }];
+      await press('상세 확인', '.platform-stage .listing'); await seen('.detail-comparison');
+      assert.match(await text('.detail-comparison'), /회당 금액[\s\S]*차이 있음[\s\S]*62,500원[\s\S]*65,000원/);
+      assert.equal(t.server.state.lessons[0].latest.lesson.packages[0].pricing.amount, 65000);
+      const writes = called('L05');
+      await page.run(() => document.querySelector('[aria-label="회당 금액 외부값 가져오기"]').click());
+      await press('외부값을 편집본에 적용', '.detail-comparison');
+      await until('Prompie lesson editor', async () => (await at()).endsWith(`#/lessons/${uuid(89)}`)); await seen('.ed-section');
+      assert.equal(await page.run(() => document.querySelector('[data-field="packages.0.amount"] input').value), '62,500');
+      assert.equal(called('L05'), writes); assert.equal(t.server.state.lessons[0].latest.lesson.packages[0].pricing.amount, 65000);
+      await press('저장', '.app-foot'); await until('price L05', async () => called('L05') === writes + 1);
+      assert.equal(t.server.state.lessons[0].latest.lesson.packages[0].pricing.amount, 62500);
+      assert.equal(t.server.state.lessons[0].latest.lesson.packages[0].pricing.price_time_unit, 'PER_CLASS');
+      const [observedWork] = [...works().rows.entries()].find(([, row]) => row.operation === 'READ' && row.targets.some((target) => target.lesson_id === uuid(89)));
+      await press('등록할 플랫폼 고르기', '.app-foot');
+      await until('registration precheck or platform selection', async () => /등록 전 입력 확인/.test(await text('dialog')) || await count('.targets') > 0);
+      if (/등록 전 입력 확인/.test(await text('dialog'))) await press('플랫폼 고르기', 'dialog');
+      await seen('.targets'); await press('수정');
+      await page.run(() => { const box = [...document.querySelectorAll('.targets input')].find((e) => e.getAttribute('aria-label') === '프람피 고르기'); if (!box.checked) box.click(); });
+      await press('1곳 준비 검사', '.app-foot');
+      await until('fresh Prompie W01 witness', async () => t.server.calls.some((call) => { if (call.id !== 'W01' || call.status !== 200) return false; const request = JSON.parse(call.body); return request.operation === 'UPDATE' && request.targets.some((target) => target.platform_id === 4 && target.observation_work_id === observedWork); }));
+      clean();
+    } finally { t.server.state.platforms = t.server.state.platforms.filter((x) => x.platform_id !== 4); }
+  });
+  test('숨고 카드는 공개 프로필이 실제 반환한 활동명을 쓴다', async () => {
+    const url = urlAt(3, 1); const own = lesson(9, { latest: short('차자유 레슨 제목'), applied: [applied(3, short('연결된 레슨 제목'), 1)] });
+    await open('#/platforms/3', { lessons: [own] }); works().listings[3] = [{ url, title: '합성 공개 프로필 활동명', observation: observed() }];
+    await press('로그인 요청'); await main(/방금 조회한 결과/);
+    assert.match(await text('.listing h2'), /합성 공개 프로필 활동명/); assert.doesNotMatch(await text('.listing h2'), /연결된 레슨 제목|차자유 레슨 제목/); clean();
   });
   test('로그인이 필요하면 남은 시간과 로그인 창을 열며, 닫으면 주소가 화면과 저장소에 남지 않는다', async () => {
     await open(); works().hold = 'login'; await press('로그인 요청'); await main(/크몽 로그인이 필요합니다/); await main(/남은 시간 1분 \d+초/); assert.match(await text('.listing'), /심사중/);
@@ -111,7 +179,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('사용자가 로그인 취소하면 대기 종료 후 해당 플랫폼 로그인 필요 표시 및 다른 조회 가능', async () => {
     await open('#/platforms/1',{lessons:[]}); works().hold='login'; await press('로그인 요청'); await main(/크몽 로그인이 필요합니다/); assert.equal(await count('.modal--login iframe'),0); await press('크몽 로그인 열기','.platform-login-actions'); await seen('.modal--login iframe');
-    await press('로그인 취소','.modal__foot'); await main(/사용자가 로그인을 취소했습니다/); await until('로그인 뷰어 닫힘',async()=>await count('.modal--login')===0);
+    await press('로그인 취소','.modal__head'); await main(/사용자가 로그인을 취소했습니다/); await until('로그인 뷰어 닫힘',async()=>await count('.modal--login')===0);
     assert.equal(called('W02_CANCEL'),1); assert.equal(called('W02'),1); assert.match(await text('.panel--left'),/로그인 필요/);
     await page.go(t.server.origin+'/?cancel#/platforms/1'); await main(/마지막 조회에서 로그인이 필요했습니다/);
     await page.run(()=>location.hash='#/platforms/2'); await main(/아직 이 플랫폼을 조회하지 않았습니다/);
@@ -124,7 +192,7 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
   });
   test('조회 접수 응답이 없으면 스스로 다시 보내지 않는다. 결과 정리 중(503)은 실패로 표시하지 않는다', async () => {
     await open(); t.server.fail('W02', 'after', 'drop'); await press('로그인 요청'); await main(/조회가 시작됐는지 확인하지 못했습니다/); assert.equal(called('W02'), 1); page.errors.length = 0;
-    t.server.fail('W04', 'before', 'UNAVAILABLE'); await press('로그인 요청'); await main(/결과를 정리하고 있습니다/); assert.doesNotMatch(await text('.app-main'), /실패했/); await main(/방금 조회한 결과/); page.errors.length = 0; clean();
+    t.server.fail('W04', 'before', 'UNAVAILABLE'); await press('다시 조회'); await main(/결과를 정리하고 있습니다/); assert.doesNotMatch(await text('.app-main'), /실패했/); await main(/방금 조회한 결과/); page.errors.length = 0; clean();
   });
   test('지원 확인 전인 플랫폼은 조회를 잠그고 이유를 적는다', async () => {
     await open('#/platforms/1', { ready: { ...SUPPORTED, READ: 'unverified' } }); assert.equal(await page.run(() => document.querySelector('.platform-login-actions .ui-btn--primary').disabled), true); assert.match(await text('.app-main'), /조회를 지원하는지 확인 전입니다/);

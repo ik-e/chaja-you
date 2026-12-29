@@ -842,7 +842,9 @@ class ChangeWorkService:
         retained_write_viewer = False
         decision = AccessDecision.UNKNOWN
         try:
-            if run_read(self._factory, executable_version) is not None:
+            if self._s.live_work.goal_cancelled(account_id, request.id, index, self._s.clock()):
+                decision = AccessDecision.CANCELLED
+            elif run_read(self._factory, executable_version) is not None:
                 probed = True
                 try:
                     facts = self._s.external_access.observe_access(
@@ -876,6 +878,7 @@ class ChangeWorkService:
                             viewer_target,
                             deadline,
                             retain_for_write=retain_for_write,
+                            goal_index=index,
                         )
                         retained_write_viewer = retain_for_write and decision is AccessDecision.AVAILABLE
                 except ServiceError:
@@ -891,9 +894,12 @@ class ChangeWorkService:
             result_url = goal.get("url")
             confirmation = "unknown"
             if decision is AccessDecision.AVAILABLE:
-                claim, reference, claim_version = run_transaction(
-                    self._factory, admit, locks=locks, reconcile=reconcile_claim
-                )
+                if not self._s.live_work.start_goal_effect(account_id, request.id, index, self._s.clock()):
+                    decision = AccessDecision.CANCELLED
+                else:
+                    claim, reference, claim_version = run_transaction(
+                        self._factory, admit, locks=locks, reconcile=reconcile_claim
+                    )
                 if claim is not None and self._s.clock() < deadline:
                     command = WriteCommand(
                         claim,
@@ -1000,12 +1006,15 @@ class ChangeWorkService:
             elif effect is EffectState.NOT_REACHED and probed:
                 execution_diagnostic = {
                     "reason_code": (
-                        "auth_required" if decision is AccessDecision.INTERACTION_REQUIRED
+                        "goal_cancelled" if decision is AccessDecision.CANCELLED
+                        else "auth_required" if decision is AccessDecision.INTERACTION_REQUIRED
                         else "access_unknown" if decision is AccessDecision.UNKNOWN
                         else "access_unavailable"
                     ),
                     "stage": WriteFailureStage.PAGE_ACCESS.value,
                 }
+            elif effect is EffectState.NOT_REACHED and decision is AccessDecision.CANCELLED:
+                execution_diagnostic = {"reason_code": "goal_cancelled", "stage": WriteFailureStage.PAGE_ACCESS.value}
             if effect is not EffectState.CONFIRMED and execution_diagnostic is None:
                 execution_diagnostic = {
                     "reason_code": "precondition_failed",

@@ -30,7 +30,12 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
   let now = { phase: 'accepted', paused: false, interaction: null, work: null }; let drawn = null; let arrived = false; let watch = null; if (view === 'approve' && !approved) view = 'login';
   const badge = createCountdown(); const status = el('strong'); const detail = el('span', { class: 'ui-sub alert-more' }); const endless = progressBar({ label: '업무 진행' });
   const banner = el('section', { class: 'ui-alert ui-alert--warn work-banner', 'aria-label': '지금 상태' }, el('div', { role: 'status' }, status, detail), badge.element, endless.element);
-  const login = createLogin({ note: '로그인하면 이미 승인한 내용만 이어서 처리합니다.', onCheck: () => watch.check() });
+  const cancelTargetLogin = async () => {
+    const target = now.progress?.find((row) => row.state === 'login_required' && row.platform_id === now.interaction?.platform_id);
+    if (!target || !Number.isSafeInteger(target.goal_index)) return { ok: false, message: '로그인 대기 목표를 확인하지 못했습니다. 지금 상태를 다시 확인해 주세요.' };
+    return api.call('W03_CANCEL_TARGET_LOGIN', { params: { work_id: workId, goal_index: target.goal_index } });
+  };
+  const login = createLogin({ note: '로그인하면 이미 승인한 내용만 이어서 처리합니다.', onCheck: () => watch.check(), onCancel: cancelTargetLogin });
   const ended = () => now.phase === 'ended'; const waitingName = () => (now.phase === 'login' ? nameOf(now.interaction.platform_id) : null);
 
   function open(id) { view = id; draw(); scrollTo({ top: 0 }); frame.title.focus({ preventScroll: true }); }
@@ -41,12 +46,20 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
   /** 업무가 끝나기 전에는 어느 대상이 끝났는지 서버가 알려 주지 않는다. 로그인을 기다리는 곳만 표시한다. */
   function targetTable() {
     const many = new Set(targets.map((t) => t.lesson_id)).size > 1; const id = now.interaction?.platform_id;
+    const endedText = (t) => {
+      const result = now.work?.results?.find((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id);
+      if (!result) return '업무 종료 · 플랫폼별 인증/반영 상태 미확인';
+      if (result.external_effect === 'confirmed') return result.applied_update === 'confirmed' || result.applied_update === 'not_required' ? '플랫폼 반영 확인' : '외부 반영 확인 · 차자유 기록 확인 필요';
+      if (result.external_effect === 'failed') return '플랫폼 반영 실패';
+      if (result.external_effect === 'not_reached') return result.error?.code === 'EXTERNAL_AUTH_REQUIRED' ? '로그인 필요 · 외부 반영 전 중단' : '외부 반영 시작 전 중단';
+      return '플랫폼 반영 여부 미확인';
+    };
     const row = (t) => {
       const p = (now.progress ?? []).find((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id);
       const mine = p ? p.state === 'login_required' : now.phase === 'login' && t.platform_id === id;
       const effect = p?.external_effect;
       const done = effect === 'confirmed' ? (p.applied_update === 'confirmed' || p.applied_update === 'not_required' ? '반영 확인' : '외부 확인 · 기록 확인 필요') : effect === 'unknown' ? '결과 확인 필요' : '반영되지 않음';
-      const text = ended() ? '처리 끝남' : p?.state === 'ended' ? done : mine ? [el('span', { class: 'ui-badge ui-badge--warn' }, '로그인 필요'), ' 로그인을 기다리고 있습니다'] : p?.state === 'running' ? '처리 중' : p?.state === 'pending' ? '대기 중' : '차례대로 처리합니다';
+      const text = ended() ? endedText(t) : p?.state === 'ended' ? done : mine ? [el('span', { class: 'ui-badge ui-badge--warn' }, '로그인 필요'), ' 로그인을 기다리고 있습니다'] : p?.state === 'running' ? '처리 중' : p?.state === 'pending' ? '대기 중' : '차례대로 처리합니다';
       return el('tr', { class: mine ? null : 'is-waiting' }, el('th', { scope: 'row' }, many ? `${nameOf(t.platform_id)} · ${lessonTitle(t.lesson_id)}` : nameOf(t.platform_id)), el('td', {}, text));
     };
     return targets.length > 0 && el('section', { class: 'ui-card' }, el('h2', {}, `승인한 곳 ${targets.length}${many ? '건' : '곳'}`), el('table', { class: 'work-list' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '플랫폼'), el('th', { scope: 'col' }, '지금 상태'))), el('tbody', {}, targets.map(row))));
@@ -58,7 +71,9 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
   }
   function draw() {
     const stage = ended() ? 'result' : 'login'; const name = waitingName(); drawBanner();
-    steps.update(stepStates({ stage, view, readable: Boolean(approved), notes: { login: name ? `${name} 로그인 대기` : ended() ? '처리 끝남' : { settling: '결과 정리 중', lost: '지금 상태 확인 못함' }[now.phase] ?? '차례대로 처리 중' }, percents: { write: 100, approve: 100, login: ended() ? 100 : null, result: 100 } }));
+    const progress = stepStates({ stage, view, readable: Boolean(approved), notes: { login: name ? `${name} 로그인 대기` : ended() ? '인증 상태는 플랫폼별 결과에서 확인' : { settling: '결과 정리 중', lost: '지금 상태 확인 못함' }[now.phase] ?? '차례대로 처리 중' }, percents: { write: 100, approve: 100, login: null, result: 100 } });
+    if (ended()) progress[2] = { ...progress[2], state: 'open', note: '인증 상태는 플랫폼별 결과에서 확인', percent: null };
+    steps.update(progress);
     // 확인할 때마다 다시 그리면 누르려던 버튼의 초점을 잃는다. 보이는 것이 바뀔 때만 그린다.
     const key = [view, stage, name, JSON.stringify(now.progress ?? [])].join('|'); if (key === drawn) return; drawn = key;
     const act = ended() ? button('결과 보기', { grade: 'primary', onClick: () => open('result') }) : name && login.button(name); const watching = !ended() && checkButton(); const toLogin = button('플랫폼 로그인으로 돌아가기', { grade: act ? 'secondary' : 'primary', onClick: () => open('login') });

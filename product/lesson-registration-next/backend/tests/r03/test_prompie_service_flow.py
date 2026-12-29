@@ -59,8 +59,10 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
             for i in command.inputs:
                 k=i['field_id'];old=(prior[PROMPIE_PREFIX+'F06']==('private','small_group','big_group')[int(k[-1])]) if k.startswith(PROMPIE_PREFIX+'F06-') else prior[k]
                 assert i['expected_previous']==old
-            radios=[values.pop(PROMPIE_PREFIX+f'F06-{i}') for i in range(3)]
-            values[PROMPIE_PREFIX+'F06']=('private','small_group','big_group')[radios.index(True)]
+            radios=[values.pop(PROMPIE_PREFIX+f'F06-{i}', None) for i in range(3)]
+            if any(value is not None for value in radios):
+                values[PROMPIE_PREFIX+'F06']=('private','small_group','big_group')[radios.index(True)]
+            values={**prior, **values}
         state['facts']=values;state['exists']=True
         if unknown_update and command.purpose is Purpose.UPDATE:
             from app.ports.external import WriteFailureStage
@@ -71,13 +73,18 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
         assert owner==account
         if scope is ObservationScope.LIST:
             return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,items=[{'url':u,'title':'Fixture','observation':{'registration_status':{'state':'present','value':'registered','observed_at':NOW.isoformat()},'exposure_status':{'state':'unsupported'},'review':{'state':'unsupported'},'student_requests':{'state':'unsupported'}}} for u in [IMPORT_URL]+([URL] if state['exists'] else [])])
-        facts={**state['facts'],PROMPIE_PREFIX+'F01':'Imported fixture'}
-        return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=(ObservedField('prompie_form',FieldState.PRESENT,facts,'fixture-form'), ObservedField('registration_status',FieldState.PRESENT,'registered','fixture-registration'), *(ObservedField(k,FieldState.UNSUPPORTED,None,None) for k in ('exposure_status','review','student_requests'))),items=({'url':target.url,'title':'Imported fixture'},))
+        facts={**state['facts']}
+        return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=(ObservedField('prompie_form',FieldState.PRESENT,facts,'browser:2:'+'a'*24), ObservedField('registration_status',FieldState.PRESENT,'registered','browser:2:'+'b'*24), *(ObservedField(k,FieldState.UNSUPPORTED,None,None) for k in ('exposure_status','review','student_requests'))),items=({'url':target.url,'title':'Imported fixture'},))
     browser.execute=execute;browser.observe=observe
     package=_normal_package();package['description']='\ucde8\ubbf8 \uc785\ubb38 \ud14c\uc2a4\ud2b8';latest={'lesson':{'title':'Fixture','description':package['description'],'packages':[package]}}
     lid=seed_lesson(h,account,latest=latest)
     def run(op):
-        prep=prepare((client,csrf,account),op,(lid,2)); assert prep.status_code==200,prep.text
+        observation_work_id=None
+        if op=="UPDATE":
+            read=accept(client,csrf,[{"platform_id":2,"lesson_id":str(lid)}])
+            assert read.status_code==202,read.text
+            observation_work_id=read.json()["data"]["work_id"]
+        prep=prepare((client,csrf,account),op,(lid,2),observation_work_id=observation_work_id); assert prep.status_code==200,prep.text
         pd=prep.json()['data'];assert pd['targets'][0]['executable'],json.dumps(pd,ensure_ascii=True)
         res=mutate(client,'POST','/executions',csrf,json={'preparation_id':pd['preparation_id'],'targets':[{'lesson_id':str(lid),'platform_id':2}]})
         assert res.status_code==202,res.text
@@ -164,10 +171,10 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
                     "exposure_status": {"state": "unsupported"}, "review": {"state": "unsupported"},
                     "student_requests": {"state": "unsupported"}}}])
         return ObservationEvidence(target, scope, ObservationStatus.CONFIRMED, observed_at=NOW,
-            fields=(ObservedField("prompie_form", FieldState.PRESENT, facts, "fixture-form"),
-                    ObservedField("registration_status", FieldState.PRESENT, "registered", "fixture-registration"),
-                    *(ObservedField(k, FieldState.UNSUPPORTED, None, None)
-                      for k in ("exposure_status", "review", "student_requests"))),
+            fields=(ObservedField("prompie_form", FieldState.PRESENT, facts, "browser:2:"+'c'*24),
+                ObservedField("registration_status", FieldState.PRESENT, "registered", "browser:2:"+'d'*24),
+                *(ObservedField(k, FieldState.UNSUPPORTED, None, None)
+                  for k in ("exposure_status", "review", "student_requests"))),
             items=({"url": target.url, "title": values["F01"]},))
     browser.observe = observe
     browser.execute = lambda *args: pytest.fail("No external write allowed in this test")
@@ -187,7 +194,12 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
         saved = mutate(client, "PUT", f"/lessons/{lid}/latest", csrf,
                        json={"content": content, "materials": []})
         assert saved.status_code == 200, saved.text
-        res = prepare((client, csrf, account), operation, (lid, 2))
+        observation_work_id=None
+        if operation=="UPDATE":
+            read=accept(client,csrf,[{"platform_id":2,"lesson_id":str(lid)}])
+            assert read.status_code==202,read.text
+            observation_work_id=read.json()["data"]["work_id"]
+        res = prepare((client, csrf, account), operation, (lid, 2), observation_work_id=observation_work_id)
         assert res.status_code == 200, res.text
         return res.json()["data"]["targets"][0]
 
@@ -200,8 +212,7 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
     pkg["title"] = "New fixture title"
     target = save_and_prepare(changed, "UPDATE")
     assert target["executable"], json.dumps(target, ensure_ascii=True)
-    assert {i["field_id"]: i["value"] for i in target["inputs"] if i["field_id"] in facts} == {
-        **{k:v for k,v in facts.items() if k != PROMPIE_PREFIX+"F06"},
+    assert {i["field_id"]: i["value"] for i in target["inputs"]} == {
         PROMPIE_PREFIX+"F01": "New fixture title"}
     assert "tax_included" not in pkg["pricing"] and "price_group_scope" not in pkg["pricing"]
     unchanged = save_and_prepare(original, "UPDATE")

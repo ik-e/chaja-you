@@ -11,6 +11,7 @@ from app.schemas.requests import W01Request
 from app.services.errors import ServiceUnavailable
 from app.services.identity.service import AuthContext
 from app.services.preparation.service import PreparationService
+from app.services.work_status import work_status
 
 router = APIRouter()
 
@@ -85,10 +86,14 @@ def test_reverse_conversion(request: Request, lesson_id: UUID, platform_id: int,
 def w01_prepare(request: Request, ctx: AuthContext = Depends(csrf_guard),
                 body: W01Request = Depends(contract_body("W01", W01Request)),
                 svc: PreparationService = Depends(preparations)):
+    observations = {(t.lesson_id,t.platform_id):{**work_status(svc._s,ctx.account.id,t.observation_work_id),
+                      "work_id":t.observation_work_id}
+                   for t in body.targets if t.observation_work_id is not None}
     data = svc.prepare(ctx.account.id, request.state.request_id, body.operation,
                        [(t.lesson_id, t.platform_id) for t in body.targets],
                        supplements={(t.lesson_id, t.platform_id): (t.supplement or {}, t.omit_materials)
                                     for t in body.targets if t.supplement or t.omit_materials},
                        update_fields={(t.lesson_id,t.platform_id):t.update_fields
-                                      for t in body.targets if t.update_fields is not None})
+                                      for t in body.targets if t.update_fields is not None},
+                       observations=observations)
     return success(data, "준비되었습니다.")

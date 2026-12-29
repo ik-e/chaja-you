@@ -171,7 +171,7 @@ def test_public_kmong_multirate_import_save_prepare_preserves_exact_observed_fie
     monkeypatch.setattr("app.adapters.mock.in_memory._now",lambda:NOW)
     seed=_seed("kmong")
     engine=ConversionEngine(StaticRules(list(candidate_rule_sets())))
-    fixture=json.loads((Path(__file__).resolve().parents[1]/"fixtures/kmong-lesson-fixture.json").read_text())
+    fixture=json.loads((Path(__file__).resolve().parents[1]/"fixtures/kmong-lesson-fixture.json").read_text(encoding="utf-8"))
     cover="https://static.cdn.kmong.com/gigs/qa-synthetic.jpg"
     req=_request(seed,latest=fixture,materials=[{"url":cover,"targets":["/latest/lesson"],"media_type":"image/jpeg","size_bytes":1000,"width":652,"height":488}])
     before=engine.convert_form(fixture,1,snapshot=req.snapshot,materials=req.materials)
@@ -246,13 +246,13 @@ def test_public_kmong_multirate_import_save_prepare_preserves_exact_observed_fie
     assert saved.status_code==200,saved.text
     target=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]["targets"][0]
     fields={r["field_id"]:r for r in target["inputs"]}
-    assert "KMONG-P08.2-F06" in fields, json.dumps(target["errors"],ensure_ascii=False)
-    assert fields["KMONG-P08.2-F06"]["value"]==process
-    assert fields["KMONG-P08.5-F04"]["value"]==common
-    assert fields["KMONG-P08.2.1-F04"]["value"]=="서울대"
-    assert fields["KMONG-P08.2-F07"]["value"]==exact["common_preparation"]
+    assert set(fields)=={"KMONG-P08.3.1-F04"},target
     assert fields["KMONG-P08.3.1-F04"]["value"]==[160000,250000,350000]
-    assert target["executable"],target
+    assert not target["executable"],target
+    assert {e.get("field_id") for e in target["errors"]}=={"KMONG-P08.2-F03","KMONG-P08.2-F04"}
+    # The changed price is identifiable, but unknown image values prevent W01
+    # from approving a broad update. Neither current nor legacy source encoding
+    # can turn missing external evidence into a write.
     legacy=deepcopy(latest);legacy_lesson=legacy["lesson"]
     legacy_lesson.pop("platform_source")
     legacy_lesson["summary"] += "\n서비스 제공 절차: "+process+"\n장소 공개 정보: "+" | ".join(exact["public_location"])+"\n공통 커리큘럼: "+json.dumps(common,ensure_ascii=False)+"\n공통 수업 준비: "+json.dumps(preparation,ensure_ascii=False)
@@ -262,8 +262,9 @@ def test_public_kmong_multirate_import_save_prepare_preserves_exact_observed_fie
     saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,json={"content":legacy,"materials":materials})
     assert saved.status_code==200,saved.text
     legacy_target=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]["targets"][0]
-    assert legacy_target["executable"],legacy_target
-    assert next(r["value"] for r in legacy_target["inputs"] if r["field_id"]=="KMONG-P08.2-F06")==process
+    assert not legacy_target["executable"],legacy_target
+    assert {r["field_id"] for r in legacy_target["inputs"]}=={"KMONG-P08.3.1-F04"}
+    assert {e.get("field_id") for e in legacy_target["errors"]}=={"KMONG-P08.2-F03","KMONG-P08.2-F04"}
 
 
 def test_legacy_multiline_service_process_exact_and_ambiguous_boundaries():

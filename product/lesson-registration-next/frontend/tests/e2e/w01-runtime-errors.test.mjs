@@ -34,4 +34,27 @@ workSuite('W01 runtime 오류/부분 성공/보충 재요청', (t, { page, open,
       { lesson_id, platform_id: 3, supplement: { notice: '사전 확인' }, omit_materials: true },
     ]);
   });
+
+  test('Kmong category supplements use only W01 response choices and send the selected reference values back', async () => {
+    const lesson_id = uuid(2);
+    const choices = (values) => ({ kind: 'value_choices', value: { values: values.map((value) => ({ value, label: value })) } });
+    const fields = [
+      { field_id: 'KMONG-P07-F02', label: '대분류', value_type: 'string', repeated: false, constraints: [choices(['레슨', '음악'])] },
+      { field_id: 'KMONG-P07-F03', label: '중분류', value_type: 'string', repeated: false, constraints: [choices(['보컬', '작곡'])] },
+      { field_id: 'KMONG-P07-F04', label: '소분류', value_type: 'string', repeated: false, constraints: [choices(['랩', '피아노'])] },
+    ];
+    await open(2);
+    t.server.state.works.prep.forced = { 1: { ...blocked(lesson_id, 1, 'TARGET_NOT_LINKED'), supplement_fields: fields } };
+    await pick('크몽'); await press('1곳 준비 검사', '.app-foot');
+    await until('server reference choices', async () => called('W01') === 1 && await page.run(() => document.querySelectorAll('.review-card select').length === 3));
+    assert.deepEqual(await page.run(() => [...document.querySelectorAll('.review-card select')].map((select) => [...select.options].map((x) => x.value))), [
+      ['', '레슨', '음악'], ['', '보컬', '작곡'], ['', '랩', '피아노'],
+    ]);
+    await page.run(() => [...document.querySelectorAll('.review-card select')].forEach((select, i) => { select.value = [['레슨'], ['보컬'], ['랩']][i][0]; select.dispatchEvent(new Event('change', { bubbles: true })); }));
+    await press('보완하고 다시 준비 검사', '.app-foot'); await until('W01 supplement sent', async () => called('W01') === 2);
+    assert.deepEqual(sent('W01')[1].targets, [{ lesson_id, platform_id: 1, supplement: {
+      'KMONG-P07-F02': '레슨', 'KMONG-P07-F03': '보컬', 'KMONG-P07-F04': '랩',
+    } }]);
+    assert.deepEqual(t.server.contractErrors, []);
+  });
 });

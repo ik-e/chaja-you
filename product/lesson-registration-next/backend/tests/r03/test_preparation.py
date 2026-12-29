@@ -117,7 +117,7 @@ def linked(url=LISTING, platform_id=1, content=None):
     }
 
 
-def prepare(user, operation, *targets):
+def prepare(user, operation, *targets, observation_work_id=None):
     client, csrf, _ = user
     return mutate(
         client,
@@ -126,7 +126,9 @@ def prepare(user, operation, *targets):
         csrf,
         json={
             "operation": operation,
-            "targets": [{"lesson_id": str(l), "platform_id": p} for l, p in targets],
+            "targets": [{"lesson_id": str(l), "platform_id": p,
+                         **({"observation_work_id": observation_work_id} if observation_work_id is not None else {})}
+                        for l, p in targets],
         },
     )
 
@@ -173,6 +175,30 @@ def test_create_ready_is_executable_with_preparation_id(h, user, converter):
         converter.calls[0].purpose is Purpose.CREATE
         and converter.calls[0].latest == LATEST
     )
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_update_plan_items_match_changes_and_omit_same_values(h, user, converter, unknown):
+    from app.services.preparation.service import PreparationService
+    changed = item("changed", "new", "CHANGED", "old")
+    same = item("same", "same", "SAME", "same")
+    items = [changed, same]
+    if unknown:
+        items.append(item("unknown", "maybe", "UNKNOWN"))
+    converter.result = ready(items)
+    outcome = PreparationService._project(
+        object.__new__(PreparationService), {"lesson_id": "fixture"}, Purpose.UPDATE,
+        ready(items), "https://prompie.com/lesson/1", {}, lambda *_: None, [],
+    )
+    target = outcome.public
+    if unknown:
+        assert target["executable"] is False
+        assert any(error["code"] == "CURRENT_VALUE_UNKNOWN" for error in target["errors"]), target
+        return
+    basis = outcome.basis
+    assert [row["field_id"] for row in target["changes"]] == ["changed"], target
+    assert [row["field_id"] for row in target["inputs"]] == ["changed"]
+    assert [row["field_id"] for row in basis["plan_items"]] == ["changed"]
 
 
 def test_create_records_basis_with_pins_and_expiry(h, user):
@@ -286,7 +312,7 @@ def test_lesson_with_materials_on_latest_reaches_converter(
     h, user, converter, operation
 ):
     """W01 must pass ordered material references to conversion instead of blanket-blocking them."""
-    applied = [linked(content={"lesson": {**LATEST["lesson"], "keywords": ["랩"]}})] if operation == "UPDATE" else None
+    applied = [linked(content={"lesson": {**LATEST["lesson"], "title": "기존 제목", "keywords": ["랩"]}})] if operation == "UPDATE" else None
     lid = seed_lesson(h, user[2], applied=applied)
     row = h.db.state.lessons[lid]
     h.db.state.lessons[lid] = replace(
@@ -295,8 +321,13 @@ def test_lesson_with_materials_on_latest_reaches_converter(
             {"url": "https://materials.invalid/1", "targets": ["/latest/lesson"]}
         ],
     )
+    if operation == "UPDATE":
+        changed_title = item("title", LATEST["lesson"]["title"], "CHANGED", "기존 제목")
+        changed_title["binding"] = {"field": "title"}
+        converter.result = ready([changed_title])
     target = prepare(user, operation, (lid, 1)).json()["data"]["targets"][0]
-    assert target["executable"] is True
+    if operation == "CREATE":
+        assert target["executable"] is True
     assert len(converter.calls) == 1
     assert converter.calls[0].materials[0]["targets"] == ["/latest/lesson"]
 
@@ -341,7 +372,8 @@ def test_update_uses_exact_applied_url_and_projects_changes(h, user, converter):
     r = prepare(user, "UPDATE", (lid, 1))
     conforms("W01", r)
     target = r.json()["data"]["targets"][0]
-    assert target["executable"] is True and target["target_url"] == LISTING
+    assert target["executable"] is False and target["target_url"] == LISTING
+    assert any(error["code"] == "CURRENT_VALUE_UNKNOWN" for error in target["errors"])
     assert target["changes"] == [
         {
             "field_id": "title",
@@ -349,10 +381,9 @@ def test_update_uses_exact_applied_url_and_projects_changes(h, user, converter):
             "before": "옛 제목",
             "after": "새 제목",
         },
-        {"field_id": "price", "label": "price 이름", "after": 30000},
     ]
     assert converter.calls[0].target_url == LISTING
-    assert target["effects"] == ["EXTERNAL_UPDATE"]
+    assert target["effects"] == []
 
 
 def test_update_not_linked_is_blocked(h, user):
@@ -639,6 +670,6 @@ def test_kmong_title_update_pins_old_title_but_category_change_is_blocked():
     storage=FakeStorage();h=Harness(env={"MATERIALS_BASE_URL":"https://materials.test"},storage=storage,converter=ConversionEngine(StaticRules(list(candidate_rule_sets()))),support_policy=Supported());h.db.platforms.seed("Kmong",KMONG,_seed("kmong")["reference"]);user=h.sign_in();account=user[2]
     prior=json.loads((Path(__file__).resolve().parents[1] / "fixtures/kmong-lesson-fixture.json").read_text(encoding="utf-8"));latest=copy.deepcopy(prior);latest["lesson"]["title"]="서울대입구 취미 랩레슨 수정 테스트"
     lid=seed_lesson(h,account,latest=latest,applied=[linked(content=prior)]);image=BytesIO();Image.new("RGB",(652,488)).save(image,format="PNG");data=image.getvalue();fid=uuid4();storage.final[(account,fid)]=(data,ObjectFacts("v1",len(data),base64.b64encode(hashlib.sha256(data).digest()).decode(),"image/png",NOW));row=h.db.lessons.get(lid,account);h.db.lessons.update(replace(row,materials=[{"url":f"https://materials.test/materials/{fid}","targets":["/latest/lesson"]}],version=2),1)
-    result=prepare(user,"UPDATE",(lid,1)).json()["data"];assert result["targets"][0]["executable"],result
-    basis=h.db.operations.get(result["preparation_id"]).data["result"]["targets"][0];title=next(r for r in basis["plan_items"] if r["field_id"]=="KMONG-P07-F01");assert title["expected_previous"]==prior["lesson"]["title"]
+    result=prepare(user,"UPDATE",(lid,1)).json()["data"];assert not result["targets"][0]["executable"],result
+    assert any(row["code"]=="CURRENT_VALUE_UNKNOWN" for row in result["targets"][0]["errors"])
     latest["lesson"]["keywords"][0]="다른 분류 레슨";row=h.db.lessons.get(lid,account);h.db.lessons.update(replace(row,latest=latest,version=3),2);blocked=prepare(user,"UPDATE",(lid,1)).json()["data"]["targets"][0];assert not blocked["executable"] and blocked["errors"][0]["code"]=="KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED"

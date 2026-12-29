@@ -57,6 +57,10 @@ def write_fixture(
         )
     services = harness.app.state.services
     approved = {**item("title", TITLE), "binding": {"field": "fixture_title"}}
+    if operation == "UPDATE":
+        # The linked fixture has an independently observed title "old".
+        # Model the real converter's changed-field comparison explicitly.
+        approved.update(applied_diff="CHANGED", applied_value="old")
     category_values = ["취미 레슨", "보컬·랩 레슨", "랩 레슨"]
     items = [approved]
     if kmong_categories:
@@ -70,13 +74,14 @@ def write_fixture(
     elif extra_inputs:
         items.append(item("other", "not mapped"))
     if details:
-        items.append(
-            {
-                **item("intro", "Details"),
-                "binding": {"field": "fixture_intro"},
-                "sources": [{"pointer": "/latest/lesson/description"}],
-            }
-        )
+        detail = {
+            **item("intro", "Details"),
+            "binding": {"field": "fixture_intro"},
+            "sources": [{"pointer": "/latest/lesson/description"}],
+        }
+        if operation == "UPDATE":
+            detail.update(applied_diff="CHANGED", applied_value="Existing")
+        items.append(detail)
     services.converter = FakeConverter(ready(items))
     services.write_admission = lambda uow, target, purpose: True
     if mapping:
@@ -404,6 +409,13 @@ def test_unverified_create_update_cannot_overwrite_applied(case):
 
     browser.execute = execute
     response = mutate(client, "POST", "/executions", csrf, json=body)
+    if case == "extra_input":
+        # An input without a comparable applied value blocks before any worker
+        # call; it is not silently dropped from an UPDATE plan.
+        assert response.status_code == 400
+        assert sent == []
+        assert harness.db.lessons.get(lesson_id, account) == original
+        return
     assert response.status_code == 202
     result = client.get(response.headers["location"])
     assert result.status_code == 200

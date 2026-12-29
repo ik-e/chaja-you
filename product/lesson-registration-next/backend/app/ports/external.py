@@ -93,6 +93,7 @@ class WriteFailureStage(Enum):
 
 
 SAFE_WRITE_FAILURE_CODES = frozenset({
+    "goal_cancelled",
     "approved_effect_mismatch", "approved_file_loader_unavailable", "approved_input_binding_unresolved",
     "approved_input_invalid", "approved_input_reference_mismatch", "approved_inputs_not_on_effect_page",
     "auth_required", "browser_write_disabled", "input_unavailable", "page_unavailable",

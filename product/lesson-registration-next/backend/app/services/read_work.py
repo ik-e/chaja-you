@@ -311,6 +311,7 @@ class ReadWorkService:
             observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline,
                                       existing_profile_only=self._action == "S06")
         wire = {key: goal[key] for key in ("platform_id", "lesson_id") if key in goal}
+        wire["read_status"] = observation.status.value
         wire["items"] = list(observation.items)
         if not element_is_safe("ReadResult", wire):
             observation = ReadObservation(ObservationStatus.UNKNOWN)

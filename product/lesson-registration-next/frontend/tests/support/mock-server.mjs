@@ -123,6 +123,8 @@ export async function startMockServer({ port = 0 } = {}) {
       const payload = { code: 'SUCCESS', message: result.message, data: result.data };
       const errors = validate(spec.content['application/json'].schema, payload);
       if (errors.length) throw new Error(`${route.id} 응답이 계약과 다름: ${errors.join(' / ')}`);
+      call.status = Number(status);
+      call.response = result.data ?? null;
       if (fault) return strike();
       return send(res, Number(status), payload, { ...result.headers, ...(result.cookies ? { 'Set-Cookie': result.cookies } : {}) });
     } catch (error) {

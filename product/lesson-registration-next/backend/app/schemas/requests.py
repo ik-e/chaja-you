@@ -59,6 +59,7 @@ class PreparationTargetIn(TargetIn):
     supplement: dict[str, Any] | None = None
     omit_materials: StrictBool = False
     update_fields: list[Literal["KMONG-P08.3.1-F04"]] | None = None
+    observation_work_id: int | None = None
 
 
 class W01Request(StrictModel):

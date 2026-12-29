@@ -260,10 +260,12 @@ class PreparationService:
         targets: list[tuple[UUID, int]],
         supplements=None,
         update_fields=None,
+        observations=None,
     ) -> Json:
         purpose = Purpose(operation)
         supplements = supplements or {}
         update_fields = update_fields or {}
+        observations = observations or {}
         from app.services.kmong_reconcile import SUPPORTED_UPDATE_FIELDS
         if (set(update_fields)-set(targets) or (update_fields and purpose is not Purpose.UPDATE)
                 or any(fields!=SUPPORTED_UPDATE_FIELDS for fields in update_fields.values())
@@ -279,7 +281,8 @@ class PreparationService:
         outcomes = [
             self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors,
                               *supplements.get((lesson_id, platform_id), ({}, False)),
-                              update_fields=update_fields.get((lesson_id,platform_id)))
+                              update_fields=update_fields.get((lesson_id,platform_id)),
+                              external_observation=observations.get((lesson_id,platform_id)))
             for lesson_id, platform_id in targets
         ]
         executable = [i for i, o in enumerate(outcomes) if o.public["executable"]]
@@ -371,6 +374,7 @@ class PreparationService:
         supplement=None,
         omit_materials=False,
         update_fields=None,
+        external_observation=None,
     ) -> _Outcome:
         base = {"lesson_id": str(lesson_id), "platform_id": platform_id}
         if update_fields is not None:
@@ -433,6 +437,34 @@ class PreparationService:
 
         if update_fields is not None and (snapshot.homepage_url!="https://kmong.com" or purpose is not Purpose.UPDATE):
             return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+        observed_fields = None
+        if snapshot.homepage_url == "https://prompie.com" and purpose is Purpose.UPDATE:
+            if not isinstance(external_observation, dict):
+                return blocked("EXTERNAL_OBSERVATION_REQUIRED", target_url)
+            if external_observation.get("operation") != "READ" or external_observation.get("status") != "ended":
+                return blocked("EXTERNAL_OBSERVATION_UNCONFIRMED", target_url)
+            matches = [row for row in external_observation.get("results", [])
+                       if isinstance(row, dict) and row.get("platform_id") == platform_id
+                       and row.get("lesson_id") == str(lesson_id)]
+            if len(matches) != 1 or matches[0].get("read_status") != "confirmed":
+                return blocked("EXTERNAL_OBSERVATION_UNCONFIRMED", target_url)
+            items = matches[0].get("items", [])
+            if len(items) != 1 or items[0].get("url") != target_url:
+                return blocked("EXTERNAL_OBSERVATION_TARGET_MISMATCH", target_url)
+            detail = items[0].get("platform_fields")
+            observed_fields = {}
+            times = set()
+            for field in detail if isinstance(detail, list) else []:
+                if not isinstance(field, dict) or field.get("state") != "present":
+                    continue
+                field_id = field.get("field_id")
+                if not isinstance(field_id, str) or field_id in observed_fields:
+                    return blocked("EXTERNAL_OBSERVATION_CONFLICT", target_url)
+                observed_fields[field_id] = field.get("value")
+                times.add(field.get("observed_at"))
+            expected = {f"PROMPIE-P18-F{x}" for x in ("01","02","03","04","05","06","07","08","10","11","12")}
+            if set(observed_fields) != expected or len(times) != 1 or not all(isinstance(x, str) for x in times):
+                return blocked("EXTERNAL_OBSERVATION_INCOMPLETE", target_url)
         scope = external_write_scope(account_id, snapshot.platform_id, lesson_id, target_url)
         recovery_basis=None
         if update_fields is not None:
@@ -454,6 +486,7 @@ class PreparationService:
                 return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url, **extra)
 
         pins = {
+            "operation": purpose.value,
             "lesson_id": str(lesson_id),
             "lesson_version": lesson.version,
             "platform_id": snapshot.platform_id,
@@ -527,11 +560,18 @@ class PreparationService:
                     target_url=target_url,
                     applied=applied,
                     supplement=supplement or {},
+                    observed_fields=observed_fields,
                 )
             )
         except Exception as exc:  # noqa: BLE001 - converter failures must become a target-level error, not a 500
             logger.warning("conversion failed: %s", type(exc).__name__)
             return blocked("CONVERSION_FAILED", target_url)
+        if observed_fields is not None:
+            result = replace(result, pins={**(result.pins or {}), "external_observation": {
+                "work_id": external_observation.get("work_id"), "target_url": target_url,
+                "observed_at": next(iter(times)), "fields_digest": _digest(observed_fields),
+                "fields": observed_fields,
+            }})
         # Source pointers are physical DB indexes, even if optional files were filtered.
         source_indexes = {m["url"]: index for index, m in enumerate(lesson.materials or [])}
         for row in result.items:
@@ -575,7 +615,8 @@ class PreparationService:
             target=CreateTarget(snapshot.platform_id,lesson_id) if purpose is Purpose.CREATE else LinkedDetail(snapshot.platform_id,lesson_id,target_url)
             cmd=WriteCommand(0,0,account_id,target,purpose,snapshot.version,inputs=inputs,expected_effects=(f"EXTERNAL_{purpose.value}",), locator_bindings=snapshot.locator_bindings)
             try: compile_prompie_plan(cmd,snapshot.reference,"validation")
-            except WritePlanRejected: result=replace(result,error=_error("WRITE_PLAN_UNAVAILABLE"))
+            except WritePlanRejected:
+                result=replace(result,error=_error("WRITE_PLAN_UNAVAILABLE"))
         if snapshot.homepage_url == "https://soomgo.com" and result.readiness == "READY_FOR_APPROVAL" and not result.error:
             from app.adapters.browser.soomgo_services import compile_soomgo_update, SOOMGO_WRITE_ROUTES
             inputs = tuple({**r, "expected_previous": r["applied_value"]} for r in result.items)
@@ -734,18 +775,32 @@ class PreparationService:
             for i in result.items
             if i.get("value") is not None and i.get("status") in _INPUT_STATUSES
         ]
+        unknown_updates = [
+            i for i in usable
+            if purpose is Purpose.UPDATE and i.get("applied_diff") not in ("CHANGED", "SAME")
+        ]
+        for i in unknown_updates:
+            errors.append(_error(
+                "CURRENT_VALUE_UNKNOWN",
+                field_id=i["field_id"],
+                message=f"{i.get('field_name', i['field_id'])}: 현재 값을 확인하지 못해 수정할 수 없습니다.",
+            ))
+        executable_items = [
+            i for i in usable
+            if purpose is not Purpose.UPDATE or i.get("applied_diff") == "CHANGED"
+        ]
         inputs = [
             {
                 "field_id": i["field_id"],
                 "label": i.get("field_name", i["field_id"]),
                 "value": i["value"],
             }
-            for i in usable
+            for i in executable_items
         ]
         changes = []
         if purpose is Purpose.UPDATE:
             for i in usable:
-                if i.get("applied_diff") in ("CHANGED", "UNKNOWN"):
+                if i.get("applied_diff") == "CHANGED":
                     change = {
                         "field_id": i["field_id"],
                         "label": i.get("field_name", i["field_id"]),
@@ -771,7 +826,7 @@ class PreparationService:
             "changes": changes,
         }
         routes = []
-        for i in usable:
+        for i in executable_items:
             if i.get("value_type") not in ("file", "file[]"):
                 continue
             if i.get("row_bindings"):
@@ -800,13 +855,15 @@ class PreparationService:
                 **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and str(i.get("field_id", "")).startswith("PROMPIE-P18-") and "applied_value" in i else {}),
                 **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and (i.get("field_id")=="KMONG-P07-F01" or str(i.get("field_id","")).startswith(("HIPHOPLE-","HIPHOPPLAYA-","SOOMGO-"))) and i.get("applied_diff")=="CHANGED" and isinstance(i.get("applied_value"),str) else {}),
             }
-            for i in usable
+            for i in executable_items
         ]
         rules_blob = (result.pins or {}).get("rules_blob")
         if isinstance(rules_blob, str) and rules_blob:
             pins = {**pins, "rules_blob": rules_blob}
         if type((result.pins or {}).get("selected_package_index")) is int:
             pins = {**pins, "selected_package_index": result.pins["selected_package_index"]}
+        if isinstance((result.pins or {}).get("external_observation"), dict):
+            pins = {**pins, "external_observation": result.pins["external_observation"]}
         basis = {
             **base,
             "executable": True,

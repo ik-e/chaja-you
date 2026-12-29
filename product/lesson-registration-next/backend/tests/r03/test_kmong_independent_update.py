@@ -75,7 +75,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         (
             Path(__file__).resolve().parents[2]
             / "app/adapters/platform_seed/references/kmong.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     h.db.platforms.seed(seed["name"], seed["homepage_url"], seed["reference"])
     svc = h.app.state.services
@@ -86,7 +86,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
     latest = json.loads(
         (
             Path(__file__).resolve().parents[1] / "fixtures/kmong-lesson-fixture.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     latest["lesson"]["packages"] = latest["lesson"]["packages"][:1]
     latest["lesson"]["packages"][0]["pricing"]["amount"] = 120000
@@ -262,7 +262,7 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         clock[0] += timedelta(seconds=1)
 
     p = prep("CREATE")
-    assert p["targets"][0]["executable"], p
+    assert p["targets"][0]["executable"], json.dumps(p, ensure_ascii=False)
     _, wire = run(p)
     assert wire["applied_update"] == "confirmed", wire
     original = deepcopy(h.db.lessons.get(lid, account).applied)
@@ -306,8 +306,15 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
             e["code"] == "LENGTH_EXCEEDED" and e.get("field_id") == "KMONG-P08.5-F03"
             for e in full["targets"][0]["errors"]
         ), full
-    p = prep("UPDATE", supplemental=mode == "missing_supplement")
-    assert p["targets"][0]["executable"], p
+    # Price-only writes require an independent target observation.
+    assert accept(client, csrf, [{"platform_id": 2, "lesson_id": str(lid)}]).status_code == 202
+    p = prep("UPDATE", scoped=True)
+    if mode in {"incomplete", "wrong_status", "missing_owner", "missing_price", "multi_package"}:
+        assert not p["targets"][0]["executable"], p
+        assert p["targets"][0]["update_status"] == "blocked", p
+        assert len(state["calls"]) == 1
+        return
+    assert p["targets"][0]["executable"], json.dumps(p, ensure_ascii=False)
     old, url_result = run(p)
     assert url_result["external_effect"] == "unknown", url_result
     old_claims = [

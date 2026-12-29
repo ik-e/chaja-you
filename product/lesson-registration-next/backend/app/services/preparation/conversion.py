@@ -27,6 +27,7 @@ class ConversionRequest:
     target_url: str | None = None  # UPDATE: exact applied URL
     applied: Json | None = None    # UPDATE: the single applied entry of the platform group
     supplement: Json = field(default_factory=dict)  # Explicit W01-only values; not part of lesson latest
+    observed_fields: Json | None = None  # Independently confirmed W02 detail fields for this exact applied target
 
 
 @dataclass(frozen=True)

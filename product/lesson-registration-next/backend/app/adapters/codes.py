@@ -40,6 +40,7 @@ class ReasonCode(str, Enum):
     TARGET_NOT_FOUND = "target_not_found"
     # AttemptEvidence, UNKNOWN
     RESPONSE_LOST = "response_lost"
+    GOAL_CANCELLED = "goal_cancelled"
     # AccessObservation (D8)
     LOGIN_REQUIRED = "login_required"
     LOGIN_STATE_UNCLEAR = "login_state_unclear"
@@ -49,6 +50,8 @@ class ReasonCode(str, Enum):
     URL_OUTSIDE_PLATFORM = "url_outside_platform"
     UNSUPPORTED_TARGET = "unsupported_target"
     HTTP_ERROR = "http_error"
+    HTTP_403 = "http_403"
+    HTTP_429 = "http_429"
     # shared by attempts and observations
     PLATFORM_UNREACHABLE = "platform_unreachable"
     PLATFORM_NOT_SUPPORTED = "platform_not_supported"

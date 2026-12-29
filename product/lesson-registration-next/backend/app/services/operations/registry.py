@@ -25,6 +25,9 @@ REQUEST_POLICIES: dict[str, Policy] = {
     # W02 cancellation signals the existing READ lease; its TASK/END remain
     # owned by W02. HTTP telemetry, not a second business REQUEST/RESPONSE.
     "W02_CANCEL": Policy.TELEMETRY_ONLY,
+    # W03 target cancellation signals one pending goal; the parent W03/W04
+    # operation remains the durable result owner.
+    "W03_CANCEL_TARGET_LOGIN": Policy.TELEMETRY_ONLY,
 }
 
 SYSTEM_ACTIONS = frozenset({"S01", "S02", "S03", "S06"})

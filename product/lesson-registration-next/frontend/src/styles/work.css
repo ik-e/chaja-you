@@ -44,6 +44,8 @@
 .work-banner .progress { flex: 1 1 100%; }
 .work-banner .progress[hidden] { display: none; }
 .login-frame { width: 100%; height: min(52dvh, 560px); border: 1px solid var(--c-line-strong); border-radius: var(--r-12); background: var(--c-surface-2); }
+.modal--login .modal__head h2 { min-width: 0; overflow-wrap: anywhere; }
+.modal--login .login-cancel { flex: none; margin-inline-start: auto; padding-inline: 8px; white-space: nowrap; }
 body:has(.modal--login[open], .sheet[open]) .fab { display: none; }
 
 @media (max-width: 859.98px) {
@@ -69,9 +71,11 @@ body:has(.modal--login[open], .sheet[open]) .fab { display: none; }
   .modal--login :is(.login-head > p:not(.login-short), .modal__body > .ui-sub, .modal__foot > :is(:first-child, .ui-push)) { display: none; }
   .login-short { display: block; font-size: var(--fs-13); }
   .login-head { padding-inline: var(--sp-8); }
-  .modal--login .modal__foot { flex-wrap: nowrap; padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); }
+  .modal--login .modal__foot { flex-wrap: nowrap; padding: 2px 8px calc(4px + env(safe-area-inset-bottom)); }
   .modal--login .modal__foot .ui-btn { flex: 1 1 auto; padding-inline: var(--sp-8); font-size: var(--fs-13); white-space: nowrap; }
   .modal--login .login-frame { height: 100%; }
+  .modal--login .modal__body { position: relative; }
+  .modal--login .login-connection { position: absolute; z-index: 1; inset-inline: var(--sp-8); inset-block-end: var(--sp-4); max-height: 40px; overflow: auto; padding: 4px 8px; border-radius: var(--r-10); background: var(--c-surface); font-size: var(--fs-12); }
   .compare--two :is(th, td) { width: auto; }
 }
 

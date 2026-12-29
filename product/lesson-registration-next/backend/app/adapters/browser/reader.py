@@ -173,7 +173,7 @@ class PlaywrightReadAdapter:
         # for selectors or request a login when the platform rejects navigation.
         if status in (403, 429) or (status is not None and status >= 500):
             return AccessObservation(Tri.UNKNOWN, Tri.NO, Tri.UNKNOWN, Tri.UNKNOWN, _now(),
-                                     "platform_unreachable")
+                                     "http_429" if status == 429 else "http_403" if status == 403 else "platform_unreachable")
         self._settle(page, profile.login_form_selector, profile.logged_in_selector)
         observed_at = _now()
         marker = page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
@@ -374,7 +374,13 @@ class PlaywrightReadAdapter:
                     at=_now()
                     field=ObservedField("soomgo_form",FieldState.PRESENT,form,
                                   _evidence_ref(profile.platform_id,target.url,"soomgo_form",form,at))
-                    return result(ObservationStatus.CONFIRMED,at,items=[{"url":target.url,"title":form["SOOMGO-P06.1-F01"]}],fields=(field,))
+                    fields=(
+                        field,
+                        ObservedField("registration_status", FieldState.PRESENT, "profile_exists",
+                            _evidence_ref(profile.platform_id,target.url,"registration_status","profile_exists",at)),
+                        *(ObservedField(key, FieldState.NOT_APPLICABLE) for key in ("exposure_status", "review", "student_requests")),
+                    )
+                    return result(ObservationStatus.CONFIRMED,at,items=[{"url":target.url,"title":form["SOOMGO-P06.1-F01"]}],fields=fields)
                 if profile.origin == "https://prompie.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
                     from app.adapters.browser.prompie_lesson import read_prompie_form
                     status, form = read_prompie_form(page, reference, target.url)
@@ -407,7 +413,9 @@ class PlaywrightReadAdapter:
                 observed_at = _now()
                 if status in {404, 410}:
                     return result(ObservationStatus.NOT_FOUND, observed_at)
-                if status in {403, 429} or (status is not None and status >= 400):
+                if status in {403, 429}:
+                    return result(ObservationStatus.UNKNOWN, observed_at, reason="http_429" if status == 429 else "http_403")
+                if status is not None and status >= 400:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
                 if gone():                          # before the login check: some sites offer a login on every page
                     return result(ObservationStatus.NOT_FOUND, observed_at)

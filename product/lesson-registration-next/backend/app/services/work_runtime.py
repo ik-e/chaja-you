@@ -22,6 +22,9 @@ class Lease:
     deadline: datetime
     cancelled: Event
     interaction: ViewerGrant | None = None
+    interaction_goal_index: int | None = None
+    cancelled_goals: dict[int, Event] | None = None
+    effect_started_goals: set[int] | None = None
 
 
 class LiveWork:
@@ -34,7 +37,7 @@ class LiveWork:
         with self._guard:
             owned = work_id not in self._leases
             if owned:
-                self._leases[work_id] = Lease(account_id, deadline, Event())
+                self._leases[work_id] = Lease(account_id, deadline, Event(), cancelled_goals={}, effect_started_goals=set())
         try:
             yield owned
         finally:
@@ -52,14 +55,63 @@ class LiveWork:
             lease = self._leases.get(work_id)
             if lease is None or lease.account_id != account_id or lease.deadline <= now:
                 return None
-            return Lease(lease.account_id, lease.deadline, lease.cancelled, lease.interaction)
+            return Lease(lease.account_id, lease.deadline, lease.cancelled, lease.interaction,
+                         lease.interaction_goal_index, lease.cancelled_goals, lease.effect_started_goals)
 
-    def publish(self, work_id: int, grant: ViewerGrant | None) -> bool:
+    def publish(self, work_id: int, grant: ViewerGrant | None, goal_index: int | None = None) -> bool:
         with self._guard:
             lease = self._leases.get(work_id)
-            if lease is None or (grant is not None and lease.cancelled.is_set()):
+            if lease is None or (grant is not None and (lease.cancelled.is_set() or
+                    (goal_index is not None and lease.cancelled_goals.get(goal_index, Event()).is_set()))):
                 return False
             lease.interaction = grant
+            lease.interaction_goal_index = goal_index if grant is not None else None
+            return True
+
+    def goal_cancelled(self, account_id: int, work_id: int, goal_index: int, now: datetime) -> bool:
+        with self._guard:
+            lease = self._leases.get(work_id)
+            return bool(lease is None or lease.account_id != account_id or lease.deadline <= now
+                        or lease.cancelled.is_set()
+                        or lease.cancelled_goals.get(goal_index, Event()).is_set())
+
+    def cancel_goal_login(self, account_id: int, work_id: int, goal_index: int, now: datetime) -> bool:
+        """Atomically cancel one W03 goal until its external-effect claim begins."""
+        with self._guard:
+            lease = self._leases.get(work_id)
+            if (lease is None or lease.account_id != account_id or lease.deadline <= now
+                    or lease.cancelled.is_set() or goal_index in lease.effect_started_goals):
+                return False
+            event = lease.cancelled_goals.setdefault(goal_index, Event())
+            if event.is_set():
+                return True
+            event.set()
+            if lease.interaction_goal_index == goal_index:
+                lease.interaction = None
+                lease.interaction_goal_index = None
+            return True
+
+    def start_goal_effect(self, account_id: int, work_id: int, goal_index: int, now: datetime) -> bool:
+        """Close cancellation and mark the effect boundary atomically with target cancellation."""
+        with self._guard:
+            lease = self._leases.get(work_id)
+            if (lease is None or lease.account_id != account_id or lease.deadline <= now
+                    or lease.cancelled.is_set()
+                    or lease.cancelled_goals.get(goal_index, Event()).is_set()):
+                return False
+            lease.effect_started_goals.add(goal_index)
+            return True
+
+    def complete_goal_login(self, work_id: int, goal_index: int) -> bool:
+        """Win the auth-complete/cancel race under the same lock as cancellation."""
+        with self._guard:
+            lease = self._leases.get(work_id)
+            if lease is None or lease.cancelled.is_set() or lease.cancelled_goals.get(goal_index, Event()).is_set():
+                return False
+            if lease.interaction_goal_index != goal_index:
+                return False
+            lease.interaction = None
+            lease.interaction_goal_index = None
             return True
 
     def cancel_login(self, account_id: int, work_id: int, now: datetime) -> bool:
@@ -74,6 +126,7 @@ class LiveWork:
                 return False
             lease.cancelled.set()
             lease.interaction = None
+            lease.interaction_goal_index = None
             return True
 
     def cancel_interactions(self, account_id: int) -> None:
@@ -82,3 +135,4 @@ class LiveWork:
                 if lease.account_id == account_id:
                     lease.cancelled.set()
                     lease.interaction = None
+                    lease.interaction_goal_index = None

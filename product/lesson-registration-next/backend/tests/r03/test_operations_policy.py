@@ -15,7 +15,7 @@ OPENAPI_18 = {"A01", "A02", "A03", "A04", "A05", "L01", "L02", "L03", "L04", "L0
 # --- registry ---
 
 def test_request_actions_are_18_operations_plus_system_runs_and_file_telemetry():
-    assert set(REQUEST_POLICIES) == OPENAPI_18 | {"S01", "S02", "S03", "S06", "F01", "F02", "W02_CANCEL"}
+    assert set(REQUEST_POLICIES) == OPENAPI_18 | {"S01", "S02", "S03", "S06", "F01", "F02", "W02_CANCEL", "W03_CANCEL_TARGET_LOGIN"}
     assert REQUEST_POLICIES["F01"] is Policy.TELEMETRY_ONLY and REQUEST_POLICIES["F02"] is Policy.TELEMETRY_ONLY
     assert not {"S04", "S05", "S07"} & set(REQUEST_POLICIES)
 

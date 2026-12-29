@@ -16,7 +16,7 @@ appSuite('레슨 입력 폼 v2', (t,{page,count,text,until,seen,start,called,typ
     await start('#/lessons/'+uuid(9),{lessons:[lesson(9,{latest:initial,draft:initial,materials:[existing]})]});
     await seen('.ed-section');
     await page.run(()=>document.querySelectorAll('.ed-section, .ed-pack details').forEach(e=>e.open=true));
-    assert.equal(await count('.ed-subsection'),8);
+    assert.equal(await count('.ed-subsection'),10);
     assert.doesNotMatch(await text('.app-main'),/더 적기|자료 전체 요약|연결 해제|자료 미리보기/);
     assert.match(await text('.app-main'),/상품 기본 정보[\s\S]*가격[\s\S]*수업 구성[\s\S]*수업 준비 및 준비물[\s\S]*장소 및 일정/);
     const selector='[data-material-purpose="curriculum_image"][data-material-target="/lesson/packages/0/curriculum/items/1"]';
