@@ -44,11 +44,11 @@ class ServiceMetrics:
         except Exception:
             HTTP_METRICS.failure()
 
-    def exposition(self, gauges=()):
+    def exposition(self, gauges=(), external_counters=()):
         def labels_text(labels):
             return "{" + ",".join(f'{k}="{_escape(v)}"' for k, v in labels) + "}" if labels else ""
         with self.lock:
-            counters = dict(self.counters)
+            counters = {**self.counters, **dict(external_counters)}
             histograms = {k: list(v) for k, v in self.histograms.items()}
             current = {**self.gauges, **dict(gauges)}
         lines = []

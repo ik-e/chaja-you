@@ -57,6 +57,7 @@ def inspect_reference(
     max_pages: int = 16,
     max_items_per_page: int = 128,
     timeout_ms: int = 10000,
+    network_metrics=None,
 ) -> ReferenceInspection:
     if (
         not 1 <= max_pages <= 32
@@ -88,6 +89,8 @@ def inspect_reference(
 
         def guard(route):
             req = route.request
+            if network_metrics is not None:
+                network_metrics.request(req, "reference")
             parts = urlsplit(req.url)
             same = (parts.scheme, parts.netloc) == (home.scheme, home.netloc)
             # Only exact pinned documents and explicitly reviewed same-origin assets.
@@ -103,12 +106,21 @@ def inspect_reference(
                 )
             ):
                 # Do not let a redirect bypass the exact network scope.
-                upstream = route.fetch(max_redirects=0, timeout=timeout_ms)
+                try:
+                    upstream = route.fetch(max_redirects=0, timeout=timeout_ms)
+                except Exception:
+                    if network_metrics is not None:
+                        network_metrics.failure(req, "other", "reference")
+                    raise
+                if network_metrics is not None:
+                    network_metrics.response(req, upstream.status, "reference")
                 if 300 <= upstream.status < 400:
                     route.abort("blockedbyclient")
                 else:
                     route.fulfill(response=upstream)
             else:
+                if network_metrics is not None:
+                    network_metrics.failure(req, "net::ERR_BLOCKED_BY_CLIENT", "reference")
                 route.abort("blockedbyclient")
 
         context.route("**/*", guard)

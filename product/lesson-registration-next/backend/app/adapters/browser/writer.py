@@ -18,6 +18,7 @@ from playwright.sync_api import BrowserContext, Route
 from playwright.sync_api import Error as PlaywrightError
 
 from app.adapters.browser.navigation import page_access_failure
+from app.observability.external_http import context_metrics
 from app.adapters.browser.profile import ReadProfile
 from app.adapters.browser.reader import GuardLog, install_read_only_guard
 from app.adapters.browser.session import browser_context
@@ -733,8 +734,18 @@ def _gallery_asset_digest(page, image, timeout_ms):
     parts=urlsplit(source or "")
     if parts.scheme!="https" or parts.hostname!="static.cdn.kmong.com" or parts.username or parts.password or parts.fragment:
         return None
+    metrics = context_metrics(page.context)
+    if metrics is not None:
+        metrics.direct_request(source, "image")
     try:
         response=page.context.request.get(source,timeout=timeout_ms,max_redirects=0)
+    except PlaywrightError:
+        if metrics is not None:
+            metrics.direct_failure(source, "image")
+        return None
+    if metrics is not None:
+        metrics.direct_response(source, "image", response.status)
+    try:
         if not response.ok or not response.headers.get("content-type","").startswith("image/"):return None
         data=response.body()
         return hashlib.sha256(data).digest() if 0<len(data)<=20*1024**2 else None

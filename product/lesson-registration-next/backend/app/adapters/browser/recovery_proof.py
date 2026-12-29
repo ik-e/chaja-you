@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from app.ports.external import AttemptEvidence, WriteCommand
+from app.observability.external_http import context_metrics
 from app.services.operations.digest import canonical_digest
 from app.services.operations.retry import NoEffectProof, command_digest, retry_candidate
 from app.services.operations.safety import assert_safe_payload
@@ -228,7 +229,20 @@ class ReadOnlyEffectFence:
                     self.blocked += 1
                     route.abort("blockedbyclient")
                     return
-                response = route.fetch(max_redirects=0)
+                # Separate explicit fetch coverage; the browser attempt and a
+                # fulfilled response also generate browser events, so never
+                # sum recovery and browser sources as unique wire requests.
+                metrics = context_metrics(context)
+                if metrics is not None:
+                    metrics.request(request, "recovery")
+                try:
+                    response = route.fetch(max_redirects=0)
+                except Exception:
+                    if metrics is not None:
+                        metrics.failure(request, "other", "recovery")
+                    raise
+                if metrics is not None:
+                    metrics.response(request, response.status, "recovery")
                 if 300 <= response.status < 400:
                     self.blocked += 1
                     route.abort("blockedbyclient")

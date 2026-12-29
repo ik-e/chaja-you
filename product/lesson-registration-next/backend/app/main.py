@@ -106,19 +106,27 @@ def create_app(
         if not hmac.compare_digest(supplied, f"Bearer {expected}"):
             raise HTTPException(status_code=404)
         gauges = {}
+        external_counters = {}
         current = request.app.state.services
         if current is not None:
             for component in (current.live_work, current.ai_runtime, current.browser_worker_client):
                 snapshot = getattr(component, "metric_snapshot", None)
                 if snapshot:
                     try:
-                        for name, value in snapshot().items():
+                        bundle = getattr(component, "observability_snapshot", None)
+                        if component is current.browser_worker_client and bundle is not None:
+                            values, external_counters = bundle()
+                        else:
+                            values = snapshot()
+                        for name, value in values.items():
                             if value is not None:
                                 gauges[name, (("service", "backend"),)] = value
                     except Exception:
                         HTTP_METRICS.failure()
+                        if component is current.browser_worker_client:
+                            gauges["browser_external_http_observation_up", (("service", "backend"),)] = 0
         return Response(
-            HTTP_METRICS.exposition() + METRICS.exposition(gauges.items()),
+            HTTP_METRICS.exposition() + METRICS.exposition(gauges.items(), external_counters.items()),
             media_type="text/plain; version=0.0.4; charset=utf-8",
         )
 

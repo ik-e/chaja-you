@@ -22,6 +22,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.adapters.browser.profile import ReadProfile
+from app.observability.external_http import ExternalHttpMetrics
 from app.adapters.browser.reader import PlaywrightReadAdapter
 from app.adapters.browser.session import (
     ephemeral_opener,
@@ -228,19 +229,25 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         "BROWSER_EXTERNAL_WRITES_ENABLED", "false"
     ).lower() == "true" and bool(write_hosts)
 
+    from app.adapters.platform_seed import load_read_roles
+    roles = load_read_roles()
+    network_metrics = ExternalHttpMetrics(roles, {_PLAYA_EDITOR_HOST: "hiphopplaya"})
+
     def open_context(pw, account_id, platform_id, work_record_id, allowed_hosts):
         keep = modes.get((account_id, work_record_id), False)
         opener = ((headed_persistent if keep else headed_temporary) if headed is not None
                   else (persistent if keep else temporary))
-        return opener(pw, account_id, 0, work_record_id, allowed_hosts)
+        context = opener(pw, account_id, 0, work_record_id, allowed_hosts)
+        network_metrics.install(context)
+        return context
 
     def open_existing(pw, account_id, platform_id, work_record_id, allowed_hosts):
         opener = headed_persistent if headed is not None else persistent
-        return opener.open_existing(pw, account_id, 0, work_record_id, allowed_hosts)
+        context = opener.open_existing(pw, account_id, 0, work_record_id, allowed_hosts)
+        network_metrics.install(context)
+        return context
 
     open_context.open_existing = open_existing
-    from app.adapters.platform_seed import load_read_roles
-    roles = load_read_roles()
     network_hosts = frozenset({host for origin, role in roles.items()
         for host in (urlsplit(origin).hostname, *role.get("extra_hosts", ()), *role.get("login_hosts", ())) if host}) | {_PLAYA_EDITOR_HOST}
     viewer = PlaywrightRemoteViewer(
@@ -287,6 +294,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.viewer = viewer
+    app.state.external_http_metrics = network_metrics
     recovery_sessions = RecoverySessions(viewer, lambda: datetime.now(UTC))
     app.state.recovery_sessions = recovery_sessions
     app.state.profile_store = store
@@ -317,7 +325,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     )
 
     @app.get("/internal/v1/health")
-    def health(authorization: str | None = Header(default=None)):
+    def health(authorization: str | None = Header(default=None), external_http: bool = False):
         authorize(authorization)
         result = {"ready": True, "read_only": not write_enabled}
         try:
@@ -325,6 +333,11 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         except Exception:
             # Monitoring cannot change readiness.
             pass
+        if external_http:
+            try:
+                result["external_http_metrics"] = network_metrics.snapshot()
+            except Exception:
+                pass  # observation cannot change readiness
         return result
 
     @app.get("/internal/v1/test-preview/{owner}/{work}")
@@ -697,7 +710,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         with sync_playwright() as pw:
             instance=pw.chromium.launch(channel=browser.channel,executable_path=browser.executable_path,headless=True,
                 args=[*CHROME_ARGS,*network_lock_args(frozenset({host}),browser.upstream_proxy)])
-            try: return asdict(inspect_reference(instance,base,urls,approved_asset_urls=assets))
+            try: return asdict(inspect_reference(instance,base,urls,approved_asset_urls=assets,network_metrics=network_metrics))
             finally: instance.close()
 
     @app.post("/internal/v1/recovery/proof")

@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 from contextlib import nullcontext
 from app.observability.service_metrics import METRICS
+from app.observability.external_http import validated_counters
 from time import monotonic
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -122,10 +123,21 @@ class BrowserWorkerClient:
                 METRICS.duration("browser_command_duration_seconds", labels, monotonic() - started)
         return self._call_unmeasured(path, body, method=method, timeout=timeout)
 
-    def metric_snapshot(self):
-        value = self._call("/internal/v1/health", method="GET", timeout=2).get("metrics", {})
+    @staticmethod
+    def _viewer_metrics(value):
         return {key: number for key, number in value.items()
                 if key in {"browser_active", "browser_capacity", "browser_capacity_configured"} and type(number) is int and number >= 0}
+
+    def metric_snapshot(self):
+        return self._viewer_metrics(self._call("/internal/v1/health", method="GET", timeout=2).get("metrics", {}))
+
+    def observability_snapshot(self):
+        # One authenticated call for both existing gauges and network counters.
+        bundle = self._call("/internal/v1/health?external_http=true", method="GET", timeout=2)
+        gauges = self._viewer_metrics(bundle.get("metrics", {}))
+        counters = validated_counters(bundle.get("external_http_metrics"))
+        gauges["browser_external_http_observation_up"] = int(counters is not None)
+        return gauges, counters or {}
 
     def _call_unmeasured(self, path, body=None, *, method=None, timeout=None):
         data = (

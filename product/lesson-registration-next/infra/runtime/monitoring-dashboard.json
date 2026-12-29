@@ -1835,6 +1835,228 @@
         "type": "prometheus"
       },
       "type": "timeseries"
+    },
+    {
+      "type": "timeseries",
+      "title": "External browser request attempts / 5m",
+      "description": "Browser HTTP attempt events, including requests blocked before sending; not wire-level counts. Separate source series; recovery route.fetch can also emit browser events, so do not sum sources as unique network hits.",
+      "gridPos": {
+        "x": 0,
+        "y": 198,
+        "w": 12,
+        "h": 8
+      },
+      "id": 49,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by (platform, resource, source) (increase(browser_external_http_requests_total[5m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "External platform HTTP responses / 5m",
+      "description": "Observed HTTP responses from primary platform hosts; includes redirects; response is not proof of login or external effect.",
+      "gridPos": {
+        "x": 12,
+        "y": 198,
+        "w": 12,
+        "h": 8
+      },
+      "id": 50,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by (platform, status_code, source) (increase(browser_external_http_responses_total{destination=\"primary\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "External platform 403 and 429 / 5m",
+      "description": "Access denial and request limits. Primary and dependency destinations remain separate.",
+      "gridPos": {
+        "x": 0,
+        "y": 206,
+        "w": 12,
+        "h": 8
+      },
+      "id": 51,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by (platform, destination, status_code, source) (increase(browser_external_http_responses_total{status_code=~\"403|429\"}[5m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "External browser request failures / 5m",
+      "description": "Explicit blocked-by-client failures versus other failures; a failure does not prove transmission.",
+      "gridPos": {
+        "x": 12,
+        "y": 206,
+        "w": 12,
+        "h": 8
+      },
+      "id": 52,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by (platform, reason, source) (increase(browser_external_http_request_failures_total[5m]))"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "External HTTP telemetry coverage",
+      "description": "1 = current worker snapshot is available and valid; 0 = missing or invalid. Missing historical data is not zero.",
+      "gridPos": {
+        "x": 0,
+        "y": 214,
+        "w": 12,
+        "h": 8
+      },
+      "id": 53,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "browser_external_http_observation_up"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "External HTTP telemetry errors / 5m",
+      "description": "Exceptions in passive collection, not application or external platform failures.",
+      "gridPos": {
+        "x": 12,
+        "y": 214,
+        "w": 12,
+        "h": 8
+      },
+      "id": 54,
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "increase(browser_external_http_observation_errors_total[5m])"
+        }
+      ]
     }
   ],
   "time": {
