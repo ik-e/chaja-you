@@ -54,6 +54,19 @@ export function createDesk(store, onWorks = () => {}) {
     fromPlatform({ operation, platform_id, lesson_id, lesson_ids, update_fields, target_url }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; const picks=lessons.map((id)=>pickOf({lesson_id:id,platform_id,...(update_fields!==undefined ? {update_fields} : {})})); if (picks.some(priceOnly) && operation!=='UPDATE') throw new TypeError('수정 범위는 수정 업무에만 적용됩니다.'); begin({ from:{platform_id,...(typeof target_url==='string'?{target_url}:{})},operation,lessons,picks,fixedOperation:true }); },
     retry({ from, operation, targets, explicit = false }) { begin({ from, operation, fixedOperation:true, lessons:[...new Set(targets.map((t)=>t.lesson_id))], picks:explicit ? [] : targets.map(pickOf), ...(explicit?{reviewScope:true}:{}) }); this.auto = !explicit; },
     change(next) { session = { ...session, ...next }; save(); },
+    /** Migrates the old auto-created price scope only before approval.
+     * An accepted or uncertain submission is immutable; it is not widened. */
+    clearLegacyScope() {
+      if(!session||session.submit||session.work)return false;
+      const groups=[...(session.batch?.plan??[]),...(session.batch?.remaining??[])];
+      if(!session.picks.some(priceOnly)&&!groups.some(g=>g.picks.some(priceOnly)))return false;
+      const ordinary=g=>({...g,picks:g.picks.map(idsOf)});
+      session={...session,picks:session.picks.map(idsOf)};
+      if(session.batch)session.batch={...session.batch,plan:session.batch.plan.map(ordinary),remaining:session.batch.remaining.map(ordinary)};
+      if(session.readCheck)session.readCheck={...session.readCheck,picks:session.readCheck.picks.map(idsOf)};
+      prep=null;lostPrep=false;this.pendingPreparation=null;this.auto=false;
+      delete session.prepared;save();return true;
+    },
     startBatch(groups,{reuse=false}={}){
       if(session?.submit||session?.work||!groups.length||!groups.every(isGroup))return false;
       const [first,...remaining]=groups;

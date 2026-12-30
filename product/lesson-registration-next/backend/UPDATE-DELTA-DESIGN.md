@@ -56,6 +56,14 @@ separate reference/owner/readback evidence.
   readiness returned 200; worker healthy. No AWS deployment, DB migration,
   external writes, or new restricted-site requests.
 
+## Follow-up local QA (16:43–16:49 KST)
+
+- Actual W02 work #186 confirmed the linked editor and exposed 26 typed native fields.
+- W01 #192 still contained a price-only field because unsubmitted tab session selection from the older UI was restored. Migration now removes that obsolete implicit scope, invalidates old preparation, and requires a new preparation. Accepted or uncertain submissions retain their original scope. Browser regression reproduced old session restoration (4/4 passed).
+- Actual W01 #194 and #196 no longer contained a price-only field. The observed editor had online selected and offline deselected while the already imported common location contained those same facts; the saved latest represented online at package level. Comparing native fields gave no differences. No external write was made. A public display without a location label is not proof of stored absence.
+- For exactly one package and explicitly observed online=true/offline=false, reverse conversion now maps the mode into the package schedule location as well as preserving the original common location source. Multiple-package association and ambiguous location remain unresolved. Existing saved records are never overwritten automatically.
+- W01 recording now preserves the read work ID and ordinary no-change decision. Final focused backend regression 47 passed; the other three platform regression suites (Mule, HipHopPlaya, HipHopLE) 31 passed without real network requests. Local backend restarted; worker retained; health and readiness 200.
+
 ## Historical explicit price recovery contract (retained, not the default)
 
 ## General contract

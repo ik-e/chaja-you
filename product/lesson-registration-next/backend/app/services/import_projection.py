@@ -117,8 +117,15 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
             if not slots:
                 limitations.append("TIMETABLE_ROWS_UNCONFIRMED")
         if count==1:
-            if slots:
-                packages[0]["schedule"]=[{"available_times":slots}]
+            schedule = {"available_times": slots} if slots else {}
+            # One package is an unambiguous association. The native editor
+            # must explicitly show online selected AND offline deselected.
+            # Keep the original platform-source record as well; do not invent
+            # addresses or copy a common location to several packages.
+            if common_location.get("online") is True and common_location.get("offline") is False:
+                schedule["location"] = {"mode": "ONLINE"}
+            if schedule:
+                packages[0]["schedule"]=[schedule]
             if kind=="개인레슨":
                 packages[0]["participants"]={"min":1,"max":1}
             elif kind=="그룹교육":
@@ -138,7 +145,10 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
                 source["common_preparation"]=preparation
             if supplements:lesson["summary"]="\n".join(filter(None,[lesson.get("summary"),*supplements]))
         if get("KMONG-P08.2.1-F01") is True or get("KMONG-P08.2.1-F01-ONLINE") is True:
-            limitations.append("LOCATION_PACKAGE_ASSOCIATION_LOST")
+            if count != 1:
+                limitations.append("LOCATION_PACKAGE_ASSOCIATION_LOST")
+            elif not (common_location.get("online") is True and common_location.get("offline") is False):
+                limitations.append("LOCATION_MAPPING_UNCONFIRMED")
         lesson["packages"]=packages
     else:
         if any(v is not None for v in arrays.values()):limitations.append("PACKAGE_ROWS_UNCONFIRMED")

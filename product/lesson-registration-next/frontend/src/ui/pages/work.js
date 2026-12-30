@@ -4,7 +4,7 @@ import { platformName, titleOf } from '../../core/lesson-list.js';
 import { viewOf } from '../../core/draft-recovery.js';
 import { approveLabel, readPrepared } from '../../core/preparation.js';
 import { stepStates } from '../../core/work-steps.js';
-import { OPERATIONS, KMONG_PRICE_FIELD, canPriceOnly, fingerprint, hasFiles, idsOf, keepPicks, keyOf, operationName, operationGroups, preparationTarget, priceOnly, priceOnlyState, scopeResponseMatches, targetRows } from '../../core/work-targets.js';
+import { OPERATIONS, KMONG_PRICE_FIELD, canPriceOnly, fingerprint, hasFiles, idsOf, keepPicks, keyOf, operationName, operationGroups, preparationTarget, priceOnly, scopeResponseMatches, targetRows } from '../../core/work-targets.js';
 import { checkExternalTarget, readTargetFor } from '../../core/work-preflight.js';
 import { accessFailure, accessFailureView, readSupportLock } from '../../core/lookup-failure.js';
 import { keepLookup, readLookups, forgetLookup } from '../../core/lookups.js';
@@ -30,6 +30,7 @@ const CHECK = '대상, 내용, 실행 효과를 확인했습니다';
 /** SCR-020의 ① 등록할 플랫폼 고르기와 ② 확인하고 승인. review면 ②를 연다. */
 export async function workPage({ api, desk, toast, review, settings, lessons, failed, go, onRetry }) {
   const steps = createWorkStepCards({ onOpen: openStep, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
+  const staleScopes = desk.clearLegacyScope();
   let { session } = desk;
   if(!review&&session?.batch&&!session.batch.completed.length&&!session.work&&!session.submit&&!desk.auto){desk.backToSelection();session=desk.session;}
   const unsure = Boolean(session?.submit); let gone = false; let busy = false; let stopCheck=null;
@@ -54,12 +55,6 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   const fixed = unified || session.fixedOperation === true;
   const back = () => ('platform_id' in session.from ? linkButton('플랫폼으로 돌아가기', { grade: 'secondary', href: `#/platforms/${session.from.platform_id}` }) : linkButton('레슨 내용 고치기', { grade: 'secondary', href: chosen[0] ? `#/lessons/${session.from.lesson_id}` : '#/lessons' }));
   const manual = (lessonId, platformId) => openDraft({ linked: state.operation === 'UPDATE', name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
-  const staleScopes = !unsure && state.picks.some((p)=>priceOnly(p) && (!['UPDATE','APPLY'].includes(state.operation) || !platforms.some((platform)=>platform.platform_id===p.platform_id && chosen.some((l)=>l.lesson_id===p.lesson_id && priceOnlyState(platform,l)))));
-  if (staleScopes) {
-    // Never convert a stale price-only selection to full UPDATE silently.
-    state.picks=state.picks.filter((p)=>!priceOnly(p) || (['UPDATE','APPLY'].includes(state.operation) && platforms.some((platform)=>platform.platform_id===p.platform_id && chosen.some((l)=>l.lesson_id===p.lesson_id && priceOnlyState(platform,l)))));
-    desk.drop(); desk.auto=false; desk.change({picks:state.picks});
-  }
   const groupsOf=()=>operationGroups(state.picks,chosen);
   const usable=()=>{
     const first=state.operation==='APPLY'?groupsOf()[0]:state;
@@ -80,7 +75,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   function writePage() {
     const list = !fixed && createList({ lessons, names, currentId: chosen[0]?.lesson_id, openAtFirst: false }); const frame = createFrame({ steps, left: list?.panel ?? null }); let rows = []; let marks = [];
     const goButton = button('준비 검사', { grade: 'primary', onClick: () => (usable()&&activateGroups(true) ? go('#/work/review') : prepare()) }); const unit = () => (chosen.length > 1 ? '건' : '곳');
-    const scopeFor = p => p;
+    const scopeFor = p => idsOf(p);
     const picked = () => new Set(state.picks.map(keyOf)); const save = () => desk.change({ operation: state.operation, lessons: state.lessons, picks: state.picks });
     const choices = OPERATIONS.map(([id, name]) => ({ id, node: el('button', { type: 'button', class: 'ui-choice', on: { click: () => change(id) } }, name) }));
     const lessonRow = el('div', { class: 'ui-row' }); const area = el('div', { class: 'platform-stage' }); const statusArea=el('div',{class:'platform-stage'});
@@ -247,7 +242,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
 
     frame.draw({ script: 'write', title: directDelete ? '외부 등록물 삭제' : selectTitle, lead: state.operation==='DELETE' ? '선택한 외부 등록물만 삭제합니다. 저장한 레슨 내용은 삭제하지 않습니다. 저장본이 없는 빈 레슨 기록의 정리 여부는 실행 전에 확인합니다.' : '선택한 플랫폼의 로그인과 등록물을 확인한 뒤 등록·수정 업무를 확정합니다.', guide: 'work-write', start: [el('span', { class: 'ui-sub foot-note' }, '준비 검사는 플랫폼에 아무것도 보내지 않습니다')], end: [back(), goButton],
       content: [el('section', { class: 'ui-card work-facts' }, el('span', {}, '할 일'), fixed ? el('strong',{},operationName(state.operation)) : el('div', { class: 'ui-row', role: 'group', 'aria-label': '할 일' }, choices.map((c) => c.node)), el('span', {}, '레슨'), lessonRow), area,statusArea] });
-    if (staleScopes) frame.say('warn','등록물 상태나 연결이 바뀌어 준비한 수정 범위를 해제했습니다. 플랫폼 목록에서 해당 등록물의 수정을 다시 시작해 주세요.');
+    if (staleScopes) frame.say('warn','이전에 선택한 금액 전용 범위를 해제했습니다. 실제 외부 값과 레슨 전체를 비교하도록 준비 검사를 다시 해 주세요.');
     else if (session.reviewScope) frame.say('warn','이전 크몽 수정 범위를 확인하지 못했습니다. 플랫폼 목록에서 해당 등록물의 수정을 다시 시작해 주세요.');
     else if (chosen.length < session.lessons.length) frame.say('warn', '고른 레슨 가운데 찾을 수 없는 레슨을 뺐습니다. 다른 곳에서 삭제되었을 수 있습니다.');
     else if (desk.lostPrep) frame.say('warn', '새로고침해서 준비 결과를 다시 볼 수 없습니다. 준비 검사를 다시 해 주세요. 플랫폼에는 아무것도 보내지 않았습니다.');

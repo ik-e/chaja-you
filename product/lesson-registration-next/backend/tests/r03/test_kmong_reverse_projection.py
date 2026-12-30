@@ -264,3 +264,32 @@ def test_legacy_multiline_service_process_exact_and_ambiguous_boundaries():
         _kmong_service_process([[],summary+"\n서비스 제공 절차: 중복",None])
     with pytest.raises(UnresolvedMapping):
         _kmong_service_process([[],"서비스 제공 절차: 절차\n공통 수업 준비: 잘못된 형식",None])
+
+def test_single_package_exact_online_location_is_mapped_without_inventing_address():
+    from app.schemas.contract import CONTRACT
+    fixture=json.loads((Path(__file__).resolve().parents[1]/"fixtures/kmong-lesson-fixture.json").read_text(encoding="utf-8"))
+    fixture["lesson"]["packages"] = fixture["lesson"]["packages"][:1]
+    seed=_seed("kmong")
+    engine=ConversionEngine(StaticRules(list(candidate_rule_sets())))
+    req=_request(seed,latest=fixture)
+    result=engine.convert_form(fixture,1,snapshot=req.snapshot,materials=[])
+    fields={r["field_id"]:{"state":"present","value":r["value"]} for r in result.items if r["status"]=="READY"}
+    # Clear any generated timetable in this fixture; the native location
+    # radio controls are the sole explicit fact from the observed form.
+    for key in ("KMONG-P08.5-F05","KMONG-P08.5-F06","KMONG-P08.5-F07"):
+        fields.pop(key,None)
+    fields["KMONG-P08.2.1-F01"]={"state":"present","value":False}
+    fields["KMONG-P08.2.1-F01-ONLINE"]={"state":"present","value":True}
+    for key in ("KMONG-P08.2.1-F02","KMONG-P08.2.1-F03","KMONG-P08.2.1-F04","KMONG-P08.2.1-F05"):
+        fields.pop(key,None)
+    imported=project_kmong_form(fields)
+    assert imported is not None
+    lesson=imported.content["lesson"]
+    assert lesson["packages"][0]["schedule"]==[{"location":{"mode":"ONLINE"}}]
+    assert lesson["platform_source"]["kmong"]["common_location"]=={"online":True,"offline":False}
+    CONTRACT.validate_component("DB_Lesson_Content", imported.content)
+    # An unobserved sibling is not evidence of a persisted exclusive mode.
+    fields.pop("KMONG-P08.2.1-F01")
+    incomplete=project_kmong_form(fields)
+    assert "schedule" not in incomplete.content["lesson"]["packages"][0]
+    assert "LOCATION_MAPPING_UNCONFIRMED" in incomplete.limitations

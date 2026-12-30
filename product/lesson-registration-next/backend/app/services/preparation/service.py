@@ -334,7 +334,9 @@ class PreparationService:
                         "targets": [
                             {"lesson_id": str(l), "platform_id": p,
                              **({"supplement": supplements[(l,p)][0], "omit_materials": supplements[(l,p)][1]} if (l,p) in supplements else {}),
-                             **({"update_fields": update_fields[(l,p)]} if (l,p) in update_fields else {})} for l, p in targets
+                             **({"update_fields": update_fields[(l,p)]} if (l,p) in update_fields else {}),
+                             **({"observation_work_id": observations[(l,p)]["work_id"]}
+                                if type(observations.get((l,p), {}).get("work_id")) is int else {})} for l, p in targets
                         ],
                     },
                 },
@@ -686,7 +688,7 @@ class PreparationService:
             if outcome.public.get("executable"):
                 if not outcome.public.get("changes"):
                     public = {**outcome.public, "executable": False, "update_status": "no_change", "effects": []}
-                    return self._finish(public, {**base, "executable": False}, blocked, target_url)
+                    return self._finish(public, {**base, "executable": False, "update_status": "no_change"}, blocked, target_url)
                 return blocked("WRITE_PLAN_UNAVAILABLE", target_url,
                     message="현재 조회값과 달라진 항목 중 안전한 수정 경로가 확인되지 않은 항목이 있습니다.")
             return outcome

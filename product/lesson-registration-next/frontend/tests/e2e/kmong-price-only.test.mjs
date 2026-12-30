@@ -34,6 +34,21 @@ workSuite('크몽 일반 수정: 플랫폼→준비→승인 계약',(t,{page,st
     assert.equal(await count('.review-card table.compare tbody tr'),2);
     assert.equal(called('W03'),0);clean();
   });
+  test('이전에 저장된 금액 범위가 있어도 승인 전 일반 준비로 되돌린다',async()=>{
+    await open();
+    await page.run((id)=>{
+      sessionStorage.setItem('cju.work',JSON.stringify({from:{lesson_id:id},lessons:[id],
+        operation:'APPLY',picks:[{lesson_id:id,platform_id:1,update_fields:['KMONG-P08.3.1-F04']}],prepared:true}));
+    },id);
+    await page.go(t.server.origin+'/?legacy-scope#/work');await heading(/플랫폼 선택|수정할 플랫폼 고르기/);
+    await main(/금액 전용 범위를 해제했습니다/);
+    assert.equal(called('W01'),0);
+    await press('1곳 준비 검사','.app-foot');await heading(/수정 내용 확인/);
+    const target=sent('W01')[0].targets[0];
+    assert.equal('update_fields' in target,false);
+    assert.ok(Number.isSafeInteger(target.observation_work_id));
+    clean();
+  });
   test('동일 값은 승인 체크와 외부 실행 없음',async()=>{
     await open();works().prep.forced={1:{...response(true),inputs:[]}};
     await press('수정','.pick .listing');await seen('.ed-section');await press('플랫폼 선택','.app-foot');await heading(/플랫폼 선택|수정할 플랫폼 고르기/);
