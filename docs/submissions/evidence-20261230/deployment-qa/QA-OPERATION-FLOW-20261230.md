@@ -28,3 +28,9 @@
 - 시험 임시등록물 #1015219에 한정해 화면에서 불러오기 I01 #45 시작. 15:16:07 D8 login_required=yes, 15:16:08 login_control_visible=True. 로그인 대기 화면 정상 표현, 자동 뷰어 없음. 외부 쓰기 0.
 - 요청 계정 `background_access=false`를 DB에서 확인. worker_client가 계정 동의에서 keep_profile을 산정, browser_worker READ 종료 시 미동의 `finish_work(..., False)` → viewer.revoke. 브라우저 워커 실행 시작 12:39 KST로 15:13~15:16 재시작 없음. 보관 미동의 때문에 W02 종료 후 세션을 유지하지 않는 정책에 부합. 30일 외부 토큰 TTL 만료로 판단하지 않음.
 - 보관 설정 변경은 사용자 직접 결정 또는 현재 업무 다시 로그인 필요. I01 결과·수정 승인 준비는 로그인 완료 후 이어서 검증. 기존 데이터·외부 등록물 변경 없음.
+
+## 로그인 후 결과 갱신 및 DB 스키마 불일치 (15:19 KST)
+
+- A05 #49 사용자 보관 동의 15:17:41 반영 (`background_access=true`). I01 #45 인증 15:18:03 D8 성공, 상세 읽기 15:18:09 `status=confirmed`. I01 준비된 컨텍스트는 동의 전 열렸고 park=False; 신규 업무에서의 보관 여부는 아직 확인하지 못함.
+- I01 #45 END 실패: IMPORT_APPLIED_SAVE_FAILED. PostgreSQL `lessons_check2` 위반. 현재 로컬 DB `valid_material_targets`가 V12의 url/targets만 허용하며 최신 코드 V13 purpose/V14 original_filename의 계약과 불일치. migration history table 없음. 해당 표준 마이그레이션 파일 해시는 코드에 고정된 값과 일치. 로컬 DB 변경 미실행.
+- 사용자 지적: I01 로그인 성공 후 목록 상태가 여전히 `로그인 필요`로 남음. platforms.js follow는 대기 때 markAuth(true)하지만 showImported는 성공/DB 저장 실패에 대해 상태를 해제하거나 목록 W02를 요청하지 않는다. 15:18 I01 종료 후 15:19까지 새 W02 기록 없음. 로그인·상세 관측과 내부 저장을 구분하고, 로그인 작업 종료 뒤 목록을 새로 조회해 결과에 따른 상태 갱신이 필요. 원인 확인, 추가 UI 패치 미실행.
