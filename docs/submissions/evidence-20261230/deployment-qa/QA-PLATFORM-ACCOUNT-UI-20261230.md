@@ -24,3 +24,9 @@
 - 초도 CI 브라우저 회귀: 90/91 통과. 숨고 활동명 시험에서 `platform loaded` 3초 대기 실패. 로컬에서도 동일 재현.
 - 직전 빈 목록 시험은 조회결과가 보이는 순간 종료하여 비동기 L02 refresh 장애 주입이 소비되지 않은 채 다음 시험으로 넘어갈 수 있었음. 최초 refresh 완료, 새 W02 및 L02 요청 소비 확인 후 결과를 검사하도록 수정. 인증 계정 화면 마운트도 기다림. 기존 검증 항목과 제품 코드 변경 없음.
 - 수정 후 플랫폼 모의 브라우저 회귀 22/22 통과. 새 후보 [110665f3](https://github.com/ik-e/chaja-you/commit/110665f305e162cbfb999d2c8e74c97c9372686f), [CI 52689740866](https://github.com/ik-e/chaja-you/actions/runs/52689740866) 진행 중. 통과한 정확한 후보만 개발 배포한다. 기존 AWS 버전 유지.
+## AWS development deployment (2026-12-30 15:31 KST)
+
+- Approved candidate 110665f305e162cbfb999d2c8e74c97c9372686f; exact dev branch fast-forward verified. Candidate CI 52689740866, dev product CI 52691403636, dev validation 52691403758: success.
+- Image publish 52693239027: offline and publish_images success. Deploy 52694678382: offline and deploy_dev success.
+- Public development /health and /ready HTTP 200, ready=true, X-Deployment-Release exact candidate SHA; root HTTP 200 with matching deployment-release meta and versioned main.js HTTP 200.
+- Scope: approved platform/account UI only. No new local operation flow, current I01 UI issue, external platform write or production deployment.

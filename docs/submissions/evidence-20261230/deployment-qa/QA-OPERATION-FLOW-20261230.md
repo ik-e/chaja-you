@@ -34,3 +34,10 @@
 - A05 #49 사용자 보관 동의 15:17:41 반영 (`background_access=true`). I01 #45 인증 15:18:03 D8 성공, 상세 읽기 15:18:09 `status=confirmed`. I01 준비된 컨텍스트는 동의 전 열렸고 park=False; 신규 업무에서의 보관 여부는 아직 확인하지 못함.
 - I01 #45 END 실패: IMPORT_APPLIED_SAVE_FAILED. PostgreSQL `lessons_check2` 위반. 현재 로컬 DB `valid_material_targets`가 V12의 url/targets만 허용하며 최신 코드 V13 purpose/V14 original_filename의 계약과 불일치. migration history table 없음. 해당 표준 마이그레이션 파일 해시는 코드에 고정된 값과 일치. 로컬 DB 변경 미실행.
 - 사용자 지적: I01 로그인 성공 후 목록 상태가 여전히 `로그인 필요`로 남음. platforms.js follow는 대기 때 markAuth(true)하지만 showImported는 성공/DB 저장 실패에 대해 상태를 해제하거나 목록 W02를 요청하지 않는다. 15:18 I01 종료 후 15:19까지 새 W02 기록 없음. 로그인·상세 관측과 내부 저장을 구분하고, 로그인 작업 종료 뒤 목록을 새로 조회해 결과에 따른 상태 갱신이 필요. 원인 확인, 추가 UI 패치 미실행.
+
+## Local schema and retained session check (2026-12-30 15:32 KST)
+
+- Before migration, new W02 #64 and I01 #70 browser observations confirmed; context_parked=True in both at 15:30. I01 persistence itself is distinct from browser evidence. Consent was enabled during earlier ephemeral I01 #45; new works use current consent from creation. Do not promote a non-consented ephemeral browser profile; revoke on later withdrawal.
+- Local-only PostgreSQL V12 material validator upgraded using repository-pinned V13 and V14 SQL (exact SHA256 pins verified). Existing local baseline is untracked, so no fabricated migration-history entries; no AWS change. Transaction checked no active external work, held schema advisory lock and table locks with bounded lock timeout, backed up original function, preserved all existing lesson/account/operation row fingerprints. Commit success.
+- V14 validator checks passed: valid purpose + original_filename accepted, invalid purpose and traversal filename rejected. Existing 2 lesson rows (including retired), 1 account and 74 operation rows preserved; both scripts verified existing lesson rows.
+- Full post-migration I01 UI roundtrip and frontend login-to-list refresh remain to be verified. No new external write.
