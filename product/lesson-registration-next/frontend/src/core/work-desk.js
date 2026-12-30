@@ -39,7 +39,17 @@ export function createDesk(store, onWorks = () => {}) {
     externalApply: null,
     get session() { return session; }, get prep() { return prep; }, get works() { return works; }, get lostPrep() { return lostPrep; },
     // 접수 여부를 모르는 승인이 있으면 새로 시작하지 않는다. 번호를 되찾을 길이 이 기록뿐이다.
-    fromLesson(id, operation = null) { if (session?.submit) return; if (session && !session.work && operation !== 'DELETE' && this.fix?.lesson_id === id && session.lessons.includes(id)) return; if (session && !session.work && session.from.lesson_id === id && (!operation || session.operation === operation)) return; begin({ from: { lesson_id: id }, lessons: [id], operation, ...(operation?{fixedOperation:true}:{}) }); },
+    fromLesson(id, operation = null) {
+      if(session?.submit)return;
+      const active=session&&!session.work;
+      // A normal platform-selection button must never inherit an abandoned DELETE workflow.
+      const preparingWrite=active&&operation!=='DELETE'&&session.operation!=='DELETE'&&this.fix?.lesson_id===id&&session.lessons.includes(id);
+      if(preparingWrite)return;
+      const sameOrigin=active&&session.from.lesson_id===id;
+      const sameIntent=operation===null?(session?.operation===null||session?.operation==='APPLY'||Boolean(['CREATE','UPDATE'].includes(session?.operation)&&(!session.fixedOperation||session.batch))):session?.operation===operation;
+      if(sameOrigin&&sameIntent){if(operation===null&&!session.fixedOperation&&['CREATE','UPDATE'].includes(session.operation)){session={...session,operation:'APPLY'};save();}return;}
+      begin({from:{lesson_id:id},lessons:[id],operation,...(operation?{fixedOperation:true}:{})});
+    },
     fromPlatform({ operation, platform_id, lesson_id, lesson_ids, update_fields, target_url }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; const picks=lessons.map((id)=>pickOf({lesson_id:id,platform_id,...(update_fields!==undefined ? {update_fields} : {})})); if (picks.some(priceOnly) && operation!=='UPDATE') throw new TypeError('수정 범위는 수정 업무에만 적용됩니다.'); begin({ from:{platform_id,...(typeof target_url==='string'?{target_url}:{})},operation,lessons,picks,fixedOperation:true }); },
     retry({ from, operation, targets, explicit = false }) { begin({ from, operation, fixedOperation:true, lessons:[...new Set(targets.map((t)=>t.lesson_id))], picks:explicit ? [] : targets.map(pickOf), ...(explicit?{reviewScope:true}:{}) }); this.auto = !explicit; },
     change(next) { session = { ...session, ...next }; save(); },

@@ -34,6 +34,13 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
  test('내부 레슨에서 외부 삭제: 입력 저장 없이 복수 연결 선택, 승인 전 W03/L06 없음',async()=>{
    await ready([applied(1,FULL),applied(3,FULL)]);await press('외부 등록물 삭제');await main(/삭제할 플랫폼 고르기/);await selected();assert.deepEqual(await rows(),['크몽','숨고']);assert.equal(called('L05')+called('L06'),0);await choose();await press('2곳 준비 검사');await main(/삭제할 등록물 확인/);assert.equal(sent('W01')[0].operation,'DELETE');assert.equal(sent('W01')[0].targets.length,2);assert.equal(called('W03')+called('L06'),0);await press('외부 등록물 삭제');await seen('dialog');assert.equal(called('W03'),0);t.server.state.works.hold='login';await page.run(()=>document.querySelector('dialog input[type=checkbox]').click());const label=await page.run(()=>document.querySelector('dialog .ui-btn--danger').textContent);await press(label,'dialog');await main(/로그인이 필요합니다/);assert.equal(called('W03'),1);assert.equal(called('L06'),0);assert.equal(t.server.state.lessons[0].applied.length,2);t.server.state.works.hold=null;await press('지금 상태 확인');await main(/결과 확인/);assert.equal(t.server.state.lessons[0].applied,null);assert.ok(t.server.state.lessons[0].latest);assert.equal(called('W03'),1);
  });
+ test('포기한 외부 삭제 선택 뒤 플랫폼 선택은 삭제를 재사용하지 않는다',async()=>{
+    await ready([applied(1,FULL)]);await press('외부 등록물 삭제');await main(/삭제할 플랫폼 고르기/);
+    await page.run(()=>document.querySelector('.app-foot a[href^="#/lessons/"]').click());await seen('.ed-section');
+    await press('플랫폼 선택');await main(/플랫폼 선택/);assert.doesNotMatch(await text('.app-main'),/선택한 외부 등록물만 삭제/);
+    assert.deepEqual(await rows(),['크몽','탈잉','숨고']);assert.equal(called('W01')+called('W03')+called('L06'),0);
+    await page.run(()=>document.querySelector('[aria-label="크몽 고르기"]').click());await press('1곳 준비 검사');await main(/수정 내용 확인/);assert.equal(sent('W01')[0].operation,'UPDATE');
+ });
  test('내부 삭제: 로컬 레슨만 확인, 외부 W01/W03 없음',async()=>{
    await ready([applied(1,FULL)]);await press('내부 레슨 삭제');await seen('dialog');assert.match(await text('dialog'),/플랫폼에 올린|올린 등록물은 지워지지 않습니다/);await press('레슨 삭제','dialog');await until('internal delete',async()=>called('L06')===1);assert.equal(called('W01')+called('W02')+called('W03'),0);assert.deepEqual(page.errors,[]);assert.deepEqual(t.server.contractErrors,[]);
  });

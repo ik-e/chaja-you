@@ -59,3 +59,8 @@ test('플랫폼에서 선택한 여러 레슨은 기존 단일 대상과 같은 
 });
 
 test('explicit operation from lesson is fixed and switches without carrying old targets',()=>{const d=createDesk(memory());d.fromLesson(uuid(1),'CREATE');d.change({picks:[pick]});d.fromLesson(uuid(1),'DELETE');assert.equal(d.session.operation,'DELETE');assert.equal(d.session.fixedOperation,true);assert.deepEqual(d.session.picks,[]);});
+
+test('일반 플랫폼 선택은 미승인 DELETE 세션을 재사용하지 않는다',()=>{
+ const store=memory(), desk=createDesk(store);desk.fromLesson(uuid(1),'DELETE');desk.change({picks:[pick]});
+ const resumed=createDesk(store);resumed.fromLesson(uuid(1));assert.equal(resumed.session.operation,null);assert.deepEqual(resumed.session.picks,[]);
+});
