@@ -1,0 +1,10 @@
+# Kmong exact test-draft deletion QA — 2026-12-30
+
+Release e0de0c13, development UI, user approved only test draft #1015219 at 12:23 KST. No other target or platform write authorized.
+
+- Verified target https://kmong.com/my-gigs/edit/1015219, lesson 55b3758a-eb7e-403a-8ccf-60aeb0fc1312, review-before-approved, title "차자유 QA1229 신규 임시저장 랩레슨".
+- W02 #1922 detail succeeded at 12:27:11 KST, price 160,000 KRW and exact item verified. Detail screen hides write actions; returned to linked listings before selecting external DELETE.
+- Only Kmong selected; target https://kmong.com/gig/1015219, other five disabled because unlinked. W01 #1928 blocked at approval 0/1 with EXTERNAL_SCOPE_UNRESOLVED. W03 DELETE not submitted, no external deletion. Actual DELETE remains unverified, guard PASS.
+- SSM read-only bb5753cf-a4fd-4547-a646-70fa3fc9d4d2 found claim 1300 / W03 #1296 END1302 UNKNOWN; goal END1301 stage=input reason=response_lost, applied_update=not_required. Subsequent separate price-only W03 #1600 claim1604 succeeded; END1606 confirmed, goal END1605 applied_update=confirmed. Historical UNKNOWN remains immutable.
+- Code: preparation/service.py active_external_write_scope blocks; work_status.py _claim_blocks retains any UNKNOWN claim. independent_delete_basis currently admits HipHopPlayYa and Prompie only and requires previous UPDATE save-response loss. Kmong exact reread does not qualify. This is an application guard, not login or external-site deletion failure.
+- Recommended: validate a new explicit delete-only basis from same-owner exact draft observation, historical terminal update (not UNKNOWN create/delete, no active task), subsequent confirmed evidence and native owner-delete proof. Preserve historical UNKNOWN, never bypass scope or auto-retry. Add regression tests before deployment; then reauthorize and independently verify deletion. Do not manually delete or touch other listings.
