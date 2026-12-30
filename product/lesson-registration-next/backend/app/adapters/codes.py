@@ -49,6 +49,7 @@ class ReasonCode(str, Enum):
     # ObservationEvidence (D1)
     URL_OUTSIDE_PLATFORM = "url_outside_platform"
     UNSUPPORTED_TARGET = "unsupported_target"
+    READ_SUPPORT_UNVERIFIED = "read_support_unverified"
     HTTP_ERROR = "http_error"
     HTTP_403 = "http_403"
     HTTP_429 = "http_429"
