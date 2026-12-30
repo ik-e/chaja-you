@@ -1,0 +1,55 @@
+/* 플랫폼 SCR-030, SCR-031 */
+.ui-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.platform-list, .platform-stage, .pick-area, .report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.platform-list .list-item { text-decoration: none; }
+.platform-stage:empty { display: none; }
+.platform-stage { gap: 14px; }
+.alert-more { display: block; }
+.listing__head h2 { min-width: 0; }
+.facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px var(--sp-12); margin: 0; font-size: var(--fs-14); }
+.facts dt { color: var(--c-sub); }
+.facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-8); margin: 0; }
+.facts a { color: var(--c-ink); text-underline-offset: 3px; }
+.waiting .progress { margin-top: var(--sp-8); }
+
+.pick { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.pick th, .pick td { padding: 10px 8px; border-bottom: 1px dashed var(--c-dash); text-align: left; vertical-align: middle; }
+.pick thead th { color: var(--c-sub); font-size: var(--fs-13); font-weight: 700; }
+.pick td:nth-child(2) strong, .pick td:nth-child(2) .ui-btn, .pick td:nth-child(2) .ui-sub { display: flex; justify-content: flex-start; width: fit-content; }
+.pick th:nth-child(3) { width: 130px; }
+.pick th:nth-child(4) { width: 42%; }
+.pick .pick__box { width: 44px; }
+.pick__box label { display: grid; place-items: center; width: var(--h-ctl); height: var(--h-ctl); margin-left: -8px; cursor: pointer; }
+.pick__box input { width: 20px; height: 20px; margin: 0; accent-color: var(--c-cta-primary); }
+.compare--two :is(th, td) { width: 50%; }
+
+@media (max-width: 859.98px) {
+  .app[data-view="list"]:has(.platform-list) .app-foot { display: none; } /* 어느 플랫폼인지 보이지 않는 채로 조회하지 않게 한다 */
+  .facts { grid-template-columns: 84px minmax(0, 1fr); }
+  .pick thead { display: none; }
+  .pick, .pick tbody { display: block; }
+  .pick tr { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--sp-8) 0; padding: 12px 0; border-bottom: 1px dashed var(--c-dash); }
+  .pick td { grid-column: 2; padding: 0; border: 0; }
+  .pick .pick__box { grid-column: 1; grid-row: 1; width: auto; }
+}
+
+/* W07 플랫폼 목록: 상태를 글자와 면, 테두리로 함께 나눈다 */
+.panel--left:has(.platform-list) { --w-side: 340px; }
+.platform-list h3 { display: flex; align-items: center; gap: var(--sp-12); margin-top: var(--sp-4); font-size: var(--fs-14); }
+.platform-list h3::after { content: ""; flex: 1; border-top: 1px solid var(--c-line-strong); }
+.platform-sum { display: flex; flex-wrap: wrap; gap: 2px var(--sp-12); padding: 10px 14px; border-radius: var(--r-12); background: var(--c-pink); font-size: var(--fs-13); font-weight: 600; }
+.platform-sum [data-kind="ok"] b { color: var(--c-ok); }
+.platform-sum [data-kind="check"] b { color: var(--c-warn); }
+.platform-item { position: relative; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px var(--sp-8); }
+.platform-item a { color: var(--c-ink); font-size: var(--fs-16); font-weight: 800; text-decoration: none; }
+.platform-item a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.platform-item__state { justify-self: start; padding: 1px 9px; border-radius: var(--r-pill); background: var(--c-idle); color: var(--c-on-fill); font-size: var(--fs-12); }
+.platform-item__line { grid-column: 1 / 3; color: var(--c-ink-2); }
+.platform-item .ui-btn { z-index: 1; grid-column: 3; grid-row: 1 / 3; min-height: var(--h-ctl-3); padding: 0 12px; font-size: var(--fs-13); }
+.platform-item[data-kind="check"] { border: 1.5px dashed var(--c-warn); background: var(--c-warn-bg); }
+.platform-item[data-kind="check"] .platform-item__state { background: var(--c-warn); }
+.platform-item[data-kind="ok"] { border-color: var(--c-ok); background: var(--c-ok-bg); }
+.platform-item[data-kind="ok"] .platform-item__state { background: var(--c-ok); }
+.platform-item:is([data-kind="before"], [data-kind="empty"]) { background: var(--c-surface-2); }
+.platform-item:has([aria-current]) { box-shadow: 0 0 0 2px var(--c-accent); }
+@media (max-width: 859.98px) { .platform-item .ui-btn { min-height: var(--h-ctl); } .platform-item a { padding: 9px 0; } }
