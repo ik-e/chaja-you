@@ -1,9 +1,9 @@
 # 단일 에이전트 상태 전이 그래프 설계서
 
-**최종 구현 기준:** 개발 배포 `e0de0c13` ([CI 성공](https://github.com/ik-e/chaja-you/actions/runs/52655433083)), 2026-12-30. 11월 PREP 설계의 조건부 AI 변환은 현재 적용하지 않는다. W01 자동 AI 보정 0회, W03만 예외 복구 판단을 수행한다.
+**구현 기준:** [e0de0c13](https://github.com/ik-e/chaja-you/commit/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f) · 2026-12-30. W01은 규칙 기반 변환(자동 AI 보정 0회), W03은 예외 복구 판단을 수행한다.
 
 ## 1. 목적과 범위
-W01 준비 과정은 저장된 레슨 최신본·자료와 플랫폼 레퍼런스를 입력으로 규칙 기반 변환을 수행한다. AI는 레슨 내용을 변환하거나 누락 값을 임의 생성하지 않는다. 입력 누락·제약 불확실·변환 오류는 해당 플랫폼의 준비 결과로 전달하고, 승인 가능한 대상만 업무 요청에 포함한다. 사용자 보완 입력은 재준비의 입력이며 원본 레슨을 자동 수정하지 않는다. W01과 다음의 W03 복구는 별개 단계다.
+W01 준비 과정은 저장된 레슨 최신본·자료와 플랫폼 레퍼런스를 입력으로 규칙 기반 변환을 수행한다. AI는 레슨 내용을 변환하거나 누락 값을 임의 생성하지 않는다. 입력 누락·제약 불확실·변환 오류는 해당 플랫폼의 준비 결과로 전달하고, 승인 가능한 대상만 업무 요청에 포함한다. 사용자 보완 입력은 재준비의 입력이며 원본 레슨을 자동 수정하지 않는다. W01과 W03 복구는 별개 단계다. 이전 PREP의 조건부 AI 변환은 적용하지 않는다.
 
 기본 외부 업무 처리는 승인된 입력과 레퍼런스의 코드 기반 계획대로 수행한다. 일상적인 정상 W03 실행에는 AI가 필요하지 않다. 첫 외부 실행에서 화면 구조 변경으로 입력 요소를 찾지 못하고 효과가 발생하지 않았음이 증명될 때 W03가 복구를 시도한다. W03는 허용된 화면을 관측해 저장 컨트롤 후보를 제안하고, Worker의 코드 기반 writer가 실제 입력·저장을 수행한다. API가 독립 증거로 외부 효과와 내부 반영 결과를 확인한다.
 
@@ -252,7 +252,6 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | 업무 결과 기록 | 운영 사건 기록 | DB 결과 저장/재조정 실패 | 재실행 금지; 별도 재조정 |
 | 효과 UNKNOWN | 업무 결과 기록 | UNKNOWN 결과를 목표/업무 결과로 보존 | 쓰기 재실행 없음 |
 
-
 ### 구현 추적과 대표 경로 시험 (2026-12-30, e0de0c13)
 
 [W01 준비·대상 실패 처리](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L270-L350) · [W03 실행 조건·효과 판정](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L536-L924) · [AI 판단·도구 검사 코드](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py) · [Worker 관측·검증](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/recovery_host.py).
@@ -264,7 +263,6 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | TC04 유효 활성 제목 후보 2개 | W03 판단 → 외부 효과 확인, 모델 1회·도구 0회 | needs_user, 추가 쓰기 없이 정지 |
 
 실제 모델 합성 시험 원본: [TC01~04](https://github.com/ik-e/chaja-you/tree/b33e936c59c88cfbac68daebb760261f115e9e90/docs/submissions/evidence-20261230/step3-ab/) 및 [TC05](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/). 각 전이 및 구현 함수의 자세한 매핑은 [구현 추적표](04-implementation-evidence-trace.md). 실제 외부 플랫폼 쓰기 시험은 아니다.
-
 
 ## 9. 종료 조건
 모델의 `candidate_complete`/`hold`/`needs_user` 판단과 외부 효과의 `confirmed`/`failed`/`not_reached`/`unknown` 결과는 별개다. 모델 timeout, 잘못된 응답, Worker 통신 유실, 증명 부족, 권한·동의·실행 기한·대상 버전 불일치는 추가 쓰기 없이 종료한다. 외부 효과가 불명확하면 재실행하지 않는다. 모델이 `hold`를 반환해도 앞선 도구 요청으로 효과가 발생했을 수 있으면 Worker가 별도로 확인한다. 업무 기한 10분과 2분 유예 이후에도 미확인인 효과는 UNKNOWN으로 기록하고 문맥은 복원하지 않는다.

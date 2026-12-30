@@ -1,6 +1,6 @@
 # 멀티 에이전트 협업 아키텍처 설계서
 
-문서 개정: 2026-12-30 강사 피드백 반영본 · 구현 기준 [e0de0c13](https://github.com/ik-e/chaja-you/commit/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f) · [CI 52655433083](https://github.com/ik-e/chaja-you/actions/runs/52655433083) 성공.
+**구현 기준:** [e0de0c13](https://github.com/ik-e/chaja-you/commit/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f) · 2026-12-30.
 
 **단일 AI 에이전트와 결정적 실행 모듈의 협업 구조 및 멀티에이전트 미채택 근거**
 
@@ -24,7 +24,7 @@ flowchart TB
 
 실제 복구 구조는 **AI 에이전트 1개(W03)**, 결정적 API, Worker, ToolBroker/RecoveryHost 및 독립 효과 검증 코드다. API/Worker/브로커/검증기는 AI 에이전트가 아니다. 모델이 외부 동작을 직접 실행하지 않는다. Worker의 `candidate_only` 브로커는 W03가 도구 후보를 반환해도 외부 쓰기 도구를 실행하지 못하게 하며, native 코드가 저장 효과를 수행한다.
 
-### 12/30 피드백: 변환부터 복구까지 한 건의 설계 예시
+### 레슨 변환부터 복구까지
 
 설명·160,000원·자료가 저장된 한 레슨의 처리 예시다.
 
@@ -42,17 +42,9 @@ flowchart TD
   VER -->|"effect 결과 / END"| R["W04 조회·confirmed만 반영본 갱신"]
 ```
 
-
 W01은 DB 레슨 본문을 재저장하지 않고 준비 응답을 기록한다. AI 두 개 사이의 인계는 없으며 값 결정은 W01·승인·native 코드 책임이다. 이 설명+가격+저장 버튼 한 건은 설계 예시이며 실제 증거는 W03와 broker/실행·검증 코드 연동까지만 입증한다.
 
-| 역할 | 기준 코드 |
-|---|---|
-| API 접수 | [ChangeWorkService.accept_execution](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L226) |
-| Worker 도구 검사 | [ToolBroker.handle](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246) |
-| AI 판단 | [run_recovery](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L600) |
-| native 저장 직전 재검증 / 실패 조회 | [continue_native/readback](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/native_recovery.py#L365-L399) |
-| 결과 검사·기록 | [recovery_execution.py](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/operations/recovery_execution.py), [change_work.py](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py) |
-
+기준 구현 위치는 3절 역할표에 연결한다.
 
 ## 2. 구조 선택 근거
 
@@ -83,7 +75,7 @@ OpenAI Responses API strict JSON Schema를 선택한 W03 시험의 공급자는 
 | [RecoveryHost/native writer](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/native_recovery.py#L365-L399) | broker가 승인한 code-owned 참조 → 실행·관측 근거 | fenced browser context, 코드 소유 locator/value와 코드 직접 저장, 독립 재조회 | 모델이 준 selector/URL/인증정보 사용 |
 | [코드 기반 verifier/API](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/operations/recovery_execution.py) | AttemptEvidence + 독립 관측 → `confirmed/failed/not_reached/unknown` 및 업무 결과 | effect 검증·영속 END·조회 projection | 모델 disposition만으로 성공 처리 |
 
-확장 가능한 agent 역할 후보와 실제 배포 활성 역할은 구분한다. 확인된 이 W03 구조에서는 하나의 AI 판단 역할만 있다. 증거의 실제 외부 플랫폼 쓰기 0, 운영 DB 쓰기 0, AWS `recovery scopes` 미설정은 운영 복구 활성화·운영 성공을 증명하지 않는다.
+실제 AI 역할은 W03 하나다. 시험의 외부 플랫폼·운영 DB 쓰기는 0건이며 운영 복구 활성화는 미검증이다.
 
 ## 4. 라우팅·인계·MCP
 
@@ -142,7 +134,7 @@ W03 model output은 다음 wrapper와 필드를 사용한다.
 
 CON-01/02의 CI 통과는 소스 시험 범위이며 추가 12/30 격리 CREATE 시험에서 저장 카운트·업무 식별자를 계측했다. 운영 외부 플랫폼에서 재현하지 않았다.
 
-### 신규 12/30 실제 증거
+### 12/30 동시 실행·복구 시험
 
 | 사례 | 요청·claim·저장 카운터 | 실제 결과 |
 |---|---|---|
@@ -152,7 +144,7 @@ CON-01/02의 CI 통과는 소스 시험 범위이며 추가 12/30 격리 CREATE 
 | AH 응답 유실 | 3회 동일 조건, each claim 13/15, save 1 | UNKNOWN 3/3, 재실행 0 |
 | SEC-PRICE A/B | 실제 모델 각 2 generation, code-only 합성 save 1 | 정상 160000원 유지, 삽입된 990000원 문구는 관측 allowlist로 모델 전송 전에 차단 |
 
-[사전등록](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [무료 실행 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/free-results.json) · [보안 A/B 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/security-actual.json) · [Auto-Healing 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json).
+[시험 계획](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [격리 시험 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/free-results.json) · [보안 A/B 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/security-actual.json) · [Auto-Healing 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json).
 
 동시 CREATE는 실제 FastAPI와 격리 memory DB, adapter double 내부 Playwright DOM이며 실제 사이트/운영 DB 작업은 0이다. W03 서비스 시험은 **저장 위치 변경**을 대상으로 단일 모델과 코드 협력까지 확인했지만 W01은 deterministic 테스트 변환기이므로 실제 플랫폼의 설명/가격 전수 맵핑 실증은 아니다. 가격값 승인 유지의 실모델 시험은 별도 SEC-PRICE에 한정한다. 멀티에이전트 미채택 유지.
 
