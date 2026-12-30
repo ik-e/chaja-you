@@ -145,7 +145,7 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
             else:
                 control=page.locator(execution_selector(raw));v=_control_value(control,kind,key)
                 if v is None:absent(key,"unknown" if rule.required else "not_applicable")
-                elif v=="":absent(key)
+                elif v=="" and key!="KMONG-P08.2.1-ONLINE-PLACE":absent(key)
                 else:present(key,v)
         except (PlaywrightError,ValueError,TypeError):absent(key,"unknown")
     return values

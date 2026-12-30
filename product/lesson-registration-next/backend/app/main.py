@@ -456,7 +456,7 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     from app.services.operations.digest import canonical_digest
     from pathlib import Path
     import json
-    kmong_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/kmong.json").read_text(encoding="utf-8"))["reference"]
+    kmong_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/kmong-v14.json").read_text(encoding="utf-8"))["reference"]
     services.support_policy = ReviewedPurposeSupport({
         ("https://kmong.com", 14, canonical_digest(kmong_reference)): frozenset(Purpose),
     })

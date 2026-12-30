@@ -83,7 +83,7 @@ appSuite('Lesson focus and scroll', (t,{page,start,seen,until,type,text})=>{
    t.server.state.storage='hold';t.server.state.release=null;
    const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:panel+' input[type=file]'});
    await page.send('DOM.setFileInputFiles',{nodeId,files:[join(dir,'sample.png')]});await until('upload awaiting',async()=>Boolean(t.server.state.release));
-   const target=input('lesson.subject');const old=await position(target);t.server.state.release();await until('uploaded',async()=>/업로드 완료/.test(await text(panel)));
+   const target='[data-field="lesson.subject"] select' ;const old=await position(target);t.server.state.release();await until('uploaded',async()=>/업로드 완료/.test(await text(panel)));
    const now=await status(target);assert.ok(now.active);assert.ok(Math.abs(now.y-old.y)<=8,JSON.stringify({old,now}));noErrors();
  });
 });

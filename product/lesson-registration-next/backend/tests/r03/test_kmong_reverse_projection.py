@@ -280,13 +280,20 @@ def test_single_package_exact_online_location_is_mapped_without_inventing_addres
         fields.pop(key,None)
     fields["KMONG-P08.2.1-F01"]={"state":"present","value":False}
     fields["KMONG-P08.2.1-F01-ONLINE"]={"state":"present","value":True}
+    fields["KMONG-P08.2.1-ONLINE-PLACE"]={"state":"present","value":"Zoom"}
+    fields["KMONG-P08.3.1-F09"]={"state":"present","value":[False]}
     for key in ("KMONG-P08.2.1-F02","KMONG-P08.2.1-F03","KMONG-P08.2.1-F04","KMONG-P08.2.1-F05"):
         fields.pop(key,None)
     imported=project_kmong_form(fields)
     assert imported is not None
     lesson=imported.content["lesson"]
-    assert lesson["packages"][0]["schedule"]==[{"location":{"mode":"ONLINE"}}]
-    assert lesson["platform_source"]["kmong"]["common_location"]=={"online":True,"offline":False}
+    assert lesson["packages"][0]["schedule"]==[{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"}}]
+    assert lesson["platform_source"]["kmong"]["common_location"]=={"online":True,"offline":False,"online_meeting_place":"Zoom"}
+    assert lesson["packages"][0]["pricing"]["materials_included"] is False
+    converted=engine.convert_form(imported.content,1,snapshot=req.snapshot,materials=[])
+    by_id={r["field_id"]:r for r in converted.items}
+    assert by_id["KMONG-P08.2.1-ONLINE-PLACE"]["value"]=="Zoom"
+    assert by_id["KMONG-P08.3.1-F09"]["value"]==[False]
     CONTRACT.validate_component("DB_Lesson_Content", imported.content)
     # An unobserved sibling is not evidence of a persisted exclusive mode.
     fields.pop("KMONG-P08.2.1-F01")

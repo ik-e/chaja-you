@@ -3,10 +3,8 @@
 import json
 import re
 import threading
-from pathlib import Path
 
 import pytest
-from jsonschema import Draft202012Validator
 
 from app.adapters.platform_seed import (
     KEYS,
@@ -20,15 +18,6 @@ from app.adapters.platform_seed.__main__ import main
 from app.ports.types import Purpose
 from app.services.reference.service import ReferenceService, group_platforms
 
-REPO = Path(__file__).resolve().parents[5]
-SCHEMA = (
-    REPO
-    / "docs/members/R01/workspace/api-design-20261216/db-v12-candidate/json-values.schema.json"
-)
-RULES = next(
-    (REPO / "docs/artifacts/planning").glob("**/db-review-v10/conversion-rules.json"),
-    None,
-)
 SEEDS = {seed.key: seed for seed in load_seeds()}
 
 
@@ -52,30 +41,20 @@ def test_six_platforms_without_taling():
 
 @pytest.mark.parametrize("key", KEYS)
 def test_reference_follows_the_agreed_v12_schema(key):
-    defs = json.loads(SCHEMA.read_text(encoding="utf-8"))["$defs"]
-    errors = Draft202012Validator(
-        {"$ref": "#/$defs/PlatformReference", "$defs": defs}
-    ).iter_errors(SEEDS[key].reference)
-    assert [e.message for e in errors] == []
-    assert SEEDS[key].reference["version"] in ({14} if key == "kmong" else {3, 4} if key == "soomgo" else {1, 2, 3} if key in {"hiphople","hiphopplaya","prompie"} else {1, 2})
+    from app.schemas.contract import CONTRACT
+    CONTRACT.validate_component("DB_PlatformReference", SEEDS[key].reference)
+    assert SEEDS[key].reference["version"] in ({15} if key == "kmong" else {3, 4} if key == "soomgo" else {1, 2, 3} if key in {"hiphople","hiphopplaya","prompie"} else {1, 2})
 
 
 def test_every_reviewed_input_location_is_still_there():
-    """The 199 conversion rules point to 50 inputs on these six platforms by page and locator."""
-    rules = json.loads(RULES.read_text(encoding="utf-8"))["rules"]
-    bound = [
-        (r["platform"], r["reference"]["binding"])
-        for r in rules
-        if r["reference"].get("binding") and r["platform"] in KEYS
-    ]
-    assert len(bound) == 50
-    inputs = {
-        (key, url, locator(item))
-        for key, seed in SEEDS.items()
-        for url, item in items(seed)
-        if any(a["type"] == "INPUT" for a in item.get("actions") or [])
-    }
-    assert [b for p, b in bound if (p, b["page_url"], b["locator"]) not in inputs] == []
+    """Current source of truth, not archived design document paths."""
+    from app.services.preparation.platform_rules import candidate_rule_sets
+    from app.services.preparation.engine import _reference_input_action
+    by_origin = {s.homepage_url:s.reference for s in SEEDS.values()}
+    for rules in candidate_rule_sets():
+        for rule in rules.rules:
+            assert _reference_input_action(by_origin[rules.platform_key],rule.binding,
+                package_setting=rule.transform=="kmong_package_setting") is not None, rule.field_id
 
 
 def test_each_location_has_a_source_and_nothing_more():

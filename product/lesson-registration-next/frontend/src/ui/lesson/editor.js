@@ -246,12 +246,22 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
       source.service_process !== undefined && field('service_process','서비스 제공 절차'),
       ...(source.common_curriculum ?? []).map((_,i) => fields.text({path:`lesson.platformSource.kmong.common_curriculum.${i}`,label:`공통 커리큘럼 ${i+1}`,of:source.common_curriculum,key:i,lines:3})),
       source.common_preparation !== undefined && field('common_preparation','공통 수업 준비 및 준비물'),
-      location && block('공통 장소 정보', ...(Object.entries(location).map(([key,value]) => el('p',{},`${locationLabels[key] ? locationLabels[key]+': '+(value?'예':'아니요') : ({region:'지역',detail:'상세 지역',address:'주소'}[key] ?? key)+': '+value}`)))),
+      location && block('공통 장소 정보', ...(Object.entries(location).map(([key,value]) => el('p',{},`${locationLabels[key] ? locationLabels[key]+': '+(value?'예':'아니요') : ({region:'지역',detail:'상세 지역',address:'주소',online_meeting_place:'온라인 미팅 장소'}[key] ?? key)+': '+value}`)))),
       source.public_location?.length && block('공개 장소 정보', ...source.public_location.map(value=>el('p',{},value))),
       (location || source.public_location?.length) && el('p',{class:'ui-sub'},'등록물 공통 장소는 참고용입니다. 상품별 장소를 입력하면 준비 검사에서 해당 상품 값을 사용합니다.'))];
   }
+  function subjectField() {
+    // Native category labels observed 2026-12-30; other-platform music
+    // subject choices (bass etc.) remain separately identified.
+    const choices = ['랩','보컬','피아노','기타','드럼','바이올린','디제잉','그 외 악기',
+      '미디','작곡','편곡','베이스','화성학','음향','믹싱','레코딩'];
+    const old = form.lesson.subject;
+    const options = choices.map(v=>[v,v]);
+    if (old && !choices.includes(old)) options.push([old, old+' (기존 값 · 미확인)']);
+    return fields.select({path:'lesson.subject',label:'레슨 주제 (카테고리)',of:form.lesson,key:'subject',options,none:'카테고리 주제 선택'});
+  }
   const build = [
-    () => [grid(2, fields.text({ path: 'lesson.title', label: '레슨 제목', of: form.lesson, key: 'title', counted: true, note: TITLE_NOTE }), fields.text({ path: 'lesson.summary', label: '한 줄 요약', of: form.lesson, key: 'summary', counted: true })), fields.text({ path: 'lesson.subject', label: '레슨 주제', of: form.lesson, key: 'subject', placeholder:'예: 랩, 피아노, 작곡', note:'레슨 주제를 직접 입력합니다. 검색 키워드와 별개의 항목입니다.' }), fields.text({ path: 'lesson.description', label: '상세 소개', of: form.lesson, key: 'description', counted: true, lines: 4 }), keywords(), ...importedKmong(), ...(form.lesson.platformSource?.prompie ? [el('p',{class:'ui-sub'},'프람피에서 확인한 원본 형식 자료는 수정할 수 없는 참고 정보로 함께 보존됩니다.')] : []), materials.panel('/lesson', 'cover_image', '대표 이미지(썸네일)'), materials.panel('/lesson', 'detail_image', '상세 이미지'), materials.panel('/lesson', 'intro_video', '소개 동영상'), materials.legacyArea('/lesson','기존 레슨 자료')],
+    () => [grid(2, fields.text({ path: 'lesson.title', label: '레슨 제목', of: form.lesson, key: 'title', counted: true, note: TITLE_NOTE }), fields.text({ path: 'lesson.summary', label: '한 줄 요약', of: form.lesson, key: 'summary', counted: true })), subjectField(), fields.text({ path: 'lesson.description', label: '상세 소개', of: form.lesson, key: 'description', counted: true, lines: 4 }), keywords(), ...importedKmong(), ...(form.lesson.platformSource?.prompie ? [el('p',{class:'ui-sub'},'프람피에서 확인한 원본 형식 자료는 수정할 수 없는 참고 정보로 함께 보존됩니다.')] : []), materials.panel('/lesson', 'cover_image', '대표 이미지(썸네일)'), materials.panel('/lesson', 'detail_image', '상세 이미지'), materials.panel('/lesson', 'intro_video', '소개 동영상'), materials.legacyArea('/lesson','기존 레슨 자료')],
     () => [...form.packages.map(pack), el('div',{},keyedAdd('package:add','상품',()=>{const addButton=addControl('package:add')();const anchorY=addButton?.getBoundingClientRect().top??null;const p=blankPackage();folds.set(p,true);form.packages.push(p);redraw(1,'packages.',`packages.${form.packages.length-1}.title`,{preserveVisited:true,anchorY});}))],
     () => [grid(2, fields.text({ path: 'profile.activity_name', label: '활동명', of: form.profile, key: 'activity_name' }), fields.text({ path: 'profile.summary', label: '강사 한 줄 소개', of: form.profile, key: 'summary' })),
       block('경력', el('datalist', { id: 'career-types' }, CAREERS.map((c) => el('option', { value: c }))), ...lines({ section: 2, list: form.credentials, name: '경력', prefix: 'credentials.', at: '/profile/credentials', blank: blankCredential, first: 'type', read: (c, i, at) => {

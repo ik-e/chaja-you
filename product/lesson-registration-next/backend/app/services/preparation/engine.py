@@ -584,15 +584,24 @@ def _kmong_category_chain(raw: Any) -> list[str]:
     chain = [v.strip() for v in categories]
     if len(set(chain)) != 3:
         raise UnresolvedMapping("category levels must be distinct")
+    if tuple(chain) not in _KMONG_OBSERVED_MUSIC_CHAINS.values():
+        raise UnresolvedMapping("category hierarchy not observed")
     return chain
 
 
-# R01-KMONG-PLATFORM-REFERENCE-20261214.json transitions 61–67.
-# Only previously observed hierarchy labels; never fabricate category IDs.
+# The category catalog is observed in the real new-registration selector,
+# independent of whether the category-specific write form has been validated.
+# A two-level leaf must not receive a fabricated third label or category ID.
+from pathlib import Path as _ReferencePath
+import json as _ReferenceJson
+_KMONG_CATEGORY_CATALOG = _ReferenceJson.loads(
+    (_ReferencePath(__file__).resolve().parents[2] / "adapters/platform_seed/kmong-category-catalog-20261230.json").read_text(encoding="utf-8"))
 _KMONG_OBSERVED_MUSIC_CHAINS = {
-    "랩": ("취미 레슨", "보컬·랩 레슨", "랩 레슨"),
-    "보컬": ("취미 레슨", "보컬·랩 레슨", "보컬 레슨"),
+    leaf.removesuffix(" 레슨"): ("취미 레슨", branch, leaf)
+    for branch, leaves in _KMONG_CATEGORY_CATALOG["music_branches"].items()
+    for leaf in leaves
 }
+_KMONG_TWO_LEVEL_SUBJECTS = {"미디", "작곡", "편곡", "미디·작곡·편곡"}
 
 def _kmong_category_level(level: int) -> Callable[[list[Any]], str]:
     def transform(values: list[Any]) -> str:
@@ -1509,6 +1518,38 @@ def _kmong_timetable(values: list[Any], field: str) -> list[str]:
     return [row[index] for row in schedules[0]]
 
 
+def _kmong_online_place(values: list[Any]) -> Any:
+    locations = values[0] if values else []
+    common = values[1] if len(values) > 1 else None
+    if not locations:
+        if isinstance(common, dict) and common.get("online") is True and common.get("offline") is False:
+            return common.get("online_meeting_place", _MISSING)
+        return _MISSING
+    if not isinstance(locations, list) or any(not isinstance(loc, dict) for loc in locations):
+        raise UnresolvedMapping("online place unconfirmed")
+    online = [loc for loc in locations if loc.get("mode") == "ONLINE"]
+    if not online:
+        return _MISSING
+    if len(online) != len(locations) or len({loc.get("online_meeting_place", "") for loc in online}) != 1:
+        raise UnresolvedMapping("online places must match the confirmed common control")
+    value = online[0].get("online_meeting_place", "")
+    if not isinstance(value, str):
+        raise TransformError("invalid online place")
+    return value.strip()
+
+
+def _kmong_materials_included(values: list[Any]) -> Any:
+    packages = values[1] if len(values) > 1 else None
+    if not isinstance(packages, list) or not packages:
+        return _MISSING
+    flags = [p.get("pricing", {}).get("materials_included", _MISSING) for p in packages]
+    if all(v is _MISSING for v in flags):
+        return _MISSING
+    if not all(type(v) is bool for v in flags):
+        raise UnresolvedMapping("materials inclusion must be explicit for each package")
+    return flags
+
+
 DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
     "kmong_offline": lambda values: _kmong_location_value(values, "offline"),
     "kmong_negotiable": lambda values: _kmong_location_value(values, "negotiable"),
@@ -1519,6 +1560,8 @@ DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
     "kmong_detail_images": _request_material_assignment,
     "kmong_videos": _request_material_assignment,
     "kmong_online": lambda values: _kmong_location_value(values, "online"),
+    "kmong_online_place": _kmong_online_place,
+    "kmong_materials_included": _kmong_materials_included,
     "kmong_questions": _kmong_questions,
     "kmong_question_types": _kmong_question_types,
     "copy": _copy,
@@ -2197,6 +2240,10 @@ class ConversionEngine:
             and isinstance(rule.binding.get("page_url"), str)
         }
         for rule in active_rules:
+            if (rule.field_id == "KMONG-P08.2.1-ONLINE-PLACE"
+                    and request.snapshot.reference.get("version", 0) < 15
+                    and not _resolve_path_values(request.latest, "/lesson/packages[]/schedule[]/location/online_meeting_place")):
+                continue
             resolve = getattr(request.snapshot, "resolve_binding", None)
             if callable(resolve) and isinstance(rule.binding, dict):
                 rule = replace(rule, binding=resolve(rule.binding))
@@ -2440,6 +2487,11 @@ class ConversionEngine:
             if isinstance(subject, str) and subject.strip() in _KMONG_OBSERVED_MUSIC_CHAINS:
                 chosen = _KMONG_OBSERVED_MUSIC_CHAINS[subject.strip()]
                 return chosen[int(rule.transform[-1]) - 1]
+            if isinstance(subject, str) and subject.strip() in _KMONG_TWO_LEVEL_SUBJECTS:
+                level = int(rule.transform[-1])
+                if level < 3:
+                    return ("취미 레슨", "미디·작곡·편곡 레슨")[level-1]
+                raise UnresolvedMapping("verified two-level leaf; native create route not yet validated")
             if not isinstance(keywords, list):
                 return _MISSING
             return self._transforms[rule.transform]([keywords])
@@ -2736,6 +2788,8 @@ class ConversionEngine:
                 value = self._code_value(rule, request.latest)
         except UnresolvedMapping:
             item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
+            if rule.transform == "kmong_category_3" and (request.latest or {}).get("lesson", {}).get("subject") in _KMONG_TWO_LEVEL_SUBJECTS:
+                item.unresolved[-1]["detail"] = "크몽 미디·작곡·편곡은 2차에서 끝납니다. 이 분류의 등록 경로는 아직 확인하지 못했습니다."
             return
         except TransformError:
             item.block("CONFLICT", "FORMAT_INVALID")

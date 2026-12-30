@@ -112,7 +112,7 @@ def test_kmong_category_unknown_or_ambiguous_keywords_need_input():
         lesson_paths=["/lesson/keywords[]"],
         transform="kmong_category_1",
     )
-    for keywords in (["드럼"], ["검색 태그"]):
+    for keywords in (["베이스"], ["검색 태그"]):
         result = engine(rule_entry).convert(request(latest={"lesson": {"keywords": list(keywords)}}))
         assert result.items[0]["status"] == "NEEDS_INPUT"
 
@@ -126,6 +126,13 @@ def test_kmong_category_common_prefix_and_explicit_subject():
     assert result.items[2]["status"] == "NEEDS_INPUT"
     selected = engine(*rules).convert(request(latest={"lesson":{"subject":"랩", "keywords":["랩", "보컬"]}}))
     assert [item["value"] for item in selected.items] == ["취미 레슨", "보컬·랩 레슨", "랩 레슨"]
+    for subject in ("피아노","기타","드럼","바이올린","디제잉","그 외 악기"):
+        choice=engine(*rules).convert(request(latest={"lesson":{"subject":subject,"keywords":["랩"]}}))
+        assert [item["value"] for item in choice.items] == ["취미 레슨","악기 레슨",subject+" 레슨"]
+    leaf=engine(*rules).convert(request(latest={"lesson":{"subject":"미디","keywords":["랩"]}}))
+    assert [item["value"] for item in leaf.items[:2]]==["취미 레슨","미디·작곡·편곡 레슨"]
+    assert leaf.items[2]["status"]=="NEEDS_INPUT"
+
 
 
 def test_create_conversion_uses_only_reference_create_form_inputs():

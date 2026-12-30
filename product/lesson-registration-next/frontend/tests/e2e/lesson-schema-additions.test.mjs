@@ -13,7 +13,7 @@ appSuite('Expanded lesson form', (t,{page,start,seen,until,type,called,count,tex
  const clean=()=>{assert.deepEqual(t.server.contractErrors,[]);assert.deepEqual(page.errors,[])};
  test('신규 레슨 UI에서 확장 typed 계약을 저장·재조회·다시 저장한다',async()=>{
    await start('#/lessons/new',{lessons:1});await seen('.ed-section');
-   await type(input('lesson.title'),'테스트 레슨');await type(input('lesson.subject'),'랩');await press('보컬',field('lesson.keywords'));
+   await type(input('lesson.title'),'테스트 레슨');await choose('lesson.subject','랩');await press('보컬',field('lesson.keywords'));
    await press('취미',field('packages.0.purposes'));await press('공연',field('packages.0.purposes'));await press('초급',field('packages.0.levels'));
    await press('별도',field('packages.0.classroomIncluded'));await press('포함',field('packages.0.materialsIncluded'));
    assert.equal(await page.run(()=>[...document.querySelectorAll('.ed-subsection')].find(d=>d.querySelector('summary').textContent.includes('크몽 추가 조건')).open),false);

@@ -207,7 +207,8 @@ def _compile_kmong_inputs(
     primitive = {"string": str, "string[]": str, "boolean": bool, "integer": int}.get(kind)
     values = value if isinstance(value, list) else [value]
     if not values or primitive is None or any(
-        type(entry) is not primitive or (primitive is str and not entry.strip())
+        type(entry) is not primitive or (primitive is str and not entry.strip()
+            and not (field_id == "KMONG-P08.2.1-ONLINE-PLACE" and entry == ""))
         for entry in values
     ):
         raise WritePlanRejected("approved_input_invalid")

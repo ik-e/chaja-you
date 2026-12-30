@@ -77,6 +77,9 @@ def test_api_reads_real_before_values_then_prepares_multi_field_update(monkeypat
     seed=_seed("kmong")
     engine=ConversionEngine(StaticRules(list(candidate_rule_sets())))
     prior=json.loads((Path(__file__).resolve().parents[1]/"fixtures/kmong-lesson-fixture.json").read_text(encoding="utf-8"))
+    prior["lesson"]["packages"]=prior["lesson"]["packages"][:1]
+    prior["lesson"]["packages"][0]["schedule"]=[{"location":{"mode":"ONLINE"}}]
+    prior["lesson"]["packages"][0]["pricing"]["classroom_included"]=False
     prior["lesson"]["description"]="기존에 저장했던 상세 소개입니다. 기존 설명과 실제 외부에 입력된 값은 다를 수 있습니다." * 3
     actual=deepcopy(prior)
     actual["lesson"]["description"]="외부에서 변경한 상세 소개입니다. 실제 등록물에서 독립적으로 조회된 내용입니다." * 3
@@ -84,9 +87,14 @@ def test_api_reads_real_before_values_then_prepares_multi_field_update(monkeypat
     latest=deepcopy(prior)
     latest["lesson"]["description"]="새롭게 작성한 상세 소개입니다. 수강 목표와 제공하는 레슨 내용을 구체적으로 안내합니다." * 3
     latest["lesson"]["packages"][0]["pricing"]["amount"]=165000
+    latest["lesson"]["packages"][0]["schedule"][0]["location"]["online_meeting_place"]="Zoom"
     req=_request(seed,latest=actual)
     form=engine.convert_form(actual,1,snapshot=req.snapshot,materials=[])
     fields={r["field_id"]:{"state":"present","value":r["value"]} for r in form.items if r.get("status")=="READY"}
+    from app.services.kmong_delta import ONLINE_PLACE, ONLINE_MODE, OFFLINE_MODE
+    fields[ONLINE_PLACE]={"state":"present","value":""}
+    fields[ONLINE_MODE]={"state":"present","value":True}
+    fields[OFFLINE_MODE]={"state":"present","value":False}
     browser=Browser()
     h=Harness(env={"EXTERNAL_EXECUTION_ENABLED":"true"},converter=engine,
               external_access=browser,external_commands=browser,support_policy=ReadSupport())
@@ -112,7 +120,7 @@ def test_api_reads_real_before_values_then_prepares_multi_field_update(monkeypat
     target=response.json()["data"]["targets"][0]
     assert target["executable"], json.dumps(target,ensure_ascii=True)
     changes={r["field_id"]:r for r in target["changes"]}
-    assert set(changes)=={DESCRIPTION,PRICE}
+    assert set(changes)=={DESCRIPTION,PRICE,ONLINE_PLACE}
     assert changes[DESCRIPTION]["before"]==actual["lesson"]["description"]
     assert changes[PRICE]["before"][0]==155000
     assert h.db.lessons.get(lid,account).latest==latest
@@ -127,10 +135,10 @@ def test_api_reads_real_before_values_then_prepares_multi_field_update(monkeypat
     def execute(command,reference):
         guard=ReferenceBrowserWriter._normal_delta_guard(command)
         assert guard["version"]==2 and not command.materials
-        assert set(guard["after"])=={DESCRIPTION,PRICE}
+        assert set(guard["after"])=={DESCRIPTION,PRICE,ONLINE_PLACE}
         plan=compile_write_plan(command,reference,own_list_links=[
             "https://kmong.com/my-gigs/edit/123?rootCategoryId=1&subCategoryId=1&thirdCategoryId=1"])
-        assert {r.field_id for r in plan.inputs}=={DESCRIPTION,PRICE}
+        assert {r.field_id for r in plan.inputs}=={DESCRIPTION,PRICE,ONLINE_PLACE}
         for key,value in guard["before"].items():
             assert fields[key]["value"]==value
         for key,value in guard["after"].items():
@@ -150,6 +158,8 @@ def test_api_reads_real_before_values_then_prepares_multi_field_update(monkeypat
     assert stored.applied[0]["content"]["lesson"]["description"]==latest["lesson"]["description"]
     assert stored.applied[0]["content"]["lesson"]["packages"][0]["pricing"]["amount"]==165000
     assert fields[DESCRIPTION]["value"]==latest["lesson"]["description"]
+    assert stored.applied[0]["content"]["lesson"]["packages"][0]["schedule"][0]["location"]["online_meeting_place"]=="Zoom"
+    assert fields[ONLINE_PLACE]["value"]=="Zoom"
     read=accept(client,csrf,[{"platform_id":1,"lesson_id":str(lid)}])
     assert read.status_code==202,read.text
     response=prepare((client,csrf,account),"UPDATE",(lid,1),observation_work_id=read.json()["data"]["work_id"])
@@ -157,3 +167,26 @@ def test_api_reads_real_before_values_then_prepares_multi_field_update(monkeypat
     assert target["update_status"]=="no_change" and not target["executable"],target
     assert len(calls)==1
 
+
+def test_online_place_blank_to_value_native_delta():
+    from types import SimpleNamespace
+    from app.services.kmong_delta import ONLINE_PLACE, ONLINE_MODE, OFFLINE_MODE, derive_observed_edit, valid_observed_guard
+    from app.services.preparation.conversion import ConversionResult
+    lesson,applied,result,actual=make()
+    # The exact owner/editor returns the input's empty string, not UNKNOWN.
+    actual[ONLINE_MODE]=True
+    actual[OFFLINE_MODE]=False
+    actual[ONLINE_PLACE]=""
+    rows=[{**r,"value":actual[r["field_id"]],"applied_diff":"SAME"} for r in result.items]
+    rows.append({"field_id":ONLINE_PLACE,"status":"READY","value":"Zoom","applied_value":"","applied_diff":"CHANGED"})
+    result=ConversionResult("COMPLETED","READY_FOR_APPROVAL",rows,[],{})
+    selected,guard,values,_=derive_observed_edit(lesson,applied,result,actual)
+    assert valid_observed_guard(guard)
+    assert [r["field_id"] for r in selected]==[ONLINE_PLACE]
+    assert guard["before"][ONLINE_PLACE]=="" and guard["after"][ONLINE_PLACE]=="Zoom"
+    assert guard["context"]=={ONLINE_MODE:True,OFFLINE_MODE:False}
+    assert values["packages"][0]["schedule"]==[{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"}}]
+    assert values["platform_source"]["kmong"]["common_location"]["online_meeting_place"]=="Zoom"
+    assert values["packages"][0]["pricing"]["amount"]==130000
+    changed=deepcopy(actual);changed[OFFLINE_MODE]=True
+    assert derive_observed_edit(lesson,applied,result,changed) is None

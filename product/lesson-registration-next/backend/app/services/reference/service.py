@@ -136,7 +136,7 @@ class DevelopmentQASupport(SupportPolicy):
             if isinstance(reference, dict) and type(reference.get("version")) is int
         }
         purposes = {
-            "https://kmong.com": (14, frozenset(Purpose)),
+            "https://kmong.com": (15, frozenset(Purpose)),
             "https://prompie.com": (3, frozenset(Purpose)),
             "https://hiphopplaya.com": (3, frozenset(Purpose) - {Purpose.IMPORT}),
             # All five have synthetic end-to-end/browser evidence; real-site

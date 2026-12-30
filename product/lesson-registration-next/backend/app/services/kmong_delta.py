@@ -122,9 +122,13 @@ PACKAGE_PATHS = {
     "KMONG-P08.3.1-F06": ("platform_options", "kmong", "revision_count"),
     "KMONG-P08.3.1-F07": ("pricing", "minutes_per_class"),
     "KMONG-P08.3.1-F08": ("pricing", "class_count"),
+    "KMONG-P08.3.1-F09": ("pricing", "materials_included"),
     "KMONG-P08.3.1-F10": ("pricing", "classroom_included"),
 }
-EDIT_FIELDS = {DESCRIPTION, KEYWORDS, FAQ_Q, FAQ_A, *PACKAGE_PATHS}
+ONLINE_PLACE = "KMONG-P08.2.1-ONLINE-PLACE"
+ONLINE_MODE = "KMONG-P08.2.1-F01-ONLINE"
+OFFLINE_MODE = "KMONG-P08.2.1-F01"
+EDIT_FIELDS = {DESCRIPTION, KEYWORDS, FAQ_Q, FAQ_A, ONLINE_PLACE, *PACKAGE_PATHS}
 
 
 def _set_path(obj, path, value):
@@ -168,6 +172,8 @@ def derive_observed_edit(lesson, applied, result, observed):
     if changed & {FAQ_Q, FAQ_A}:
         if not all(k in rows and k in observed for k in (FAQ_Q, FAQ_A)):
             return None
+    if ONLINE_PLACE in changed and not (observed.get(ONLINE_MODE) is True and observed.get(OFFLINE_MODE) is False):
+        return None
     before, after = {}, {}
     for key in sorted(changed):
         row = rows[key]
@@ -177,7 +183,8 @@ def derive_observed_edit(lesson, applied, result, observed):
         before[key], after[key] = observed[key], row["value"]
     guard = {"version": 2, "title": title, "categories": categories,
              "before": before, "after": after, "names": names if changed & PACKAGE_PATHS.keys() else [],
-             "context": {k: observed[k] for k in (FAQ_Q, FAQ_A) if changed & {FAQ_Q, FAQ_A} and k not in changed}}
+             "context": {**{k: observed[k] for k in (FAQ_Q, FAQ_A) if changed & {FAQ_Q, FAQ_A} and k not in changed},
+                         **({ONLINE_MODE: True, OFFLINE_MODE: False} if ONLINE_PLACE in changed else {})}}
     if not valid_observed_guard(guard):
         return None
     prior = (applied.get("content") or {}).get("lesson", {})
@@ -208,6 +215,34 @@ def derive_observed_edit(lesson, applied, result, observed):
         except (ValueError, TypeError, KeyError):
             return None
         values["packages"] = packages
+    if ONLINE_PLACE in after:
+        packages = deepcopy(values.get("packages", prior.get("packages")))
+        if not isinstance(packages, list) or not packages:
+            return None
+        # Set the common platform fact exactly. Associate it with a package
+        # location only where there is one unambiguous package/online row.
+        source = deepcopy(prior.get("platform_source") or {})
+        common = source.setdefault("kmong", {}).setdefault("common_location", {})
+        common.update({"online": True, "offline": False})
+        detail = after[ONLINE_PLACE]
+        if detail:
+            common["online_meeting_place"] = detail
+        else:
+            common.pop("online_meeting_place", None)
+        values["platform_source"] = source
+        if len(packages) == 1:
+            schedule = packages[0].setdefault("schedule", [])
+            places = [row for row in schedule if isinstance(row.get("location"), dict)]
+            if not places:
+                schedule.append({"location": {"mode": "ONLINE", **({"online_meeting_place": detail} if detail else {})}})
+            elif len(places) == 1 and places[0]["location"].get("mode") == "ONLINE":
+                if detail:
+                    places[0]["location"]["online_meeting_place"] = detail
+                else:
+                    places[0]["location"].pop("online_meeting_place", None)
+            else:
+                return None
+            values["packages"] = packages
     if not values or not element_is_safe("Content", {"lesson": values}):
         return None
     return [rows[k] for k in sorted(changed)], guard, values, position
@@ -225,8 +260,14 @@ def valid_observed_guard(guard):
         return False
     context = guard["context"]
     expected_context = {FAQ_Q, FAQ_A} - set(after) if set(after) & {FAQ_Q, FAQ_A} else set()
-    if (not isinstance(context, dict) or set(context) != expected_context
-            or any(not isinstance(v, list) or not all(isinstance(x, str) for x in v) for v in context.values())):
+    if ONLINE_PLACE in after:
+        expected_context |= {ONLINE_MODE, OFFLINE_MODE}
+    if not isinstance(context, dict) or set(context) != expected_context:
+        return False
+    if ONLINE_PLACE in after and not (context.get(ONLINE_MODE) is True and context.get(OFFLINE_MODE) is False):
+        return False
+    if any(not isinstance(v, list) or not all(isinstance(x, str) for x in v)
+           for k, v in context.items() if k in {FAQ_Q, FAQ_A}):
         return False
     package_keys = set(after) & PACKAGE_PATHS.keys()
     if package_keys and (len(names) not in (1, 3) or not all(isinstance(n, str) and n.strip() for n in names)
@@ -238,14 +279,15 @@ def valid_observed_guard(guard):
         old = before[key]
         if type(old) is not type(value) or old == value:
             return False
-        if key == DESCRIPTION:
-            if not isinstance(value, str) or not value.strip() or not isinstance(old, str):
+        if key in {DESCRIPTION, ONLINE_PLACE}:
+            if (not isinstance(value, str) or not isinstance(old, str)
+                    or (not value.strip() and not (key == ONLINE_PLACE and value == ""))):
                 return False
         elif key in {KEYWORDS, FAQ_Q, FAQ_A}:
             if not isinstance(value, list) or not all(isinstance(v, str) for v in old + value):
                 return False
         else:
-            kind = str if key == "KMONG-P08.3.1-F03" else bool if key == "KMONG-P08.3.1-F10" else int
+            kind = str if key == "KMONG-P08.3.1-F03" else bool if key in {"KMONG-P08.3.1-F09", "KMONG-P08.3.1-F10"} else int
             if not isinstance(value, list) or len(value) != len(old) or len(value) != len(names):
                 return False
             if not all(type(v) is kind for v in old + value):

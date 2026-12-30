@@ -86,7 +86,7 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
     elif types:limitations.append("MIXED_QUESTION_TYPES")
     public_location=texts("PUBLIC_LOCATION")
     if public_location:source["public_location"]=public_location
-    common_location={name:get(key) for name,key in {"offline":"KMONG-P08.2.1-F01","online":"KMONG-P08.2.1-F01-ONLINE","negotiable":"KMONG-P08.2.1-F02","region":"KMONG-P08.2.1-F03","detail":"KMONG-P08.2.1-F04","address":"KMONG-P08.2.1-F05"}.items() if type(get(key)) is bool or (isinstance(get(key),str) and get(key).strip())}
+    common_location={name:get(key) for name,key in {"offline":"KMONG-P08.2.1-F01","online":"KMONG-P08.2.1-F01-ONLINE","negotiable":"KMONG-P08.2.1-F02","region":"KMONG-P08.2.1-F03","detail":"KMONG-P08.2.1-F04","address":"KMONG-P08.2.1-F05","online_meeting_place":"KMONG-P08.2.1-ONLINE-PLACE"}.items() if type(get(key)) is bool or (isinstance(get(key),str) and get(key).strip())}
     if common_location:
         source["common_location"]=common_location
     if lines:lesson["summary"]="\n".join(lines)
@@ -102,6 +102,10 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
                              "pricing":{"amount":a['amount'],"price_time_unit":"TOTAL","tax_included":True,
                                         "minutes_per_class":a['duration'],"class_count":a['count'],"classroom_included":a['classroom']},
                              "platform_options":{"kmong":{"work_days":a["work_days"],"revision_count":a["revisions"]}}})
+        flags=get("KMONG-P08.3.1-F09")
+        if isinstance(flags,list) and len(flags)==count and all(type(v) is bool for v in flags):
+            for package, flag in zip(packages, flags, strict=True):
+                package["pricing"]["materials_included"]=flag
         curriculum=texts("KMONG-P08.5-F04");preparation=get("KMONG-P08.2-F07")
         days, starts, ends = (texts("KMONG-P08.5-F05"), texts("KMONG-P08.5-F06"), texts("KMONG-P08.5-F07"))
         slots = []
@@ -124,6 +128,8 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
             # addresses or copy a common location to several packages.
             if common_location.get("online") is True and common_location.get("offline") is False:
                 schedule["location"] = {"mode": "ONLINE"}
+                if common_location.get("online_meeting_place"):
+                    schedule["location"]["online_meeting_place"] = common_location["online_meeting_place"]
             if schedule:
                 packages[0]["schedule"]=[schedule]
             if kind=="개인레슨":
