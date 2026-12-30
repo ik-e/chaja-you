@@ -29,27 +29,28 @@ export const stepPicture = (index) => el('span', { class: 'step-card__picture', 
 // 그림은 단계가 바뀌거나 가리킬 때 한 번만 움직인다. 같은 클래스를 다시 붙이려면 배치를 한 번 읽어야 처음부터 재생된다.
 export function playStep(card) { card.classList.remove('is-playing'); card.getBoundingClientRect(); card.classList.add('is-playing'); }
 
-export function createStepCards({ onOpen, onLocked }) {
+export function createStepCards({ onOpen, onLocked, definitions = STEPS }) {
+  const compact = definitions.length === 3;
   let states = [];
-  const choose = (i) => { mini.close(); const s = states[i]; if (s.state === 'locked') onLocked(STEPS[i].id, s.note); else onOpen(STEPS[i].id); };
+  const choose = (i) => { mini.close(); const s = states[i]; if (s.state === 'locked') onLocked(definitions[i].id, s.note); else onOpen(definitions[i].id); };
 
-  const cards = STEPS.map((step, i) => {
+  const cards = definitions.map((step, i) => {
     const number = el('span', { class: 'step-card__number' }); const state = el('span', { class: 'step-card__state' }); const note = el('span', { class: 'step-card__note' });
     const bar = progressBar({ label: `${step.name} 진행`, value: 0, unit: '%' });
     const element = el('button', { type: 'button', class: 'step-card', on: { click: () => choose(i), pointerenter: () => playStep(element) } },
-      stepPicture(i), el('span', { class: 'step-card__top' }, number, state), el('strong', { class: 'step-card__name' }, step.name), note);
+      stepPicture(step.picture ?? i), el('span', { class: 'step-card__top' }, number, state), el('strong', { class: 'step-card__name' }, step.name), note);
     return { element, number, state, note, bar };
   });
-  const minis = STEPS.map((step, i) => {
+  const minis = definitions.map((step, i) => {
     const number = el('b'); const note = el('span', { class: 'mini-step__note' });
     return { element: el('button', { type: 'button', class: 'mini-step', on: { click: () => choose(i) } }, number, el('span', { class: 'mini-step__name' }, step.name), note), number, note };
   });
-  const segments = STEPS.map(() => el('i'));
+  const segments = definitions.map(() => el('i'));
   const foldButton = iconButton('⌃', '단계 카드 접기', { on: { click: () => fold(true) } });
   const unfoldButton = iconButton('⌄', '단계 카드 펼치기', { class: 'steps-mini__unfold', on: { click: () => fold(false) } });
   // 막대는 버튼 밖에 둔다. 버튼 안의 역할은 보조공학에서 사라진다.
-  const element = el('nav', { class: 'steps', 'aria-label': '진행 단계' }, el('ol', {}, cards.map((c) => el('li', {}, c.element, c.bar.element))), foldButton);
-  const segmentBar = el('div', { class: 'steps-segments', 'aria-hidden': 'true' }, segments);
+  const element = el('nav', { class: 'steps', 'data-work-flow': compact ? '1' : null, 'aria-label': '진행 단계' }, el('ol', {}, cards.map((c) => el('li', {}, c.element, c.bar.element))), foldButton);
+  const segmentBar = el('div', { class: 'steps-segments', 'data-work-flow': compact ? '1' : null, 'aria-hidden': 'true' }, segments);
   const toggle = el('button', { type: 'button', class: 'steps-mini__toggle' });
   const miniElement = el('nav', { class: 'steps-mini', 'aria-label': '진행 단계 줄여 보기' }, toggle, el('ol', {}, minis.map((m) => el('li', {}, m.element))), unfoldButton);
   const mini = disclosure(toggle, miniElement);
@@ -62,7 +63,7 @@ export function createStepCards({ onOpen, onLocked }) {
 
   /** 네 단계의 { state: now|done|running|open|locked, note, percent }. 요소를 다시 만들지 않아 초점과 그림이 유지된다. */
   function update(next) {
-    if (next.length !== STEPS.length || next.some((s) => !(s.state in STATES))) throw new TypeError('단계 상태 네 개가 필요합니다.');
+    if (next.length !== definitions.length || next.some((s) => !(s.state in STATES))) throw new TypeError('단계와 상태 수가 일치해야 합니다.');
     next.forEach(({ state, note, percent }, i) => {
       const changed = states[i]?.state !== state; const mark = state === 'done' ? '✓' : String(i + 1); const card = cards[i];
       card.number.textContent = mark; card.state.textContent = STATES[state]; card.note.textContent = note; card.note.title = note;
@@ -77,7 +78,21 @@ export function createStepCards({ onOpen, onLocked }) {
     });
     states = next;
     const at = Math.max(0, next.findIndex((s) => s.state === 'now' || s.state === 'running'));
-    toggle.replaceChildren(el('b', {}, `${at + 1}/${STEPS.length}`), ` ${STEPS[at].name}`, el('span', { 'aria-hidden': 'true' }, ' ▾'));
+    toggle.replaceChildren(el('b', {}, `${at + 1}/${definitions.length}`), ` ${definitions[at].name}`, el('span', { 'aria-hidden': 'true' }, ' ▾'));
   }
   return { element, miniElement, segmentBar, update };
+}
+
+/** Selection and confirmation are one visible phase; internal approval remains mandatory. */
+export function createWorkStepCards({onOpen,onLocked}) {
+  let selectionView='write';
+  const definitions=[{id:'selection',name:'대상 선택·확인',picture:1},{id:'login',name:'필요 시 로그인',picture:2},{id:'result',name:'결과 확인',picture:3}];
+  const cards=createStepCards({definitions,onOpen:id=>onOpen(id==='selection'?selectionView:id),onLocked});
+  const update=cards.update;
+  return {...cards,update(states){
+    const [write,approve,login,result]=states;
+    selectionView=write.state==='now'?'write':approve.state==='now'||approve.state==='done'||approve.state==='open'?'approve':'write';
+    const selected=write.state==='now'?write:approve.state==='now'?approve:write.state==='done'&&(approve.state==='done'||approve.state==='locked')?{...write,state:'done',note:'대상 확인 완료'}:write;
+    update([selected,login,result]);
+  }};
 }

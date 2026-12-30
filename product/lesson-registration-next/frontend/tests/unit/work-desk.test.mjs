@@ -15,7 +15,7 @@ test('레슨에서 다시 오면 고른 곳을 유지하고, 다른 레슨이면
   desk.change({ operation: 'CREATE', picks: [pick] }); desk.fromLesson(uuid(1)); assert.deepEqual(desk.session.picks, [pick]); desk.fromLesson(uuid(2)); assert.deepEqual(desk.session.picks, []); assert.deepEqual(desk.session.lessons, [uuid(2)]);
 });
 test('플랫폼에서 오면 업무와 대상이 정해져 있다', () => {
-  const desk = createDesk(memory()); desk.fromPlatform({ operation: 'UPDATE', platform_id: 1, lesson_id: uuid(1) }); assert.deepEqual(desk.session, { from: { platform_id: 1 }, operation: 'UPDATE', lessons: [uuid(1)], picks: [{ lesson_id: uuid(1), platform_id: 1 }] }); desk.fromPlatform({ operation: 'CREATE', platform_id: 1, lesson_id: null }); assert.deepEqual([desk.session.lessons, desk.session.picks], [[], []]);
+  const desk = createDesk(memory()); desk.fromPlatform({ operation: 'UPDATE', platform_id: 1, lesson_id: uuid(1) }); assert.deepEqual(desk.session, { from: { platform_id: 1 }, operation: 'UPDATE', lessons: [uuid(1)], picks: [{ lesson_id: uuid(1), platform_id: 1 }], fixedOperation: true }); desk.fromPlatform({ operation: 'CREATE', platform_id: 1, lesson_id: null }); assert.deepEqual([desk.session.lessons, desk.session.picks], [[], []]);
 });
 test('같은 내용과 선택이면 준비를 다시 쓰고, 하나라도 바뀌면 버린다 (S38)', () => {
   const desk = createDesk(memory()); desk.fromLesson(uuid(1)); desk.change({ operation: 'CREATE', picks: [pick] }); prepared(desk); const same = { operation: 'CREATE', picks: [pick], lessons: [row] };
@@ -57,3 +57,5 @@ test('플랫폼에서 선택한 여러 레슨은 기존 단일 대상과 같은 
   assert.deepEqual(desk.session.lessons, [uuid(1), uuid(2)]);
   assert.deepEqual(desk.session.picks, [{ lesson_id: uuid(1), platform_id: 2 }, { lesson_id: uuid(2), platform_id: 2 }]);
 });
+
+test('explicit operation from lesson is fixed and switches without carrying old targets',()=>{const d=createDesk(memory());d.fromLesson(uuid(1),'CREATE');d.change({picks:[pick]});d.fromLesson(uuid(1),'DELETE');assert.equal(d.session.operation,'DELETE');assert.equal(d.session.fixedOperation,true);assert.deepEqual(d.session.picks,[]);});

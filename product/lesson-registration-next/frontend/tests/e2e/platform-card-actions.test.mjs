@@ -9,7 +9,7 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
  const main=re=>until(String(re),async()=>re.test(await text('.app-main')));
  async function open(lessons=sampleLessons(),listings=sampleListings()){
    for(const p of t.server.state.platforms)p.operations={...SUPPORTED};
-   await start('#/settings',{lessons});
+   await start('#/settings',{lessons});await seen('.switch');
    t.server.state.works.listings=listings;
    await page.run(()=>{sessionStorage.setItem('cju.lookup-auth.1','confirmed');location.hash='#/platforms/1';});
    await main(/방금 조회한 결과/);
@@ -26,8 +26,8 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    assert.deepEqual(sent('I01'),[{work_id:100,targets:[{platform_id:1,url:urlAt(1,11),lesson_id:null}]}]);sane();
  });
  test('수정 버튼: 입력 위치만 확인한 뒤 선택된 업무 준비, 승인 전 쓰기 0',async()=>{
-   await open();await click('수정','.pick .listing:nth-child(3)');await until('work',async()=>(await at()).endsWith('#/work'));
-   await main(/등록할 플랫폼 고르기/);
+   await open();await click('수정','.pick .listing:nth-child(3)');await until('editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');
+   assert.equal(called('W01'),0);await click('수정할 플랫폼 고르기','.app-foot');await main(/수정할 플랫폼 고르기/);
    assert.deepEqual(sent('W02'),[{targets:[{platform_id:1}],allow_login:false},{targets:[{platform_id:1,lesson_id:uuid(1)}],allow_login:false}]);
    assert.doesNotMatch(await text('.app-main'),/금액만 수정/);assert.equal(called('W01'),0);sane();
  });
@@ -37,8 +37,11 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    assert.equal(called('W01'),0);sane();
  });
  test('삭제 버튼: 업무 준비만 열고 외부 삭제 실행하지 않음',async()=>{
-   await open();await click('외부 등록물 삭제','.pick .listing:nth-child(3)');await until('work',async()=>(await at()).endsWith('#/work'));await main(/외부 등록물 삭제/);
-   assert.equal(called('W02'),1);assert.equal(called('W01'),0);sane();
+   await open();await click('외부 등록물 삭제','.pick .listing:nth-child(3)');await until('review',async()=>(await at()).endsWith('#/work/review'));await main(/삭제할 등록물 확인/);
+   assert.equal(called('W02'),1);assert.equal(called('W01'),1);assert.equal(sent('W01')[0].operation,'DELETE');assert.equal(sent('W01')[0].targets.length,1);sane();
+ });
+ test('카드 삭제 준비 응답의 URL이 선택 대상과 다르면 승인 불가',async()=>{
+   await open();t.server.state.works.prep.forced={1:{target_url:urlAt(1,999),executable:true}};await click('외부 등록물 삭제','.pick .listing:nth-child(3)');await main(/선택한 외부 등록물과 준비 결과의 대상이 다릅니다/);assert.equal(called('W01'),1);assert.equal(called('W03'),0);assert.ok((await at()).endsWith('#/work'));sane();
  });
  test('연결된 등록물 불러오기: 차이값만 편집본으로, 저장은 사용자',async()=>{
    const a=structuredClone(FULL);const url=urlAt(1,1);
@@ -54,7 +57,7 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    await open([lesson(1,{latest:after,applied:[{platform_id:1,url,content:before}],observations:[{platform_id:1,url,...obs}]})],{1:[{url,title:'시험 임시등록물',observation:obs}]});
    t.server.state.works.platformFields[url]=[{field_id:KMONG_PRICE_FIELD,state:'present',value:[50000],observed_at:'2026-12-29T01:00:00Z'}];
    t.server.state.works.prep.forced={1:{target_url:url,update_status:'ready',executable:true,inputs:[{field_id:KMONG_PRICE_FIELD,label:'금액',value:[55000]}],missing:[],errors:[],changes:[{field_id:KMONG_PRICE_FIELD,label:'금액',before:[50000],after:[55000]}],effects:['EXTERNAL_UPDATE']}};
-   await click('수정','.pick .listing');await until('work',async()=>(await at()).endsWith('#/work'));await main(/등록할 플랫폼 고르기/);
+   await click('수정','.pick .listing');await until('editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');await click('수정할 플랫폼 고르기','.app-foot');await main(/수정할 플랫폼 고르기/);
    await click('1곳 준비 검사','.app-foot');await until('W01',async()=>called('W01')===1);
    assert.deepEqual(sent('W01'),[{operation:'UPDATE',targets:[{lesson_id:uuid(1),platform_id:1,update_fields:[KMONG_PRICE_FIELD]}]}]);sane();
  });
@@ -62,10 +65,10 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    const platform={platform_id:4,name:'프람피',operations:{...SUPPORTED}};t.server.state.platforms.push(platform);
    try{
      const url='https://prompie.com/partners/profile/me/lesson/eiexmxr/',a=structuredClone(FULL),o=observed();
-     await start('#/settings',{lessons:[lesson(1,{latest:a,applied:[{platform_id:4,url,content:a}],observations:[{platform_id:4,url,...o}]})]});
+     await start('#/settings',{lessons:[lesson(1,{latest:a,applied:[{platform_id:4,url,content:a}],observations:[{platform_id:4,url,...o}]})]});await seen('.switch');
      t.server.state.works.listings[4]=[{url,title:'프람피 시험',observation:o}];
      await page.run(()=>{sessionStorage.setItem('cju.lookup-auth.4','confirmed');location.hash='#/platforms/4';});await main(/방금 조회한 결과/);
-     await click('수정','.pick .listing');await until('work',async()=>(await at()).endsWith('#/work'));await main(/등록할 플랫폼 고르기/);
+     await click('수정','.pick .listing');await until('editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');await click('수정할 플랫폼 고르기','.app-foot');await main(/수정할 플랫폼 고르기/);
      await click('1곳 준비 검사','.app-foot');await until('W01',async()=>called('W01')===1);
      assert.deepEqual(sent('W02'),[{targets:[{platform_id:4}],allow_login:false},{targets:[{platform_id:4,lesson_id:uuid(1)}],allow_login:false}]);assert.deepEqual(sent('W01'),[{operation:'UPDATE',targets:[{lesson_id:uuid(1),platform_id:4,observation_work_id:101}]}]);sane();
    }finally{t.server.state.platforms.pop();}

@@ -27,51 +27,29 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
     await press('저장하고 등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); await until('2단계 화면', () => page.run(() => [...document.querySelectorAll('#root button, #root a')].some((e) => e.checkVisibility() && e.textContent.trim() === '레슨 내용 고치기'))); await press('레슨 내용 고치기'); await seen('.ed-section'); assert.ok((await at()).endsWith(uuid(2)));
     const before = writes(); await press('등록할 플랫폼 고르기'); await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(writes(), before); clean();
   });
-  test('등록 전 점검: 저장과 분리하고 여러 플랫폼의 실제 W01 누락을 안내한 뒤 선택은 허용한다', async () => {
-    await edit(); await press('저장'); await saved(); assert.equal(called('W01'), 0);
-    for (const p of t.server.state.platforms) p.operations.CREATE = 'supported';
-    const need = { field_id: 'test-title', label: '레슨 제목', lesson_path: '/latest/lesson/title', required: true };
-    t.server.state.works.prep.missing = { 1: [need], 2: [need], 3: [{ field_id: 'test-desc', label: '상세 소개', lesson_path: '/latest/lesson/description', required: true }] };
-    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
-    assert.match(await text('dialog'), /지금 레슨에서 보완하기[\s\S]*레슨 제목[\s\S]*크몽[\s\S]*탈잉[\s\S]*상세 소개/);
-    assert.equal(called('W03'), 0); assert.ok(called('W01') > 0); assert.ok((await at()).endsWith(uuid(2)));
-    await press('레슨 보완하기', 'dialog'); await until('점검 창 닫힘', async () => await count('dialog') === 0);
-    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/); await press('플랫폼 고르기', 'dialog');
-    await until('이동', async () => (await at()).endsWith('#/work')); assert.equal(called('W03'), 0); clean();
+  const chooseTargets=async(label,names)=>{
+    await press(label);await seen('.targets');
+    for(const name of names) await page.run(n=>[...document.querySelectorAll('.targets input')].find(x=>x.getAttribute('aria-label').includes(n)).click(),name);
+    await press(`${names.length}곳 준비 검사`,'.app-foot');await seen('.review-card');
+  };
+  test('플랫폼 선택 후 준비: 선택한 플랫폼의 누락과 보완 동작을 확인한다',async()=>{
+    await edit();await press('저장');await saved();assert.equal(called('W01'),0);
+    for(const p of t.server.state.platforms)p.operations.CREATE='supported';
+    const need={field_id:'test-title',label:'레슨 제목',lesson_path:'/latest/lesson/title',required:true};
+    t.server.state.works.prep.missing={1:[need],2:[need],3:[{field_id:'test-desc',label:'상세 소개',lesson_path:'/latest/lesson/description',required:true}]};
+    await chooseTargets('등록할 플랫폼 고르기',['크몽','탈잉','숨고']);assert.equal(called('W01'),1);assert.equal(called('W03'),0);assert.match(await text('.review-card'),/레슨 제목[\s\S]*탈잉[\s\S]*상세 소개/);await press('레슨 제목 입력이 필요합니다. 보완하기');await seen('.ed-section');assert.equal(await page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field),'lesson.title');clean();
   });
-  test('커리큘럼 이동은 상품명 대신 해당 상품의 항목 추가 버튼에 초점을 둔다', async () => {
-    await edit(); await press('저장'); await saved();
-    for (const p of t.server.state.platforms) p.operations.CREATE = 'supported';
-    t.server.state.works.prep.missing = { 1: [
-      {field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:'/latest/lesson/packages',required:true},
-      {field_id:'KMONG-P08.3.1-F05',label:'패키지 작업 기간',required:true}
-    ]};
-    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
-    assert.match(await text('dialog'), /지금 레슨에서 보완하기[\s\S]*커리큘럼/);
-    assert.equal(await page.run(() => document.querySelector('dialog details').open), false);
-    await press('커리큘럼 추가','dialog');
-    await until('커리큘럼 초점', async () => await page.run(() => document.activeElement.closest('[data-field]')?.dataset.field === 'packages.0.items' && document.activeElement.tagName==='BUTTON'));
-    assert.match(await focused(), /항목 추가/); assert.equal(called('W03'),0); clean();
-  });  test('상품이 여러 개면 일반 커리큘럼 누락과 명시된 상품 경로를 각각 정확히 이동한다', async () => {
-    await edit(1,''); t.server.state.works.prep.materialsSupported={1:true,2:true,3:true};
-    for (const p of t.server.state.platforms) {p.operations.CREATE='supported'; p.operations.UPDATE='supported';}
-    t.server.state.works.prep.missing = { 1: [
-      {field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:'/latest/lesson/packages',required:true},
-    ]};
-    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
-    await press('커리큘럼 추가 (온라인반)','dialog');
-    await until('두 번째 상품', async()=> page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field==='packages.1.items'));
-    t.server.state.works.prep.missing[1][0].lesson_path='/latest/lesson/packages/1/curriculum';
-    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
-    await press('커리큘럼 추가','dialog');
-    assert.equal(await page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field),'packages.1.items'); clean();
-  });  test('등록 전 점검 응답 실패도 저장 완료와 구분하고 플랫폼 선택을 허용한다', async () => {
-    await edit(); await press('저장'); await saved();
-    t.server.fail('W01', 'before', 'UNAVAILABLE');
-    await press('등록할 플랫폼 고르기'); await dialog(/등록 전 입력 확인/);
-    assert.match(await text('dialog'), /점검 결과를 받지 못했습니다/);
-    await press('플랫폼 고르기', 'dialog'); await until('이동', async () => (await at()).endsWith('#/work'));
-    assert.equal(row(2).latest.lesson.title, '내가 고친 제목'); assert.equal(called('W03'), 0); clean();
+  test('선택한 플랫폼 커리큘럼 보완은 상품명 대신 항목 추가 버튼에 초점을 둔다',async()=>{
+    await edit();await press('저장');await saved();for(const p of t.server.state.platforms)p.operations.CREATE='supported';
+    t.server.state.works.prep.missing={1:[{field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:'/latest/lesson/packages',required:true},{field_id:'KMONG-P08.3.1-F05',label:'패키지 작업 기간',required:true}]};
+    await chooseTargets('등록할 플랫폼 고르기',['크몽']);await press('커리큘럼 추가');await seen('.ed-section');await until('커리큘럼 초점',async()=>page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field==='packages.0.items'&&document.activeElement.tagName==='BUTTON'));assert.match(await focused(),/항목 추가/);assert.equal(called('W03'),0);clean();
+  });
+  test('상품이 여러 개면 일반 누락과 명시 상품 경로를 각각 정확히 이동한다',async()=>{
+    for(const exact of [false,true]){await edit(1,'');for(const p of t.server.state.platforms)p.operations.UPDATE='supported';t.server.state.works.prep.materialsSupported={1:true,2:true,3:true};t.server.state.works.prep.missing={1:[{field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:exact?'/latest/lesson/packages/1/curriculum':'/latest/lesson/packages',required:true}]};
+    await chooseTargets('수정할 플랫폼 고르기',['크몽']);await press(exact?'커리큘럼 추가':'커리큘럼 추가 (온라인반)');await seen('.ed-section');await until('두 번째 상품',async()=>page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field==='packages.1.items'));assert.equal(called('W03'),0);clean();}
+  });
+  test('선택한 플랫폼 준비 실패는 저장 완료와 구분하고 선택을 유지한다',async()=>{
+    await edit();await press('저장');await saved();for(const p of t.server.state.platforms)p.operations.CREATE='supported';await press('등록할 플랫폼 고르기');await seen('.targets');assert.equal(called('W01'),0);await page.run(()=>document.querySelector('.targets input').click());t.server.fail('W01','before','UNAVAILABLE');await press('1곳 준비 검사','.app-foot');await alert(/준비 검사를 하지 못했습니다[\s\S]*아무것도 보내지 않았습니다/);assert.equal(await count('.targets input:checked'),1);assert.equal(row(2).latest.lesson.title,'내가 고친 제목');assert.equal(called('W03'),0);clean();
   });
   test('S26 두 창에서 같은 레슨 저장: 비교 화면에서 고르기 전에는 쓰지 않는다. 계속·서버 내용·내 내용', async () => {
     const conflict = async () => { await edit(); row(2).latest = { lesson: { title: '다른 곳에서 고친 제목', summary: '재즈가 처음인 분' } }; await press('저장'); await dialog(/어떤 내용으로 저장할까요/); assert.equal(writes(), 0); };
@@ -115,11 +93,11 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
     await make('after'); t.server.state.lessons.push(lesson(50, { latest: { lesson: { title: '동시에 만든 레슨' } } })); await press('현재 상태 확인', 'dialog'); await dialog(/방금 저장한 레슨을 골라/); assert.equal(await count('dialog .option'), 2); await press('이 레슨으로 이어서', 'dialog'); await saved(); assert.equal(called('L01'), 1); clean();
   });
   test('레슨 삭제: 취소가 처음 초점, 성공하면 목록으로', async () => {
-    await edit(1, null); await press('레슨 삭제'); await dialog(/이 레슨을 차자유에서 삭제할까요[\s\S]*크몽 · 탈잉[\s\S]*지워지지 않습니다/); assert.equal(await focused(), '취소'); await page.key('Enter'); assert.equal(called('L06'), 0);
-    t.server.fail('L06', 'before', 'CONFLICT'); await press('레슨 삭제'); await press('레슨 삭제', 'dialog'); await until('이유', async () => !/^$|삭제하고 있습니다/.test(await text('dialog .modal__status'))); assert.ok(row(1)); await press('레슨 삭제', 'dialog'); await until('목록', async () => (await at()).endsWith('#/lessons')); await until('목록에서 빠짐', async () => (await count('.list-item')) === 4); assert.equal(row(1), undefined); clean();
+    await edit(1, null); await press('내부 레슨 삭제'); await dialog(/이 레슨을 차자유에서 삭제할까요[\s\S]*크몽 · 탈잉[\s\S]*지워지지 않습니다/); assert.equal(await focused(), '취소'); await page.key('Enter'); assert.equal(called('L06'), 0);
+    t.server.fail('L06', 'before', 'CONFLICT'); await press('내부 레슨 삭제'); await press('레슨 삭제', 'dialog'); await until('이유', async () => !/^$|삭제하고 있습니다/.test(await text('dialog .modal__status'))); assert.ok(row(1)); await press('레슨 삭제', 'dialog'); await until('목록', async () => (await at()).endsWith('#/lessons')); await until('목록에서 빠짐', async () => (await count('.list-item')) === 4); assert.equal(row(1), undefined); clean();
   });
   test('삭제 여부를 모르면 확인한 뒤에만 완료로 쓴다', async () => {
-    for (const when of ['after', 'before']) { await edit(1, null); t.server.fail('L06', when, 'drop'); await press('레슨 삭제'); await press('레슨 삭제', 'dialog'); await dialog(/처리됐는지/); assert.equal(await count('.toast'), 0); await press('현재 상태 확인', 'dialog'); if (when === 'after') await until('목록', async () => (await at()).endsWith('#/lessons')); else await alert(/삭제되지 않은 것을 확인했습니다/); assert.equal(called('L06'), 1); }
+    for (const when of ['after', 'before']) { await edit(1, null); t.server.fail('L06', when, 'drop'); await press('내부 레슨 삭제'); await press('레슨 삭제', 'dialog'); await dialog(/처리됐는지/); assert.equal(await count('.toast'), 0); await press('현재 상태 확인', 'dialog'); if (when === 'after') await until('목록', async () => (await at()).endsWith('#/lessons')); else await alert(/삭제되지 않은 것을 확인했습니다/); assert.equal(called('L06'), 1); }
   });
   test('임시저장본 삭제: 최신본은 남고, 모르면 확인한다', async () => {
     for (const when of [null, 'after', 'before']) {

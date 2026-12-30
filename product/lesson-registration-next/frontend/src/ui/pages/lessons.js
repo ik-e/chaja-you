@@ -52,12 +52,13 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
     return { ...plain(main, { left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, footEnd, view: pick ? 'list' : 'main', back: pick ? null : { href: '#/lessons', label: '레슨 목록으로' } }), dispose: doing.dispose, shown: () => { if (pick) { list.panel.body.scrollTop = memory.panel; scrollTo(0, memory.page); } } };
   }
 
-  now = read?.data ?? null; const fix = desk.fix?.lesson_id === lessonId && lessonId ? desk.fix : null;
+  now = read?.data ?? null; const fix = desk.fix?.lesson_id === lessonId && lessonId ? desk.fix : null; const pendingFlow = desk.session;
+  const initialOperation = pendingFlow && !pendingFlow.work && pendingFlow.operation==='UPDATE' && pendingFlow.lessons.includes(lessonId) && (pendingFlow.from.platform_id || fix) ? 'UPDATE' : null;
   let view = null; let sheetButton = null; const page = { title: title('레슨') };
   const side = createSide({ guide: 'lesson', onGo: (m) => view.goTo(m), onUnlink: (m) => view.unlink(m), sheetAction: () => { sheetButton = button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: () => view.next() }); return sheetButton; } });
   side.syncAction = (from) => { sheetButton.textContent = from.textContent; sheetButton.disabled = from.disabled; };
   view = createEditView({
-    api, toast, names, lesson: now, side, fix, pending: desk.registering(lessonId), lastWork: desk.lastWorkOf, onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },
+    api, toast, names, lesson: now, side, fix, initialOperation, pending: desk.registering(lessonId), lastWork: desk.lastWorkOf, onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },
     async onSaved(saved) {
       now = saved; desk.lessonSaved(saved); progress(made);
       if (location.hash === NEW) history.replaceState(null, '', `#/lessons/${saved.lesson_id}`);

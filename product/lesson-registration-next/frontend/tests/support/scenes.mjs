@@ -5,7 +5,7 @@ export function scenes(t, k) {
   const ready = () => { for (const p of t.server.state.platforms) p.operations = { ...SUPPORTED }; };
   const at = (hash, wait, more = {}) => async (size) => { ready(); await k.start('#/settings', { lessons: sampleLessons(), size, ...more }); t.server.state.works.listings = sampleListings(); await k.go(hash); await k.seen(wait); };
   const edit = at(`#/lessons/${uuid(1)}`, '.ed-section'); const review = async (size) => { await k.open(1, { size }); await k.prepare('탈잉', '숨고'); };
-  const sent = (hold, outcomes = {}) => async (size) => { await k.open(1, { size }); t.server.state.works.hold = hold; t.server.state.works.outcomes = outcomes; await k.prepare('탈잉', '숨고'); await k.approve('탈잉·숨고 2곳에 등록 승인'); await k.heading(hold ? /플랫폼 로그인/ : /제출 결과/); };
+  const sent = (hold, outcomes = {}) => async (size) => { await k.open(1, { size }); t.server.state.works.hold = hold; t.server.state.works.outcomes = outcomes; await k.prepare('탈잉', '숨고'); await k.approve('탈잉·숨고 2곳에 등록 승인'); await k.heading(hold ? /필요 시 로그인/ : /결과 확인/); };
   const then = (open, ...more) => async (size) => { await open(size); for (const step of more) await step(); }; const press = (label, inside) => () => k.press(label, inside); const modal = () => k.seen('dialog:modal');
   return {
     '로그인(약관 링크)': async (size) => { await k.start('', { login: false, size, policy: SAMPLE_POLICY }); await k.page.go(`${t.server.origin}/login`); await k.seen('.login__google button'); }, '계정(약관 링크)': at('#/settings', '.policy-links', { policy: SAMPLE_POLICY }),
@@ -13,13 +13,13 @@ export function scenes(t, k) {
     '레슨 편집': edit, '저장된 내용 가져오기': then(edit, press('저장된 내용 가져오기'), modal), '유튜브 주소 추가': then(edit, () => k.page.run(() => { const p=document.querySelector('[data-material-purpose="intro_video"]'); for(let n=p;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true; if(p.querySelector('details'))p.querySelector('details').open=true; }), () => k.type('[data-material-purpose="intro_video"] input[type=url]', 'https://youtu.be/abcdefghijk'), press('영상 추가'), () => k.until('유튜브 주소 표시', async () => /유튜브 영상 abcdefghijk/.test(await k.text('[data-material-purpose="intro_video"]')))),
     '기존 사진 입력 위치': then(edit, () => k.seen('[data-material-purpose="cover_image"][data-material-target="/lesson"]')),
     '자료 용도 입력 위치': then(edit, () => k.page.run(() => { document.querySelectorAll('.ed-section').forEach((s,i)=>s.open=i===0); document.querySelectorAll('[data-material-purpose]').forEach(s=>{const inner=s.querySelector('details');if(inner)inner.open=true;}); })),
-    '임시저장본만 있음': at(`#/lessons/${uuid(3)}`, '.choice-actions'), '삭제 확인': then(edit, press('레슨 삭제'), modal), 계정: at('#/settings', '.switch'), '보관 동의': then(at('#/settings', '.switch'), () => k.page.click('.switch'), modal), 탈퇴: then(at('#/settings', '.switch'), press('계정 탈퇴'), modal),
+    '임시저장본만 있음': at(`#/lessons/${uuid(3)}`, '.choice-actions'), '삭제 확인': then(edit, press('내부 레슨 삭제'), modal), 계정: at('#/settings', '.switch'), '보관 동의': then(at('#/settings', '.switch'), () => k.page.click('.switch'), modal), 탈퇴: then(at('#/settings', '.switch'), press('계정 탈퇴'), modal),
     '연결된 등록물': at('#/platforms/1', '.listing'), '조회 결과': then(at('#/platforms/1', '.listing'), press('로그인 요청'), () => k.main(/재즈 화성학/)),
     '조회 중': then(at('#/platforms/1', '.listing'), () => { t.server.state.works.hold = 'running'; }, press('로그인 요청'), () => k.seen('.skeleton')),
     '조회 로그인 대기': then(at('#/platforms/1', '.listing'), () => { t.server.state.works.hold = 'login'; }, press('로그인 요청'), () => k.main(/로그인이 필요/)),
     '등록할 플랫폼 고르기': (size) => k.open(1, { size }), '확인하고 승인': review, '직접 등록용 작성안': then((size) => k.open(2, { size, ready: { ...SUPPORTED, CREATE: 'unverified' } }), press('직접 등록용 작성안', '.targets'), modal),
     '자동 등록 불가': async (size) => { await k.open(2, { size, lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); await k.prepare('탈잉'); },
-    '로그인 대기': sent('login'), '로그인 창': then(sent('login'), press('탈잉 로그인 열기', '.app-foot'), modal), '승인 뒤 다시 보기': then(sent('login'), () => k.step('확인하고 승인'), () => k.heading(/승인한 내용/)),
+    '로그인 대기': sent('login'), '로그인 창': then(sent('login'), press('탈잉 로그인 열기', '.app-foot'), modal), '승인 뒤 다시 보기': then(sent('login'), () => k.step('대상 선택·확인'), () => k.heading(/승인한 내용/)),
     '진행 중인 업무 안내': then(sent('login'), () => k.go('#/lessons'), () => k.shows('.works-now', /로그인 필요/)), '사진·자료와 함께 승인': async (size) => { await k.open(2, { size, lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); t.server.state.works.prep.files = { 2: '커버 이미지에 사진 1장' }; await k.prepare('탈잉'); },
     '실행 중': sent('running'), '결과(완료·불명)': sent(null, { 3: 'unknown' }), '결과(시작 못 함)': sent(null, { 2: 'late', 3: 'unrecorded' }),
   };

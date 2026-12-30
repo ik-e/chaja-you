@@ -73,9 +73,9 @@ function pageFor(route, entry) {
   return lessonsPage({ api, desk, toast, route: route === 'entry' ? 'lessons' : route, lessonId: lessonIdOf(location.hash), lessons: entry.lessons, failed: entry.kind === 'lessons-failed', go, toWork, onRetry, externalApply: desk.externalApply });
 }
 function go(hash, { replace = false } = {}) { if (replace) location.replace(hash); else location.hash = hash; }
-function startWork(start) { desk.fromPlatform(start); go('#/work'); }
+function startWork(start) { desk.fromPlatform(start); if (desk.session?.submit) { go('#/work/review'); return; } if (start.operation === 'UPDATE') { desk.auto = false; go(`#/lessons/${start.lesson_id}`); return; } desk.auto = start.operation === 'DELETE'; go('#/work'); }
 /** 보완하러 갔던 레슨이면 고른 곳을 그대로 두고 바로 다시 준비한다. */
-function toWork(lessonId) { const again = desk.fix?.lesson_id === lessonId && !desk.fix.beforeSelection; desk.fromLesson(lessonId); desk.fix = null; desk.auto = again; go('#/work'); }
+function toWork(lessonId, operation = null) { const again = desk.fix?.lesson_id === lessonId && !desk.fix.beforeSelection && operation !== 'DELETE'; const selected = desk.session; if (!(operation === 'UPDATE' && !selected?.work && selected?.from.platform_id && selected.operation === 'UPDATE' && selected.lessons.includes(lessonId))) desk.fromLesson(lessonId, operation); desk.fix = null; desk.auto = again; go('#/work'); }
 /** 저장하지 않은 입력이 있으면 주소를 되돌리고 먼저 묻는다. 뒤로 가기로 왔는지는 알 수 없어 새 기록으로 되돌린다. */
 function moved(e) {
   const why = current?.guard?.(); if (!why) { render({ moved: true }); return; }

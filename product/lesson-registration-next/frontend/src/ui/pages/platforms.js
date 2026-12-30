@@ -2,7 +2,6 @@ import { canPriceOnly, KMONG_PRICE_FIELD } from '../../core/work-targets.js';
 import { readView } from '../../core/import-validator.js';
 import { accessFailure, accessFailureView, readSupportLock } from '../../core/lookup-failure.js';
 import { titleOf } from '../../core/lesson-list.js';
-import { sameView, viewOf } from '../../core/draft-recovery.js';
 import { forgetLookup, keepLookup, readLookups } from '../../core/lookups.js';
 import { clock } from '../../core/observation.js';
 import { comparePlatformDetail } from '../../core/platform-detail.js';
@@ -146,7 +145,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   const importLinkedSupported=['크몽','숨고','프람피'].includes(name) && (platform.operations.IMPORT==='supported'||(platform.qa_enabled&&platform.operations.IMPORT!=='unsupported'));
   const beginReimport=(event,row)=>{if(exactDetail(row)&&row.hasLatest)look(event.currentTarget,row.lessonId,'IMPORT');};
   const beginUpdate = (event,row) => {if(exactDetail(row)) look(event.currentTarget,row.lessonId,'UPDATE');};
-  const beginDelete = (row) => startWork({operation:'DELETE',platform_id:id,lesson_id:row.lessonId});
+  const beginDelete = (row) => startWork({operation:'DELETE',platform_id:id,lesson_id:row.lessonId,target_url:row.url});
   function drawCards() {
     const mine = listingsOf(id);
     cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })),
@@ -289,7 +288,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     else if (item && !result.error) { clearAccessFailure(); markAuth(id, false); }
     else if (!showAccessFailure(result?.error,'detail')) clearAccessFailure();
     const confirmed = Boolean(item && !result.error && result.read_status === 'confirmed');
-    onDetailObserved?.({lesson_id:lessonId,platform_id:id,url:expectedUrl,work_id:confirmed?lookup.id:null});
+    onDetailObserved?.({lesson_id:lessonId,platform_id:id,url:expectedUrl,work_id:confirmed?lookup.id:null,priceEligible:confirmed && !item?.conflict && !item?.missing && canPriceOnly(platform,expectedUrl,item?.observation) && (item?.platform_fields??[]).some(field=>field.field_id===KMONG_PRICE_FIELD&&field.state==='present')});
     forgetLookup(store,id);
     if(confirmed && !['UPDATE','IMPORT'].includes(lookup.intent)){showSaved();await refresh();return;}
     if (confirmed && row && !gone) {
@@ -309,15 +308,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
             available.length>0&&button('편집본으로 불러오기',{grade:'primary',onClick:()=>onApplyExternal?.({lesson_id:lessonId,platform_id:id,url:expectedUrl,work_id:lookup.id,platform_name:name,latest_snapshot:latest.data.latest,values:available.map(r=>({field_ids:r.fieldIds,label:r.label,values:r.values}))})}));
           draw({text:'등록물의 변경값을 확인했습니다.',content:[view],buttons:[lookButton('다시 조회')],withCards:false});drawList();return;
         }
-        // Only select the pre-existing narrow price path if the saved lesson and applied snapshot
-        // are identical except package amounts, with observed amount evidence. Never infer a wider
-        // retry from a failed narrow scope; server still checks the independent proof.
-        const stripAmounts=(content)=>{const copy=structuredClone(content);for(const pkg of copy?.lesson?.packages??[])if(pkg.pricing)delete pkg.pricing.amount;return copy;};
-        const before=viewOf(latest.data,'applied',latest.data.applied.indexOf(links[0]));const after=viewOf(latest.data,'latest');
-        const scope=canPriceOnly(platform,expectedUrl,item.observation) && before && after &&
-          sameView({...before,content:stripAmounts(before.content)},{...after,content:stripAmounts(after.content)}) &&
-          (item.platform_fields??[]).some(field=>field.field_id===KMONG_PRICE_FIELD&&field.state==='present');
-        startWork({operation:'UPDATE',platform_id:id,lesson_id:lessonId,...(scope?{update_fields:[KMONG_PRICE_FIELD]}:{})});
+        startWork({operation:'UPDATE',platform_id:id,lesson_id:lessonId,target_url:expectedUrl});
         return;
       }
       draw({text:'등록물의 연결을 확인하지 못했습니다.',content:[alertBox('레슨 저장값 또는 연결 상태가 바뀌었습니다. 다시 조회해 주세요.')],buttons:[lookButton('다시 조회')]}); drawCards(); return;

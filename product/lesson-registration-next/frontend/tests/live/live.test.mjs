@@ -31,7 +31,7 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
   const approve = async (label) => { await tick('대상, 내용, 실행 효과를 확인했습니다'); await press(label); };
 
   test('전체 흐름: 로그인, 작성, 등록, 결과, 조회, 불러오기, 로그아웃', async () => {
-    await signIn(); await newLesson('실제 연동 레슨'); const hash = await page.run(() => location.hash); await consent(); await go(hash); await prepare('크몽', '숨고'); await shows(/서비스 제목\s*실제 연동 레슨/); await approve('크몽·숨고 2곳에 등록 승인'); await heading(/제출 결과/);
+    await signIn(); await newLesson('실제 연동 레슨'); const hash = await page.run(() => location.hash); await consent(); await go(hash); await prepare('크몽', '숨고'); await shows(/서비스 제목\s*실제 연동 레슨/); await approve('크몽·숨고 2곳에 등록 승인'); await heading(/결과 확인/);
     assert.deepEqual(ended().map((r) => [r.external_effect, r.applied_update]), [['confirmed', 'confirmed'], ['confirmed', 'confirmed']]); assert.equal(of('W03').length, 1);
     await live.set({ listing: ['프람피', '플랫폼에만 있는 레슨'] }); await go(`#/platforms/${ids['프람피']}`); await press('로그인 요청'); await shows(/플랫폼에만 있는 레슨/, 15_000); await tick('플랫폼에만 있는 레슨'); await press('선택한 1건 불러오기'); await until('I01', async () => of('I01').at(-1)?.status === 202); await until('불러오기 결과', async () => ended()[0].result === 'confirmed', 15_000);
     await go('#/lessons'); await shows(/플랫폼에만 있는 레슨/); await go('#/settings'); await press('로그아웃'); await until('A04', async () => of('A04').at(-1)?.status === 200); await until('로그인 화면', () => page.run(() => location.pathname === '/login/')); assert.deepEqual(page.errors, []); assert.equal(await page.run(() => sessionStorage.length), 0);
@@ -40,7 +40,7 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
     await signIn(); await newLesson('왕복 레슨'); await write('lesson.notice', '공지'); await press('임시저장'); await until('L04', async () => of('L04').at(-1)?.status === 200); await write('lesson.summary', '요약'); await press('저장'); await until('L05', async () => of('L05').at(-1)?.status === 200);
     const { id, csrf } = await page.run(() => ({ id: location.hash.split('/').at(-1), csrf: decodeURIComponent(/XSRF-TOKEN=([^;]+)/.exec(document.cookie)[1]) })); assert.equal(await page.run((i, c) => fetch(`/lessons/${i}/latest`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': c }, body: JSON.stringify({ content: { lesson: { title: '다른 창' } }, materials: [] }) }).then((r) => r.status), id, csrf), 200);
     const before = of('L05').length; await write('lesson.title', '내 제목'); await press('저장'); await shows(/다른 창/); assert.equal(of('L05').length, before, '비교하기 전에는 쓰지 않는다'); await press('내 내용으로 저장'); await until('저장', async () => of('L05').length === before + 1); await until('창 닫힘', () => page.run(() => !document.querySelector('dialog')));
-    await press('레슨 삭제'); await press('레슨 삭제'); await until('L06', async () => of('L06').at(-1)?.status === 200); assert.deepEqual(page.errors, []);
+    await press('내부 레슨 삭제'); await press('레슨 삭제'); await until('L06', async () => of('L06').at(-1)?.status === 200); assert.deepEqual(page.errors, []);
   });
   test('사진: 허가, 저장소, 연결, 다시 읽기. 연결한 레슨은 등록되지 않는다', async () => {
     await signIn(); await newLesson('사진 레슨'); await page.run(async () => { const c = document.createElement('canvas'); c.width = 4; c.height = 4; c.getContext('2d').fillRect(0, 0, 4, 4); const blob = await new Promise((r) => { c.toBlob(r, 'image/png'); }); const d = new DataTransfer(); d.items.add(new File([blob], '사진.png', { type: 'image/png' })); const input = document.querySelector('input[type=file]'); input.files = d.files; input.dispatchEvent(new Event('change')); });
@@ -59,22 +59,22 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
   });
   test('플랫폼 로그인: 창을 열고, 로그인되면 스스로 닫히며 결과로 간다', async () => {
     await signIn('login_required'); await newLesson('로그인 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await press('크몽 로그인 열기'); await until('로그인 화면', () => page.run(() => /모의 플랫폼 로그인/.test(document.querySelector('iframe').contentDocument.body.innerText)));
-    assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })), /viewer/); await live.set({ login: { 크몽: 'ok' } }); await heading(/제출 결과/); await until('창 닫힘', () => page.run(() => !document.querySelector('dialog, iframe'))); assert.equal(ended()[0].external_effect, 'confirmed'); assert.deepEqual(page.errors, []);
+    assert.doesNotMatch(await page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })), /viewer/); await live.set({ login: { 크몽: 'ok' } }); await heading(/결과 확인/); await until('창 닫힘', () => page.run(() => !document.querySelector('dialog, iframe'))); assert.equal(ended()[0].external_effect, 'confirmed'); assert.deepEqual(page.errors, []);
   });
   test('외부 반영 중인 레슨은 서버가 삭제를 거절하고(409), 화면은 그 업무로 가는 링크를 보인다', async () => {
     await signIn(); await newLesson('삭제 거절 레슨'); const lesson = await page.run(() => location.hash); await prepare('크몽');
     try {
-      await live.set({ held: true }); await approve('크몽 1곳에 등록 승인'); await until('외부 반영 시작', async () => (await live.set({})).executing); const work = await page.run(() => location.hash); await go(lesson); await press('레슨 삭제'); await until('확인 창', () => page.run(() => Boolean(document.querySelector('dialog:modal')))); await press('레슨 삭제');
+      await live.set({ held: true }); await approve('크몽 1곳에 등록 승인'); await until('외부 반영 시작', async () => (await live.set({})).executing); const work = await page.run(() => location.hash); await go(lesson); await press('내부 레슨 삭제'); await until('확인 창', () => page.run(() => Boolean(document.querySelector('dialog:modal')))); await press('레슨 삭제');
       await until('L06', async () => of('L06').at(-1)?.status === 409); await shows(/끝난 다음 변경해 주세요/); assert.equal(await page.run(() => document.querySelector('dialog .modal__status a').getAttribute('href')), work); await press('업무 진행 상태 보기'); await shows(/차례대로 처리하고 있습니다/); assert.equal(await page.run(() => location.hash), work);
     } finally { await live.set({ held: false }); }
-    await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'confirmed'); assert.equal(of('W03').length, 1); assert.deepEqual(page.errors.filter((e) => !/409/.test(e)), []);
+    await heading(/결과 확인/); assert.equal(ended()[0].external_effect, 'confirmed'); assert.equal(of('W03').length, 1); assert.deepEqual(page.errors.filter((e) => !/409/.test(e)), []);
   });
   test('장애: 응답 유실은 같은 업무를 찾고, 결과 불명에는 다시 준비가 없다', async () => {
-    await signIn(); await newLesson('장애 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); live.drop('W03'); await approve('크몽 1곳에 등록 승인'); await shows(/처리됐는지 확인하지 못했습니다/); assert.equal(of('W03').length, 1); await press('현재 상태 확인'); await heading(/제출 결과/); const [a, b] = of('W03').map((c) => JSON.parse(c.answer).data.work_id); assert.equal(a, b);
-    await newLesson('불명 레슨'); await live.set({ fault: { 크몽: 'lose_response' } }); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'unknown'); assert.equal(await page.run(() => [...document.querySelectorAll('button, a')].filter((e) => /다시 준비/.test(e.textContent)).length), 0);
+    await signIn(); await newLesson('장애 레슨'); await consent(); await page.run(() => history.back()); await prepare('크몽'); live.drop('W03'); await approve('크몽 1곳에 등록 승인'); await shows(/처리됐는지 확인하지 못했습니다/); assert.equal(of('W03').length, 1); await press('현재 상태 확인'); await heading(/결과 확인/); const [a, b] = of('W03').map((c) => JSON.parse(c.answer).data.work_id); assert.equal(a, b);
+    await newLesson('불명 레슨'); await live.set({ fault: { 크몽: 'lose_response' } }); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/결과 확인/); assert.equal(ended()[0].external_effect, 'unknown'); assert.equal(await page.run(() => [...document.querySelectorAll('button, a')].filter((e) => /다시 준비/.test(e.textContent)).length), 0);
   });
   test('보관에 동의하지 않아도 등록된다(D-1)', async () => {
-    await signIn(); await newLesson('동의 없는 레슨'); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/제출 결과/); const [r] = ended(); assert.deepEqual([r.external_effect, r.applied_update], ['confirmed', 'confirmed']); assert.deepEqual(page.errors, []);
+    await signIn(); await newLesson('동의 없는 레슨'); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await heading(/결과 확인/); const [r] = ended(); assert.deepEqual([r.external_effect, r.applied_update], ['confirmed', 'confirmed']); assert.deepEqual(page.errors, []);
   });
   test('빠진 값과 지원 확인 전: 서버의 lesson_path로 그 칸을 연다', async () => {
     await signIn(); await go('#/lessons/new'); await write('lesson.summary', '제목 없음'); await press('저장'); await until('L01', async () => of('L01').at(-1)?.status === 201); await until('주소', () => page.run(() => /#\/lessons\/[0-9a-f-]{36}$/.test(location.hash))); await prepare('크몽'); await press('보완하기'); await until('제목 칸', () => page.run(() => document.activeElement.closest('[data-field]')?.dataset.field === 'lesson.title'));
@@ -103,12 +103,12 @@ describe('I5 실제 서버 연동', { skip: python && dsn && chromePath ? false 
     const box = () => page.run(() => document.querySelector('.works-now:not([hidden])')?.innerText ?? ''); await signIn(); await newLesson('진행 안내 레슨'); await go('#/lessons'); await until('목록', () => page.run(() => Boolean(document.querySelector('.lesson-list')))); assert.equal(await box(), ''); assert.equal(of('W04').length, 0);
     await go(`#/lessons/${JSON.parse(of('L01').at(-1).answer).data.lesson_id}`); await prepare('크몽'); let work;
     try { await live.set({ held: true }); await approve('크몽 1곳에 등록 승인'); await until('외부 반영 시작', async () => (await live.set({})).executing); work = await page.run(() => location.hash); await go('#/lessons'); await until('안내', async () => /진행 중인 업무 1건[\s\S]*진행 안내 레슨[\s\S]*크몽에 등록[\s\S]*실행 중/.test(await box())); assert.equal(await page.run(() => document.querySelector('.works-now a').getAttribute('href')), work); } finally { await live.set({ held: false }); }
-    await until('줄 치움', async () => (await box()) === '', 15_000); await shows(/업무가 끝났습니다/); await press('진행 중 업무 1'); await heading(/제출 결과/); assert.equal(await page.run(() => location.hash), work); assert.equal(ended()[0].external_effect, 'confirmed'); assert.equal(of('W03').length, 1); assert.deepEqual(page.errors, []);
+    await until('줄 치움', async () => (await box()) === '', 15_000); await shows(/업무가 끝났습니다/); await press('진행 중 업무 1'); await heading(/결과 확인/); assert.equal(await page.run(() => location.hash), work); assert.equal(ended()[0].external_effect, 'confirmed'); assert.equal(of('W03').length, 1); assert.deepEqual(page.errors, []);
   });
   test('I7 진행 중인 업무 안내: 로그인을 기다리는 업무는 이어서 하기로 돌아간다', async () => {
     await signIn('login_required'); await newLesson('이어서 할 레슨'); await prepare('크몽'); await approve('크몽 1곳에 등록 승인'); await until('로그인 요청', () => page.run(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === '크몽 로그인 열기'))); const work = await page.run(() => location.hash);
     try { await go('#/lessons'); await shows(/크몽 로그인 필요/); await until('이어서 하기', () => page.run(() => { const a = document.querySelector('.works-now a'); if (a?.textContent !== '이어서 하기') return false; a.click(); return true; })); await until('업무 화면', () => page.run((h) => location.hash === h, work)); await shows(/크몽 로그인 열기/); } finally { await live.set({ login: { 크몽: 'ok' } }); }
-    await press('크몽 로그인 열기'); await heading(/제출 결과/); assert.equal(ended()[0].external_effect, 'confirmed'); assert.deepEqual(page.errors, []);
+    await press('크몽 로그인 열기'); await heading(/결과 확인/); assert.equal(ended()[0].external_effect, 'confirmed'); assert.deepEqual(page.errors, []);
   });
   test('I7 약관 링크와 화면 밝기: 두 문서와 실제 로그인·로그아웃을 지나도 이어지고 서버로 보내지 않는다', async () => {
     const links = () => page.run(() => [...document.querySelectorAll('.policy-links a')].map((a) => [a.href, a.target])); const look = () => page.run(() => document.documentElement.dataset.theme); const both = [[SAMPLE_POLICY.terms, '_blank'], [SAMPLE_POLICY.privacy, '_blank']]; await signIn(); await go('#/settings'); await until('밝기', () => page.run(() => Boolean(document.querySelector('.app-bar .app-theme')))); assert.deepEqual(await links(), [], '주소를 받기 전');

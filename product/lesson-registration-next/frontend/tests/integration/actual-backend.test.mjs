@@ -105,13 +105,13 @@ test('실제 A FastAPI와 B 브라우저가 격리 origin에서 W02 조회부터
     await page.run(() => [...document.querySelectorAll('.targets input')].find((e) => e.getAttribute('aria-label') === 'Synthetic Platform 고르기').click());
     await until('prepare button', () => has('1곳 준비 검사', '.app-foot'));
     await click('1곳 준비 검사', '.app-foot');
-    await until('approval review', () => page.run(() => document.body.innerText.includes('확인하고 승인') && [...document.querySelectorAll('.app-main label')].some((e) => e.textContent.includes('대상, 내용, 실행 효과를 확인했습니다'))));
+    await until('approval review', () => page.run(() => document.body.innerText.includes('등록 내용 확인') && [...document.querySelectorAll('.app-main label')].some((e) => e.textContent.includes('대상, 내용, 실행 효과를 확인했습니다'))));
     const preparedBeforeApproval = await json('/__fixture/state');
     assert.equal(preparedBeforeApproval.body.external_effects.length, 0);
     await page.run(() => [...document.querySelectorAll('.app-main label')].find((e) => e.textContent.includes('대상, 내용, 실행 효과를 확인했습니다')).querySelector('input').click());
     await until('approve button', () => has('Synthetic Platform 1곳에 등록 승인', '.app-foot'));
     await click('Synthetic Platform 1곳에 등록 승인', '.app-foot');
-    await until('UI result', () => page.run(() => document.querySelector('.page-head h1')?.textContent.includes('제출 결과')));
+    await until('UI result', () => page.run(() => document.querySelector('.page-head h1')?.textContent.includes('결과 확인')));
     const trace = await page.run(() => window.__actualApi.filter((x) => x.url.includes('/preparations') || x.url.includes('/executions') || /\/works\/\d+/.test(x.url)));
     const approval = trace.filter((x) => x.url === '/executions');
     assert.equal(approval.length, 1);

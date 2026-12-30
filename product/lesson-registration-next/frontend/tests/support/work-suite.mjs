@@ -13,20 +13,14 @@ export function workSuite(name, define) {
     const shows = (selector, pattern) => until(`${selector} ${pattern}`, async () => pattern.test(await text(selector))); const main = (pattern) => shows('.app-main', pattern); const foot = () => text('.app-foot');
     const works = () => t.server.state.works; const row = (n) => t.server.state.lessons.find((l) => l.lesson_id.endsWith(String(n))); const sent = (id) => t.server.calls.filter((c) => c.id === id).map((c) => JSON.parse(c.body)); const heading = (pattern) => shows('.page-head h1', pattern);
     const go = (hash) => page.run((h) => { location.hash = h; }, hash);
-    const open = async (n = 1, { lessons = workLessons(), ready = SUPPORTED, ...more } = {}) => {
-      for (const p of t.server.state.platforms) p.operations = { ...ready }; await start('#/lessons', { lessons, ...more }); works().listings = sampleListings(); await go(`#/lessons/${lessons.find((l) => l.lesson_id.endsWith(String(n))).lesson_id}`); await tools.seen('.ed-section'); await press('등록할 플랫폼 고르기', '.app-foot');
-      await until('사전 확인 또는 플랫폼 선택', async()=>/등록 전 입력 확인/.test(await text('dialog'))||/등록할 플랫폼 고르기/.test(await text('.page-head h1')));
-      if(/등록 전 입력 확인/.test(await text('dialog'))) await press('플랫폼 고르기','dialog');
-      await heading(/등록할 플랫폼 고르기/); await tools.seen('.targets');
-      // The advisory W01 is covered by lesson-check tests; this suite begins at the work screen.
-      // Reset mock-only discarded candidate ids and call history, never product data.
-      t.server.calls.splice(0,t.server.calls.length,...t.server.calls.filter(c=>c.id!=='W01'));
-      works().preparations.clear(); works().next=100;
+    const open = async (n = 1, { lessons = workLessons(), ready = SUPPORTED, operation = 'CREATE', ...more } = {}) => {
+      for (const p of t.server.state.platforms) p.operations = { ...ready }; await start('#/lessons', { lessons, ...more }); works().listings = sampleListings(); await go(`#/lessons/${lessons.find((l) => l.lesson_id.endsWith(String(n))).lesson_id}`); await tools.seen('.ed-section'); await press(operation==='UPDATE'?'수정할 플랫폼 고르기':operation==='DELETE'?'외부 등록물 삭제':'등록할 플랫폼 고르기', '.app-foot');
+      await heading(/(?:등록|수정|삭제)할 플랫폼 고르기/); await tools.seen('.targets'); assert.equal(called('W01'),0,'플랫폼 선택 전 준비 검사 없음');
     };
     /** 플랫폼 줄의 체크칸을 실제로 누른다. */
     const pick = (label) => page.run((l) => { const e = [...document.querySelectorAll('.targets input')].find((x) => x.getAttribute('aria-label').includes(l)); if (e.disabled) throw new Error(`고를 수 없음: ${l}`); e.click(); }, label);
     const tick = (label) => page.run((l) => { const top = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document; const e = [...top.querySelectorAll('label')].find((x) => x.checkVisibility() && x.textContent.trim() === l); if (!e) throw new Error(`체크칸 없음: ${l}`); e.querySelector('input').click(); }, label);
-    const prepare = async (...names) => { for (const n of names) await pick(n); await press(`${names.length}곳 준비 검사`, '.app-foot'); await heading(/확인하고 승인/); };
+    const prepare = async (...names) => { for (const n of names) await pick(n); await press(`${names.length}곳 준비 검사`, '.app-foot'); await heading(/(?:등록 내용|수정 내용|삭제할 등록물) 확인/); };
     const CHECK = '대상, 내용, 실행 효과를 확인했습니다'; const primary = () => page.run(() => { const e = [...document.querySelectorAll('.app-foot .ui-btn--primary, .app-foot .ui-btn--danger')].filter((x) => x.checkVisibility()); return e.map((x) => [x.textContent.trim(), x.disabled === true]); });
     const approve = async (label) => { await tick(CHECK); await press(label, '.app-foot'); };
     const stored = () => page.run(() => JSON.stringify({ ...sessionStorage, ...localStorage })); const steps = () => page.run(() => [...document.querySelectorAll('.step-card')].map((c) => [...c.classList].find((x) => x.startsWith('is-') && x !== 'is-playing').slice(3)).join(' '));

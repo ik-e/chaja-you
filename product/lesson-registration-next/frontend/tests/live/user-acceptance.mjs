@@ -71,7 +71,7 @@ try{
  await press('작성 중이던 레슨 삭제');await doOp('L07',200,'삭제');
  await until('draft absent, latest intact',async()=>{const x=(await get('/lessons/'+id)).body.data;return x.draft===null&&x.latest?.lesson?.title==='사용자 검증 전용 수정 레슨'&&x.materials.length===1;});
  check('L07 draft delete retains latest/material',{draftDeleted:true,latestRetained:true,fileRetained:true});
- await press('레슨 삭제');await doOp('L06',200,'레슨 삭제');
+ await press('내부 레슨 삭제');await doOp('L06',200,'레슨 삭제');
  await until('deleted from list',async()=>{const r=await get('/lessons');return !JSON.stringify(r.body.data).includes(id);});
  const deleted=await get('/lessons/'+id);assert.equal(deleted.status,404);
  check('L06 delete',{delete:200,reread:404,listAbsent:true});

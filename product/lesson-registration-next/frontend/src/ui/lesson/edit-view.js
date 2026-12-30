@@ -1,12 +1,9 @@
 import { identicalImportedDraft, linksFor, sameView, stable, saveDecision, viewOf, withSaved } from '../../core/draft-recovery.js';
 import { platformName } from '../../core/lesson-list.js';
-import { idsOf, targetState } from '../../core/work-targets.js';
-import { readPrepared } from '../../core/preparation.js';
 import { blankForm, fieldForPointer, hasLatestValue, readForm, toForm } from '../../core/lesson-schema.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
 import { optionList } from '../option-list.js';
-import { openModal } from '../modal.js';
 import { askConflict, askDeleteDraft, askDeleteLesson, askLeave, askOverwrite, askSource, askWhichLesson } from '../overlays/lesson.js';
 import { askUnknown } from '../overlays/unknown.js';
 import { createEditor } from './editor.js';
@@ -21,13 +18,15 @@ const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRI
  * 레슨 하나의 편집과 저장. base는 마지막으로 읽은 서버의 모습이고 저장 직전에 다시 읽어 비교한다(D-4: 화면 비교).
  * 다시 읽기와 저장 사이의 짧은 틈은 화면만으로 막을 수 없다.
  */
-export function createEditView({ api, toast, names, lesson, side, pending = [], lastWork = () => null, fix = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
+export function createEditView({ api, toast, names, lesson, side, pending = [], lastWork = () => null, fix = null, initialOperation = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
   let base = lesson; let source = { kind: lesson ? 'latest' : 'new' }; let draftKnown = false;
   let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
   const title = el('h1'); const chips = el('div', { class: 'ui-row' }); const alertBox = el('div', { class: 'ui-slot' }); const banner = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
   const loadButton = button('저장된 내용 가져오기', { grade: 'tertiary', onClick: chooseSource });
-  const remove = button('레슨 삭제', { grade: 'danger-entry', onClick: () => deleteLesson() }); const draftButton = button('임시저장', { grade: 'tertiary', onClick: () => save('draft', draftButton) }); const saveButton = button('저장', { grade: 'secondary', onClick: () => save('latest', saveButton) }); const nextButton = button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: next });
-  const saves = [draftButton, saveButton, nextButton]; saves.forEach((b) => b.setAttribute('aria-describedby', why.id)); const footEnd = el('div', { class: 'ui-slot' });
+  const remove = button('내부 레슨 삭제', { grade: 'danger-entry', onClick: () => deleteLesson() }); const draftButton = button('임시저장', { grade: 'tertiary', onClick: () => save('draft', draftButton) }); const saveButton = button('저장', { grade: 'secondary', onClick: () => save('latest', saveButton) }); const nextButton = button('저장하고 등록할 플랫폼 고르기', { grade: 'primary', onClick: next });
+  const updateButton = button('외부 수정', { grade: 'secondary', onClick: () => next('UPDATE', updateButton) });
+  const externalRemove = button('외부 등록물 삭제', { grade: 'danger-entry', onClick: () => { if (busy || !base) return; const leave = () => { released=true; onNext(base.lesson_id,'DELETE'); }; if (unsaved() || editor?.materials.blocked()) askLeave({onDiscard:leave,onSave:editor?.materials.blocked()?null:async()=>{if(await save('draft',draftButton))leave();}}); else leave(); } });
+  const saves = [draftButton, saveButton, nextButton, updateButton]; saves.forEach((b) => b.setAttribute('aria-describedby', why.id)); const footEnd = el('div', { class: 'ui-slot' });
 
   // ---------- 화면 ----------
   function say(tone, text, action) {
@@ -44,14 +43,17 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   const nameNow = () => (editor ? form.lesson.title : '') || [base?.latest, base?.draft, ...(base?.applied ?? []).map((a) => a.content)].map((c) => c?.lesson?.title).find(Boolean) || (base ? '(제목 없는 레슨)' : '새 레슨');
 
   function refresh() {
-    title.textContent = nameNow(); onTitle(title.textContent); loadButton.hidden = !editor || !base; remove.hidden = !base;
+    title.textContent = nameNow(); onTitle(title.textContent); loadButton.hidden = !editor || !base; remove.hidden = !base; externalRemove.hidden = !(base?.applied?.length); externalRemove.disabled = busy;
     chips.replaceChildren(...[editor && ['accent', `편집 중: ${sourceName(source)}`], base?.draft && ['outline', '작성 중이던 레슨 있음'], base?.applied && ['outline', `올린 곳: ${platforms()}`]].filter(Boolean).map(([tone, text]) => el('span', { class: `ui-badge ui-badge--${tone}` }, text)));
     if (editor && why.parentElement !== footEnd) footEnd.append(why, ...saves);
     else if (!editor && footEnd.childNodes.length) footEnd.replaceChildren();
     if (!editor) { banner.replaceChildren(); return; }
     const now = current(); const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
     for (const b of saves) b.disabled = busy || Boolean(blocked);
-    nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix && !fix.beforeSelection ? '다시 준비' : '등록할 플랫폼 고르기'}`; side.syncAction(nextButton);
+    const updating = initialOperation === 'UPDATE';
+    nextButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}${fix && !fix.beforeSelection ? '다시 준비' : updating ? '수정할 플랫폼 고르기' : '등록할 플랫폼 고르기'}`;
+    updateButton.hidden = updating || !base?.applied?.length || Boolean(fix);
+    updateButton.textContent = `${needsSave(now) || now.errors.size > 0 ? '저장하고 ' : ''}수정할 플랫폼 고르기`; side.syncAction(nextButton);
     const other = base?.draft && source.kind !== 'draft'; if (!other) banner.replaceChildren(); else if (!banner.firstChild) banner.append(el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, '작성 중이던 레슨이 따로 있습니다. 임시저장하면 그 내용이 바뀝니다.'), el('div', { class: 'ui-row' }, button('이어서 작성하기', { grade: 'secondary', onClick: () => load({ kind: 'draft' }) }), button('작성 중이던 레슨 삭제', { grade: 'danger-entry', onClick: () => askDeleteDraft(deleteDraft) }))));
     onProgress(editor.progress());
   }
@@ -116,7 +118,7 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   }
 
   // ---------- 저장 ----------
-  function lock(on, by) { busy = on; if (by) setButtonBusy(by, on); for (const b of [loadButton, remove]) b.disabled = on; if (editor) refresh(); }
+  function lock(on, by) { busy = on; if (by) setButtonBusy(by, on); for (const b of [loadButton, remove, externalRemove]) b.disabled = on; if (editor) refresh(); }
   function done(kind, sent, { quiet = false } = {}) {
     base = withSaved(base, kind, sent); source = { kind }; if (kind === 'draft') draftKnown = true; start = tidy(sent); editor.materials.markSaved(sent.links); say(); banner.replaceChildren(); changed(); side.clear(); onSaved(base);
     if (!quiet) toast.show(kind === 'draft' ? '임시저장했습니다.' : '차자유에 저장했습니다. 플랫폼에는 아직 반영되지 않았습니다.', 'ok'); return true;
@@ -177,144 +179,13 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
         onPick: (id) => { const got = reads.find((x) => x.data.lesson_id === id).data; if (sameView(viewOf(got, kind), sent)) { adopt(got, kind, sent); return; } unknownCreate = null; base = got; source = { kind: 'new' }; draftKnown = false; say('warn', '고른 레슨에 이어서 편집합니다. 저장하면 서버의 내용과 비교합니다.'); start = EMPTY; changed(); onSaved(base); } });
     } });
   }
-  const enterPlatforms = () => { released = true; onNext(base.lesson_id); };
-  // Advisory only: W01 reuses the actual stored latest + platform reference; its preparation_id is
-  // deliberately discarded. The selected targets must be prepared again before approval.
-  async function precheck() {
-    const id = base.lesson_id;
-    const fetched = await api.call('L03', { params: { lesson_id: id } });
-    if (!fetched.ok) return { unavailable: true, rows: [] };
-    const actual = fetched.data;
-    if (!actual.latest || !sameView(viewOf(actual, 'latest'), viewOf(base, 'latest'))) return { changed: true, rows: [] };
-    const list = await api.call('P01');
-    if (!list.ok) return { unavailable: true, rows: [] };
-    const groups = new Map();
-    for (const platform of list.data) {
-      const operation = (actual.applied ?? []).some((a) => a.platform_id === platform.platform_id) ? 'UPDATE' : 'CREATE';
-      if (!targetState(operation, platform, actual).can) continue;
-      if (!groups.has(operation)) groups.set(operation, []);
-      groups.get(operation).push({ lesson_id: id, platform_id: platform.platform_id, name: platform.name });
-    }
-    const rows = [];
-    for (const [operation, targets] of groups) {
-      const r = await api.call('W01', { body: { operation, targets: targets.map(idsOf) } });
-      for (const t of targets) {
-        const result = r.ok && r.data.targets?.find((x) => x.lesson_id === id && x.platform_id === t.platform_id);
-        rows.push({ name: t.name, operation, result: result || null });
-      }
-    }
-    return { rows, unavailable: rows.length > 0 && rows.every(({result}) => !result) };
-  }
-  function displayPrecheck({ rows, unavailable }) {
-    const problems = rows.filter(({ result }) => !result?.executable || readPrepared(result, 'CREATE').state !== 'ready');
-    if (!unavailable && problems.length === 0) { enterPlatforms(); return; }
-    // W01 lesson_path is a provenance path, not necessarily the specific editor control.
-    // The Kmong curriculum rule names the parent packages pointer; resolve it by the rule/label.
-    function focusFor(path, label, fieldId) {
-      if (/대표 이미지|썸네일|메인 이미지/.test(label ?? '')) return ['material:cover_image'];
-      if (/상세 이미지/.test(label ?? '')) return ['material:detail_image'];
-      if (!path) return [];
-      const curriculum = fieldId === 'KMONG-P08.5-F04' || /커리큘럼/.test(label ?? '');
-      if (fieldId === 'PROMPIE-P18-F06') return form.packages.flatMap((_, i) => [`packages.${i}.min`, `packages.${i}.max`]);
-      const packagePath = /\/lesson\/packages(?:\[\]|\/\d+)?(?:\/|$)/.test(path);
-      if (curriculum && packagePath && !/\/curriculum\//.test(path)) {
-        const index = path.match(/\/packages\/(\d+)/);
-        return index ? [`packages.${index[1]}.items`] : form.packages.map((_, i) => `packages.${i}.items`);
-      }
-      if (path.includes('/packages[]') && form.packages.length > 1) {
-        return form.packages.map((_, i) => fieldForPointer(path.replace('/packages[]', '/packages/' + i).replace(/\[\]$/, ''))).filter(Boolean);
-      }
-      const exact = path.replace('/packages[]', '/packages/0').replace(/\[\]$/, '');
-      const field = fieldForPointer(exact);
-      return field ? [field] : [];
-    }
-    const hints = {
-      'KMONG-P08.5-F03': '/latest/lesson/packages[]/preparations',
-      'KMONG-P08.2-F01': '/latest/lesson/description',
-      'KMONG-P08.2-F07': '/latest/lesson/packages[]/preparations[]',
-      'PROMPIE-P18-F02': '/latest/lesson/packages[]/participants/purposes',
-      'PROMPIE-P18-F03': '/latest/lesson/packages[]/participants/levels',
-      'PROMPIE-P18-F06': '/latest/lesson/packages[]/participants',
-      'PROMPIE-P18-F08': '/latest/lesson/packages[]/pricing/amount',
-    };
-    const fieldGuidance = {
-      'PROMPIE-P18-F06': '모집 형태는 저장된 수강 인원으로 확인합니다. 현재 확인된 범위는 1:1 또는 2~4명입니다.',
-      'PROMPIE-P18-F08': '회당 레슨비용은 저장된 금액을 사용합니다. 1:1 수강 인원과 회당 금액을 각각 확인해 주세요.',
-    };
-    const common = new Map();
-    const specific = new Map();
-    function add(name, row, path, fieldId, detail = '') {
-      const fields = focusFor(path, row.label, fieldId);
-      const label = row.label;
-      if (fields.length) {
-        const key = JSON.stringify(fields);
-        const entry = common.get(key) ?? { label, fields, names: new Set(), details: new Set() };
-        entry.names.add(name); if (detail) entry.details.add(detail);
-        common.set(key, entry);
-      } else {
-        const group = specific.get(name) ?? new Map();
-        group.set(label, detail || group.get(label) || '');
-        specific.set(name, group);
-      }
-    }
-    for (const { name, result } of problems) {
-      const missing = (result?.missing ?? []).filter((m) => m.required);
-      const supplements = result?.supplement_fields ?? [];
-      for (const m of missing) add(name, m, m.lesson_path ?? hints[m.field_id], m.field_id, fieldGuidance[m.field_id] ?? '');
-      for (const f of supplements) {
-        if (!missing.some((m) => (m.field_id && m.field_id === f.field_id) || m.label === f.label))
-          add(name, f, hints[f.field_id], f.field_id);
-      }
-      const reported = [...missing, ...supplements];
-      for (const error of result?.errors ?? []) {
-        const row = reported.find((x) => x.field_id && x.field_id === error.field_id);
-        if (row) {
-          // Keep specific constraint messages on their corresponding row; duplicate missing labels are not a second task.
-          const detail = fieldGuidance[error.field_id]
-            ? fieldGuidance[error.field_id]
-              : [row.label, row.label + ' 입력이 필요합니다.'].includes(error.message) ? '' : error.message;
-          add(name, row, row.lesson_path ?? error.lesson_path ?? hints[row.field_id], row.field_id, detail);
-        } else if (!reported.some(({label}) => error.message === label || error.message === label + ' 입력이 필요합니다.')) {
-          add(name, { label: error.message }, error.lesson_path, error.field_id);
-        }
-      }
-      if (!result || (!missing.length && !supplements.length && !result.errors.length))
-        add(name, { label: result ? '선택 후 이 플랫폼에서 준비 완료할 수 없습니다.' : '준비 검사를 마치지 못했습니다.' }, null, null);
-    }
-    let modal;
-    const actionLabel = (label, field) => field === 'lesson.keywords' || /키워드/.test(label) ? '키워드 입력' : /커리큘럼/.test(label) ? '커리큘럼 추가' : /이미지/.test(label) ? '이미지 추가' : label + ' 입력';
-    const item = (row) => el('li', {}, el('strong', {}, row.label), el('span', { class: 'ui-sub' }, ' · ' + [...row.names].join(' · ')),
-      row.details.size > 0 && el('ul', {class:'ui-sub'}, [...row.details].map((detail) => el('li', {}, detail))),
-      ...row.fields.map((field) => {
-        const index = field.match(/^packages\.(\d+)\./)?.[1];
-        const suffix = row.fields.length > 1 && index !== undefined ? ` (${form.packages[Number(index)]?.title || '상품 ' + (Number(index) + 1)})` : '';
-        return button(actionLabel(row.label, field) + suffix, { grade: 'tertiary', onClick: () => { modal.close('done'); if (field.startsWith('material:')) { const p = body.querySelector('[data-material-purpose="' + field.slice(9) + '"]'); if (p) { for (let n=p;n;n=n.parentElement) if (n.tagName==='DETAILS') n.open=true; const control=p.querySelector('button'); control?.focus(); control?.scrollIntoView({block:'center'}); } } else editor.focusField(field); } });
-      }));
-    const extra = [...specific].map(([name, group]) => el('details', {}, el('summary', {}, `${name}을 고른 뒤 입력·확인하기 (${group.size}개)`),
-      el('ul', { class: 'ui-list' }, [...group].map(([label, detail]) => el('li', {}, label, detail && el('span', { class: 'ui-sub' }, detail))))));
-    modal = openModal({ title: '등록 전 입력 확인', size: 'lg', focusCancel: true,
-      body: [el('p', {}, '저장된 최신본의 사전 점검 결과입니다. 입력을 보완하거나 그대로 플랫폼을 고를 수 있습니다.'),
-        unavailable && el('p', { class: 'ui-alert ui-alert--warn' }, '사전 점검 결과를 받지 못했습니다. 플랫폼 선택 후 다시 준비 검사할 수 있습니다.'),
-        common.size > 0 && el('div', {}, el('h3', {}, '지금 레슨에서 보완하기'), el('ul', { class: 'ui-list' }, [...common.values()].map(item))),
-        extra.length > 0 && el('div', {}, extra),
-        rows.some((r) => r.result?.executable) && el('p', { class:'ui-sub' }, '현재 준비 가능: ' + rows.filter((r) => r.result?.executable).map((r) => r.name).join(' · ')),
-        el('p', { class: 'ui-sub' }, '이 점검은 외부 플랫폼에 접속하거나 변경하지 않습니다. 선택 후 최신 기준으로 준비 검사를 다시 수행합니다.')],
-      actions: [{ label: '레슨 보완하기', grade: 'secondary', cancel: true }, { label: '플랫폼 고르기', grade: 'primary', onClick: (m) => { m.close('done'); enterPlatforms(); } }] });
-  }
-  async function next() {
+  let nextOperation = initialOperation ?? 'CREATE';
+  const enterPlatforms = () => { released = true; onNext(base.lesson_id, nextOperation); };
+  async function next(operation = initialOperation ?? 'CREATE', by = nextButton) {
     if (busy) return;
-    if ((needsSave(current()) || current().errors.size > 0) && !await save('latest', nextButton)) return;
-    if (fix) { enterPlatforms(); return; }
-    lock(true, nextButton);
-    let result;
-    try { result = await precheck(); }
-    catch { result = { unavailable: true, rows: [] }; }
-    finally { lock(false, nextButton); }
-    if (!body.isConnected) return;
-    if (result.changed || needsSave(current()) || current().errors.size > 0) {
-      say('warn', '점검 중 레슨 내용이 변경되었습니다. 최신 내용을 다시 저장하거나 가져온 뒤 플랫폼을 골라 주세요.'); return;
-    }
-    displayPrecheck(result);
+    nextOperation = ['CREATE','UPDATE'].includes(operation) ? operation : initialOperation ?? 'CREATE';
+    if ((needsSave(current()) || current().errors.size > 0) && !await save('latest', by)) return;
+    if (body.isConnected) enterPlatforms();
   }
 
   // ---------- 삭제 ----------
@@ -342,9 +213,15 @@ export function createEditView({ api, toast, names, lesson, side, pending = [], 
   else if (lesson && !lesson.latest) openChoice(); else open(viewFor(source));
   return {
     main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), loadButton), el('p', {}, '플랫폼에 올린 내용은 여기서 저장해도 바뀌지 않습니다. 플랫폼 반영은 준비 검사와 승인을 거칩니다.')), chips, alertBox, banner, body],
-    footStart: [remove], footEnd: [footEnd], next: () => nextButton.click(),
+    footStart: [remove, externalRemove], footEnd: [footEnd], next: () => nextButton.click(),
     /** 화면이 붙은 뒤 보완할 곳을 연다. 가리키는 칸이 없으면 레슨만 보인다. */
-    showFix() { if (!fix || !editor) return; const field = fix.path && fieldForPointer(fix.path); if (fix.files) editor.openFiles(); else if (field) editor.focusField(field); },
+    showFix() {
+      if (!fix || !editor) return;
+      const field=fix.field??(/커리큘럼/.test(fix.label??'')?`packages.${fix.path?.match(/\/packages\/(\d+)/)?.[1]??0}.items`:fix.path&&fieldForPointer(fix.path));
+      const material=field?.startsWith('material:')?field.slice(9):/대표 이미지|썸네일|메인 이미지/.test(fix.label??'')?'cover_image':/상세 이미지/.test(fix.label??'')?'detail_image':null;
+      if(material){const panel=body.querySelector(`[data-material-purpose="${material}"]`);if(panel){for(let n=panel;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;const control=panel.querySelector('button');control?.focus();control?.scrollIntoView({block:'center'});return;}}
+      if(fix.files)editor.openFiles();else if(field)editor.focusField(field);
+    },
     applyExternal,
     goTo: (m) => editor.focusField(fieldForPointer(m.targets[0])), unlink: (m) => { editor.materials.unlink(m); side.clear(m); },
     /** null: 떠나도 됨, busy: 저장 중, unsaved: 먼저 물어야 함 */
