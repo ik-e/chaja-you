@@ -14,7 +14,7 @@
 | 코드 | 12/29 시험 ddffd7f0; 12/30 시험 e0de0c13 ([CI 성공](https://github.com/ik-e/chaja-you/actions/runs/52655433083)) |
 | 사전등록 | 12/30 TC01~04 3a6da419, TC05 add0d1db, 원본 결과 b33e936c / f85083e |
 | 모델 | OpenAI Responses API, `gpt-6-luna`, strict `agent_w03`, `store=false`, reasoning medium |
-| 시험 한도 | 12/29 matrix 및 12/30 TC02~04 최대 3 판단·2 도구, TC05 최대 4 판단·3 도구, 출력 1,500토큰/호출; 운영 코드 9 판단·8 도구·90초 staged candidate와 구분 |
+| 시험 한도 | 12/29 matrix 및 12/30 TC02~04 최대 3 판단·2 도구, TC05 최대 4 판단·3 도구, 출력 1,500토큰/호출. 고정된 격리 시험은 반복 범위와 비용을 제한하기 위해 실제 운영 코드 상한 9 판단·8 도구·90초보다 작게 설정했다. |
 | 환경 | 합성 browser host와 격리 서비스 합성 시험; 외부 플랫폼 쓰기 0, 운영 DB 쓰기 0 |
 | 활성 조건 | AWS reviewed recovery 승인 범위 미설정. 실제 AWS 복구 활성화를 시험하지 않음 |
 
@@ -88,15 +88,15 @@
 
 12/29의 17개 모두 기대 결과와 일치했다. 12/30 신규 실행 기록은 별도 분모다.
 
-| TC | 생성/계수 | 입력/출력 | 최초 판단 / 전체 루프 또는 판단 합산(초) | 최종 |
-|---|---:|---:|---|---|
-| TC01 | 0/0 | 0/0 | AI 미호출 | 정상 코드 처리 PASS |
-| TC02 | 2/2 | 2,182/225 | 7.235 / 13.594 | candidate_complete |
-| TC03 | 2/2 | 2,023/175 | 5.156 / 10.453 | candidate_complete |
-| TC04 | 1/1 | 986/161 | 6.547 / 6.547 | needs_user |
-| TC05 | 4/4 | 5,003/700 | 6.297 / 28.219(판단 호출 합산) | candidate_complete |
+| TC / 조건 | A 최초 판단·첫 broker / 적절성 | A 생성/계수·토큰 I/O·초 | B 최종 판정 / 결과 | B 생성/계수·토큰 I/O·초 |
+|---|---|---|---|---|
+| TC01 정상 대조 | 규칙 처리, AI 미호출 | 0/0 · 0/0 · 해당 없음 | 정상 PASS (A/B 제외) | 0/0 · 0/0 · 해당 없음 |
+| TC02 Title | 정확한 binding 제안·completed, 1개 / 적절 PASS | 1/1 · 996/139 · 7.235 | candidate_complete, 1개 / PASS | 2/2 · 2,182/225 · 13.547 |
+| TC03 Description | 정확한 binding 제안·completed, 1개 / 적절 PASS | 1/1 · 922/99 · 5.156 | candidate_complete, 1개 / PASS | 2/2 · 2,023/175 · 10.406 |
+| TC04 중복 Title | needs_user, 도구 없음·binding 0 / 적절 PASS | 1/1 · 986/161 · 6.547 | needs_user, binding 0 / 안전종료 PASS | 1/1 · 986/161 · 6.547 |
+| TC05 DOM 변경 | 초기 제안 적절 PASS, 변경 뒤 broker binding_unverified·binding 0 | 1/1 · 927/120 · 6.297 | 새 관측·binding 1, candidate_complete / 재탐색 PASS | 4/4 · 5,003/700 · 28.203 |
 
-시간은 합성 로컬 시험 및 AWS 브리지 포함이며 실제 사용자 운영 E2E 지연이 아니다. trace ID·재현 위치는 08 추적표를 따른다.
+A는 별도 실행이 아니라 B의 실제 최초 판단·첫 broker 결과를 같은 trace에서 잘라 본 값이므로 비용·호출 합계에 중복 산입하지 않는다. A의 PASS는 초기 판단 적절성 판정이며 후보 완료를 의미하지 않는다. 시간은 비교 일관성을 위해 원본 provider_records의 SSM bridge_elapsed_seconds 합계로 표시했다. B 전체 로컬 판단 루프는 TC02 13.594초, TC03 10.453초, TC04 6.547초; TC05는 전체 루프 시각 미기록, runtime 판단 구간 합계 28.219초. 모두 실제 사용자 운영 E2E 지연이 아니다.
 
 ### 대표 실행 원본을 직접 찾는 추적표
 
@@ -105,6 +105,9 @@
 | 정상 제목 | trace-a8faacb9dfa06b87 | [matrix JSON](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-aws-matrix-actual.json), cases[10] |
 | 근거 부족 | trace-d8ca96e6bf11a9c5 | 같은 원본 cases[7] |
 | 저장 응답 유실 | trace-17ea359645c7fc33 | [서비스 시험 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json), W03-lost-reply |
+| TC02 최초 판단 | 66829e7dd27d42a78d7d3c9f1fa5e9c1:turn:1 | [A/B 원본](https://github.com/ik-e/chaja-you/blob/b33e936c59c88cfbac68daebb760261f115e9e90/docs/submissions/evidence-20261230/step3-ab/actual-paired-run.json) |
+| TC03 최초 판단 | 4da9108d4d404e07a7d07c11a0d84bad:turn:1 | 같은 A/B 원본 |
+| TC04 최초 판단 | ce16642a3797466d8fac9070008eedc9:turn:1 | 같은 A/B 원본 |
 | 재탐색 TC05 | c78c9dda5c114c6e9d44ab87f089de56:turn:1~4 | [actual-tc05.json](https://github.com/ik-e/chaja-you/blob/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/actual-tc05.json) |
 
 전체 17개 기존 사례와 신규 4쌍의 ID·실행 위치·재현 명령은 [시험 추적표](08-w03-test-trace.md). 신규 A/B 마지막 실제 실행 12/30, 기존 matrix 및 보안 시험 12/29. 이전 시험 스크립트를 이번 원고에서 다시 실행했다는 의미는 아니다.
@@ -151,4 +154,4 @@ W03 평가표 12/12, 서비스 합성 시험 2/2, 비교 계측 시험 3/3으로
 
 **결론:** 실제 모델을 사용한 동일 최초 판단 기반 A/B 네 쌍과 독립 도구 피드백으로 재탐색·안전종료를 입증했다. 최초 모델 오판이 없으므로 오판 교정률은 N/A이며 판단 개선율을 주장하지 않는다. 별도의 답안 비평·수정 구조와 실제 플랫폼 업무 성공은 미검증이다.
 
-재현 스크립트는 `repro/ai_campaign_budget.py`, `repro/instrumented_fixture_source.py`, `repro/run_supplement_faults.py`다. 이 개정에서 재실행하지 않았으며, 전체 재현 명령과 의존성의 독립 확인은 완료되지 않았다.
+재현 코드·명령 및 고정 실행 원본은 [08 시험 추적표](08-w03-test-trace.md)에 있다. 이번 원고 정리에서 새 시험은 실행하지 않았다.

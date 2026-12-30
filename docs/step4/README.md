@@ -7,7 +7,7 @@
 - [Auto-Healing](revision-20261229/03-auto-healing-result.md)
 - [피드백 대조표](revision-20261229/04-guide-coverage.md)
 
-검토용 최신 Markdown, 공식 제출/접수 및 후속 시험 완료 아님.
+12/30 추가 무료 7/7, 실제 모델 보안 A/B 2/2, Auto-Healing 정상 복구 2/3·유실 안전종료 3/3 실행 완료. [원본 증거](https://github.com/ik-e/chaja-you/tree/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual). 운영 검증·원본 UI 녹화·다중 AI 협업 미충족. 최신 Markdown 검토본이며 공식 제출/접수 완료가 아니다.
 
 ## S2.0-RB03 개정 검토 후보 (12/3)
 

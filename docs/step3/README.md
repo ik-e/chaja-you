@@ -1,5 +1,13 @@
 # Step 3 필수 제출물 · 레슨 등록 서비스 기존 후보
 
+## 최신 개정 검토본 (12/30)
+
+- [단일 에이전트 상태 전이 그래프 설계서](revision-20261229/01-agent-design.md)
+- [자기 성찰 로직 테스트 결과서](revision-20261229/02-reflection-test.md)
+- [가이드 대응](revision-20261229/03-guide-coverage.md) · [구현·증거 추적](revision-20261229/04-implementation-evidence-trace.md) · [시험 trace·재현](revision-20261229/08-w03-test-trace.md)
+
+12/30 실제 모델 A/B 네 쌍 및 정상 AI 미호출 대조 완료. 최초 판단 적절 4/4, 최초 오판 0으로 교정률 N/A. 실제 플랫폼 성공·전용 critique/revise 사이클·공식 BFCL 미검증. 최신 Markdown 검토본이며 공식 제출/접수 완료가 아니다.
+
 ## S2.0-RB03 개정 검토 후보 (12/3)
 
 - [단일 에이전트 상태 전이 설계서](submission-rb03/단일에이전트_상태전이그래프_설계서.md) — S2.0-RB03 9개 항목 개념 설계 후보; 실제 구현 노드·실행 근거 검토 대기.
