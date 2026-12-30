@@ -1,5 +1,14 @@
 # Step 4 필수 제출물 · 작성 준비
 
+## 최신 개정 검토본 (12/30 강사 피드백)
+
+- [협업 아키텍처](revision-20261229/01-multi-agent-architecture.md)
+- [AI 보안 가드레일](revision-20261229/02-ai-security-guardrails.md)
+- [Auto-Healing](revision-20261229/03-auto-healing-result.md)
+- [피드백 대조표](revision-20261229/04-guide-coverage.md)
+
+검토용 최신 Markdown, 공식 제출/접수 및 후속 시험 완료 아님.
+
 ## S2.0-RB03 개정 검토 후보 (12/3)
 
 - [중간발표 내용 초안](submission-rb03/중간발표_내용초안.md) — S2.0-RB03 10개 장표 내용 초안; PPT·실제 시연·리허설 대기.

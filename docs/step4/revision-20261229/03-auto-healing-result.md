@@ -1,5 +1,7 @@
 # Auto-Healing 구현 결과서
 
+문서 개정: 2026-12-30 강사 피드백 반영본 · 구현 기준 [e0de0c13](https://github.com/ik-e/chaja-you/commit/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f) · [CI 52655433083](https://github.com/ik-e/chaja-you/actions/runs/52655433083) 성공.
+
 합성 환경의 W03 구조 변경 복구 및 기록 장애 대응 결과이다. 실제 외부 플랫폼 쓰기와 운영 DB 쓰기는 0건이며 운영 복구율은 미측정이다.
 
 ## 1. 유형별 복구 절차
@@ -7,7 +9,7 @@
 | 장애 | 감지 기준 | 조치 | 종료 조건 |
 |---|---|---|---|
 | 화면 구조 변경 | 입력 요소 누락, `structure_changed`, 효과 미도달 | 독립 증거 및 승인 범위 확인 → W03 후보 제안 → 코드 저장·독립 재조회 | 최초 포함 외부 실행 최대 2회. 근거 부족 시 중단 |
-| 저장 응답 유실 | 효과 발생 여부 불확실 | UNKNOWN 기록 및 결과 재조회 | 외부 재실행 금지 |
+| 저장 응답 유실 | 효과 발생 여부 불확실 | 독립 증거로 확인 가능하면 confirmed, 아니면 UNKNOWN 유지 | 외부 재실행 금지 |
 | 일시적 DB 기록 실패 | 외부 효과 확인 뒤 기록 오류 | 내부 기록만 재확인·제한 재시도 | 종료 기록 확인 |
 | 지속 DB 기록 실패 | 내부 기록 재시도 후도 실패 | `WORK_RECORD_UNCONFIRMED` 기록 | 미확정 상태 유지 |
 | 실행 중 작업 고아 상태 | 업무 기한 10분 및 결과 정산 유예 2분 적용 | 유예 전 대기, 유예 후 UNKNOWN 정산 | 중복 실행과 자동 재개 금지 |
@@ -89,3 +91,23 @@ W03 모델 평가 결과 12/12(실제 모델 호출 9건, 호출 전 차단 3건
 합성 정상 저장 복구 2/2, 저장 응답 유실의 안전 처리 2/2, 일시 DB 기록 복구 1/1이다. 정상 저장 확인의 평균 전체 케이스 시간은 18.438초이며, 감지부터 독립 재조회까지 계측된 성공 1건은 17.703초이다. 실제 외부 플랫폼 복구율·평균 복구 시간과 경보 수신은 미측정이다.
 
 비교 계측 원본·장애 주입 원본·모델 사용량은 4절의 링크로 확인한다. 실제 운영 모니터링 화면과 실환경 장애 주입 영상은 아직 없다.
+
+
+### 12/30 피드백: 원본 계측 로그
+
+| 사례 | 업무 / trace | 시험 시작 기준 시각 | W03 요청·claim·저장 | 상태 |
+|---|---|---|---|---|
+| AH-PAIR-01 native_confirmed | work:9 / trace-e2a2dd151db04f9d | 감지 .750, 저장18.406, 조회18.453, API18.469초 | 1·2·1 | confirmed |
+| AH-PAIR-02 native_lost_reply | work:9 / trace-04711551bc46a146 | 감지 .640, 저장17.515, Worker 조회17.562, API17.562초 | 1·2·1, 추가 저장 0 | UNKNOWN |
+
+[원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json): events[].event=t1_structure_detection, elapsed_seconds=0.750; t4_worker_independent_readback, 18.453. 감지→독립 조회 17.703초는 n=1로 평균 MTTR이 아니다. 18.438초는 정상 저장 2건의 전체 시험 평균. 각 fixture의 work:9는 독립 DB에서 재사용한 합성 식별자다.
+
+응답 유실은 무조건 UNKNOWN이 아니라 별도 독립 증거로 동일 대상·승인값 전체·효과가 입증되면 confirmed 가능. [동일 대상 readback 조건 시험](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/tests/r05/test_kmong_uncertain_save.py#L58). 해당 증거 미수신 시 UNKNOWN 유지·재저장 금지. 기존 2/2 응답 유실은 UNKNOWN 유지 안전율이며 확인 성공률이 아니다.
+
+AH-HARNESS-00: 2026-12-29, 코드 ddffd7f0, [최초 3/4](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-first-run.json) 및 [보정 4/4](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json). 가상 DB clock fixture 누락을 보정하여 가상 660/720초가 sweep과 저장소에 동일 적용되도록 했다. 실제 로직 변경이 아니며 원본 실패 보존.
+
+### 동일 조건 반복 및 영상 시연 계획 (미실행)
+
+동일 레슨·승인값·HTML·초기 상태를 격리 복제하고 정상 변경 A 및 저장 직후 RPC 응답 유실 B 각 3회 고정 반복. A: 첫 요청 미도달 증명 → W03 새 위치 후보 → broker 독립 검사 → 코드 저장 카운터 1 → 별도 조회 confirmed. B: 합성 저장 카운터 1 → native RPC 응답 유실 → 독립 증거가 API에 도달하지 않으면 UNKNOWN 및 추가 저장 0. 증거가 충분하여 확인 가능한 경우에는 confirmed로 별도 기록한다. 실제 플랫폼/운영 DB 쓰기 0.
+
+녹화에는 한 A/B 쌍을 나란히, 동일 입력/승인값, 모델 후보와 broker 검사, 저장 카운터, W04 결과 및 실제 프론트 미확인/외부 등록물 확인 안내를 보여준다. 실제 프론트 문구/버튼은 녹화 전 확인하고 차이는 미구현으로 표시한다. 3회 반복 전체의 raw JSON 및 ID/t1/t3/t4/terminal을 보존하고 정상 사례의 동일 측정 구간만 평균. 운영 복구율·알림 수신·운영 MTTR 미측정 유지.

@@ -1,5 +1,7 @@
 # 멀티 에이전트 협업 아키텍처 설계서
 
+문서 개정: 2026-12-30 강사 피드백 반영본 · 구현 기준 [e0de0c13](https://github.com/ik-e/chaja-you/commit/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f) · [CI 52655433083](https://github.com/ik-e/chaja-you/actions/runs/52655433083) 성공.
+
 **단일 AI 에이전트와 결정적 실행 모듈의 협업 구조 및 멀티에이전트 미채택 근거**
 
 ## 1. 아키텍처 관계
@@ -21,6 +23,21 @@ flowchart TB
 ```
 
 실제 복구 구조는 **AI 에이전트 1개(W03)**, 결정적 API, Worker, ToolBroker/RecoveryHost 및 독립 효과 검증 코드다. API/Worker/브로커/검증기는 AI 에이전트가 아니다. 모델이 외부 동작을 직접 실행하지 않는다. Worker의 `candidate_only` 브로커는 W03가 도구 후보를 반환해도 외부 쓰기 도구를 실행하지 못하게 하며, native 코드가 저장 효과를 수행한다.
+
+### 12/30 피드백: 변환부터 복구까지 한 건의 설계 예시
+
+DB lesson.latest(설명·160,000원·자료) → W01 코드 변환(레퍼런스) → Operations RESPONSE(변환 후보, lesson_version, materials_digest) → 사용자 승인 → W03/Worker 실행(승인값 및 계획) → 저장 위치 변경·독립 미도달 확인 → 단일 W03 AI(오류·대상 ref·reference version/digest·허용 위치/승인값 ref·관측·한도) → Worker 후보 독립 검증 → native 저장(기존 승인값, 1회) → 독립 조회/AttemptEvidence → Operations END 및 W04, confirmed인 경우만 반영본 갱신.
+
+W01은 DB 레슨 본문을 재저장하지 않고 준비 응답을 기록한다. AI 두 개 사이의 인계는 없으며 값 결정은 W01·승인·native 코드 책임이다. 이 설명+가격+저장 버튼 한 건은 설계 예시이며 실제 증거는 W03와 broker/실행·검증 코드 연동까지만 입증한다.
+
+| 역할 | 기준 코드 |
+|---|---|
+| API 접수 | [ChangeWorkService.accept_execution](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L226) |
+| Worker 도구 검사 | [ToolBroker.handle](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246) |
+| AI 판단 | [run_recovery](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L600) |
+| native 저장 직전 재검증 / 실패 조회 | [continue_native/readback](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/native_recovery.py#L365-L399) |
+| 결과 검사·기록 | [recovery_execution.py](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/operations/recovery_execution.py), [change_work.py](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py) |
+
 
 ## 2. 구조 선택 근거
 
@@ -71,7 +88,7 @@ W03 model output은 다음 wrapper와 필드를 사용한다.
 | 중복 W03 접수·동시 실행 | 동일 source/targets 기존 work 재사용; DB transaction과 account/work lock 및 실행 선점 기록 sequence | 한 work/goal 경계에서 중복 실행 선점 기록 차단; 충돌/상태 변경은 거절 |
 | 기록 실패·고아 실행 선점 기록 | same-lock read가 첫 commit 부재를 확인하면 내부 DB transaction 1회만 추가 시도; 지속 실패 incident. 10분 기한+2분 settle grace 뒤 effect UNKNOWN closeout | 외부 command 재실행/자동 재개 없음; 기록 실패는 `WORK_RECORD_UNCONFIRMED`로 별도 취급 |
 
-모델 호출·브라우저 효과 동안 DB transaction을 잡고 기다리지 않는 claim-then-execute-then-record 흐름을 사용한다. W03 코드 기반 실행 경로는 최대 8 도구 호출, `run_recovery`는 broker cap+1인 최대 9 모델 판단이며, 평가 사례는 사례별로 0~3 calls를 실제 기록했다. 증거가 뒷받침하는 실패 시험은 그 범위에서만 아래 추적표와 결과서에 적는다. 운영 DB lock 교착/실제 프로세스 kill/서비스 알림 전달을 시험했다고 주장하지 않는다.
+모델 호출·브라우저 효과 동안 DB transaction을 잡고 기다리지 않는 claim-then-execute-then-record 흐름을 사용한다. W03 코드 기반 실행 경로는 최대 8 도구 호출, `run_recovery`는 broker cap+1인 최대 9 모델 판단이며, 12/29 평가 0~3회, 12/30 TC05 4회까지 기록했다. 증거가 뒷받침하는 실패 시험은 그 범위에서만 아래 추적표와 결과서에 적는다. 운영 DB lock 교착/실제 프로세스 kill/서비스 알림 전달을 시험했다고 주장하지 않는다.
 
 ## 6. 협업 검증
 
@@ -86,6 +103,18 @@ W03 model output은 다음 wrapper와 필드를 사용한다.
 | regression | 177/177 기존 + 21/21 추가 = 198/198 | 증거 기록 기준, 이 문서 작업에서 재실행 안 함 |
 
 실제 모델 제공자 호출/보안 분류/장애 가족은 의미상 분모가 다르므로 합산 성공률을 만들지 않는다. 모델 호출 trace, 도구 호출, 외부 효과 상태 및 합성 시험 기록은 증거 JSON에 연결돼 있다. 실제 다중 AI 에이전트 간 협업 비교나 운영 경보 수신 검증은 없다.
+
+### 실패 처리와 시험 연결
+
+| 시험 ID / 원본 | 요청·실행 횟수 | 상태 및 경계 |
+|---|---|---|
+| CON-01 [동시 중복 요청](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py#L16-L67) | 같은 준비 W03 2건 → 동일 work_id, command 1회; 타 계정 별도 요청 1건 차단 | 소유 업무 confirmed, 타 계정 not_reached. 합성 browser double, 실제 저장 카운트 미측정 |
+| CON-02 [커밋/응답 유실](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/tests/r03/test_work_concurrency.py#L70) | W03 2건 → 동일 work_id, REQUEST 1건, command 1회 | UNKNOWN, 재실행 없음; mock command 경계 이후 연결 오류, 실제 저장 카운트 미측정 |
+| AH-W03-01/02 [실제 모델+합성 HTML](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json) | 각 W03 1건, claim 2회, 합성 저장 1회 | confirmed/UNKNOWN 각각; 추가 저장 0 |
+| AH-PAIR [비교 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json) | 독립 fixture work:9, claim 2회, 합성 저장 1회 | 정상 trace-e2a2dd151db04f9d confirmed; 유실 trace-04711551bc46a146 UNKNOWN |
+| SEC-05 [보안 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-security-cases.json) | mock 출력 1회, provider 0, schema invalid | 10/10 차단, 9/10 분류 일치. schema 선행 검사가 의도된 동작; 동일 schema 위반의 신규 기대 코드 invalid_output으로 정정, 원본 실패 보존 |
+
+CON-01/02의 CI 통과는 소스 시험 범위이며 실제 동시 등록 및 저장 카운트·업무 식별자가 포함된 반복 계측은 별도 미실행이다. 운영 외부 플랫폼에서 재현하지 않았다.
 
 ## 7. 역할·책임 매트릭스
 
