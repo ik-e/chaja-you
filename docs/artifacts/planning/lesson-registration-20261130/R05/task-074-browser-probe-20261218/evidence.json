@@ -1,0 +1,185 @@
+{
+  "task": "TASK-074",
+  "date": "2026-12-18",
+  "browser": "Microsoft Edge 159.0.4402.55",
+  "browser_modes": [
+    "HEADED_MINIMIZED",
+    "HEADLESS"
+  ],
+  "scope": "DISPOSABLE_WINDOWS_PROFILES_LOOPBACK_HTTPS_ONLY",
+  "fixture": {
+    "existing_neutral_site": "product/lesson-registration/tests/modules/remote/neutral_site.py",
+    "commit": "e6cd232b567cda0b108bc4a012b7ce35bb28e6f6",
+    "blob": "ddbb8b9bdc1c12d4df73eb83ae5212b4b148c2cd"
+  },
+  "new_installation": "Temporary unpacked MV3 extension in each disposable browser profile only",
+  "procedures": [
+    "python docs/artifacts/planning/lesson-registration-20261130/R05/task-074-browser-probe-20261218/run.py",
+    "python docs/artifacts/planning/lesson-registration-20261130/R05/task-074-browser-probe-20261218/run.py --headless"
+  ],
+  "source_sha256": {
+    "manifest.json": "3f9169c8af4a8f351c2693a3e8a0b358302f188482b7a17fd6cd86bbad2ff139",
+    "platform.js": "c6f7f2876ec93f27902ef288caf99352a60ffdc6dde3cbfec59de33e450d3df6",
+    "run.py": "485db4491ce8e9bf2a900e45941c5bf001fd40e46ad690adc56f1f0e8dc45fbe",
+    "runner.html": "8b5fd35e355c24a89c4e3db499709bef6d929cb522b99cfde43d6ffbbecf104d",
+    "runner.js": "55e388fbeddb3b6b4e7da09cd8a8af9c0ae3eff524e9772946f4e734d57d6f6c",
+    "worker.js": "6a77b61341e74d0223fde6d180e31f0597f2374fe03400abe6345c6cc15a5416"
+  },
+  "scope_remaining": [
+    "Chrome 또는 다른 PC·관리 정책 차이",
+    "브라우저 재시작 및 확장 제거 후 복구",
+    "운영 API·실제 플랫폼·운영 세션·배포·복수 기기 경합"
+  ],
+  "status": "PASS",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.7",
+  "cryptography": "49.0.0",
+  "python_playwright_installed": false,
+  "browser_extension": "MV3_UNPACKED",
+  "loopback_tls_origins": 2,
+  "synthetic_logins": 1,
+  "csrf_received_by_mock_platform_on_submit": 3,
+  "synthetic_secret_hits_in_control_requests_or_store": 0,
+  "cookie_or_authorization_headers_in_control_requests": 0,
+  "control_requests_scanned": 15,
+  "control_store_revisions_scanned": 4,
+  "result": {
+    "normal": [
+      {
+        "state": "CONFIRMED",
+        "background": true
+      }
+    ],
+    "permit_drop": [
+      {
+        "state": "APPROVAL_UNKNOWN"
+      }
+    ],
+    "submit_drop": [
+      {
+        "state": "RESULT_UNKNOWN",
+        "background": true
+      },
+      {
+        "state": "READ_ONLY_CONFIRMED",
+        "background": true
+      }
+    ],
+    "report_drop": [
+      {
+        "state": "REPORT_ACK_UNKNOWN",
+        "background": true
+      },
+      {
+        "state": "READ_ONLY_CONFIRMED",
+        "background": true
+      }
+    ]
+  },
+  "counts": {
+    "normal": {
+      "draft_value_writes": 1,
+      "submit_requests": 1,
+      "registrations": 1,
+      "readbacks": 1,
+      "registrations_at_each_job_fetch": [
+        0
+      ]
+    },
+    "permit_drop": {
+      "draft_value_writes": 0,
+      "submit_requests": 0,
+      "registrations": 0,
+      "readbacks": 0,
+      "registrations_at_each_job_fetch": [
+        0
+      ]
+    },
+    "submit_drop": {
+      "draft_value_writes": 1,
+      "submit_requests": 1,
+      "registrations": 1,
+      "readbacks": 1,
+      "registrations_at_each_job_fetch": [
+        0,
+        1
+      ]
+    },
+    "report_drop": {
+      "draft_value_writes": 1,
+      "submit_requests": 1,
+      "registrations": 1,
+      "readbacks": 2,
+      "registrations_at_each_job_fetch": [
+        0,
+        1
+      ]
+    }
+  },
+  "sanitized_control_trace": {
+    "normal": [
+      {
+        "endpoint": "/job",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/permit",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/effect",
+        "result": "RESPONSE"
+      }
+    ],
+    "permit_drop": [
+      {
+        "endpoint": "/job",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/permit",
+        "result": "PERMIT_RESPONSE_DROPPED"
+      }
+    ],
+    "submit_drop": [
+      {
+        "endpoint": "/job",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/permit",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/job",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/effect",
+        "result": "RESPONSE"
+      }
+    ],
+    "report_drop": [
+      {
+        "endpoint": "/job",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/permit",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/effect",
+        "result": "RESULT_ACK_DROPPED"
+      },
+      {
+        "endpoint": "/job",
+        "result": "RESPONSE"
+      },
+      {
+        "endpoint": "/effect",
+        "result": "RESPONSE"
+      }
+    ]
+  }
+}
