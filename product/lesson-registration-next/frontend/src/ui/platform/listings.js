@@ -67,12 +67,17 @@ export function listingFields(platformName, url, observation) {
   return [['심사 상태','review',o.review],['수강 요청','student_requests',o.student_requests]].filter(([, ,f]) => f && f.state === 'present');
 }
 /** 저장된 목록과 조회 결과가 공유하는 카드. 연결된 레슨만 수정/삭제할 수 있다. */
-export function listingCard(x, { platformName, onUpdate, onPriceUpdate, onDelete, onDetail, pick = null, issue = null, note = null, locked = false } = {}) {
+export function listingCard(x, { platformName, onImport, onUpdate, onDelete, showActions = false, issue = null, note = null, locked = false } = {}) {
   const o = x.observation; const failure = o && failureText(o);
   const missing = x.missing || o?.registration_status?.state === 'absent'; const unsafe = missing || x.conflict || locked;
   const value = (name, f) => [fieldText(name, f), f.changed && el('b', { class: 'ui-badge ui-badge--accent' }, '직전 확인과 달라짐'), f.observed_at && el('span', { class: 'ui-sub' }, clock(f.observed_at))];
   const rows = [['연결된 레슨', x.lessonId ? el('a', { class:'pick__lesson-link', href: `#/lessons/${encodeURIComponent(x.lessonId)}` }, x.lessonTitle ?? '레슨 열기') : el('span', { class:'ui-sub' }, '—')], ...listingFields(platformName, x.url, o).map(([label,name,field]) => [label,value(name,field)])];
-  return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, pick && el('label',{class:'listing__pick'},pick,el('span',{class:'ui-hidden'},'불러오기 선택')), el('h2', {}, x.title ?? NO_TITLE), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && !x.conflict && observedLink(x, platformName)),
+  return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, el('h2', {}, x.title ?? NO_TITLE), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && !x.conflict && observedLink(x, platformName)),
     failure && el('div', { class: 'ui-alert ui-alert--warn' }, failure), el('dl', { class: 'facts' }, rows.flatMap(([name, v]) => [el('dt', {}, name), el('dd', {}, v)])), !o && el('p', { class: 'ui-sub' }, '아직 상태를 조회하지 않았습니다.'), issue && el('p', {class:'ui-sub'}, issue), note,
-    onDetail && button('상세 확인', {grade:'tertiary',onClick:onDetail}), x.lessonId && onUpdate && onDelete && el('div', { class: 'ui-row' }, button('수정', { grade: 'tertiary', disabled: !x.hasLatest || unsafe, onClick: onUpdate }), onPriceUpdate && button('금액만 수정',{grade:'tertiary',disabled:!x.hasLatest||unsafe,onClick:onPriceUpdate}), button('외부 등록물 삭제', { grade: 'danger-entry', disabled: unsafe, onClick: onDelete }), missing && el('span', { class: 'ui-sub' }, '외부 등록물이 없어 수정·삭제할 수 없습니다. 연결 기록 확인이 필요합니다.'), !x.hasLatest && el('span', { class: 'ui-sub' }, '수정하려면 레슨을 먼저 저장해 주세요.')));
+    showActions && el('div',{class:'listing__actions'},
+      button('불러오기',{grade:'secondary',disabled:unsafe || !onImport,onClick:onImport}),
+      el('div',{class:'listing__actions-right'},button('수정',{grade:'tertiary',disabled:unsafe || !x.hasLatest || !onUpdate,onClick:onUpdate}),
+        button('외부 등록물 삭제',{grade:'danger-entry',disabled:unsafe || !onDelete,onClick:onDelete}))),
+    showActions && missing && el('p',{class:'ui-sub'},'외부 등록물이 없어 수정·삭제할 수 없습니다.'),
+    showActions && x.lessonId && !x.hasLatest && el('p',{class:'ui-sub'},'수정하려면 레슨을 먼저 저장해 주세요.'));
 }

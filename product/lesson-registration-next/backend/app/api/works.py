@@ -49,7 +49,8 @@ def w02_observe(request: Request, background: BackgroundTasks, ctx: AuthContext 
         raise ServiceUnavailable()
     service = ReadWorkService(services, request.app.state.settings.external_execution_enabled)
     work_id = service.accept(ctx.account.id, request.state.request_id,
-                             [(target.platform_id, target.lesson_id) for target in body.targets])
+                             [(target.platform_id, target.lesson_id) for target in body.targets],
+                               allow_login=body.allow_login)
     _dispatch(background, service.run, ctx.account.id, work_id)
     return JSONResponse(success({"work_id": work_id}, "조회 요청이 접수되었습니다."), status_code=202,
                         headers={"Location": f"/works/{work_id}"}, background=background)

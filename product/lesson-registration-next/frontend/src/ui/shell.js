@@ -1,5 +1,6 @@
 import { button } from './button.js';
 import { disclosure, el } from './dom.js';
+import { themeModeButton } from './theme.js';
 
 const MENU = [['lessons', '레슨', '#/lessons'], ['platforms', '플랫폼', '#/platforms'], ['account', '계정', '#/settings']];
 
@@ -12,11 +13,11 @@ export function showWorks(list) { works = list; document.querySelectorAll('.app-
 export function createBar({ current = null, steps = null, guide = null, middle = null, end = null, home = null, back = null } = {}) {
   const skip = el('a', { class: 'skip-link', href: '#main', on: { click: (e) => { e.preventDefault(); document.getElementById('main').focus(); } } }, '본문으로 바로 가기'); // 해시는 화면 주소로 쓴다.
   const logo = el('a', { class: 'logo', href: home ?? '#/' }, 'chajayou', el('span', {}, 'Lesson'));
-  if (end || home) return el('header', { class: 'app-bar' }, skip, logo, middle, end);
+  if (end || home) return el('header', { class: 'app-bar' }, skip, logo, middle, themeModeButton({ standalone: true }), end);
   const nav = el('nav', { class: 'app-nav', 'aria-label': '메뉴' }, MENU.map(([id, name, href]) => el('a', { href, class: `app-nav__${id}`, 'aria-current': id === current ? 'page' : null }, name)), drawWorks(el('a', { class: 'app-works' })));
   const menu = el('button', { type: 'button', class: 'app-menu', 'aria-label': '메뉴' }, el('span', { 'aria-hidden': 'true' }, '☰'));
   disclosure(menu, nav);
-  return el('header', { class: `app-bar ${back ? 'app-bar--back' : ''}` }, skip, back && el('a', { class: 'app-back', href: back.href, 'aria-label': back.label }, el('span', { 'aria-hidden': 'true' }, '←')), logo, nav, steps?.miniElement, guide, menu);
+  return el('header', { class: `app-bar ${back ? 'app-bar--back' : ''}` }, skip, back && el('a', { class: 'app-back', href: back.href, 'aria-label': back.label }, el('span', { 'aria-hidden': 'true' }, '←')), logo, nav, steps?.miniElement, guide, themeModeButton(), menu);
 }
 /** 버튼이 두 줄로 늘어나도 떠 있는 버튼과 패널이 하단 줄에 가리지 않게 실제 높이를 쓴다. */
 export function trackFoot(foot) {

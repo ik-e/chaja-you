@@ -24,7 +24,7 @@ workSuite('I4 대행 업무: 로그인과 결과', (t, { page, count, text, unti
     await run({ hold: 'login' }); await main(/탈잉 로그인이 필요합니다/); await press('탈잉 로그인 열기', '.app-foot'); await seen('.modal--login iframe');
     await press('로그인 취소', '.modal__head'); await main(/로그인이 필요합니다/);
     assert.equal(called('W03_CANCEL_TARGET_LOGIN'), 1); assert.deepEqual(works().rows.get(101).cancelRequests, [0]);
-    assert.match(await text('.login-connection'), /취소 요청을 접수했습니다[\s\S]*최종 결과를 확인/);
+    await shows('.login-connection', /취소 요청을 접수했습니다[\s\S]*최종 결과를 확인/);
     assert.equal(await count('.modal--login iframe'), 1, 'accepted cancellation is not the final work result');
     assert.equal(await page.run(() => document.querySelector('.login-cancel').disabled), true, 'accepted cancellation cannot be sent repeatedly');
     works().hold = null; await press('지금 상태 확인', 'dialog'); await heading(/제출 결과/); assert.equal(called('W03'), 1); clean();
@@ -62,8 +62,9 @@ workSuite('I4 대행 업무: 로그인과 결과', (t, { page, count, text, unti
     assert.match(rows[0], /크몽[\s\S]*플랫폼 반영 확인/); assert.match(rows[1], /탈잉[\s\S]*플랫폼 반영 실패/); assert.match(rows[2], /숨고[\s\S]*플랫폼 반영 여부 미확인/);
     assert.equal((await steps()).split(' ')[2], 'open'); assert.match(await page.run(() => [...document.querySelectorAll('.steps .step-card')][2].innerText), /인증 상태는 플랫폼별 결과에서 확인/); clean();
   });
-  test('등록 결과가 불명이면 목록에서 외부 등록물을 새 편집본으로 가져온다. 등록은 다시 보내지 않는다 (S30)', async () => {
-    await open(2); works().outcomes[2] = 'unknown'; await prepare('탈잉'); await approve('탈잉 1곳에 등록 승인'); await heading(/제출 결과/); await press('플랫폼 목록 조회'); await until('플랫폼', async () => (await here()).endsWith('#/platforms/2')); await main(/로그인 상태가 확인되지 않았습니다/); assert.equal(called('W02'),0); await press('로그인 요청'); await main(/방금 조회한 결과입니다/); assert.equal(called('W02'), 1); const previous = structuredClone(row(2)); await page.run(() => document.querySelector('.pick input').click()); await press('선택한 1건 불러오기', '.app-foot'); await main(/1건 가운데 1건을 가져왔습니다/); assert.deepEqual(row(2), previous); const fresh = t.server.state.lessons.at(-1); assert.ok(fresh.draft); assert.equal(fresh.latest, null); assert.equal(fresh.applied.length, 1); assert.equal(called('W03'), 1); clean();
+  test('등록 결과가 불명이면 폼 지원 플랫폼 목록에서 외부 등록물을 새 편집본으로 가져온다. 등록은 다시 보내지 않는다 (S30)', async () => {
+    await open(2); works().outcomes[3] = 'unknown'; await prepare('숨고'); await approve('숨고 1곳에 등록 승인'); await heading(/제출 결과/); await press('플랫폼 목록 조회'); await until('플랫폼', async () => (await here()).endsWith('#/platforms/3')); await main(/방금 조회한 결과입니다/); assert.equal(called('W02'), 1);
+    const previous = structuredClone(row(2)); await press('불러오기', '.pick .listing'); await main(/1건 가운데 1건을 가져왔습니다/); assert.deepEqual(row(2), previous); const fresh = t.server.state.lessons.at(-1); assert.ok(fresh.draft); assert.equal(fresh.latest, null); assert.equal(fresh.applied.length, 1); assert.equal(called('W03'), 1); clean();
   });
   test('결과 정리 중(503)과 응답 없음은 실패로 보이지 않는다. 없는 업무는 기록을 지운다', async () => {
     await open(); works().hold = 'running'; await prepare('탈잉'); t.server.fail('W04', 'before', 'UNAVAILABLE'); await approve('탈잉 1곳에 등록 승인'); await main(/결과를 정리하고 있습니다/); t.server.fail('W04', 'before', 'drop'); await press('지금 상태 확인', '.app-foot'); await main(/지금 상태를 확인하지 못했습니다[\s\S]*계속되고 있을 수 있습니다/); assert.doesNotMatch(await text('.app-main'), /실패/); await main(/차례대로 처리하고 있습니다/); page.errors.length = 0; works().rows.clear(); await press('지금 상태 확인', '.app-foot'); await main(/업무를 찾을 수 없습니다/); assert.doesNotMatch(await stored(), /cju\.work/); page.errors.length = 0; clean();

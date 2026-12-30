@@ -98,13 +98,15 @@ class ReadWorkService:
         self._factory = services.uow_factory
 
     @domain("read_work", "accept")
-    def accept(self, account_id: int, request_id: str, targets: list[tuple[int, UUID | None]]) -> int:
+    def accept(self, account_id: int, request_id: str, targets: list[tuple[int, UUID | None]],
+               *, allow_login: bool = True) -> int:
         def store(uow: UnitOfWork) -> int:
             IdentityService._active(uow, account_id)
             goals = _goals(uow, account_id, targets)
             writer = OperationWriter(uow.operations)
             work = writer.request(account_id, "W02", {"request_id": request_id, "targets": goals,
-                                                     "operation": "READ"})
+                                                     "operation": "READ",
+                                                     **({"allow_login": False} if not allow_login else {})})
             writer.response(work, {"http_status": 202, "result": {"work_id": work, "accepted": True}})
             writer.task(account_id, "EXTERNAL_WORK", (work,), {"operation": "READ", "work_id": work})
             return work
@@ -309,7 +311,8 @@ class ReadWorkService:
                            request.id, goal["platform_id"], blocked_reason)
         if snapshot is not None:
             observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline,
-                                      existing_profile_only=self._action == "S06")
+                                      existing_profile_only=self._action == "S06",
+                                      **({"allow_login": False} if request.data.get("allow_login", True) is False else {}))
         wire = {key: goal[key] for key in ("platform_id", "lesson_id") if key in goal}
         wire["read_status"] = observation.status.value
         wire["items"] = list(observation.items)

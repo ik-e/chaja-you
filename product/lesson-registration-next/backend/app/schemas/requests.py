@@ -74,6 +74,7 @@ class W02Target(StrictModel):
 
 class W02Request(StrictModel):
     targets: list[W02Target]
+    allow_login: StrictBool = True  # false: observe only, never allocate a login viewer
 
 
 class W03Request(StrictModel):

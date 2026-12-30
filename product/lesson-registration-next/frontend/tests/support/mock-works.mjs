@@ -84,7 +84,7 @@ export function workHandlers(state, MockError) {
         const links = linksOf(l, t.platform_id); if (links.length > 1) throw new MockError('UNPROCESSABLE', '정확한 외부 연결을 확인할 수 없습니다.');
         return { ...t, url: links[0]?.url };
       });
-      return accept({ operation: 'READ', targets });
+      return accept({ operation: 'READ', targets, allowLogin:body.allow_login!==false });
     },
     W02_CANCEL({params}) {
       const w=state.works.rows.get(Number(params.work_id));
@@ -103,7 +103,8 @@ export function workHandlers(state, MockError) {
     },
     W04({ params, req }) {
       const w = state.works.rows.get(Number(params.work_id)); if (!w) throw new MockError('NOT_FOUND'); const { operation } = w; const { hold } = state.works; const message = '조회되었습니다.';
-      if (!w.results && hold === 'login') return { message, data: { operation, status: 'interaction_required', interaction: { platform_id: state.works.loginAt ?? w.targets[0].platform_id, url: `http://${req.headers.host}/viewer/mock-grant`, expires_at: (w.expires ??= {})[state.works.loginAt] ??= new Date(Date.now() + 80_000).toISOString() }, ...(operation === 'CREATE' || operation === 'UPDATE' || operation === 'DELETE' ? { target_progress: w.targets.map((target, goal_index) => ({ ...target, goal_index, state: target.platform_id === (state.works.loginAt ?? w.targets[0].platform_id) ? 'login_required' : 'pending' })) } : {}) } };
+      if (!w.results && hold === 'login' && operation==='READ' && w.allowLogin===false) w.results=w.targets.map(({platform_id,lesson_id})=>({platform_id,...(lesson_id?{lesson_id}:{}),read_status:'auth_required',items:[],error:error('EXTERNAL_AUTH_REQUIRED')}));
+        if (!w.results && hold === 'login') return { message, data: { operation, status: 'interaction_required', interaction: { platform_id: state.works.loginAt ?? w.targets[0].platform_id, url: `http://${req.headers.host}/viewer/mock-grant`, expires_at: (w.expires ??= {})[state.works.loginAt] ??= new Date(Date.now() + 80_000).toISOString() }, ...(operation === 'CREATE' || operation === 'UPDATE' || operation === 'DELETE' ? { target_progress: w.targets.map((target, goal_index) => ({ ...target, goal_index, state: target.platform_id === (state.works.loginAt ?? w.targets[0].platform_id) ? 'login_required' : 'pending' })) } : {}) } };
       if (!w.results && hold) return { message, data: { operation, status: hold } };
       if (!w.results && w.prepared) { w.results = w.targets.map((t, i) => write(operation, t, w.prepared[i])); w.targets.forEach((t) => state.working.delete(t.lesson_id)); }
       w.results ??= w.targets.map(operation === 'READ' ? read : bring);

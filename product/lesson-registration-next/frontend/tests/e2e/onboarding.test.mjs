@@ -32,7 +32,7 @@ appSuite('I1 온보딩과 첫 화면 판단', (t, { page, count, focused, lowCon
     for (const s of ['.ob-hero .ui-btn--primary', '.app-bar .ui-btn']) { await start('', { login: false }); await seen('.ob'); await page.click(s); await seen('.login'); assert.equal(await at(), '/login/'); }
   });
   test('S37 키보드와 360px: 시작하기와 카드에 초점, 넘침 0, 장식은 읽히지 않고 좁으면 숨는다', async () => {
-    await start('', { login: false, size: [360, 740] }); await seen('.ob'); const visited = []; for (let i = 0; i < 9; i += 1) { await page.key('Tab'); visited.push(await focused()); }
+    await start('', { login: false, size: [360, 740] }); await seen('.ob'); const visited = []; for (let i = 0; i < 10; i += 1) { await page.key('Tab'); visited.push(await focused()); }
     assert.ok(visited.some((x) => /^시작하기/.test(x)), visited.join('|')); for (const n of NAMES) assert.ok(visited.some((x) => x.includes(n)), n);
     assert.deepEqual(await page.run(() => ['.ob-thread', '.ob-spool', '.ob-chip'].map((s) => document.querySelector(s).closest('[aria-hidden=true]') !== null)), [true, true, true]); assert.equal(await count('.ob-thread, .ob-spool'), 0);
     const small = await page.run(() => [...document.querySelectorAll('a,button')].filter((e) => e.checkVisibility() && !e.matches('.skip-link,.logo')).map((e) => [e.textContent, e.getBoundingClientRect().height]).filter(([, h]) => h < 44)); assert.deepEqual(small, []);
