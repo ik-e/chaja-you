@@ -74,7 +74,7 @@ appSuite('I3 플랫폼: 등록물과 인증 확인', (t, {page,count,text,until,
  test('숨고 활동명만 안전하게 가져오고 저장 전 서버값은 그대로다',async()=>{
    const url='https://soomgo.com/profile/synthetic-1',v=lesson(88,{latest:{lesson:{title:'차자유 레슨 제목',description:'레슨 설명'},profile:{activity_name:'차자유 활동명',summary:'차자유 프로필 소개'}},applied:[{platform_id:3,url,content:short('숨고 프로필')}]});
    await fresh({lessons:[v],configure:w=>{w.listings[3]=[{url,title:'외부 프로필',observation:observed()}];w.platformFields[url]=[{field_id:'SOOMGO-P06.1-F01',state:'present',value:'확인된 외부 활동명',observed_at:'2026-12-29T01:00:00Z',evidence_ref:'browser:17:0123456789abcdef01234567'}];}},3);
-   await press('불러오기','.pick .listing');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/프로필 활동명[\s\S]*차자유 활동명[\s\S]*확인된 외부 활동명/);assert.doesNotMatch(await text('.app-main'),/SOOMGO-P06/);
+   await press('외부 변경 불러오기','.pick .listing');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/프로필 활동명[\s\S]*차자유 활동명[\s\S]*확인된 외부 활동명/);assert.doesNotMatch(await text('.app-main'),/SOOMGO-P06/);
    await press('편집본으로 불러오기');await until('lesson editor',async()=>(await at()).endsWith(uuid(88)));await seen('.ed-section');
    assert.equal(await page.run(()=>document.querySelector('[data-field="profile.activity_name"] input').value),'확인된 외부 활동명');assert.equal(called('L05'),0);await press('저장','.app-foot');await until('save',async()=>called('L05')===1);assert.equal(t.server.state.lessons[0].latest.profile.activity_name,'확인된 외부 활동명');clean();
  });
@@ -83,7 +83,7 @@ appSuite('I3 플랫폼: 등록물과 인증 확인', (t, {page,count,text,until,
    t.server.state.platforms.push({platform_id:4,name:'프람피',operations:{...SUPPORTED}});
    try{
      await fresh({lessons:[lesson(89,{latest,applied:[{platform_id:4,url,content:latest}]})],configure:w=>{w.listings[4]=[{url,title:'프람피 합성 레슨',observation:observed()}];w.platformFields[url]=[{field_id:'PROMPIE-P18-F08',state:'present',value:'62500',observed_at:'2026-12-29T01:00:00Z'}];}},4);
-     await press('불러오기','.pick .listing');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/회당 금액[\s\S]*65,000원[\s\S]*62,500원/);await press('편집본으로 불러오기');await until('editor',async()=>(await at()).endsWith(uuid(89)));await seen('.ed-section');
+     await press('외부 변경 불러오기','.pick .listing');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/회당 금액[\s\S]*65,000원[\s\S]*62,500원/);await press('편집본으로 불러오기');await until('editor',async()=>(await at()).endsWith(uuid(89)));await seen('.ed-section');
      assert.equal(await page.run(()=>document.querySelector('[data-field="packages.0.amount"] input').value),'62,500');assert.equal(called('L05'),0);assert.equal(t.server.state.lessons[0].latest.lesson.packages[0].pricing.amount,65000);await press('저장','.app-foot');await until('save',async()=>called('L05')===1);assert.equal(t.server.state.lessons[0].latest.lesson.packages[0].pricing.price_time_unit,'PER_CLASS');clean();
    }finally{t.server.state.platforms.pop();}
  });

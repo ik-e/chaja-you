@@ -94,6 +94,27 @@ def partition_optional_materials(materials, homepage):
     return selected, omitted
 
 
+def confirmed_kmong_create_materials(materials, basis, position):
+    """Associate only originally approved, transferred and confirmed image routes.
+
+    Do not associate excluded, untyped, draft-only or unconfirmed media. The
+    caller must have reached W03's confirmed-effect transaction.
+    """
+    transferred = {f.get("url") for f in basis.get("material_files", [])}
+    plan = basis.get("plan_items", [])
+    result = []
+    for material in materials:
+        target = f"/applied/{position}/content/lesson"
+        if (material.get("purpose") in {"cover_image", "detail_image"}
+                and "/latest/lesson" in material.get("targets", [])
+                and material.get("url") in transferred
+                and typed_material_route_matches(material, plan, "https://kmong.com")):
+            result.append({**material, "targets": list(dict.fromkeys([*material["targets"], target]))})
+        else:
+            result.append(material)
+    return result
+
+
 def approved_material_routes_match(materials, basis, purpose, homepage):
     pins = basis.get("pins", {})
     if pins.get("kmong_delta_guard") is not None:

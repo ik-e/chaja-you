@@ -28,7 +28,8 @@ export function createResults({ items, platformId, platformName, lessonName, sav
   return {element:el('div',{class:'pick pick--cards'},el('div',{class:'pick-cards'},rows)),
     busy(url,on){
       const e=entryFor(url);if(!e?.action)return false;
-      e.action.textContent=on?'불러오기 진행 중':'불러오기';
+      if(on)e.action.dataset.idleLabel=e.action.textContent;
+      e.action.textContent=on?'불러오기 진행 중':(e.action.dataset.idleLabel??e.action.textContent);
       setButtonBusy(e.action,on);
       return true;
     },

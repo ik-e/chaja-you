@@ -137,7 +137,11 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
             elif kind=="그룹교육":
                 limitations.append("GROUP_SIZE_UNVERIFIED")
             if curriculum:packages[0]["curriculum"]={"items":[{"title":v} for v in curriculum]}
-            if isinstance(preparation,str) and preparation.strip():packages[0]["preparations"]=preparation.splitlines()
+            if isinstance(preparation,str) and preparation.strip():
+                source["common_preparation"]=preparation
+            ready_items=texts("KMONG-P08.5-F03")
+            if ready_items:
+                packages[0]["preparations"]=ready_items
         else:
             supplements=[]
             if slots:

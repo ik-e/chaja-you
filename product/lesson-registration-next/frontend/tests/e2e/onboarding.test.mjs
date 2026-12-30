@@ -4,7 +4,7 @@ import { sleep } from '../support/browser.mjs';
 import { appSuite } from '../support/gallery-suite.mjs';
 
 appSuite('I1 온보딩과 첫 화면 판단', (t, { page, count, focused, lowContrast, text, until, seen, at, start, called }) => {
-  const NAMES = ['레슨 작성', '확인하고 승인', '플랫폼 로그인', '제출 결과'];
+  const NAMES = ['레슨 작성', '플랫폼 선택 및 로그인', '업무 확정 승인', '결과 확인'];
   test('S36 비로그인은 온보딩, 레슨 0개는 첫 사용, 1개 이상은 레슨, 조회 실패는 레슨의 실패 안내', async () => {
     await start('', { login: false }); await seen('.ob'); assert.match(await text('.ob-hero .ui-btn--primary'), /^시작하기/); assert.equal(await text('.app-bar .ui-btn'), '로그인'); assert.equal(await at(), '/');
     await start(); await seen('.ob'); assert.match(await text('.ob-hero .ui-btn--primary'), /^첫 레슨 작성하기/); assert.equal(await text('.ob-hero .ui-btn--secondary'), '플랫폼에서 가져오기');
@@ -24,8 +24,8 @@ appSuite('I1 온보딩과 첫 화면 판단', (t, { page, count, focused, lowCon
     await start('', { login: false }); await seen('.ob');
     for (const list of ['.ob .step-card__name', '.ob-nav button span', '.ob-part h2 span']) assert.deepEqual(await page.run((s) => [...document.querySelectorAll(s)].map((e) => e.textContent), list), NAMES, `S49 ${list}`);
     const inView = () => page.run(() => { const r = document.activeElement.getBoundingClientRect(); return r.top >= 60 && r.bottom <= innerHeight; });
-    await page.click('.ob-steps li:nth-child(3) .step-card'); await sleep(50); assert.match(await focused(), /플랫폼 로그인/); assert.equal(await inView(), true);
-    await page.click('.ob-nav button:nth-of-type(2)'); await sleep(50); assert.match(await focused(), /확인하고 승인/); assert.equal(await inView(), true);
+    await page.click('.ob-steps li:nth-child(3) .step-card'); await sleep(50); assert.match(await focused(), /업무 확정 승인/); assert.equal(await inView(), true);
+    await page.click('.ob-nav button:nth-of-type(2)'); await sleep(50); assert.match(await focused(), /플랫폼 선택 및 로그인/); assert.equal(await inView(), true);
     await page.click('.ob-hero .ui-btn--secondary'); await sleep(50); assert.match(await focused(), /한눈에 보는 진행 절차/); assert.equal(await inView(), true); assert.equal(await at(), '/');
   });
   test('시작하기와 로그인은 로그인 화면으로 간다', async () => {

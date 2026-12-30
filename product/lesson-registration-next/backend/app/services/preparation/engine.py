@@ -135,7 +135,7 @@ def _join_lines(values: list[Any]) -> str:
 
 def _kmong_preparation_lines(values: list[Any]) -> str:
     entries = values[0] if values else None
-    if not entries and len(values)>2 and isinstance(values[2],str) and values[2].strip():
+    if len(values)>2 and isinstance(values[2],str) and values[2].strip():
         return values[2]
     if not entries and len(values)>1 and isinstance(values[1],str):
         import json
@@ -1793,7 +1793,11 @@ class _Item:
         if code == "MISSING_FACT" and self.rule.lesson_paths:
             entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
         if code in {"MAPPING_UNCONFIRMED", "FORMAT_INVALID", "NUMBER_OUT_OF_RANGE", "COUNT_EXCEEDED"}:
-            if self.rule.transform in {"kmong_category_1", "kmong_category_2", "kmong_category_3"}:
+            if self.rule.field_id == "KMONG-P08.2-F07":
+                entry["lesson_path"] = "/latest/lesson/platform_source/kmong/common_preparation"
+            elif self.rule.field_id == "KMONG-P08.3.1-F10":
+                entry["lesson_path"] = "/latest/lesson/packages[]/pricing/classroom_included"
+            elif self.rule.transform in {"kmong_category_1", "kmong_category_2", "kmong_category_3"}:
                 entry["lesson_path"] = "/latest/lesson/subject"
             elif self.rule.field_id.startswith("KMONG-P08.2.1-"):
                 entry["lesson_path"] = "/latest/lesson/packages[]/schedule[]/location"
@@ -1807,6 +1811,8 @@ class _Item:
                 entry["detail"] = f"{'최소' if which == 'min' else '최대'} {bound}자 조건에 맞춰 입력해 주세요."
             if len(self.rule.lesson_paths) == 1:
                 entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
+            elif self.rule.field_id == "KMONG-P08.2-F07":
+                entry["lesson_path"] = "/latest/lesson/platform_source/kmong/common_preparation"
             elif self.rule.field_id == "KMONG-P08.5-F03":
                 entry["lesson_path"] = "/latest/lesson/packages[]/preparations"
         elif code == "NUMBER_OUT_OF_RANGE" and constraint and constraint.get("kind") == "number_limits":
@@ -1967,6 +1973,15 @@ class ConversionEngine:
                     previous = (request.applied or {}).get("content")
                     def source_unchanged(field):
                         rule = rules.get(field)
+                        if field == "KMONG-P08.3.1-F10" and previous:
+                            # Only classroom semantics matter, not package price or description.
+                            def classroom_source(content):
+                                return [(p.get("pricing", {}).get("classroom_included", _MISSING),
+                                         p.get("pricing", {}).get("note"),
+                                         [s.get("location", {}).get("mode") for s in p.get("schedule", [])
+                                          if isinstance(s.get("location"), dict)])
+                                        for p in content.get("lesson", {}).get("packages", [])]
+                            return classroom_source(previous) == classroom_source(request.latest)
                         return bool(previous and rule and rule.lesson_paths and all(
                             _resolve_path_values(previous, path) == _resolve_path_values(request.latest, path)
                             for path in rule.lesson_paths))

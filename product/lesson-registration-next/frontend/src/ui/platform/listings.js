@@ -1,6 +1,7 @@
 import { checkedAt, clock, failureOf, fieldText } from '../../core/observation.js';
 import { button } from '../button.js';
 import { el, externalUrl } from '../dom.js';
+import { openModal } from '../modal.js';
 
 export const NO_TITLE = '제목을 확인하지 못함';
 /** 플랫폼의 등록물을 새 탭에서 연다. 주소가 http(s)가 아니면 글자로만 보인다. */
@@ -75,7 +76,17 @@ export function listingCard(x, { platformName, onImport, onUpdate, onDelete, sho
   return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, el('h2', {}, x.title ?? NO_TITLE), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && !x.conflict && observedLink(x, platformName)),
     failure && el('div', { class: 'ui-alert ui-alert--warn' }, failure), el('dl', { class: 'facts' }, rows.flatMap(([name, v]) => [el('dt', {}, name), el('dd', {}, v)])), !o && el('p', { class: 'ui-sub' }, '아직 상태를 조회하지 않았습니다.'), issue && el('p', {class:'ui-sub'}, issue), note,
     showActions && el('div',{class:'listing__actions'},
-      button('불러오기',{grade:'secondary',disabled:unsafe || !onImport,onClick:onImport}),
+      button(x.lessonId ? '외부 변경 불러오기' : '불러오기',{grade:'secondary',disabled:unsafe || !onImport,onClick:event=>{
+        if (!onImport) return;
+        if (platformName !== '크몽') return onImport(event);
+        const by=event.currentTarget;
+        if(by.dataset.importNotice==='open')return;
+        by.dataset.importNotice='open';
+        openModal({title:'불러오기 주의사항',focusCancel:true,
+          body:[el('p',{},'대표·상세 이미지는 확인된 파일만 가져옵니다. 영상 원본 파일은 불러올 수 없습니다. 확인된 영상 주소만 유지될 수 있으며, 가져오지 못한 자료는 직접 추가해 주세요.')],
+          actions:[{label:'취소',grade:'secondary',cancel:true},{label:'불러오기',grade:'primary',onClick:m=>m.close('done')}],
+          onClose:result=>{delete by.dataset.importNotice;if(result==='done'&&by.isConnected&&!by.disabled)onImport({currentTarget:by});}});
+      }}),
       el('div',{class:'listing__actions-right'},button('수정',{grade:'tertiary',disabled:unsafe || !x.hasLatest || !onUpdate,onClick:onUpdate}),
         button('외부 등록물 삭제',{grade:'danger-entry',disabled:unsafe || !onDelete,onClick:onDelete}))),
     showActions && missing && el('p',{class:'ui-sub'},'외부 등록물이 없어 수정·삭제할 수 없습니다.'),

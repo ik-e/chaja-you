@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import time
+from urllib.parse import urlsplit
 from urllib.error import URLError
 from urllib.request import urlopen
 
@@ -31,12 +32,20 @@ except ClientError as exc:
         raise
 
 client.put_bucket_versioning(Bucket=bucket, VersioningConfiguration={"Status": "Enabled"})
+origins = [v.strip() for v in os.getenv("LOCAL_BROWSER_ORIGINS", "http://127.0.0.1:15173,http://localhost:15173").split(",") if v.strip()]
+for origin in origins:
+    parsed = urlsplit(origin)
+    if (parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "localhost"}
+            or parsed.port is None or parsed.path or parsed.query or parsed.fragment or parsed.username):
+        raise SystemExit("local browser origin must be an exact loopback origin with port")
+if not origins:
+    raise SystemExit("local browser origin missing")
 client.put_bucket_cors(
     Bucket=bucket,
     CORSConfiguration={
         "CORSRules": [
             {
-                "AllowedOrigins": ["http://127.0.0.1:15173", "http://localhost:15173"],
+                "AllowedOrigins": origins,
                 "AllowedMethods": ["POST", "GET", "HEAD"],
                 "AllowedHeaders": ["*"],
                 "ExposeHeaders": ["ETag", "x-amz-version-id"],

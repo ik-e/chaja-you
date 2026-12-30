@@ -53,6 +53,7 @@ from app.services.lesson.materials import (
     MaterialError,
     remove_applied_link,
     validate_material_targets,
+    confirmed_kmong_create_materials,
 )
 from app.services.operations.digest import canonical_digest
 from app.services.lesson.materials import latest_materials, approved_material_routes_match
@@ -1351,11 +1352,14 @@ class ChangeWorkService:
                 "content": updated_content,
             }
 
+        materials = lesson.materials
+        if purpose is Purpose.CREATE and group.homepage_url == "https://kmong.com":
+            materials = confirmed_kmong_create_materials(materials, basis, len(applied) - 1)
         validate_material_targets(
-            lesson.materials,
+            materials,
             {"draft": lesson.draft, "latest": lesson.latest, "applied": applied},
         )
-        return replace(lesson, applied=applied)
+        return replace(lesson, applied=applied, materials=materials)
 
     def terminate_without_effect(self, account_id: int, work_id: int) -> None:
         """Missing write/apply or reverse-mapping evidence: no command or domain mutation is attempted."""

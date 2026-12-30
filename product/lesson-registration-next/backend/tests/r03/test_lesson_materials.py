@@ -75,3 +75,24 @@ def test_validate_targets_rejects_dangling_pointer():
     with pytest.raises(MaterialError):
         validate_material_targets([{"url": U1, "targets": ["/latest/profile"]}], ROW)
     validate_material_targets([{"url": U1, "targets": ["/draft/lesson", "/applied/0/content/lesson"]}], ROW)
+
+
+def test_confirmed_kmong_create_records_only_transferred_cover_and_detail_images():
+    from app.services.lesson.materials import confirmed_kmong_create_materials
+    from app.services.kmong_delta import unchanged_media
+    materials = [
+        {"url": U1, "purpose": "cover_image", "targets": ["/latest/lesson"]},
+        {"url": U2, "purpose": "detail_image", "targets": ["/latest/lesson"]},
+        {"url": U3, "purpose": "intro_video", "targets": ["/draft/lesson"]},
+    ]
+    basis = {"material_files": [{"url": U1}, {"url": U2}], "plan_items": [
+        {"field_id": "KMONG-P08.2-F03", "binding": {"locator": 'css=#MAIN_GALLERY input[type="file"]'}, "value": [U1]},
+        {"field_id": "KMONG-P08.2-F04", "binding": {"locator": 'css=#IMAGE_GALLERY input[type="file"]'}, "value": [U2]},
+    ]}
+    result = confirmed_kmong_create_materials(materials, basis, 0)
+    assert unchanged_media(result, 0)
+    assert all('/applied/0/content/lesson' in entry['targets'] for entry in result[:2])
+    assert result[2] == materials[2] and len(materials[0]['targets']) == 1
+    basis['material_files'] = [{"url": U1}]
+    result = confirmed_kmong_create_materials(materials, basis, 0)
+    assert not unchanged_media(result, 0) and result[1] == materials[1]

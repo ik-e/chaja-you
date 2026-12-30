@@ -1,5 +1,4 @@
 import { FILTERS, filterLessons, lessonLines, titleOf } from '../../core/lesson-list.js';
-import { stepStates } from '../../core/work-steps.js';
 import { button, linkButton } from '../button.js';
 import { el } from '../dom.js';
 import { createEditView } from '../lesson/edit-view.js';
@@ -31,9 +30,9 @@ export function createList({ lessons, names, currentId, notice = null, openAtFir
 /** SCR-010. route: lessons(목록) | lesson | lesson-new */
 export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, failed = false, go, toWork, onRetry, externalApply = null }) {
   const head = (title, text) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('h1', {}, title), text && el('p', {}, text));
-  let now = null; let made = null; // 지금 서버에 있는 레슨과 마지막 진행률
-  const steps = createStepCards({ onOpen: (id) => { if (id === 'approve') go('#/work/review'); else scrollTo({ top: 0 }); }, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
-  const progress = (p) => { made = p; steps.update(stepStates({ stage: 'write', view: 'write', readable: Boolean(now) && desk.covers(now), notes: { write: p ? (p.errors ? `확인할 입력 ${p.errors}개` : '레슨 작성 중') : '레슨을 고르거나 새로 작성' }, percents: { write: 0 } })); }; progress(null);
+  let now; let made = null; // 지금 서버에 있는 레슨과 마지막 진행률
+  const steps = createStepCards({ onOpen: (id) => { if (id === 'approve') go('#/work'); else if(id === 'login') go('#/work/review'); else scrollTo({ top: 0 }); }, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
+  const progress = (p) => { made = p; steps.update([{state:'now',note:p ? (p.errors ? `확인할 입력 ${p.errors}개` : '레슨 작성 중') : '레슨을 고르거나 새로 작성',percent:0},{state:'locked',note:'플랫폼 선택으로 진행하면 열림'},{state:'locked',note:'플랫폼 로그인 및 등록물 확인 후 열림'},{state:'locked',note:'처리가 끝나면 열림'}]); }; progress(null);
   const title = (text) => `${text} · 차자유 레슨`;
   const error = (text, retry = onRetry) => el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), retry && button('다시 조회', { grade: 'tertiary', onClick: retry }));
   const plain = (main, more) => ({ ...createShell({ current: 'lessons', steps, main, ...more }), title: title('레슨') });

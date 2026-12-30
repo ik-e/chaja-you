@@ -190,7 +190,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
       subsection(p,'price','가격', [
         grid(2,fields.text(f('amount','금액',{tidy:'number',unit:'원'})),fields.choice(f('unit','금액 기준',{options:UNITS}))),
         grid(2,fields.choice(f('scope','가격 단위',{options:SCOPES})),fields.choice(f('tax','세금',{options:[[true,'포함'],[false,'별도']],empty:undefined}))),
-        grid(2,fields.choice(f('classroomIncluded','수업 장소 비용',{options:[[true,'포함'],[false,'별도']],empty:undefined})),fields.choice(f('materialsIncluded','재료 및 교재 비용',{options:[[true,'포함'],[false,'별도']],empty:undefined}))),
+        grid(2,fields.choice(f('classroomIncluded','강의실 제공 포함',{options:[[true,'포함'],[false,'별도']],empty:undefined})),fields.choice(f('materialsIncluded','재료 및 교재 비용',{options:[[true,'포함'],[false,'별도']],empty:undefined}))),
         el('p',{class:'ui-sub'},'선택하지 않으면 미입력으로 저장합니다. 선택한 값을 다시 누르면 선택을 해제할 수 있습니다.'),
         fields.text(f('note','금액에 포함된 서비스 및 조건',{lines:2,placeholder:'예: 재료비 별도',note:'기존 조건 설명은 유지됩니다. 크몽용 작업 기간 및 수정 횟수는 아래 추가 조건에서 선택하여 입력합니다.'})),
       subsection(p,'kmong','크몽 추가 조건 (선택)', [
@@ -235,9 +235,15 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
   function keywords() {
     return multiChoices('lesson.keywords','검색 키워드',form.lesson,'keywords',KEYWORDS,'음악 검색 키워드를 선택합니다. 선택은 플랫폼 카테고리를 확정하지 않으며, 등록 가능 여부는 준비 검사에서 확인합니다. 이전 키워드는 그대로 보존하며 삭제할 수 있습니다.');
   }
+  function preparationGuide() {
+    form.lesson.platformSource ??= {};
+    const source=form.lesson.platformSource.kmong ??= {};
+    source.common_preparation ??= '';
+    return fields.text({path:'lesson.platformSource.kmong.common_preparation',label:'수업 준비 안내',of:source,key:'common_preparation',lines:3,note:'준비물의 사용 방법이나 수업 전 안내를 적어 주세요. 크몽은 최소 50자를 요구합니다.'});
+  }
   function importedKmong() {
     const source = form.lesson.platformSource?.kmong;
-    if (!source) return [];
+    if (!source || !Object.keys(source).some(key=>key!=='common_preparation')) return [];
     const field = (key,label) => fields.text({ path: `lesson.platformSource.kmong.${key}`, label, of: source, key, lines: 4 });
     const location = source.common_location;
     const locationLabels = {offline:'오프라인',online:'온라인',negotiable:'주소 협의 가능'};
@@ -245,7 +251,6 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
       el('p',{class:'ui-sub'},'상품별로 구분되지 않은 외부 등록물 공통 정보입니다. 상품별로 확인된 값은 해당 상품에 표시합니다.'),
       source.service_process !== undefined && field('service_process','서비스 제공 절차'),
       ...(source.common_curriculum ?? []).map((_,i) => fields.text({path:`lesson.platformSource.kmong.common_curriculum.${i}`,label:`공통 커리큘럼 ${i+1}`,of:source.common_curriculum,key:i,lines:3})),
-      source.common_preparation !== undefined && field('common_preparation','공통 수업 준비 및 준비물'),
       location && block('공통 장소 정보', ...(Object.entries(location).map(([key,value]) => el('p',{},`${locationLabels[key] ? locationLabels[key]+': '+(value?'예':'아니요') : ({region:'지역',detail:'상세 지역',address:'주소',online_meeting_place:'온라인 미팅 장소'}[key] ?? key)+': '+value}`)))),
       source.public_location?.length && block('공개 장소 정보', ...source.public_location.map(value=>el('p',{},value))),
       (location || source.public_location?.length) && el('p',{class:'ui-sub'},'등록물 공통 장소는 참고용입니다. 상품별 장소를 입력하면 준비 검사에서 해당 상품 값을 사용합니다.'))];
@@ -261,7 +266,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
     return fields.select({path:'lesson.subject',label:'레슨 주제 (카테고리)',of:form.lesson,key:'subject',options,none:'카테고리 주제 선택'});
   }
   const build = [
-    () => [grid(2, fields.text({ path: 'lesson.title', label: '레슨 제목', of: form.lesson, key: 'title', counted: true, note: TITLE_NOTE }), fields.text({ path: 'lesson.summary', label: '한 줄 요약', of: form.lesson, key: 'summary', counted: true })), subjectField(), fields.text({ path: 'lesson.description', label: '상세 소개', of: form.lesson, key: 'description', counted: true, lines: 4 }), keywords(), ...importedKmong(), ...(form.lesson.platformSource?.prompie ? [el('p',{class:'ui-sub'},'프람피에서 확인한 원본 형식 자료는 수정할 수 없는 참고 정보로 함께 보존됩니다.')] : []), materials.panel('/lesson', 'cover_image', '대표 이미지(썸네일)'), materials.panel('/lesson', 'detail_image', '상세 이미지'), materials.panel('/lesson', 'intro_video', '소개 동영상'), materials.legacyArea('/lesson','기존 레슨 자료')],
+    () => [grid(2, fields.text({ path: 'lesson.title', label: '레슨 제목', of: form.lesson, key: 'title', counted: true, note: TITLE_NOTE }), fields.text({ path: 'lesson.summary', label: '한 줄 요약', of: form.lesson, key: 'summary', counted: true })), subjectField(), fields.text({ path: 'lesson.description', label: '상세 소개', of: form.lesson, key: 'description', counted: true, lines: 4 }), keywords(), preparationGuide(), ...importedKmong(), ...(form.lesson.platformSource?.prompie ? [el('p',{class:'ui-sub'},'프람피에서 확인한 원본 형식 자료는 수정할 수 없는 참고 정보로 함께 보존됩니다.')] : []), materials.panel('/lesson', 'cover_image', '대표 이미지(썸네일)'), materials.panel('/lesson', 'detail_image', '상세 이미지'), materials.panel('/lesson', 'intro_video', '소개 동영상'), materials.legacyArea('/lesson','기존 레슨 자료')],
     () => [...form.packages.map(pack), el('div',{},keyedAdd('package:add','상품',()=>{const addButton=addControl('package:add')();const anchorY=addButton?.getBoundingClientRect().top??null;const p=blankPackage();folds.set(p,true);form.packages.push(p);redraw(1,'packages.',`packages.${form.packages.length-1}.title`,{preserveVisited:true,anchorY});}))],
     () => [grid(2, fields.text({ path: 'profile.activity_name', label: '활동명', of: form.profile, key: 'activity_name' }), fields.text({ path: 'profile.summary', label: '강사 한 줄 소개', of: form.profile, key: 'summary' })),
       block('경력', el('datalist', { id: 'career-types' }, CAREERS.map((c) => el('option', { value: c }))), ...lines({ section: 2, list: form.credentials, name: '경력', prefix: 'credentials.', at: '/profile/credentials', blank: blankCredential, first: 'type', read: (c, i, at) => {

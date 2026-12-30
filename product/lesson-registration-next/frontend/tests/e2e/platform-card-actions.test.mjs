@@ -21,8 +21,8 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    assert.doesNotMatch(await text('.app-main'),/연결된 등록물 보기|가져올 수 있는 항목 모두 선택|미연결 \d|전체 \d|상세 확인|금액만 수정|레슨 등록|선택한 항목 불러오기/);
    const buttons=await page.run(()=>[...document.querySelectorAll('.pick .listing')].map(card=>[...card.querySelectorAll('.listing__actions button')].map(b=>[b.textContent,b.disabled])));
    assert.deepEqual(buttons[0],[['불러오기',false],['수정',true],['외부 등록물 삭제',true]]);
-   assert.deepEqual(buttons[2],[['불러오기',false],['수정',false],['외부 등록물 삭제',false]]);
-   await click('불러오기','.pick .listing:nth-child(1)');await main(/새 레슨 편집본을 만들었습니다/);
+   assert.deepEqual(buttons[2],[['외부 변경 불러오기',false],['수정',false],['외부 등록물 삭제',false]]);
+   await click('불러오기','.pick .listing:nth-child(1)');await seen('dialog');assert.match(await text('dialog'),/영상 원본 파일은 불러올 수 없습니다/);await click('불러오기','dialog');await main(/새 레슨 편집본을 만들었습니다/);
    assert.deepEqual(sent('I01'),[{work_id:100,targets:[{platform_id:1,url:urlAt(1,11),lesson_id:null}]}]);sane();
  });
  test('수정 버튼: 입력 위치만 확인한 뒤 선택된 업무 준비, 승인 전 쓰기 0',async()=>{
@@ -47,10 +47,10 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    const a=structuredClone(FULL);const url=urlAt(1,1);
    await open([lesson(1,{latest:a,applied:[applied(1,a)],observations:[{...observed(),platform_id:1,url}]})],{1:[{url,title:'외부 제목',observation:observed()}]});
    t.server.state.works.platformFields[url]=[{field_id:'KMONG-P07-F01',state:'present',value:'외부 제목',observed_at:'2026-12-29T01:00:00Z'}];
-   await click('불러오기','.pick .listing');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/외부 제목/);assert.equal(called('I01'),0);assert.equal(called('L05'),0);assert.equal(await count('.app-main input[type=checkbox]'),0);
+   await click('외부 변경 불러오기','.pick .listing');await seen('dialog');await click('불러오기','dialog');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/외부 제목/);assert.equal(called('I01'),0);assert.equal(called('L05'),0);assert.equal(await count('.app-main input[type=checkbox]'),0);
    await click('편집본으로 불러오기');await until('lesson editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');assert.equal(called('L05'),0);sane();
  });
- test('금액 외 저장본·자료가 같으면 일반 수정 버튼에서 좁은 범위 자동 선택',async()=>{
+ test('금액만 바뀌어도 일반 수정은 최신 관측값 기반 비교를 요청',async()=>{
    const url='https://kmong.com/gig/1003605', before=structuredClone(FULL), after=structuredClone(FULL);
    before.lesson.packages[0].pricing.amount=50000;after.lesson.packages[0].pricing.amount=55000;
    const obs={...observed(),registration_status:{state:'present',value:'승인 전',observed_at:'2026-12-28T00:00:00Z'},review:{state:'unsupported'}};
@@ -59,7 +59,7 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    t.server.state.works.prep.forced={1:{target_url:url,update_status:'ready',executable:true,inputs:[{field_id:KMONG_PRICE_FIELD,label:'금액',value:[55000]}],missing:[],errors:[],changes:[{field_id:KMONG_PRICE_FIELD,label:'금액',before:[50000],after:[55000]}],effects:['EXTERNAL_UPDATE']}};
    await click('수정','.pick .listing');await until('editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');await click('플랫폼 선택','.app-foot');await main(/수정할 플랫폼 고르기/);
    await click('1곳 준비 검사','.app-foot');await until('W01',async()=>called('W01')===1);
-   assert.deepEqual(sent('W01'),[{operation:'UPDATE',targets:[{lesson_id:uuid(1),platform_id:1,update_fields:[KMONG_PRICE_FIELD]}]}]);sane();
+   assert.deepEqual(sent('W01'),[{operation:'UPDATE',targets:[{lesson_id:uuid(1),platform_id:1,observation_work_id:101}]}]);sane();
  });
  test('프람피 수정은 정확한 대상 W02 종료 번호를 W01에 전달',async()=>{
    const platform={platform_id:4,name:'프람피',operations:{...SUPPORTED}};t.server.state.platforms.push(platform);
@@ -76,7 +76,7 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
 
  test('불러오기 이중 클릭과 응답 유실: 새로고침 자동 재전송 없음, 같은 요청으로 확인',async()=>{
    await open();const n=t.server.state.lessons.length;t.server.fail('I01','after','drop');
-   await page.run(()=>{const b=[...document.querySelectorAll('.pick .listing:first-child button')].find(x=>x.textContent==='불러오기');b.click();b.click();});
+   await page.run(()=>{const b=[...document.querySelectorAll('.pick .listing:first-child button')].find(x=>x.textContent==='불러오기');b.click();b.click();});await seen('dialog');assert.equal(await count('dialog'),1);await click('불러오기','dialog');
    await until('unknown',async()=>/처리됐는지 확인하지 못했습니다/.test(await text('dialog')));
    assert.equal(called('I01'),1);page.errors.length=0;
    await click('닫기','dialog');await page.go(t.server.origin+'/?card-reload#/platforms/1');

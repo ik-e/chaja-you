@@ -1420,3 +1420,18 @@ def test_kmong_duration_step_rejection_explains_reference_minutes():
     fixture["lesson"]["packages"][0]["pricing"]["minutes_per_class"] = 45
     valid = engine.convert_form(fixture, 1, snapshot=req.snapshot)
     assert not any(e["target"] == "KMONG-P08.3.1-F07" for e in valid.unresolved)
+
+
+def test_kmong_preparation_guide_and_short_item_are_independent_native_inputs():
+    seed = _seed("kmong")
+    rules = next(r for r in candidate_rule_sets() if r.platform_key == seed["homepage_url"])
+    guide = "온라인 레슨 전 음향 장비와 가사를 확인하고 접속 가능한 조용한 장소에서 수업을 기다려 주세요. 사전에 연습한 내용을 정리합니다."
+    short = "마이크와 이어폰"
+    lesson = {"lesson":{"title":"랩 레슨", "platform_source":{"kmong":{"common_preparation":guide}},
+                        "packages":[{"title":"기초", "preparations":[short]}]}}
+    response = ConversionEngine(StaticRules([rules])).prepare_entire_form(_request(seed, latest=lesson))
+    fields = {i['field_id']: i for i in response.items}
+    assert fields['KMONG-P08.2-F07']['value'] == guide
+    assert fields['KMONG-P08.2-F07']['status'] == 'READY'
+    assert fields['KMONG-P08.5-F03']['value'] == [short]
+    assert fields['KMONG-P08.5-F03']['status'] == 'READY'

@@ -5,8 +5,8 @@ import { progressBar } from './progress.js';
 
 // 온보딩, 레슨, 대행 업무, 모바일이 모두 이 이름을 쓴다. 다른 파일에 다시 적지 않는다.
 export const STEPS = Object.freeze([
-  { id: 'write', name: '레슨 작성' }, { id: 'approve', name: '확인하고 승인' },
-  { id: 'login', name: '플랫폼 로그인' }, { id: 'result', name: '제출 결과' },
+  { id: 'write', name: '레슨 작성', picture:0 }, { id: 'approve', name: '플랫폼 선택 및 로그인', picture:2 },
+  { id: 'login', name: '업무 확정 승인', picture:1 }, { id: 'result', name: '결과 확인', picture:3 },
 ].map(Object.freeze));
 const STATES = { now: '지금 단계', done: '완료', running: '진행 중', open: '열 수 있음', locked: '아직 잠김' };
 const FOLD_KEY = 'cju.steps.folded';

@@ -6,7 +6,7 @@ appSuite('I3 플랫폼: 카드 단위 불러오기', (t,{page,count,text,until,s
   const press=(l,s='#root')=>page.run((l,s)=>{const b=[...document.querySelectorAll(s+' button,'+s+' a')].find(e=>e.checkVisibility()&&!e.disabled&&e.textContent.trim()===l);if(!b)throw Error(l);b.focus();b.click();},l,s);
   const w=()=>t.server.state.works, sent=id=>t.server.calls.filter(c=>c.id===id).map(c=>JSON.parse(c.body));
   const main=re=>until(String(re),async()=>re.test(await text('.app-main'))),dialog=re=>until(String(re),async()=>re.test(await text('dialog'))),clean=()=>{assert.deepEqual(page.errors,[]);assert.deepEqual(t.server.contractErrors,[]);};
-  const clickCard=n=>press('불러오기','.pick .listing:nth-child('+n+')');
+  const clickCard=async n=>{await press('불러오기','.pick .listing:nth-child('+n+')');await dialog(/불러오기 주의사항/);assert.match(await text('dialog'),/영상 원본 파일은 불러올 수 없습니다/);await press('불러오기','dialog');};
   async function open(){for(const p of t.server.state.platforms)p.operations={...SUPPORTED};await start('#/settings',{lessons:sampleLessons()});w().listings=sampleListings();await page.run(()=>location.hash='#/platforms/1');await main(/방금 조회한 결과/);}
   const target=n=>({platform_id:1,url:urlAt(1,n),lesson_id:null});
   test('한 건 불러오기 후 새 편집본을 바로 열고 저장은 별개다',async()=>{
@@ -47,6 +47,6 @@ appSuite('I3 플랫폼: 카드 단위 불러오기', (t,{page,count,text,until,s
     await open();w().hold='login';await clickCard(1);await main(/로그인이 필요합니다/);await page.go(t.server.origin+'/?r#/platforms/1');await main(/로그인이 필요합니다/);assert.equal(called('I01'),1);w().hold=null;await press('지금 상태 확인');await main(/재즈 화성학 1:1[\s\S]*새 레슨 편집본을 만들었습니다/);assert.equal(called('I01'),1);clean();
   });
   test('키보드로 카드의 불러오기를 실행한다',async()=>{
-    await open();await page.run(()=>[...document.querySelectorAll('.pick .listing:first-child button')].find(b=>b.textContent==='불러오기').focus());await page.key('Enter');await main(/새 레슨 편집본을 만들었습니다/);assert.notEqual(await page.run(()=>document.activeElement.tagName),'BODY');assert.deepEqual(await lowContrast(),[]);clean();
+    await open();await page.run(()=>[...document.querySelectorAll('.pick .listing:first-child button')].find(b=>b.textContent==='불러오기').focus());await page.key('Enter');await dialog(/불러오기 주의사항/);await press('불러오기','dialog');await main(/새 레슨 편집본을 만들었습니다/);assert.notEqual(await page.run(()=>document.activeElement.tagName),'BODY');assert.deepEqual(await lowContrast(),[]);clean();
   });
 });

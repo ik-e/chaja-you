@@ -143,6 +143,7 @@ services:
       AWS_REGION: us-east-1
       S3_BUCKET: ${S3_BUCKET:-chajayou-materials-local}
       S3_ENDPOINT_URL: http://local-s3:4566
+      LOCAL_BROWSER_ORIGINS: ${TRUSTED_ORIGINS:-http://127.0.0.1:15173,http://localhost:15173}
     volumes:
       - ./storage/init_s3.py:/tmp/init_s3.py:ro
     entrypoint: ['uv', 'run', '--locked', '--no-dev', 'python', '/tmp/init_s3.py']
