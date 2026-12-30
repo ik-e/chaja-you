@@ -98,6 +98,17 @@
 
 시간은 합성 로컬 시험 및 AWS 브리지 포함이며 실제 사용자 운영 E2E 지연이 아니다. trace ID·재현 위치는 08 추적표를 따른다.
 
+### 대표 실행 원본을 직접 찾는 추적표
+
+| 사례 | trace_id | 원본·위치 |
+|---|---|---|
+| 정상 제목 | trace-a8faacb9dfa06b87 | [matrix JSON](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-aws-matrix-actual.json), cases[10] |
+| 근거 부족 | trace-d8ca96e6bf11a9c5 | 같은 원본 cases[7] |
+| 저장 응답 유실 | trace-17ea359645c7fc33 | [서비스 시험 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json), W03-lost-reply |
+| 재탐색 TC05 | c78c9dda5c114c6e9d44ab87f089de56:turn:1~4 | [actual-tc05.json](https://github.com/ik-e/chaja-you/blob/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/actual-tc05.json) |
+
+전체 17개 기존 사례와 신규 4쌍의 ID·실행 위치·재현 명령은 [시험 추적표](08-w03-test-trace.md). 신규 A/B 마지막 실제 실행 12/30, 기존 matrix 및 보안 시험 12/29. 이전 시험 스크립트를 이번 원고에서 다시 실행했다는 의미는 아니다.
+
 ## 7. 실행 추적 샘플
 
 **정상 후보 생성 — `W03-MATRIX-title`**
@@ -123,7 +134,7 @@
 
 **업무 효과 확인과 불확실성 — 서비스 합성 시험**
 
-`W03-confirmed`는 모델 판단 뒤 독립 재조회에서 효과가 확인돼 `confirmed`가 되었다. `W03-lost-reply`는 저장 요청 후 응답을 잃어 `unknown`으로 끝났고, 같은 쓰기를 재실행하지 않았다. 두 결과는 합성 합성 시험의 동작이며 실제 플랫폼 기록이 아니다.
+`W03-confirmed`는 모델 판단 뒤 독립 재조회에서 효과가 확인돼 `confirmed`가 되었다. `W03-lost-reply`는 저장 요청 후 응답을 잃어 `unknown`으로 끝났고, 같은 쓰기를 재실행하지 않았다. 두 결과는 합성 시험의 동작이며 실제 플랫폼 기록이 아니다.
 
 각 시험의 입력·기대·실제 결과는 6절, 원본 trace 위치는 4절을 참조한다.
 

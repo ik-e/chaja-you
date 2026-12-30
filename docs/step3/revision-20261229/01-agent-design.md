@@ -1,5 +1,7 @@
 # 단일 에이전트 상태 전이 그래프 설계서
 
+**최종 구현 기준:** 개발 배포 `e0de0c13` ([CI 성공](https://github.com/ik-e/chaja-you/actions/runs/52655433083)), 2026-12-30. 11월 PREP 설계의 조건부 AI 변환은 현재 적용하지 않는다. W01 자동 AI 보정 0회, W03만 예외 복구 판단을 수행한다.
+
 ## 1. 목적과 범위
 W01 준비 과정은 저장된 레슨 최신본·자료와 플랫폼 레퍼런스를 입력으로 규칙 기반 변환을 수행한다. AI는 레슨 내용을 변환하거나 누락 값을 임의 생성하지 않는다. 입력 누락·제약 불확실·변환 오류는 해당 플랫폼의 준비 결과로 전달하고, 승인 가능한 대상만 업무 요청에 포함한다. 사용자 보완 입력은 재준비의 입력이며 원본 레슨을 자동 수정하지 않는다. W01과 다음의 W03 복구는 별개 단계다.
 
@@ -180,6 +182,8 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | decision/tool_call/final_disposition | strict output schema를 통해 모델이 매 turn 하나 생성 | AIRuntime 및 run loop; tool request는 broker가 다시 검사 | 모델 출력. 코드가 실행·효과·업무결과를 따로 판정 |
 | calls/unknown/partial_effect/observations/bindings/completed/consumed/evidence/current_page/candidate_only | Worker broker가 복구 세션 동안 초기화·도구 실행별 갱신 | Worker broker, 코드 기반 저장기와 독립 재조회 | Worker 프로세스 메모리; API mirror는 subset만 제한적으로 보유 |
 
+**승인 데이터의 생성·재검사:** W01의 [pins 생성](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L489-L580)에서 `lesson_version=lesson.version`, `materials_digest=lesson.materials` 전체 digest, `latest_materials_digest`를 기록한다. 과거 `lesson_updated_at`은 현재 구현에서 사용하지 않는다. [승인 후 다시 검사](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L294-L385)하는 값은 버전과 자료 digest다. 가격은 변환됐지만 설명이 빠진 대상은 보완 대상으로 반환하며 저장돼 있던 레슨 값은 변경하지 않는다. 사용자가 설명을 보완하고 다시 준비한다. [대상별 부분 실패·5/5 및 DB 유지 증거](04-implementation-evidence-trace.md).
+
 입력 schema는 정의하지 않은 필드를 거부한다. 모델 입력과 Worker 내부 상태는 구별되며, Worker 안의 실행 위치 연결·중복 방지 기록은 API mirror나 업무 DB State가 아니다.
 
 ## 8. 전이 조건
@@ -210,6 +214,19 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | 업무 결과 기록 | 결과 조회 | 목표별 결과 및 승인된 내부 반영 상태 저장 | — |
 | 업무 결과 기록 | 운영 사건 기록 | DB 결과 저장/재조정 실패 | 재실행 금지; 별도 재조정 |
 | 효과 UNKNOWN | 업무 결과 기록 | UNKNOWN 결과를 목표/업무 결과로 보존 | 쓰기 재실행 없음 |
+
+
+### 구현 추적과 대표 경로 시험 (2026-12-30, e0de0c13)
+
+[W01 준비·대상 실패 처리](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L270-L350) · [W03 실행 조건·효과 판정](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L536-L924) · [AI 판단·도구 검사 코드](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py) · [Worker 관측·검증](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/recovery_host.py).
+
+| 사례·입력 | 경유 단계·호출 | 반환·종료 사유 |
+|---|---|---|
+| TC01 정상 기존 제목 요소 | 규칙 실행 → 독립 효과 검증, 모델 0 | 합성 CREATE/UPDATE 2/2 confirmed |
+| TC05 제목 위치 재렌더링 | W03 판단 → 도구 거절 → 관측 → 새 binding → 후보 완료, 모델 4회·도구 3회 | binding_unverified 이후 candidate_complete, 후보 1개(외부 저장 0) |
+| TC04 유효 활성 제목 후보 2개 | W03 판단 → 외부 효과 확인, 모델 1회·도구 0회 | needs_user, 추가 쓰기 없이 정지 |
+
+실제 모델 합성 시험 원본: [TC01~04](https://github.com/ik-e/chaja-you/tree/b33e936c59c88cfbac68daebb760261f115e9e90/docs/submissions/evidence-20261230/step3-ab/) 및 [TC05](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/). 각 전이 및 구현 함수의 자세한 매핑은 [구현 추적표](04-implementation-evidence-trace.md). 실제 외부 플랫폼 쓰기 시험은 아니다.
 
 
 ## 9. 종료 조건
