@@ -221,7 +221,7 @@ const ROWS = [
 const join = (at, fields, key = '') => (Object.hasOwn(fields, key) ? `${at}.${fields[key]}` : null);
 /** 준비 검사(W01)의 lesson_path나 자료의 연결 위치를 입력칸 이름으로 바꾼다. 모르는 경로는 null. */
 export function fieldForPointer(pointer) {
-  const path = pointer.replace(/^\/(draft|latest|applied\/\d+\/content)(?=\/)/, '');
+  const path = pointer.replace(/^\/(draft|latest|applied\/\d+\/content)(?=\/)/, '').replace(/\[\]/g, '/0');
   for (const [pattern, name] of ROWS) { const m = pattern.exec(path); if (m) return name(m); }
   return null;
 }

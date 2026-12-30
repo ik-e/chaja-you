@@ -28,11 +28,12 @@ test('준비에 쓰이는 내용이 바뀌면 지문이 바뀌고, 임시저장�
   assert.notEqual(fingerprint(full), fingerprint({ ...full, materials: [{ url: 'u', targets: ['/latest/lesson'] }] })); assert.equal(fingerprint(full), fingerprint({ ...full, materials: [{ url: 'u', targets: ['/draft/lesson'] }] }));
 });
 
-test('개발 QA에서는 미검증 대상도 준비 검사로 진입하되 기존 연결 및 저장 조건은 유지한다', () => {
+test('개발 QA 여부와 무관하게 서버의 업무별 지원 상태를 따른다', () => {
   const qa = { ...at(2, { CREATE: 'unverified', UPDATE: 'unsupported' }), qa_enabled: true };
-  assert.equal(targetState('CREATE', qa, full).can, true);
-  assert.match(targetState('CREATE', qa, full).text, /개발 QA/);
-  assert.equal(targetState('UPDATE', qa, full).can, false);
+  assert.equal(targetState('CREATE', qa, full).can, false);
+  assert.match(targetState('CREATE', qa, full).text, /지원 여부 확인 전/);
+  assert.equal(targetState('UPDATE', {...qa,platform_id:1}, full).can, false);
+  assert.equal(targetState('CREATE', {...qa,operations:{...qa.operations, CREATE:'supported'}},full).can,true);
   assert.equal(targetState('CREATE', {...at(1), qa_enabled:true}, full).can, false);
   assert.equal(targetState('CREATE', qa, lesson(2, {draft:short('임시')})).can, false);
 });

@@ -112,9 +112,20 @@ def test_kmong_category_unknown_or_ambiguous_keywords_need_input():
         lesson_paths=["/lesson/keywords[]"],
         transform="kmong_category_1",
     )
-    for keywords in (["드럼"], ["랩", "보컬"], ["검색 태그"]):
+    for keywords in (["드럼"], ["검색 태그"]):
         result = engine(rule_entry).convert(request(latest={"lesson": {"keywords": list(keywords)}}))
         assert result.items[0]["status"] == "NEEDS_INPUT"
+
+
+def test_kmong_category_common_prefix_and_explicit_subject():
+    rules = [rule(field_id=f"KMONG-CAT-{i+1}", lesson_paths=["/lesson/subject", "/lesson/keywords[]"],
+                  transform=f"kmong_category_{i+1}") for i in range(3)]
+    # Real candidate rules carry both paths; a plain tag list still maps the common prefix.
+    result = engine(*rules).convert(request(latest={"lesson":{"keywords":["랩", "보컬"]}}))
+    assert [item["value"] for item in result.items[:2]] == ["취미 레슨", "보컬·랩 레슨"]
+    assert result.items[2]["status"] == "NEEDS_INPUT"
+    selected = engine(*rules).convert(request(latest={"lesson":{"subject":"랩", "keywords":["랩", "보컬"]}}))
+    assert [item["value"] for item in selected.items] == ["취미 레슨", "보컬·랩 레슨", "랩 레슨"]
 
 
 def test_create_conversion_uses_only_reference_create_form_inputs():

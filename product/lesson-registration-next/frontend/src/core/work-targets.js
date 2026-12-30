@@ -1,4 +1,4 @@
-import { sameView, viewOf, stable } from './draft-recovery.js';
+import { stable } from './draft-recovery.js';
 
 export const OPERATIONS = [['CREATE', '등록'], ['UPDATE', '수정'], ['DELETE', '외부 등록물 삭제']];
 const NAMES = { CREATE: '등록', UPDATE: '수정', DELETE: '삭제', APPLY:'등록·수정' };
@@ -24,14 +24,6 @@ export function canPriceOnly(platform, url, observation) {
     observation.registration_status.value === '승인 전' &&
     (!observation.review || observation.review.state !== 'present' || observation.review.value === '승인 전') &&
     (platform.operations.UPDATE==='supported'||(platform.qa_enabled===true&&platform.operations.UPDATE!=='unsupported'));
-}
-// Narrow scope is derived only from a verified observation of the exact target and the final saved values.
-export function observedPriceOnly(platform, lesson, detail) {
-  const links = (lesson.applied ?? []).filter(a => a.platform_id===platform.platform_id);
-  if (links.length!==1 || detail?.url!==links[0].url || !detail.priceEligible || !Number.isSafeInteger(detail.work_id)) return false;
-  const strip = content => { const copy=structuredClone(content); for (const pkg of copy?.lesson?.packages??[]) if (pkg.pricing) delete pkg.pricing.amount; return copy; };
-  const before=viewOf(lesson,'applied',lesson.applied.indexOf(links[0])), after=viewOf(lesson,'latest');
-  return Boolean(before && after && sameView({...before,content:strip(before.content)},{...after,content:strip(after.content)}));
 }
 export function priceOnlyState(platform, lesson) {
   const links=(lesson.applied ?? []).filter((a)=>a.platform_id===platform.platform_id);
@@ -65,7 +57,7 @@ export function targetState(operation, platform, lesson) {
   if (operation !== 'CREATE' && links.length === 0) return no('연결된 등록물이 없음', operation === 'UPDATE' ? 'CREATE' : null);
   if (links.length > 1) return no('연결된 등록물이 여러 개라 진행할 수 없음');
   if (operation !== 'DELETE' && noLatest) return no('저장한 레슨이 없음', 'lesson');
-  const support = SUPPORT[platform.operations[operation]]; if (support && platform.qa_enabled) return { can: true, text: '개발 QA 대상 · 준비 검사에서 검증', next: null, url }; if (support) return no(support, operation === 'CREATE' ? 'manual' : null);
+  const support = SUPPORT[platform.operations[operation]]; if (support) return no(support, operation === 'CREATE' ? 'manual' : null);
   return { can: true, text: `${NAMES[operation]}할 수 있음`, next: null, url };
 }
 export const operationFor = (lesson,platformId) => (lesson.applied??[]).some(a=>a.platform_id===platformId)?'UPDATE':'CREATE';

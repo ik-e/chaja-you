@@ -1299,11 +1299,24 @@ class ReferenceBrowserWriter:
 
     @staticmethod
     def _normal_delta_guard(command):
-        from app.services.kmong_delta import valid_guard
+        from app.services.kmong_delta import valid_guard, valid_observed_guard
         rows = [i for i in command.inputs if "kmong_delta_guard" in i]
         if not rows:
             return None
         guard = rows[0]["kmong_delta_guard"]
+        if isinstance(guard, dict) and guard.get("version") == 2:
+            if (not valid_observed_guard(guard) or command.materials
+                    or command.purpose is not Purpose.UPDATE or not isinstance(command.target, LinkedDetail)
+                    or not re.fullmatch(r"https://kmong\.com/gig/[0-9]+", command.target.url)
+                    or tuple(command.expected_effects) != ("EXTERNAL_UPDATE",)
+                    or len(rows) != len(command.inputs) or len(rows) != len(guard["after"])
+                    or {r.get("field_id") for r in rows} != set(guard["after"])
+                    or any(r.get("kmong_delta_guard") != guard
+                           or r.get("value") != guard["after"][r["field_id"]]
+                           or r.get("expected_previous") != guard["before"][r["field_id"]]
+                           or "kmong_price_guard" in r for r in rows)):
+                raise WritePlanRejected("approved_input_invalid")
+            return guard
         if (len(command.inputs) != 1 or len(rows) != 1 or command.materials
                 or command.purpose is not Purpose.UPDATE or not isinstance(command.target, LinkedDetail)
                 or not re.fullmatch(r"https://kmong\.com/gig/[0-9]+", command.target.url)
@@ -1317,16 +1330,23 @@ class ReferenceBrowserWriter:
     @staticmethod
     def _owner_delta_guard(row, profile, guard, *, after=False):
         from app.services.kmong_delta import TITLE
-        title = guard["after"] if after and guard["field"] == TITLE else guard["title"]
+        title = guard["after"] if after and guard.get("field") == TITLE else guard["title"]
         mark = profile.list_status_selectors.get("registration_status")
         # Reference proves a TEMP save, not arbitrary published-gig updates.
         return bool(mark and _value(row.locator(mark)) == "승인 전"
                     and _value(row.locator(profile.item_title_selector)) == title
                     and _read_kmong_categories(row, guard["categories"]) is not None)
 
-    def _normal_price_matches(self, page, reference, guard, *, after):
-        from app.adapters.browser.kmong_detail import read_kmong_price_form
+    def _normal_delta_matches(self, page, reference, guard, *, after):
+        from app.adapters.browser.kmong_detail import read_kmong_price_form, read_kmong_form
         from app.services.kmong_delta import PRICE, NAMES, valid_values
+        if guard.get("version") == 2:
+            form = read_kmong_form(page, reference, guard["title"], guard["categories"], self.settings.settle_timeout_ms)
+            if not isinstance(form, dict):
+                return False
+            expected = {**guard["context"], **guard["after" if after else "before"]}
+            return (all(form.get(k) == {"state": "present", "value": v} for k, v in expected.items())
+                    and (not guard["names"] or form.get(NAMES) == {"state": "present", "value": guard["names"]}))
         form = read_kmong_price_form(page, reference, guard["title"], guard["categories"],
                                      self.settings.settle_timeout_ms, grade_count=len(guard["names"]))
         return (valid_values(form.get(PRICE, {}).get("value"))
@@ -1372,7 +1392,7 @@ class ReferenceBrowserWriter:
             if price_guard is not None and not self._price_form_matches(readback,command,reference,price_guard,after=True):
                 return False
             normal_guard = self._normal_delta_guard(command)
-            if normal_guard is not None and not self._normal_price_matches(readback, reference, normal_guard, after=True):
+            if normal_guard is not None and not self._normal_delta_matches(readback, reference, normal_guard, after=True):
                 return False
             owner_response = readback.goto(profile.list_path, wait_until="domcontentloaded")
             if owner_response is None or owner_response.status != 200 or readback.url != profile.list_path:
@@ -1973,7 +1993,7 @@ class ReferenceBrowserWriter:
                 if (profile.origin != "https://kmong.com" or normal_guard is None
                         or reference.get("version") != command.reference_version):
                     raise WritePlanRejected("approved_input_invalid")
-                if normal_guard["field"] == TITLE:
+                if normal_guard.get("field") == TITLE:
                     from app.adapters.browser.write_plan import kmong_title_delta_supported
                     if not kmong_title_delta_supported(reference, normal_guard["after"]):
                         raise WritePlanRejected("approved_input_invalid")
@@ -2103,7 +2123,7 @@ class ReferenceBrowserWriter:
                     return AttemptEvidence(EffectState.NOT_REACHED,command.claim_record_id,url=command.target.url,
                         reason_code="precondition_failed",failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
                 normal_guard = self._normal_delta_guard(command)
-                if normal_guard is not None and not self._normal_price_matches(page, reference, normal_guard, after=False):
+                if normal_guard is not None and not self._normal_delta_matches(page, reference, normal_guard, after=False):
                     return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id, url=command.target.url,
                         reason_code="precondition_failed", failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
                 fields = []

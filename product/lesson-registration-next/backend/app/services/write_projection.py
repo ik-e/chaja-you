@@ -170,6 +170,26 @@ def approved_text_plan(
         from app.services.kmong_delta import valid_guard, PRICE, TITLE
         guard = pins["kmong_delta_guard"]
         values = pins.get("kmong_delta_values")
+        if isinstance(guard, dict) and guard.get("version") == 2:
+            from app.services.kmong_delta import valid_observed_guard
+            if (not valid_observed_guard(guard) or pins.get("operation") != "UPDATE"
+                    or not isinstance(values, dict) or not element_is_safe("Content", {"lesson": values})
+                    or len(items) != len(guard["after"]) or {i.get("field_id") for i in items} != set(guard["after"])):
+                return None
+            destinations = {}
+            for item in items:
+                key = item["field_id"]
+                if (item.get("value") != guard["after"][key] or item.get("expected_previous") != guard["before"][key]
+                        or item.get("kmong_delta_guard") != guard or item.get("status") not in ("READY", "NEEDS_CONFIRM")
+                        or item.get("when_runtime_checks")):
+                    return None
+                matches = [m for m in mappings if m.platform_id == basis["platform_id"]
+                           and m.reference_version == pins["reference_version"] and m.rules_blob == pins.get("rules_blob")
+                           and m.field_id == key and m.destination == f"kmong-edit:{key}"]
+                if len(matches) != 1:
+                    return None
+                destinations[key] = matches[0].destination
+            return TextPlan(tuple(items), values, destinations)
         if (pins.get("operation") != "UPDATE" or not valid_guard(guard) or len(items) != 1
                 or items[0].get("field_id") != guard["field"] or items[0].get("kmong_delta_guard") != guard
                 or items[0].get("expected_previous") != guard["before"] or items[0].get("value") != guard["after"]

@@ -605,9 +605,11 @@ def _kmong_category_level(level: int) -> Callable[[list[Any]], str]:
             # Treat only explicit keywords as evidence, not incidental description words.
             words = {word for label in raw if isinstance(label, str) for word in re.findall(r"[가-힣]+", label)}
             matches = [chain for key, chain in _KMONG_OBSERVED_MUSIC_CHAINS.items() if key in words]
-            if len(matches) != 1:
+            # Resolve the common prefix even when lower-level choices differ.
+            labels = {chain[level] for chain in matches}
+            if len(labels) != 1:
                 raise UnresolvedMapping("category ambiguous or not observed")
-            return matches[0][level]
+            return next(iter(labels))
     return transform
 
 
@@ -1747,6 +1749,13 @@ class _Item:
         }
         if code == "MISSING_FACT" and self.rule.lesson_paths:
             entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
+        if code in {"MAPPING_UNCONFIRMED", "FORMAT_INVALID", "NUMBER_OUT_OF_RANGE", "COUNT_EXCEEDED"}:
+            if self.rule.transform in {"kmong_category_1", "kmong_category_2", "kmong_category_3"}:
+                entry["lesson_path"] = "/latest/lesson/subject"
+            elif self.rule.field_id.startswith("KMONG-P08.2.1-"):
+                entry["lesson_path"] = "/latest/lesson/packages[]/schedule[]/location"
+            elif len(self.rule.lesson_paths) == 1:
+                entry["lesson_path"] = "/latest" + self.rule.lesson_paths[0]
         if code in ("LENGTH_TOO_SHORT", "LENGTH_EXCEEDED") and constraint and constraint.get("kind") == "string_length":
             spec = constraint.get("value", {})
             which = "min" if code == "LENGTH_TOO_SHORT" else "max"
@@ -1908,17 +1917,48 @@ class ConversionEngine:
                                         error={"code": "CONV_RULES_MISSING", "retryable": False})
             if request.purpose is Purpose.UPDATE:
                 rules = {rule.field_id: rule for rule in self._rules.get(request.snapshot.homepage_url).rules}
+                # An existing listing need not satisfy every CREATE-required field.
+                # Preserve an unresolved input only when its common source did not change;
+                # exact observed values still take precedence for comparable inputs.
+                if isinstance(request.observed_fields, dict):
+                    previous = (request.applied or {}).get("content")
+                    def source_unchanged(field):
+                        rule = rules.get(field)
+                        return bool(previous and rule and rule.lesson_paths and all(
+                            _resolve_path_values(previous, path) == _resolve_path_values(request.latest, path)
+                            for path in rule.lesson_paths))
+                    preserved = {row["field_id"] for row in items
+                                 if row.get("status") not in ("READY", "NEEDS_CONFIRM")
+                                 and row.get("field_id") not in {"KMONG-P07-F01", "KMONG-P07-F02", "KMONG-P07-F03", "KMONG-P07-F04"}
+                                 and row.get("value_type") not in ("file", "file[]")
+                                 and source_unchanged(row["field_id"])}
+                    unresolved = [u for u in unresolved if u.get("target") not in preserved]
+                    items = [row for row in items if row["field_id"] not in preserved]
                 for row in items:
                     rule = rules.get(row["field_id"])
                     if rule is None or row.get("value") is None or row.get("status") not in ("READY", "NEEDS_CONFIRM"):
                         continue
-                    try:
-                        applied = self._code_value(rule, (request.applied or {}).get("content"))
-                    except TransformError:
-                        applied = _MISSING
+                    if isinstance(request.observed_fields, dict):
+                        applied = request.observed_fields.get(row["field_id"], _MISSING)
+                        if row.get("value_type") in ("file", "file[]") and isinstance(applied, list):
+                            # Galleries return URL + filename pairs; compare URL identity only.
+                            if all(isinstance(x, dict) and isinstance(x.get("url"), str) for x in applied):
+                                applied = [x["url"] for x in applied]
+                        if applied is not _MISSING and type(applied) is not type(row["value"]):
+                            applied = _MISSING
+                    else:
+                        try:
+                            applied = self._code_value(rule, (request.applied or {}).get("content"))
+                        except TransformError:
+                            applied = _MISSING
                     row["applied_diff"] = (
                         "UNKNOWN" if applied is _MISSING else "SAME" if applied == row["value"] else "CHANGED"
                     )
+                    if (applied is _MISSING and isinstance(request.observed_fields, dict)
+                            and row["field_id"] not in {"KMONG-P07-F01", "KMONG-P07-F02", "KMONG-P07-F03", "KMONG-P07-F04"}
+                            and row.get("value_type") not in ("file", "file[]")
+                            and source_unchanged(row["field_id"])):
+                        row["status"] = "NOT_CONVERTED"  # preserve, never write an unobserved input
                     if row["applied_diff"] == "CHANGED":
                         row["applied_value"] = applied
             run_status, readiness = self._form_readiness(unresolved)
@@ -1943,7 +1983,8 @@ class ConversionEngine:
                 field = row["field_id"]
                 prior = before.get(field, {})
                 value = row.get("value")
-                former = prior.get("value")
+                former = (request.observed_fields.get(field) if isinstance(request.observed_fields, dict)
+                          else prior.get("value"))
                 if row.get("status") not in ("READY", "NEEDS_CONFIRM") or value is None:
                     # Missing optional facts preserve the previous profile; invalid explicit values are not silently dropped.
                     if row.get("status") == "HOLD" or any(u.get("target") == field for u in form.unresolved if u.get("reason_code") not in ("INPUT_REQUIRED", "MISSING_INPUT")) and row.get("status") == "NEEDS_INPUT" and former is not None:
@@ -2392,6 +2433,16 @@ class ConversionEngine:
         subject=(content or {}).get("lesson",{}).get("subject")
         if rule.transform in {"mule_category","prompie_category"} and isinstance(subject,str) and subject.strip():
             return self._transforms[rule.transform]([[subject]])
+        if rule.transform in {"kmong_category_1", "kmong_category_2", "kmong_category_3"}:
+            # Subject is an explicit teaching choice, whereas keywords are search tags.
+            # Imported explicit hierarchy remains authoritative if there is no subject.
+            keywords = (content or {}).get("lesson", {}).get("keywords")
+            if isinstance(subject, str) and subject.strip() in _KMONG_OBSERVED_MUSIC_CHAINS:
+                chosen = _KMONG_OBSERVED_MUSIC_CHAINS[subject.strip()]
+                return chosen[int(rule.transform[-1]) - 1]
+            if not isinstance(keywords, list):
+                return _MISSING
+            return self._transforms[rule.transform]([keywords])
         values = []
         for pointer in rule.lesson_paths:
             matches = _resolve_path_values(content, pointer)

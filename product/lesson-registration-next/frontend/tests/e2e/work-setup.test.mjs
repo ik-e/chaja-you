@@ -10,15 +10,13 @@ workSuite('I4 대행 업무: 등록할 플랫폼 고르기와 승인', (t, { pag
     await press('가능한 곳 모두 선택');assert.deepEqual(await primary(),[['3곳 준비 검사',false]]);await press('모두 해제');assert.deepEqual(await primary(),[['준비 검사',true]]);assert.equal(called('W01')+called('W03'),0);
     await open(1,{operation:'UPDATE'});assert.deepEqual(await page.run(()=>[...document.querySelectorAll('.targets th')].map(x=>x.textContent)),['크몽','탈잉','숨고']);assert.equal(await count('.ui-choice'),0);assert.deepEqual(await primary(),[['준비 검사',true]]);clean();
   });
-  test('개발 QA 대상은 미검증 플랫폼도 선택하고 준비 결과에서 차단된다', async () => {
+  test('개발 QA도 서버가 미지원·미검증으로 표시한 업무는 선택하지 않는다', async () => {
     for (const p of t.server.state.platforms) p.qa_enabled = true;
     try {
       await open(2, {ready: {...SUPPORTED, CREATE:'unverified'}});
-      assert.match(await text('.targets'), /개발 QA 대상/);
-      await pick('숨고'); await press('1곳 준비 검사', '.app-foot'); await heading(/(?:등록 내용|수정 내용|삭제할 등록물) 확인/);
-      await main(/지원이 아직 확인되지 않았습니다/);
-      assert.equal(called('W03'), 0);
-      assert.deepEqual(await primary(), [['다시 준비', false]]);
+      assert.match(await text('.targets'), /지원 여부 확인 전/);
+      assert.equal(called('W01') + called('W03'), 0);
+      assert.deepEqual(await primary(), [['준비 검사', true]]);
       clean();
     } finally { for (const p of t.server.state.platforms) delete p.qa_enabled; }
   });

@@ -21,6 +21,11 @@ const GUIDANCE = {
   ALREADY_LINKED: '이미 연결된 등록물입니다. 기존 등록물을 조회한 뒤 수정 업무를 선택하세요.',
   APPLIED_INTEGRITY_VIOLATION: '연결된 등록물이 여러 개입니다. 임의로 고르지 말고 플랫폼에서 정확한 대상과 연결 상태를 확인하세요.',
   TARGET_NOT_LINKED: '수정·삭제할 연결이 없습니다. 플랫폼 등록물과 연결 여부를 먼저 확인하세요.',
+  EXTERNAL_OBSERVATION_REQUIRED: '로그인 후 연결된 등록물을 조회해야 합니다.',
+  EXTERNAL_OBSERVATION_UNCONFIRMED: '연결된 등록물의 현재 상태를 확인해 주세요.',
+  EXTERNAL_OBSERVATION_INCOMPLETE: '현재 입력값을 확인하지 못했습니다. 등록물을 다시 조회해 주세요.',
+  EXTERNAL_OBSERVATION_TARGET_MISMATCH: '연결된 등록물과 조회 대상이 일치하는지 확인해 주세요.',
+  EXTERNAL_OBSERVATION_CONFLICT: '외부 입력값을 다시 확인해 주세요.',
 };
 
 /**
@@ -53,10 +58,12 @@ export function readPrepared(target, operation) {
     const label=(target.supplement_fields ?? []).find((f) => f.field_id === e.field_id)?.label;
     return {text:label&&!e.message.startsWith(label+':')?`${label}: ${e.message}`:e.message,path:e.lesson_path??null};
   })];
-  const ready = target.executable && problems.length === 0; if (!ready && problems.length === 0) problems.push({ text: '지금은 이 대상을 승인할 수 없습니다.', path: null });
-  const state = ready ? 'ready' : problems.every((p) => p.path) ? 'fix' : 'blocked'; const guidance = target.errors.map((e) => ({ code: e.code, text: GUIDANCE[e.code] })).filter((x) => x.text); const changed = new Set(target.changes.map((c) => c.field_id));
+  const noChange = operation === 'UPDATE' && target.update_status === 'no_change' && !target.executable && !problems.length && !target.changes.length && !target.effects.length;
+  const ready = target.executable && problems.length === 0;
+  if (!ready && !noChange && problems.length === 0) problems.push({ text: '지금은 이 대상을 승인할 수 없습니다.', path: null });
+  const state = ready ? 'ready' : noChange ? 'no_change' : problems.every((p) => p.path) ? 'fix' : 'blocked'; const guidance = target.errors.map((e) => ({ code: e.code, text: GUIDANCE[e.code] })).filter((x) => x.text); const changed = new Set(target.changes.map((c) => c.field_id));
   return {
-    ...target, state, problems, optional: target.missing.filter((m) => !m.required).map((m) => m.label), manual: state === 'blocked' && (operation === 'CREATE' ? target.errors.some((e) => MANUAL_CREATE.includes(e.code)) : target.errors.some((e) => e.code === FILES)), guidance,
+    ...target, state, observedCurrent: operation==='UPDATE' && target.update_status==='ready', problems, optional: target.missing.filter((m) => !m.required).map((m) => m.label), manual: state === 'blocked' && (operation === 'CREATE' ? target.errors.some((e) => MANUAL_CREATE.includes(e.code)) : target.errors.some((e) => e.code === FILES)), guidance,
     changes: target.changes.map((c) => ({ label: c.label, before: 'before' in c ? valueText(c.before) : '이전 값 확인 못함', after: valueText(c.after), known: 'before' in c && valueText(c.before) !== EMPTY })),
     values: target.inputs.filter((i) => !changed.has(i.field_id)).map((i) => [i.label, valueText(i.value)]),
   };

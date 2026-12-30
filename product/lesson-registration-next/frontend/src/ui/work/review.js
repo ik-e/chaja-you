@@ -25,11 +25,12 @@ export function reviewCard(t, { name, title, operation, approved = false, onPick
     el('div', { class: 'ui-row' }, el('label', { class: 'review-card__name' }, box, el('h2', {}, title ? `${name} · ${title}` : name)), el('span', { class: `ui-badge ui-badge--${badge[0]}` }, badge[1]), t.target_url && [el('span', { class: 'ui-push' }), listingLink(t.target_url)]),
     t.priceScope && el('p',{class:'ui-sub'},'금액만 수정 · 패키지 금액 외 제목, 설명, 자료와 다른 가격 조건은 변경하지 않습니다.'),
     t.priceScope && ['blocked','fix'].includes(t.state) && t.values.length>0 && el('p',{class:'ui-sub'},'저장한 레슨의 수정 목표 금액: '+t.values[0][1]),
+    !t.priceScope && t.state==='no_change' && el('div',{class:'ui-alert'},el('strong',{},'변경할 내용이 없습니다.'),el('p',{},'승인 또는 외부 저장을 실행하지 않습니다.')),
     t.priceScope && t.state==='no_change' && el('div',{class:'ui-alert'},el('strong',{},'외부 금액과 저장된 레슨 금액이 모두 '+t.values[0][1]+'입니다.'),el('p',{},'변경할 내용이 없어 승인 또는 외부 저장을 실행하지 않습니다.')),
     t.effects.length > 0 && el('p', {}, !approved && '승인하면 ', el('strong', {}, `${t.effects.map((e) => t.priceScope && e==='EXTERNAL_UPDATE' ? '크몽 패키지 금액만 바꿉니다' : effectText(e,name)).join('. ')}.`)), problems, guidance,
     t.state === 'fix' && el('p', { class: 'ui-sub' }, '보완하고 저장하면 선택을 유지한 채 준비 검사를 다시 합니다. 이번 승인에서는 제외됩니다.'),
-    changes && [table(['항목', t.priceScope?'상세 조회로 확인한 외부 금액':'마지막으로 확인한 값', approved ? '승인한 값' : '바꿀 값'], t.changes.map((c) => [c.label, c.known ? (c.label === '본문' && /^<(?:p|div|h[1-6]|ul|ol|blockquote|span)\b/i.test(c.before) ? renderBody(c.before, true) : c.before) : el('span', { class: 'ui-sub' }, c.before), el('strong', {}, c.label === '본문' && /^<(?:p|div|h[1-6]|ul|ol|blockquote|span)\b/i.test(c.after) ? renderBody(c.after, true) : c.after)])), el('p', { class: 'ui-sub' }, t.priceScope?'외부 금액은 마지막 개별 상세 조회의 관측값입니다. 실행 때 변경 여부를 재확인합니다.':'왼쪽 값은 플랫폼의 실시간 값이 아닐 수 있습니다.')],
+    changes && [table(['항목', t.priceScope?'상세 조회로 확인한 외부 금액':t.observedCurrent?'이번 조회에서 확인한 외부 값':'마지막으로 확인한 값', approved ? '승인한 값' : '바꿀 값'], t.changes.map((c) => [c.label, c.known ? (c.label === '본문' && /^<(?:p|div|h[1-6]|ul|ol|blockquote|span)\b/i.test(c.before) ? renderBody(c.before, true) : c.before) : el('span', { class: 'ui-sub' }, c.before), el('strong', {}, c.label === '본문' && /^<(?:p|div|h[1-6]|ul|ol|blockquote|span)\b/i.test(c.after) ? renderBody(c.after, true) : c.after)])), el('p', { class: 'ui-sub' }, t.priceScope?'외부 금액은 마지막 개별 상세 조회의 관측값입니다. 실행 때 변경 여부를 재확인합니다.':t.observedCurrent?'실행 직전에 변경 전 값을 다시 확인합니다.':'왼쪽 값은 플랫폼의 실시간 값이 아닐 수 있습니다.')],
     operation === 'UPDATE' && ready && !changes && el('p', { class: 'ui-sub' }, '마지막으로 확인한 값과 달라진 항목이 없습니다.'),
-    !t.priceScope && platformPreview(t), extra);
+    !t.priceScope && t.state!=='no_change' && platformPreview(t), extra);
   return { element, box };
 }

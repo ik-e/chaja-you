@@ -43,7 +43,7 @@ def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
         assert owner==account
         if scope is ObservationScope.LIST:
             return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,items=[{'url':URL,'title':'Teacher','observation':{'registration_status':{'state':'present','value':'registered','observed_at':NOW.isoformat()},'exposure_status':{'state':'unsupported'},'review':{'state':'unsupported'},'student_requests':{'state':'unsupported'}}}])
-        return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=[ObservedField('soomgo_form',FieldState.PRESENT,dict(facts),'fixture:profile')],items=[{'url':URL,'title':'Teacher'}])
+        return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=[ObservedField('soomgo_form',FieldState.PRESENT,dict(facts),'browser:2:aaaaaaaaaaaaaaaaaaaaaaaa'),ObservedField('registration_status',FieldState.PRESENT,'등록'),ObservedField('exposure_status',FieldState.UNSUPPORTED),ObservedField('review',FieldState.UNSUPPORTED),ObservedField('student_requests',FieldState.UNSUPPORTED)],items=[{'url':URL,'title':'Teacher'}])
     def execute(cmd,ref):
         groups=compile_soomgo_update(cmd,ref)
         calls.append(groups)
@@ -62,7 +62,8 @@ def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
     old=row.applied[0]['content']
     latest={'profile':{**old['profile'],'summary':'Revised intro'},'lesson':{**old['lesson'],'description':NEW,'faq':[{'question':FAQ_QUESTIONS[0],'answer':'Updated answer'}]}}
     h.db.lessons.update(replace(row,latest=latest,version=row.version+1),row.version)
-    resp=prepare((client,csrf,account),'UPDATE',(lid,2)); assert resp.status_code==200,resp.text
+    detail=accept(client,csrf,[{'platform_id':2,'lesson_id':str(lid)}]); assert detail.status_code==202,detail.text
+    resp=prepare((client,csrf,account),'UPDATE',(lid,2),observation_work_id=detail.json()['data']['work_id']); assert resp.status_code==200,resp.text
     pd=resp.json()['data']; t=pd['targets'][0]; assert t['executable'],json.dumps(t,ensure_ascii=True)
     assert {i['field_id'] for i in t['changes']}=={DESC,INTRO,FAQ}
     res=mutate(client,'POST','/executions',csrf,json={'preparation_id':pd['preparation_id'],'targets':[{'lesson_id':str(lid),'platform_id':2}]})

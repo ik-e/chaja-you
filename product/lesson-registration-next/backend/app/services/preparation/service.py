@@ -72,6 +72,11 @@ _EFFECTS = {
     Purpose.DELETE: "EXTERNAL_DELETE",
 }
 _MESSAGES = {
+    "EXTERNAL_OBSERVATION_REQUIRED": "연결된 외부 등록물을 로그인 후 다시 조회해 주세요.",
+    "EXTERNAL_OBSERVATION_UNCONFIRMED": "현재 외부 등록물의 조회 결과를 확정하지 못했습니다. 다시 조회해 주세요.",
+    "EXTERNAL_OBSERVATION_INCOMPLETE": "외부 입력값을 확인하지 못했습니다. 등록물을 다시 조회해 주세요.",
+    "EXTERNAL_OBSERVATION_TARGET_MISMATCH": "조회한 등록물이 현재 연결 대상과 다릅니다.",
+    "EXTERNAL_OBSERVATION_CONFLICT": "외부 입력값이 중복되거나 일치하지 않습니다.",
     "LESSON_NOT_FOUND": "레슨을 찾을 수 없습니다.",
     "PLATFORM_NOT_FOUND": "플랫폼을 찾을 수 없습니다.",
     "REFERENCE_UNAVAILABLE": "플랫폼 정보를 아직 사용할 수 없습니다.",
@@ -465,6 +470,17 @@ class PreparationService:
             expected = {f"PROMPIE-P18-F{x}" for x in ("01","02","03","04","05","06","07","08","10","11","12")}
             if set(observed_fields) != expected or len(times) != 1 or not all(isinstance(x, str) for x in times):
                 return blocked("EXTERNAL_OBSERVATION_INCOMPLETE", target_url)
+        if (purpose is Purpose.UPDATE and update_fields is None
+                and snapshot.homepage_url in {"https://kmong.com", "https://soomgo.com"}
+                and isinstance(self._converter, ConversionEngine)):
+            from app.services.preparation.observed_update import exact_observed_values, ObservationInvalid
+            try:
+                observed_fields, observed_at = exact_observed_values(
+                    external_observation, platform_id, lesson_id, target_url, self._s.clock(),
+                    kmong=snapshot.homepage_url == "https://kmong.com")
+                times = {observed_at}
+            except ObservationInvalid as exc:
+                return blocked(str(exc), target_url)
         scope = external_write_scope(account_id, snapshot.platform_id, lesson_id, target_url)
         recovery_basis=None
         if update_fields is not None:
@@ -584,10 +600,16 @@ class PreparationService:
             current=(lesson.latest or {}).get("lesson",{})
             old_title=previous.get("title")
             from app.services.preparation.engine import _kmong_category_level, UnresolvedMapping
-            try:
-                old_categories = [_kmong_category_level(i)([previous.get("keywords")]) for i in range(3)]
-            except UnresolvedMapping:
-                old_categories = None
+            if isinstance(observed_fields, dict):
+                old_title = observed_fields.get("KMONG-P07-F01")
+                old_categories = [observed_fields.get(f"KMONG-P07-F{i:02d}") for i in (2,3,4)]
+                if not all(isinstance(v, str) and v.strip() for v in old_categories):
+                    old_categories = None
+            else:
+                try:
+                    old_categories = [_kmong_category_level(i)([previous.get("keywords")]) for i in range(3)]
+                except UnresolvedMapping:
+                    old_categories = None
             predicted = {row["field_id"]: row.get("value") for row in result.items
                          if row.get("status") in _INPUT_STATUSES}
             new_categories = [predicted.get(f"KMONG-P07-F{i:02d}") for i in (2,3,4)]
@@ -597,10 +619,42 @@ class PreparationService:
                 return blocked("KMONG_TITLE_CATEGORY_CHANGE_UNVERIFIED",target_url)
         if (snapshot.homepage_url == "https://kmong.com" and purpose is Purpose.UPDATE
                 and isinstance(self._converter, ConversionEngine) and applied is not None):
-            from app.services.kmong_delta import derive_delta, PRICE
+            from app.services.kmong_delta import derive_delta, derive_observed_edit, unchanged_media, MEDIA, PRICE
+            if isinstance(observed_fields, dict):
+                position = next((i for i, row in enumerate(lesson.applied or []) if row == applied), None)
+                if position is not None and unchanged_media(lesson.materials or [], position):
+                    unresolved = [u for u in result.unresolved if u.get("target") not in MEDIA]
+                    run_status, readiness = self._converter._form_readiness(unresolved)
+                    result = replace(result, run_status=run_status, readiness=readiness,
+                                     items=[r for r in result.items if r["field_id"] not in MEDIA],
+                                     unresolved=unresolved)
+                edit = derive_observed_edit(lesson, applied, result, observed_fields)
+                if edit is not None:
+                    rows, guard, values, position = edit
+                    outcome = self._project(base, purpose, replace(result, items=rows), target_url, pins, blocked, [])
+                    if outcome.basis.get("executable"):
+                        b = outcome.basis
+                        b["pins"].update(kmong_delta_guard=guard, kmong_delta_values=values,
+                                         kmong_preserved_media_index=position)
+                        for item in b["plan_items"]:
+                            item.update(expected_previous=guard["before"][item["field_id"]], kmong_delta_guard=guard)
+                        from app.services.write_projection import approved_text_plan, reference_text_mappings
+                        from app.adapters.browser.write_plan import compile_write_plan
+                        try:
+                            cmd = WriteCommand(0, 0, account_id, LinkedDetail(snapshot.platform_id, lesson_id, target_url),
+                                               purpose, snapshot.version, inputs=tuple(b["plan_items"]), expected_effects=("EXTERNAL_UPDATE",))
+                            compile_write_plan(cmd, snapshot.reference, own_list_links=[
+                                "https://kmong.com/my-gigs/edit/" + target_url.rsplit("/", 1)[-1] +
+                                "?rootCategoryId=1&subCategoryId=1&thirdCategoryId=1"])
+                            if approved_text_plan(b, reference_text_mappings(snapshot, snapshot.platform_id)) is not None:
+                                outcome.public["update_status"] = "ready"
+                                return self._finish(outcome.public, b, blocked, target_url)
+                        except WritePlanRejected:
+                            pass
+                        return blocked("WRITE_PLAN_UNAVAILABLE", target_url)
             from app.services.write_projection import approved_text_plan, reference_text_mappings
             from app.adapters.browser.write_plan import compile_write_plan, kmong_title_delta_supported
-            delta = derive_delta(lesson, applied, result)
+            delta = derive_delta(lesson, applied, result, observed_fields)
             if delta is not None:
                 row, guard, values, position = delta
                 outcome = self._project(base, purpose, replace(result, items=[row]), target_url, pins, blocked, [])
@@ -620,10 +674,22 @@ class PreparationService:
                         elif not kmong_title_delta_supported(snapshot.reference, guard["after"]):
                             raise WritePlanRejected("reference_plan_rejected")
                         if approved_text_plan(b, reference_text_mappings(snapshot, snapshot.platform_id)) is not None:
+                            if isinstance(observed_fields, dict):
+                                outcome.public["update_status"] = "ready"
                             return self._finish(outcome.public, b, blocked, target_url)
                     except WritePlanRejected:
                         pass
                     return blocked("WRITE_PLAN_UNAVAILABLE", target_url)
+        if (snapshot.homepage_url == "https://kmong.com" and purpose is Purpose.UPDATE
+                and isinstance(observed_fields, dict) and isinstance(self._converter, ConversionEngine)):
+            outcome = self._project(base, purpose, result, target_url, pins, blocked, [])
+            if outcome.public.get("executable"):
+                if not outcome.public.get("changes"):
+                    public = {**outcome.public, "executable": False, "update_status": "no_change", "effects": []}
+                    return self._finish(public, {**base, "executable": False}, blocked, target_url)
+                return blocked("WRITE_PLAN_UNAVAILABLE", target_url,
+                    message="현재 조회값과 달라진 항목 중 안전한 수정 경로가 확인되지 않은 항목이 있습니다.")
+            return outcome
         if (snapshot.homepage_url == "https://kmong.com" and isinstance(self._converter, ConversionEngine)
                 and any(page.get("page_url") == "https://kmong.com/my-gigs/new" for page in snapshot.reference.get("pages", []))):
             if preflight_error := self._kmong_execution_preflight(result, snapshot, account_id, lesson_id):
@@ -687,6 +753,8 @@ class PreparationService:
                           "errors": [*outcome.public["errors"], _error("WRITE_PLAN_UNAVAILABLE")]}
                 basis = {**base, "executable": False, "missing": public["missing"], "errors": public["errors"]}
                 return self._finish(public, basis, blocked, target_url)
+        if purpose is Purpose.UPDATE and isinstance(observed_fields, dict) and outcome.public.get("executable"):
+            outcome.public["update_status"] = "ready"
         return self._finish(outcome.public, outcome.basis, blocked, target_url)
 
     def _prepare_price_update(self, base, lesson, snapshot, applied, target_url, pins, recovery, blocked):

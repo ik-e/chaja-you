@@ -1,7 +1,6 @@
 """R01 integration tests for the first Reference-bound W01 candidate rules."""
 
 import json
-from collections import Counter
 from pathlib import Path
 from uuid import uuid4
 
@@ -634,239 +633,46 @@ def test_pinned_reference_constraint_change_is_applied_to_candidate():
     assert result.readiness == "NOT_READY"
 
 
-def test_existing_conversion_catalog_executor_assignments_match_all_six_references():
-    catalog_path = (
-        REPO
-        / "docs/artifacts/planning/lesson-registration-20261130/R01"
-        / "design-integration-20261208/db-integration-20261212/db-review-v10/conversion-rules.json"
-    )
-    executor_path = (
-        REPO
-        / "docs/members/R04/workspace"
-        / "2026-12-17_R04_TASK-073_변환규칙별_실행주체_v0.4.json"
-    )
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))["rules"]
-    executor_rows = json.loads(executor_path.read_text(encoding="utf-8"))["rules"]
-    executor_by_id = {row["field_id"]: row for row in executor_rows}
-    platform_keys = {
-        name: _seed(name)
-        for name in ("kmong", "mule", "hiphopplaya", "soomgo", "prompie", "hiphople")
-    }
-    catalog_by_id = {
-        row["field_id"]: row for row in catalog if row["platform"] in platform_keys
-    }
-
-    assert len(catalog_by_id) == 169
-    assert set(catalog_by_id) == {
-        row["field_id"] for row in executor_rows if row["platform"] in platform_keys
-    }
-    assert all(
-        executor_by_id[field_id]["executor"]
-        in {"CODE", "AI_ASSIST", "USER", "ACTION", "HOLD"}
-        for field_id in catalog_by_id
-    )
-
-    openapi = json.loads(
-        (ROOT / "app" / "schemas" / "openapi-v17.5.json").read_text(encoding="utf-8")
-    )
-    components = openapi["components"]["schemas"]
-
+def test_current_runtime_mappings_match_all_six_pinned_references():
+    # Historical planning catalogs are not the current product contract. Check
+    # each live mapping against the current native Reference instead of frozen counts.
+    from app.services.preparation.engine import _reference_input_action
+    seeds = [_seed(name) for name in ("kmong", "mule", "hiphopplaya", "soomgo", "prompie", "hiphople")]
+    rules = {entry.platform_key: entry.rules for entry in candidate_rule_sets()}
+    assert set(rules) == {seed["homepage_url"] for seed in seeds}
+    components = json.loads((ROOT / "app/schemas/openapi-v17.5.json").read_text(encoding="utf-8"))["components"]["schemas"]
     def dereference(schema):
         while "$ref" in schema:
             schema = components[schema["$ref"].rsplit("/", 1)[-1]]
         return schema
-
-    def v12_path_exists(path):
-        current = dereference(components["DB_Lesson_Content"])
-        for segment in path.split("."):
-            is_array = segment.endswith("[]")
-            key = segment[:-2] if is_array else segment
-            current = dereference(current)
-            if key not in current.get("properties", {}):
+    def common_path_exists(path):
+        schema = dereference(components["DB_Lesson_Content"])
+        for segment in path.strip("/").split("/"):
+            array = segment.endswith("[]")
+            key = segment[:-2] if array else segment
+            schema = dereference(schema)
+            if key not in schema.get("properties", {}):
                 return False
-            current = current["properties"][key]
-            if is_array:
-                current = dereference(current)
-                if current.get("type") != "array":
+            schema = dereference(schema["properties"][key])
+            if array:
+                if schema.get("type") != "array":
                     return False
-                current = current.get("items", {})
+                schema = dereference(schema["items"])
         return True
-
-    assert all(
-        v12_path_exists(path)
-        for row in catalog_by_id.values()
-        for path in row.get("lesson_paths", [])
-    )
-
-    bound = [
-        row
-        for row in catalog_by_id.values()
-        if (row.get("reference") or {}).get("binding")
-    ]
-    assert len(bound) == 50
-    assert Counter(executor_by_id[row["field_id"]]["executor"] for row in bound) == {
-        "CODE": 27,
-        "AI_ASSIST": 4,
-        "USER": 17,
-        "HOLD": 1,
-        "ACTION": 1,
-    }
-    for row in bound:
-        binding = row["reference"]["binding"]
-        seed = platform_keys[row["platform"]]
-        location = binding["locator_kind"]
-        actions = [
-            action
-            for page in seed["reference"]["pages"]
-            if page["page_url"] == binding["page_url"]
-            for item in page["items"]
-            if item.get("locator", {}).get(location) == binding["locator"]
-            for action in item.get("actions", [])
-            if action.get("type") == "INPUT"
-        ]
-        if row["field_id"] == "KMONG-P08.3.1-F01":
-            assert len(actions) == 2
-            assert {action["value"] for action in actions} == {True, False}
-        else:
-            assert len(actions) == 1, row["field_id"]
-
-    runtime = {
-        rule.field_id: rule for rules in candidate_rule_sets() for rule in rules.rules
-    }
-    soomgo_v3 = {"SOOMGO-P06.2-F01", "SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR","SOOMGO-PHOTO","SOOMGO-YOUTUBE",
-                 *[f"SOOMGO-PREF-{i:02d}" for i in range(1, 17)],
-                 *[f"SOOMGO-QNA-{i}" for i in range(1,6)]}
-    assert set(runtime) - soomgo_v3 == {
-        "KMONG-P08.2-F04",
-        "KMONG-P08.2-F05",
-        "KMONG-P08.4-F04",
-        "KMONG-P08.4-F06",
-        "KMONG-P08.2.1-F01-ONLINE",
-        "KMONG-EDIT-TITLE",
-        "KMONG-P07-F01",
-        "KMONG-P07-F02",
-        "KMONG-P07-F03",
-        "KMONG-P07-F04",
-        "KMONG-P08.2-F03",
-        "KMONG-P08.2.1-F01",
-        "KMONG-P08.2.1-F02",
-        "KMONG-P08.2.1-F03",
-        "KMONG-P08.2.1-F04",
-        "KMONG-P08.2.1-F05",
-        "KMONG-P08.4-F02",
-        "KMONG-P08.2-F01",
-            "KMONG-P08.2-F02",
-            "KMONG-P08.2-F06",
-        "KMONG-P08.2-F07",
-        "KMONG-P08.3.1-F02",
-        "KMONG-P08.3.1-F03",
-        "KMONG-P08.3.1-F04",
-        "KMONG-P08.3.1-F05",
-        "KMONG-P08.3.1-F06",
-        "KMONG-P08.3.1-F07",
-        "KMONG-P08.3.1-F08",
-            "KMONG-P08.3.1-F10",
-            "KMONG-P08.5-F01",
-            "KMONG-P08.5-F02",
-            "KMONG-P08.5-F03",
-        "KMONG-P08.4-F01",
-        "KMONG-P08.4-F03",
-        "KMONG-P08.3.1-F01",
-        "KMONG-P08.5-F04",
-        "KMONG-P08.5-F05", "KMONG-P08.5-F06", "KMONG-P08.5-F07",
-        "MULE-P04-F01",
-        "MULE-P04-F05",
-        "MULE-P04-F10",
-        "MULE-P04-F08",
-        "HIPHOPPLAYA-P05-F02",
-        "HIPHOPPLAYA-P05-F03",
-        "HIPHOPPLAYA-P05-POLL-OPTIONS",
-        "HIPHOPPLAYA-P05-F01",
-        "HIPHOPPLAYA-P05.1-F01",
-        "HIPHOPPLAYA-P05.1-F02",
-        "HIPHOPPLAYA-P05.1-F03",
-        "HIPHOPPLAYA-P05.1-F04",
-        "HIPHOPPLAYA-P05.1-F05",
-        "HIPHOPPLAYA-P05.1-F06",
-        "HIPHOPPLAYA-P05.1-F07",
-        "HIPHOPPLAYA-P05.1-F08",
-        "HIPHOPPLAYA-P05.1-F09",
-        "HIPHOPPLAYA-P05.1-F10",
-        "HIPHOPPLAYA-P05.1-F11",
-        "SOOMGO-P06.1-F01",
-        "SOOMGO-P06.1-F02",
-        "SOOMGO-P06.1-F06",
-        "SOOMGO-P06.1-F07",
-        "SOOMGO-P06.1-F08",
-        "SOOMGO-P06.1-F09",
-        "SOOMGO-P06.1-F10",
-        "SOOMGO-P06.1-F11",
-        "PROMPIE-P13-F01",
-        "PROMPIE-P15-F01",
-        "PROMPIE-P18-F02",
-        "PROMPIE-P18-F03",
-        "PROMPIE-P18-F01",
-        "PROMPIE-P18-F05",
-        "PROMPIE-P18-F07",
-        "PROMPIE-P18-F08",
-        "PROMPIE-P18-F11",
-        "PROMPIE-P18-F12",
-        "PROMPIE-P18-F06",
-        "PROMPIE-P18-F04",
-        "PROMPIE-P16-F01",
-        "PROMPIE-P18-F10",
-        "HIPHOPLE-P05-F01",
-        "HIPHOPLE-P05-F02",
-        "HIPHOPLE-P05-F04",
-        "HIPHOPLE-P05-F03",
-        "HIPHOPLE-P05.2-F02",
-        "HIPHOPLE-P05-F05",
-        "HIPHOPLE-P05-F06",
-        "HIPHOPLE-P05-F07",
-        "HIPHOPLE-P05.2-F01",
-    }
-    assert all(
-        runtime[field_id].executor
-        == {"AI_ASSIST": "CODE", "USER": "USER", "CODE": "CODE"}[
-            executor_by_id[field_id]["executor"]
-        ]
-        for field_id in runtime
-        if field_id not in soomgo_v3
-        and field_id
-        not in {
-            # These fields use explicit attachment targets and labeled test facts.
-            "KMONG-P08.2-F04",
-            "KMONG-P08.2-F05",
-            "KMONG-P08.4-F04",
-            "KMONG-P08.4-F06",
-            "KMONG-P08.2.1-F01-ONLINE",
-            "KMONG-EDIT-TITLE",
-            "KMONG-P08.5-F05", "KMONG-P08.5-F06", "KMONG-P08.5-F07",
-            "MULE-P04-F05",
-            "HIPHOPPLAYA-P05-F01",
-            "HIPHOPPLAYA-P05-POLL-OPTIONS",
-            "HIPHOPLE-P05-F07",
-            "HIPHOPLE-P05.2-F01",
-            # Pinned editor iframe has an explicit plain-text lesson mapping.
-            "HIPHOPLE-P05-F02",
-            # The Kmong fixture explicitly supplies these values in pricing.note;
-            # the new W01 rules parse the labeled facts without inference.
-            "KMONG-P08.3.1-F05",
-            "KMONG-P08.3.1-F06",
-            "KMONG-P08.3.1-F10",
-        }
-    )
-    assert soomgo_v3 <= set(runtime)
-    assert all(runtime[f"SOOMGO-PREF-{i:02d}"].executor == "USER" for i in range(1,17))
-    assert all(runtime[k].executor == "CODE" for k in soomgo_v3 if not k.startswith("SOOMGO-PREF-"))
-    assert runtime["MULE-P04-F05"].executor == "CODE"
-    assert runtime["HIPHOPPLAYA-P05-F01"].executor == "CODE"
-    assert runtime["HIPHOPLE-P05-F07"].executor == "CODE"
-    assert runtime["HIPHOPLE-P05-F02"].executor == "CODE"
-    assert runtime["HIPHOPLE-P05.2-F01"].executor == "CODE"
-    assert runtime["KMONG-P08.3.1-F05"].executor == "CODE"
-    assert runtime["KMONG-P08.3.1-F06"].executor == "CODE"
-    assert runtime["KMONG-P08.3.1-F10"].executor == "CODE"
+    for seed in seeds:
+        entries = rules[seed["homepage_url"]]
+        assert entries and len({r.field_id for r in entries}) == len(entries)
+        for row in entries:
+            assert row.executor in {"CODE", "USER"}, row.field_id
+            assert _reference_input_action(seed["reference"], row.binding,
+                package_setting=row.transform == "kmong_package_setting") is not None, row.field_id
+            assert all(common_path_exists(path) for path in row.lesson_paths), row.field_id
+            if row.executor == "USER":
+                assert not row.required, row.field_id
+            if row.executor == "CODE":
+                assert row.lesson_paths or row.transform in {"kmong_cover_images", "kmong_detail_images", "kmong_videos",
+                    "first_lesson_image", "ordered_lesson_files", "soomgo_profile_photos", "soomgo_youtube_urls"}, row.field_id
+    assert all(r.executor == "USER" for r in rules["https://soomgo.com"] if r.field_id.startswith("SOOMGO-PREF-"))
 
 
 def test_optional_platform_preferences_are_skipped_without_blocking_conversion():

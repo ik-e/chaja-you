@@ -197,7 +197,16 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
       const field=fix.field??(/커리큘럼/.test(fix.label??'')?`packages.${fix.path?.match(/\/packages\/(\d+)/)?.[1]??0}.items`:fix.path&&fieldForPointer(fix.path));
       const material=field?.startsWith('material:')?field.slice(9):/대표 이미지|썸네일|메인 이미지/.test(fix.label??'')?'cover_image':/상세 이미지/.test(fix.label??'')?'detail_image':null;
       if(material){const panel=body.querySelector(`[data-material-purpose="${material}"]`);if(panel){for(let n=panel;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;const control=panel.querySelector('button');control?.focus();control?.scrollIntoView({block:'center'});return;}}
-      if(fix.files)editor.openFiles();else if(field)editor.focusField(field);
+      if(fix.files)editor.openFiles();else if(field){
+        const node=[...body.querySelectorAll('[data-field]')].find(n=>n.dataset.field===field);
+        if(node&&fix.label&&!node.querySelector('.platform-field-hint')){
+          const hint=el('p',{class:'ui-sub platform-field-hint',role:'status'},fix.label);
+          node.append(hint);
+          node.addEventListener('input',()=>hint.remove(),{once:true});
+          node.addEventListener('change',()=>hint.remove(),{once:true});
+        }
+        editor.focusField(field);
+      }
     },
     applyExternal,
     goTo: (m) => editor.focusField(fieldForPointer(m.targets[0])), unlink: (m) => { editor.materials.unlink(m); side.clear(m); },

@@ -28,7 +28,7 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
    await check();await press(await primary());await main(/결과 확인/);assert.equal(called('W03'),1);
    const hash=await page.run(()=>location.hash);await page.go(t.server.origin+'/?r'+hash);await main(/남은 플랫폼/);assert.equal(called('W03'),1);
    await press('남은 플랫폼 준비');await main(/수정 내용 확인/);
-   assert.equal(called('W01'),2);assert.equal(sent('W01')[1].operation,'UPDATE');assert.deepEqual(sent('W01')[1].targets,[{lesson_id:uuid(1),platform_id:1}]);assert.equal(called('W03'),1);
+   assert.equal(called('W01'),2);assert.equal(sent('W01')[1].operation,'UPDATE');assert.equal(sent('W01')[1].targets.length,1);assert.equal(sent('W01')[1].targets[0].lesson_id,uuid(1));assert.equal(sent('W01')[1].targets[0].platform_id,1);assert.ok(Number.isSafeInteger(sent('W01')[1].targets[0].observation_work_id));assert.equal(called('W03'),1);
    await check();await press(await primary());await main(/앞서 진행한 결과/);assert.equal(called('W03'),2);
  });
  test('내부 레슨에서 외부 삭제: 입력 저장 없이 복수 연결 선택, 승인 전 W03/L06 없음',async()=>{

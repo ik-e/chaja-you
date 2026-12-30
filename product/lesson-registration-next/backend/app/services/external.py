@@ -284,6 +284,12 @@ def _platform_detail_fields(evidence: ObservationEvidence) -> list[JsonObject]:
         for field_id, value in observed.value.items():
             if not isinstance(field_id, str) or not field_id.startswith(("KMONG-", "PROMPIE-", "SOOMGO-")):
                 continue
+            # Kmong detail has per-field state wrappers. Expose only actually
+            # observed values, not an outer PRESENT label around an unknown field.
+            if observed.field_id == "kmong_form":
+                if not isinstance(value, dict) or value.get("state") != "present" or "value" not in value:
+                    continue
+                value = value["value"]
             row: JsonObject = {"field_id": field_id, "state": FieldState.PRESENT.value,
                                "value": value, "observed_at": evidence.observed_at.isoformat()}
             if observed.evidence_ref is not None:

@@ -1,9 +1,67 @@
-# Explicit field-level UPDATE delta (development capability)
+# General field-level UPDATE and platform mapping
+
+## Current local implementation (2026-12-30)
+
+The standard UI does not generate a price-only scope. After login and exact linked
+detail W02, W01 uses the account-scoped, fresh current observation rather than
+the previously saved applied value for ordinary structured updates. Prompie
+already requires the full curriculum field observation; Soomgo and Kmong now
+require a fresh observation too. W02 status and field presence are distinct:
+Kmong nested unknown/absent fields are not reported as present. The lesson's
+latest snapshot is never overwritten by this read.
+
+For Kmong's verified unpublished editor route, W01 prepares the exact changed
+description, search keywords, FAQ, package description, amount, duration, class
+count, work days, revision count, and classroom inclusion fields for one native
+edit/save, where the mapping and ownership/identity can be proved. The worker
+rechecks observed before values and package identity, then independently checks
+persisted after values. Title-only uses its separately verified native title
+dialog; simultaneous title plus other fields, category change, package identity
+change, media update, and published editor save/delete remain outside this
+new delta route until independently verified. Unknown effect recovery stays
+separate: no automatic price-only fallback, no duplicate write. No actual
+platform write is claimed by these local fixture tests.
+
+## Reference mapping audit
+
+| Platform | Reference | Bound candidate rules | CODE | optional USER |
+|---|---:|---:|---:|---:|
+| Kmong | 14 | 39 | 39 | 0 |
+| Soomgo | 4 | 34 | 18 | 16 |
+| Prompie | 3 | 14 | 14 | 0 |
+| Mule | 2 | 4 | 4 | 0 |
+| HipHopPlaya | 3 | 15 | 3 | 12 |
+| HipHopLE | 3 | 9 | 7 | 2 |
+| Total | | 115 | 85 | 30 |
+
+All 115 candidate rule bindings match a current reference input action; all
+declared common source paths exist in the current DB lesson-content contract.
+This is not proof that every native platform control has been captured or that
+every operation is executable. The 30 USER fields are optional platform
+preferences (e.g. notifications, board polls, Soomgo request preferences).
+The live support policy remains per platform and purpose. No new requests
+to HipHopPlaya/HipHopLE were made. Soomgo frequent quotes, Mule and board
+write routes, additional Kmong editable fields and published write routes require
+separate reference/owner/readback evidence.
+
+## Local verification
+
+- Backend targeted regression: 143 passing (including actual W02/W01/W03 API
+  orchestration with synthetic external observation/worker response, changed
+  description+amount and no-change requery); earlier native browser fixtures:
+  82 passing. Reference audit replaced stale archived planning file assertions.
+- Frontend: 31 unit and 37 browser regression tests passing; ESLint passed.
+- Local runtime: 15 changed product source files backed up and hash-checked;
+  backend and worker restarted with no active external work. Frontend, health,
+  readiness returned 200; worker healthy. No AWS deployment, DB migration,
+  external writes, or new restricted-site requests.
+
+## Historical explicit price recovery contract (retained, not the default)
 
 ## General contract
 
 A platform entity has an authenticated owner and an exact external target, a pinned
-Reference generation, and field identities. A future general UPDATE compares:
+Reference generation, and field identities. The general UPDATE contract compares:
 
 1. **Desired**: typed, validated conversion of the current saved common lesson.
 2. **Current**: fresh, independent authenticated observations of the same target

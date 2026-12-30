@@ -246,89 +246,13 @@ def test_public_kmong_multirate_import_save_prepare_preserves_exact_observed_fie
     assert saved.status_code==200,saved.text
     prepared=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]
     target=prepared["targets"][0]
-    fields={r["field_id"]:r for r in target["inputs"]}
-    assert set(fields)=={"KMONG-P08.3.1-F04"},target
-    assert fields["KMONG-P08.3.1-F04"]["value"]==[160000,250000,350000]
-    assert target["executable"] and not target["errors"], target
-    assert len(target["changes"]) == 1
-    assert target["changes"][0]["before"] == [150000,250000,350000]
-    # Exact unchanged attachments must not be replayed. Only a native price
-    # delta with a rechecked owner/editor guard can be submitted.
-
-    legacy=deepcopy(latest);legacy_lesson=legacy["lesson"]
-    legacy_lesson.pop("platform_source")
-    legacy_lesson["summary"] += "\n서비스 제공 절차: "+process+"\n장소 공개 정보: "+" | ".join(exact["public_location"])+"\n공통 커리큘럼: "+json.dumps(common,ensure_ascii=False)+"\n공통 수업 준비: "+json.dumps(preparation,ensure_ascii=False)
-    # Reproduce the old dump ordering: media markers occur after the procedure.
-    lines=legacy_lesson["summary"].splitlines()
-    legacy_lesson["summary"]="\n".join([line for line in lines if not line.startswith("크몽 ")]+[line for line in lines if line.startswith("크몽 ")])
-    saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,json={"content":legacy,"materials":materials})
-    assert saved.status_code==200,saved.text
-    legacy_target=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]["targets"][0]
-    assert legacy_target["executable"], legacy_target
-    assert {r["field_id"] for r in legacy_target["inputs"]}=={"KMONG-P08.3.1-F04"}
-
-    # Removing even one existing image changes the intended media set;
-    # it must NOT be silently ignored by the price-only plan.
-    saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,
-        json={"content":latest,"materials":materials[1:]})
-    assert saved.status_code==200,saved.text
-    blocked=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]["targets"][0]
-    assert not blocked["executable"], blocked
-    saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,
-        json={"content":latest,"materials":materials})
-    assert saved.status_code==200,saved.text
-    prepared=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]
-    assert prepared["targets"][0]["executable"], prepared
-    from app.ports.external import AttemptEvidence, EffectState
-    from app.services.kmong_delta import PRICE, TITLE
-    from app.adapters.browser.writer import ReferenceBrowserWriter
-    from app.adapters.browser.write_plan import compile_write_plan
-    h.app.state.services.write_admission=lambda *_: True
-    calls=[]
-    def execute(command, reference):
-        guard=ReferenceBrowserWriter._normal_delta_guard(command)
-        assert command.target.url==url and not command.materials
-        assert len(command.inputs)==1
-        change=command.inputs[0]
-        assert guard["before"]==form[guard["field"]]["value"]
-        if guard["field"]==PRICE:
-            compiled=compile_write_plan(command,reference,own_list_links=[
-                "https://kmong.com/my-gigs/edit/1002?rootCategoryId=1&subCategoryId=1&thirdCategoryId=1"])
-            assert {i.field_id for i in compiled.inputs}=={PRICE}
-        form[guard["field"]]["value"]=guard["after"]
-        calls.append(guard["field"])
-        return AttemptEvidence(EffectState.CONFIRMED,command.claim_record_id,url,command.expected_effects,
-            (ObservedField(change["field_id"],FieldState.PRESENT,change["value"],"fixture:delta-readback"),))
-    browser.execute=execute
-    def approve(prepared):
-        res=mutate(client,"POST","/executions",csrf,json={"preparation_id":prepared["preparation_id"],
-            "targets":[{"lesson_id":str(row.id),"platform_id":1}]})
-        assert res.status_code==202,res.text
-        out=client.get(res.headers["location"]).json()["data"]["results"][0]
-        assert out["external_effect"]==out["applied_update"]=="confirmed",out
-        return h.db.lessons.get(row.id,account)
-    updated=approve(prepared)
-    assert calls==[PRICE]
-    observed=updated.applied[0]["content"]["lesson"]
-    assert [p["pricing"]["amount"] for p in observed["packages"]]==[160000,250000,350000]
-    assert observed["platform_source"]["kmong"]==exact
-    assert len(updated.materials)==11
-    # Now change the title only; the old title is pinned for the dialog
-    # and no media/price inputs can be admitted by this second approval.
-    updated_title=deepcopy(latest)
-    updated_title["lesson"]["title"]="서울대입구 랩레슨 수정"
-    saved=mutate(client,"PUT",f"/lessons/{row.id}/latest",csrf,
-        json={"content":updated_title,"materials":materials})
-    assert saved.status_code==200,saved.text
-    prepared=prepare((client,csrf,account),"UPDATE",(row.id,1)).json()["data"]
-    assert prepared["targets"][0]["executable"], prepared
-    assert [r["field_id"] for r in prepared["targets"][0]["inputs"]]==[TITLE]
-    form[TITLE]={"value":title}
-    updated=approve(prepared)
-    assert calls==[PRICE,TITLE]
-    assert updated.applied[0]["content"]["lesson"]["title"]==updated_title["lesson"]["title"]
-    assert updated.applied[0]["content"]["lesson"]["packages"]==observed["packages"]
-    assert len(updated.materials)==11
+    assert not target["executable"] and not prepared.get("preparation_id")
+    assert target["errors"][0]["code"]=="EXTERNAL_OBSERVATION_REQUIRED"
+    # Actual W02 -> W01 -> W03 multi-field comparison is independently covered
+    # by test_observed_update.py. Import itself must keep the data intact.
+    stored=h.db.lessons.get(row.id,account)
+    assert stored.latest==latest and len(stored.materials)==11
+    assert stored.applied[0]["content"]["lesson"]["platform_source"]["kmong"]==exact
 
 
 def test_legacy_multiline_service_process_exact_and_ambiguous_boundaries():

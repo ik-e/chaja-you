@@ -4,7 +4,7 @@ import { platformName, titleOf } from '../../core/lesson-list.js';
 import { viewOf } from '../../core/draft-recovery.js';
 import { approveLabel, readPrepared } from '../../core/preparation.js';
 import { stepStates } from '../../core/work-steps.js';
-import { OPERATIONS, KMONG_PRICE_FIELD, canPriceOnly, fingerprint, observedPriceOnly, hasFiles, idsOf, keepPicks, keyOf, operationName, operationFor, operationGroups, preparationTarget, priceOnly, priceOnlyState, scopeResponseMatches, targetRows } from '../../core/work-targets.js';
+import { OPERATIONS, KMONG_PRICE_FIELD, canPriceOnly, fingerprint, hasFiles, idsOf, keepPicks, keyOf, operationName, operationGroups, preparationTarget, priceOnly, priceOnlyState, scopeResponseMatches, targetRows } from '../../core/work-targets.js';
 import { checkExternalTarget, readTargetFor } from '../../core/work-preflight.js';
 import { accessFailure, accessFailureView, readSupportLock } from '../../core/lookup-failure.js';
 import { keepLookup, readLookups, forgetLookup } from '../../core/lookups.js';
@@ -80,7 +80,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   function writePage() {
     const list = !fixed && createList({ lessons, names, currentId: chosen[0]?.lesson_id, openAtFirst: false }); const frame = createFrame({ steps, left: list?.panel ?? null }); let rows = []; let marks = [];
     const goButton = button('준비 검사', { grade: 'primary', onClick: () => (usable()&&activateGroups(true) ? go('#/work/review') : prepare()) }); const unit = () => (chosen.length > 1 ? '건' : '곳');
-    const scopeFor = p=>{const platform=platforms.find(x=>x.platform_id===p.platform_id), lesson=chosen.find(x=>x.lesson_id===p.lesson_id), detail=desk.detailObservations?.get(`${p.lesson_id}:${p.platform_id}`);return (state.operation==='UPDATE'||state.operation==='APPLY'&&lesson&&operationFor(lesson,p.platform_id)==='UPDATE')&&!priceOnly(p)&&platform&&lesson&&observedPriceOnly(platform,lesson,detail)?{...p,update_fields:[KMONG_PRICE_FIELD]}:p;};
+    const scopeFor = p => p;
     const picked = () => new Set(state.picks.map(keyOf)); const save = () => desk.change({ operation: state.operation, lessons: state.lessons, picks: state.picks });
     const choices = OPERATIONS.map(([id, name]) => ({ id, node: el('button', { type: 'button', class: 'ui-choice', on: { click: () => change(id) } }, name) }));
     const lessonRow = el('div', { class: 'ui-row' }); const area = el('div', { class: 'platform-stage' }); const statusArea=el('div',{class:'platform-stage'});
@@ -140,7 +140,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
         const target = preparationTarget(t, byTarget.get(keyOf(t)));
         const exactLink = chosen.find((lesson) => lesson.lesson_id === t.lesson_id)?.applied?.find((applied) => applied.platform_id === t.platform_id);
         const detail = desk.detailObservations?.get(`${t.lesson_id}:${t.platform_id}`);
-        if (sent.operation === 'UPDATE' && nameOf(t.platform_id) === '프람피' && detail?.url === exactLink?.url && Number.isSafeInteger(detail.work_id)) target.observation_work_id = detail.work_id;
+        if (sent.operation === 'UPDATE' && ['크몽','숨고','프람피'].includes(nameOf(t.platform_id)) && detail?.url === exactLink?.url && Number.isSafeInteger(detail.work_id)) target.observation_work_id = detail.work_id;
         return target;
       });
       const r = await api.call('W01', { body: { operation: sent.operation, targets: preparedTargets } }); if (gone) return; busy = false; setButtonBusy(goButton, false);
@@ -264,7 +264,7 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     const prevButton = button('‹ 이전 단계', { grade: 'secondary', onClick: () => {if(session.batch&&!session.batch.completed.length)desk.backToSelection();go('#/work');} }); const again = () => button('다시 준비', { grade: 'primary', onClick: () => { desk.auto = true; go('#/work', { replace: true }); } });
     const checkBox = el('input', { type: 'checkbox', on: { change: () => { mainButton.disabled = !checkBox.checked || on.size === 0; frame.sync(); } } }); const keepBox = el('input', { type: 'checkbox' });
     const fixAt = (t, more) => { desk.fix = { lesson_id: t.lesson_id, ...more }; go(`#/lessons/${t.lesson_id}`); };
-    const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } const detailRequired = nameOf(t.platform_id) === '프람피' && ['EXTERNAL_OBSERVATION_REQUIRED','EXTERNAL_OBSERVATION_UNCONFIRMED','EXTERNAL_OBSERVATION_TARGET_MISMATCH','EXTERNAL_OBSERVATION_INCOMPLETE','EXTERNAL_OBSERVATION_CONFLICT'].includes(code); const link=linkButton(detailRequired?'프람피 수정 준비 다시 확인':priceOnly(t)?'크몽 수정 준비 다시 확인':'플랫폼 등록물과 연결 확인',{grade:'tertiary',href:`#/platforms/${t.platform_id}`}); link.addEventListener('click',()=>{desk.look=t.platform_id;desk.detailLook=detailRequired||priceOnly(t)?{platform_id:t.platform_id,lesson_id:t.lesson_id}:null;});actions.push(link); return actions; };
+    const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } const detailRequired = ['크몽','숨고','프람피'].includes(nameOf(t.platform_id)) && ['EXTERNAL_OBSERVATION_REQUIRED','EXTERNAL_OBSERVATION_UNCONFIRMED','EXTERNAL_OBSERVATION_TARGET_MISMATCH','EXTERNAL_OBSERVATION_INCOMPLETE','EXTERNAL_OBSERVATION_CONFLICT'].includes(code); const link=linkButton(detailRequired?'수정 준비 다시 확인':priceOnly(t)?'크몽 수정 준비 다시 확인':'플랫폼 등록물과 연결 확인',{grade:'tertiary',href:`#/platforms/${t.platform_id}`}); link.addEventListener('click',()=>{desk.look=t.platform_id;desk.detailLook=detailRequired||priceOnly(t)?{platform_id:t.platform_id,lesson_id:t.lesson_id}:null;});actions.push(link); return actions; };
     const noChanges = targets.length>0 && targets.every((t)=>t.state==='no_change');
     const firstFix = targets.find((t) => t.state === 'fix'); const firstManual = targets.find((t) => t.manual && chosen.some((l) => l.lesson_id === t.lesson_id && l.latest));
     const mainButton = ready.length > 0 ? (removing ? button('외부 등록물 삭제', { grade: 'danger', onClick: () => askRemoval({ label: label(), targets: picks().map((t) => ({ name: nameOf(t.platform_id), title: removalTitle(t), url: t.target_url, effects: t.effects })), onConfirm: approve }) }) : button('', { grade: 'primary', onClick: () => approve() }))
@@ -274,11 +274,13 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
     const corrections = new Map((desk.prep?.supplements ?? []).map((x) => [keyOf(x), { ...x, supplement: { ...x.supplement } }]));
     const editors = [];
     function supplementForm(t) {
-      if (priceOnly(t) || (!t.supplement_fields?.length && !t.material_exclusion_available)) return null;
+      const mappedErrors=new Set((t.errors??[]).filter(e=>e.lesson_path).map(e=>e.field_id));
+      const unmapped=(t.supplement_fields??[]).filter(f=>!mappedErrors.has(f.field_id));
+      if (priceOnly(t) || (!unmapped.length && !t.material_exclusion_available)) return null;
       const key = keyOf(t);
       const value = corrections.get(key) ?? { ...idsOf(t), supplement: {} };
       corrections.set(key, value);
-      const rows = (t.supplement_fields ?? []).map((f) => {
+      const rows = unmapped.map((f) => {
         const label = f.label;
         const choices = f.constraints.find((c) => c.kind === 'value_choices')?.value?.values;
         const repeated = f.repeated || f.value_type.endsWith('[]');
