@@ -2,7 +2,7 @@
 
 **구현 기준:** [e0de0c13](https://github.com/ik-e/chaja-you/commit/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f) · 2026-12-30.
 
-**단일 AI 에이전트와 결정적 실행 모듈의 협업 구조 및 멀티에이전트 미채택 근거**
+**강사의 승인 업무에서 화면 위치가 바뀌면 W03 에이전트 한 개가 복구 후보를 제안하고 코드가 실행·확인한다.**
 
 ## 1. 아키텍처 관계
 
@@ -118,7 +118,7 @@ W03 model output은 다음 wrapper와 필드를 사용한다.
 | 12/30 W03 A/B 후보 시험 | 최초 판단 적절 4/4, 후보 3/3, 안전종료 1/1, stale-feedback 재탐색 1/1 | 동일 W03 에이전트와 코드 broker/Worker의 협력, 다중 AI 협업 또는 외부 업무 성공 아님 |
 | 보안 케이스 | 안전 차단 10/10, 기대 오류 분류 일치 9/10 | SEC-05는 `invalid_output`, 기대 `policy_denied`; mock 모델 제공자, 실제 공급자 전송 0 |
 | 통제된 장애 주입 | 추가 fault 4/4 통과; 최초 계측본 3/4 보존 | 가상 DB 기록 오류와 가짜 clock/ProcessDied; OS/운영 DB 장애 아님 |
-| regression | 177/177 기존 + 21/21 추가 = 198/198 | 증거 기록 기준, 이 문서 작업에서 재실행 안 함 |
+| regression | 177/177 기존 + 21/21 추가 = 198/198 | 12/29 합성 회귀 시험 |
 
 실제 모델 제공자 호출/보안 분류/장애 가족은 의미상 분모가 다르므로 합산 성공률을 만들지 않는다. 모델 호출 trace, 도구 호출, 외부 효과 상태 및 합성 시험 기록은 증거 JSON에 연결돼 있다. 실제 다중 AI 에이전트 간 협업 비교나 운영 경보 수신 검증은 없다.
 
@@ -146,7 +146,7 @@ CON-01/02의 CI 통과는 소스 시험 범위이며 추가 12/30 격리 CREATE 
 
 [시험 계획](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [격리 시험 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/free-results.json) · [보안 A/B 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/security-actual.json) · [Auto-Healing 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json).
 
-동시 CREATE는 실제 FastAPI와 격리 memory DB, adapter double 내부 Playwright DOM이며 실제 사이트/운영 DB 작업은 0이다. W03 서비스 시험은 **저장 위치 변경**을 대상으로 단일 모델과 코드 협력까지 확인했지만 W01은 deterministic 테스트 변환기이므로 실제 플랫폼의 설명/가격 전수 맵핑 실증은 아니다. 가격값 승인 유지의 실모델 시험은 별도 SEC-PRICE에 한정한다. 멀티에이전트 미채택 유지.
+동시 CREATE는 실제 FastAPI와 격리 memory DB, adapter double 내부 Playwright DOM이며 실제 사이트/운영 DB 작업은 0이다. W03 서비스 시험은 **저장 위치 변경**을 대상으로 단일 모델과 코드 협력까지 확인했지만 W01은 deterministic 테스트 변환기이므로 실제 플랫폼의 설명/가격 전수 맵핑 실증은 아니다. 가격값 승인 유지의 실모델 시험은 별도 SEC-PRICE에 한정한다.
 
 ## 7. 역할·책임 매트릭스
 
@@ -179,7 +179,7 @@ CON-01/02의 CI 통과는 소스 시험 범위이며 추가 12/30 격리 CREATE 
 | 상태 | 유일한 작성자 | 읽는 쪽 | 저장 위치/수명 | 경합·복구 규칙 |
 |---|---|---|---|---|
 | 사용자·동의·preparation 및 version pins | 인증/준비 API와 저장소 | W03 admission API | durable app DB; preparation TTL 설정 | account 승인 범위와 freshness 재검사; stale면 새 preparation 요구 |
-| accepted work, goal, claim/attempt, END | API transaction / `OperationWriter` | Worker가 실행 선점 기록 context, API W04/recovery | durable Operations backend | account/work locks, unique idempotency, sequence/fence; transaction으로 단일 작성 |
+| accepted work, goal, claim/attempt, END | API transaction / `OperationWriter` | Worker가 실행 선점 기록 context, API W04/recovery | durable Operations backend | 계정·업무 잠금, [작업·목표·시도별 DB 고유 제약](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/postgres/schema_v12.sql#L165), 선점 순서·fence; 트랜잭션으로 단일 작성(별도 요청 멱등키 없음) |
 | current page, observations, runtime bindings, consumed tool IDs | Worker `ToolBroker` | W03 loop/RecoveryHost | Worker 프로세스 세션 메모리 | broker 한 곳에서 작성; 재시작 시 복원해 write하지 않음 |
 | effect evidence/readback | Worker adapter 및 독립 verifier | API 종결기 | attempt/END의 증거 refs와 상태 | verified 증거 없으면 confirmed 아님; UNKNOWN 재실행 금지 |
 | model prompt/input/output | API/Worker가 생성, 모델 제공자 응답 | AIRuntime/W03 parser | 해당 시험에서는 모델 제공자 `store=false`; 애플리케이션의 모든 운영 보존/감사정책은 별도 확인 | trace/필요 최소 필드. 완전한 prompt-log 정책은 근거 미확인 |

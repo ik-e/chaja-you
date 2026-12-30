@@ -26,9 +26,9 @@
 | 추가 장애 주입 4건 | 가상 DB 기록 오류(일시·지속), 실행 중 프로세스 종료 예외와 가상 시각 660/720초 | 기록·재실행 횟수, 안전 상태 |
 | 최초 계측 4건 | 가상 시각 설정 누락으로 한 사례 실패 | 최초 기록 보존, 보정 후 별도 결과 |
 
-재현 경로: [12/29 controlled fault runner](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/run_supplement_faults.py), [계측 fixture](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/instrumented_fixture_source.py); [12/30 반복 runner](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/step4_healing_pair.py), [계측 fixture source](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/healing-instrumented-source.py), [시험 조건](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/PREREGISTRATION.md). 실제 공급자 재실행은 승인된 격리 환경에서만 가능하다.
+재현 경로: [12/29 controlled fault runner](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/run_supplement_faults.py), [계측 fixture](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/instrumented_fixture_source.py); [12/30 반복 runner](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/step4_healing_pair.py), [계측 fixture source](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/healing-instrumented-source.py), [시험 조건](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/PREREGISTRATION.md).
 
-시간은 각 시험 시작 기준이다. 실제 PostgreSQL 장애나 OS 프로세스 종료 대신 가상 DB·예외를 사용했고, 운영 DB나 외부 플랫폼에 쓰지 않았다.
+시간은 각 시험 시작 기준 초(s)이다. t1=구조 오류 감지, t2=알림 시각(미측정), t3=코드 저장 시작, t4=Worker 독립 재조회. 정상 복구 기준은 독립 조회로 외부 효과 confirmed, 응답 유실 안전 기준은 입증 부족 시 UNKNOWN·추가 저장 0회다. 감지 시작부터 경보까지의 시간(t2−t1)은 미측정이고, 저장 시점부터 재조회까지(t4−t3)는 전체 복구 시간과 구분한다. 실제 PostgreSQL 장애·프로세스 종료 대신 가상 DB·예외를 사용했다.
 
 ## 3. 장애별 측정 결과
 
@@ -70,11 +70,11 @@ W03 모델 평가 결과 12/12(실제 모델 호출 9건, 호출 전 차단 3건
 
 - 정상 합성 복구 **2/3 (66.7%)**, 실패 1회는 안전 중단이지 복구 성공 아님.
 - 응답 유실 안전 처리 **3/3 (100%)**, 실제 저장 1회씩, 추가 저장 0회, API UNKNOWN. 복구 성공률 아님.
-- 전체 고정 기대 결과 5/6, 기존 12/29 2/2 정상·2/2 유실과 독립 캠페인이라 별도 집계.
+- 12/30 기대 동작 5/6; 12/29 정상 2/2와 유실 2/2는 별도 시험으로 집계.
 - 정상 성공 t1→t4: (20.984−1.015)=19.969초, (19.969−1.547)=18.422초; 평균 **19.196초, n=2**, 실패 제외(실패 1/3 공개). 운영 MTTR 아님.
 - 모델 생성 18회 및 토큰 계수 18회, 입력 21,979·출력 2,988토큰, 추정 비용 $0.0124835(청구액 미확인).
 
-[시험 계획](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [원본 시각/trace](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json) · [요약](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json) · [비용/한도](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-ledger-summary.json). 실제 model + FastAPI/Worker + 합성 HTML/memory DB, W01 deterministic 시험 변환기 사용; 실제 외부 플랫폼/운영 DB 쓰기 0. 운영 경보 수신·복구율·운영 MTTR 미측정.
+[시험 계획](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [원본 시각/trace](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json) · [요약](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json) · [비용/한도](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-ledger-summary.json). 실제 모델·FastAPI/Worker와 합성 HTML·메모리 DB를 사용했다. 운영 경보 수신·복구율·운영 MTTR은 미측정이다.
 
 ## 4. 산식 및 로그
 
@@ -99,15 +99,16 @@ W03 모델 평가 결과 12/12(실제 모델 호출 9건, 호출 전 차단 3건
 
 ## 6. 장애 주입 시험
 
-| 시험 ID / 원본 사례 | 주입 → 관측 | 판정 |
+| 시험 ID·원본 | 주입 → 관측 | 소요 시간·판정 |
 |---|---|---|
-| AH-W03-01 `W03-confirmed` | HTML 변경 → 첫 실행 미도달 → W03 후보 → 저장·독립 재조회 | 통과; 실행 2회, 합성 저장 1회, 확인 |
-| AH-W03-02 `W03-lost-reply` | 첫 실행 실패 후 저장은 발생하고 응답이 유실됨 | 통과; UNKNOWN, 재실행 없음 |
-| AH-DB-01 `transient_db_record` | 효과 확인 후 가상 DB 기록 오류 | 통과; 내부 기록 완료, 명령 1회·종료 기록 1개 |
-| AH-DB-02 `persistent_db_record` | 효과 뒤 지속적인 기록 오류 | 안전 처리 통과; 503, 종료 기록 없음 |
-| AH-ORPHAN-01 `orphaned_process_before_grace` | 실행 선점 기록 확보 뒤 종료 예외, 가상 시각 660초 | 통과; 503 대기, 재실행 없음 |
-| AH-ORPHAN-02 `orphaned_process_after_grace` | 동일 조건, 가상 시각 720초 | 통과; UNKNOWN 정산, 재실행 없음 |
-| AH-HARNESS-00 `w03-supplement-first-run` | 최초 시험에서 가상 DB 시각 설정 누락 | 3/4 통과; 1건 실패 기록 보존, 보정 후 4/4 |
+| [AH-W03-01](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json) `W03-confirmed` | HTML 변경 → 첫 실행 미도달 → W03 후보 → 저장·독립 재조회 | 18.312초; 통과, 합성 저장 1회 |
+| [AH-W03-02](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json) `W03-lost-reply` | 첫 실행 실패 후 저장은 발생하고 응답 유실 | 17.422초; UNKNOWN·재실행 없음 |
+| [AH-DB-01](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json) | 가상 DB 일시적 기록 오류 | 0.078초; 내부 기록 완료, 명령 1·종료 기록 1 |
+| [AH-DB-02](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json) | 지속적인 기록 오류 | 0.047초; 안전 처리, 503·종료 기록 없음 |
+| [AH-ORPHAN-01](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json) | 실행 선점 뒤 종료 예외, 가상 660초 | 0.032초; 503 대기·재실행 없음 |
+| [AH-ORPHAN-02](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json) | 동일 조건, 가상 720초 | 0.046초; UNKNOWN·재실행 없음 |
+| [AH-HARNESS-00](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-first-run.json) | 최초 시험에서 가상 DB 시각 설정 누락 | 최초 3/4; 보정 후 4/4(별도 집계) |
+| [AH-1 정상](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json) | 실제 모델이 잘못된 제목 후보를 제안 → 브로커 거절 | 22.906초; 복구 실패, 안전 중단 |
 
 후보 재탐색 시험(TC05)은 새 후보 검증 1/1이며 외부 등록·수정 확인 시험이 아니다. [원본 기록](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/).
 
@@ -130,12 +131,12 @@ AH-HARNESS-00: 2026-12-29, 코드 ddffd7f0, [최초 3/4](https://github.com/ik-e
 
 ## 7. 결과 및 증빙
 
-| 검증 항목 | 결과 |
+| 검증 항목 | 결과와 직접 증거 |
 |---|---|
-| 정상 복구 | 12/29 합성 2/2, 12/30 실제 모델 합성 반복 2/3(66.7%) |
-| 응답 유실 안전 처리 | 12/29 2/2, 12/30 3/3 UNKNOWN·추가 저장 0 |
-| 내부 기록 복구 | 일시 DB 오류 1/1 |
-| 감지→독립 재조회 | 12/29 성공 1건 17.703초, 12/30 성공 2건 평균 19.196초 |
+| 정상 복구 | 12/29 합성 2/2([서비스](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json)·[비교](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json)), 12/30 [2/3(66.7%)](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json) |
+| 응답 유실 안전 처리 | 12/29 2/2([서비스](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json)·[비교](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json)), 12/30 [3/3 UNKNOWN·추가 저장 0](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json) |
+| 내부 기록 복구 | 일시 DB 오류 [1/1](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json) |
+| 감지→독립 재조회 | 12/29 [1건 17.703초](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json), 12/30 [2건 평균 19.196초](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json) |
 | 운영 검증 | 실제 외부 플랫폼 쓰기 0, 운영 복구율·운영 MTTR·경보 수신 미측정 |
 
 [실측 로그 재구성 영상 생성 코드](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/build_log_reconstruction.py)는 정상 복구와 응답 유실의 계측 결과를 시각화한다. **실제 UI 원본 녹화는 미실행**이다. 사용자에게 확인이 필요한 경우 외부 상태를 재조회하도록 안내하며, 불명 상태의 추가 저장은 하지 않는다.

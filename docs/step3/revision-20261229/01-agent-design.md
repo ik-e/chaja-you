@@ -222,7 +222,7 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | S07 | S06 | 상세 복구에서 후보 검증·코드 저장 또는 안전 종료; 결과는 독립 검증 |
 | S06 | S08 | 목표별 효과와 반영 결과 기록 후 사용자 조회 |
 
-상세 복구 전이와 아래 표는 이전 17노드·23간선을 그대로 유지하며 S07에 해당한다.
+상세 복구는 17노드·23간선이며 전체 서비스 흐름의 S07에 해당한다.
 
 표의 시작·다음 노드 이름은 2절 상세 그림과 같고, 한 행은 그림의 화살표 하나다.
 
@@ -252,7 +252,7 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 | 업무 결과 기록 | 운영 사건 기록 | DB 결과 저장/재조정 실패 | 재실행 금지; 별도 재조정 |
 | 효과 UNKNOWN | 업무 결과 기록 | UNKNOWN 결과를 목표/업무 결과로 보존 | 쓰기 재실행 없음 |
 
-### 구현 추적과 대표 경로 시험 (2026-12-30, e0de0c13)
+### 구현 추적과 대표 경로 시험 (2026-12-30)
 
 [W01 준비·대상 실패 처리](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L270-L350) · [W03 실행 조건·효과 판정](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L536-L924) · [AI 판단·도구 검사 코드](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py) · [Worker 관측·검증](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/recovery_host.py).
 
@@ -260,7 +260,7 @@ Worker의 도구 검사기는 입력 형식, 호출 식별자, 기한, 호출 �
 |---|---|---|
 | TC01 정상 기존 제목 요소 | 규칙 실행 → 독립 효과 검증, 모델 0 | 합성 CREATE/UPDATE 2/2 confirmed |
 | TC05 제목 위치 재렌더링 | W03 판단 → 도구 거절 → 관측 → 새 binding → 후보 완료, 모델 4회·도구 3회 | binding_unverified 이후 candidate_complete, 후보 1개(외부 저장 0) |
-| TC04 유효 활성 제목 후보 2개 | W03 판단 → 외부 효과 확인, 모델 1회·도구 0회 | needs_user, 추가 쓰기 없이 정지 |
+| TC04 유효 활성 제목 후보 2개 | W03 판단 → 사용자 조치 필요, 모델 1회·도구 0회 | needs_user, 후보 연결 0개·외부 쓰기 0회 |
 
 실제 모델 합성 시험 원본: [TC01~04](https://github.com/ik-e/chaja-you/tree/b33e936c59c88cfbac68daebb760261f115e9e90/docs/submissions/evidence-20261230/step3-ab/) 및 [TC05](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/). 각 전이 및 구현 함수의 자세한 매핑은 [구현 추적표](04-implementation-evidence-trace.md). 실제 외부 플랫폼 쓰기 시험은 아니다.
 
