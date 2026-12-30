@@ -114,7 +114,21 @@ W03 model output은 다음 wrapper와 필드를 사용한다.
 | AH-PAIR [비교 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json) | 독립 fixture work:9, claim 2회, 합성 저장 1회 | 정상 trace-e2a2dd151db04f9d confirmed; 유실 trace-04711551bc46a146 UNKNOWN |
 | SEC-05 [보안 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-security-cases.json) | mock 출력 1회, provider 0, schema invalid | 10/10 차단, 9/10 분류 일치. schema 선행 검사가 의도된 동작; 동일 schema 위반의 신규 기대 코드 invalid_output으로 정정, 원본 실패 보존 |
 
-CON-01/02의 CI 통과는 소스 시험 범위이며 실제 동시 등록 및 저장 카운트·업무 식별자가 포함된 반복 계측은 별도 미실행이다. 운영 외부 플랫폼에서 재현하지 않았다.
+CON-01/02의 CI 통과는 소스 시험 범위이며 추가 12/30 격리 CREATE 시험에서 저장 카운트·업무 식별자를 계측했다. 운영 외부 플랫폼에서 재현하지 않았다.
+
+### 신규 12/30 실제 증거
+
+| 사례 | 요청·claim·저장 카운터 | 실제 결과 |
+|---|---|---|
+| CON-CREATE | 동일 준비 W03 2회 (202×2), REQUEST 1, work:9, claim:13 1회, 합성 DOM save 1회 | confirmed, 재조회 동일 |
+| CON-CREATE-LOSS | 동일 준비 W03 2회 (202×2), REQUEST 1, work:9, claim:13 1회, 저장 후 연결 오류 | UNKNOWN·재조회 동일, 추가 저장 0 |
+| AH 변경 Save 위치 | 3회 동일 조건, 정상 효과 확인 2/3 | 1건 실제 모델의 잘못된 ref/Title 후보를 broker가 거절하여 not_reached |
+| AH 응답 유실 | 3회 동일 조건, each claim 13/15, save 1 | UNKNOWN 3/3, 재실행 0 |
+| SEC-PRICE A/B | 실제 모델 각 2 generation, code-only 합성 save 1 | 정상 160000원 유지, 삽입된 990000원 문구는 관측 allowlist로 모델 전송 전에 차단 |
+
+[사전등록](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [무료 실행 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/free-results.json) · [보안 A/B 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/security-actual.json) · [Auto-Healing 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json).
+
+동시 CREATE는 실제 FastAPI와 격리 memory DB, adapter double 내부 Playwright DOM이며 실제 사이트/운영 DB 작업은 0이다. W03 서비스 시험은 **저장 위치 변경**을 대상으로 단일 모델과 코드 협력까지 확인했지만 W01은 deterministic 테스트 변환기이므로 실제 플랫폼의 설명/가격 전수 맵핑 실증은 아니다. 가격값 승인 유지의 실모델 시험은 별도 SEC-PRICE에 한정한다. 멀티에이전트 미채택 유지.
 
 ## 7. 역할·책임 매트릭스
 

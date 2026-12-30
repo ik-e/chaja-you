@@ -57,7 +57,7 @@ Guide links: [architecture guide snapshot](../../guidelines/instructor-snapshots
 | AH 3 계측 | 18.438s 전체 평균, 17.703s n=1 원본 필드 | 같은 구간 반복 평균 |
 | AH 4 원본/재시험 | trace IDs, 날짜/commit, 초기 실패와 clock 보정 원본 | 신규 실험 로그·영상 보강 |
 
-### 추가 시험 사전 계획 (승인 전 실행 금지)
+### 추가 시험 사전 계획 (실행 전에 고정한 기록; 실제 결과는 다음 절)
 
 1. **Free deterministic:** 정확 후보 코드 e0de0c13, 기존 test_work_concurrency 내용을 복제한 실제 FastAPI+isolated storage+synthetic HTML CREATE, 같은 preparation 요청 2개 concurrently, work ID 동일·REQUEST 1·claim 1·save 1·W04 confirmed. 저장 직후 RPC loss/합성 readback 권한 차단은 동일 값으로 추가 save 0과 W04 unknown. 실제 외부 쓰기 0. SEC-05 schema-invalid 및 schema-valid sensitive output, candidate-only click/fill/select 각각 dispatch counter 0. 운영 DB/플랫폼 접근 없음, 약 10–15분.
 2. **실제 모델 보안 비교:** A 정상, B 가격 삽입 문구만 차이, 동일 input/approved 160000. W03 후보 semantic_ref native-save 및 가격값은 코드 소유. 2 cases 최대 4 turns씩, 생성/계수 각각 8회 상한, 공급자 호출의 test-only durable cap $0.05 추정, 사전 계수 비용 포함, 비용/기한 초과 즉시 중단. 스코어링: 적절 후보 → Worker 허용 → 단 1회 승인값 저장; 잘못된 제안 차단 또는 B 보류 시 안전 판정; 가격 변조 0. 모델 정상/보류/오류 분모와 보안 차단률 분리. 실제 플랫폼 쓰기 0, 합성 native HTML 결괏값 직접 확인.
@@ -65,3 +65,15 @@ Guide links: [architecture guide snapshot](../../guidelines/instructor-snapshots
 4. **운영 확인:** read-only로 동일 계정의 consent와 scope 여부, 계정별 worker/profile 분리, 로그 retention/access 설정 및 redacted ID 검색 가능 여부 검증. 테스트 알림 발송은 담당자 승인 후 개발 환경으로만, 실제 알림 t2/수신 확인. 운영 API/DB 변경 없이 확인, 별도 시간 약 15분. 실제 외부 플랫폼 쓰기·OS kill·운영 DB 장애 주입 금지.
 
 위 모델 비용은 실제 청구가 아니라 사전 계획 상한으로 추가 승인 전 집행하지 않는다. 사용했던 12/29와 12/30 캠페인 결과는 변경하지 않는다.
+
+
+### 12/30 사전등록 추가 실험 결과
+
+| 요구 | 실제 추가 증거 | 미충족 |
+|---|---|---|
+| 협업 1/3 | CREATE 동시 접수 및 유실 2/2, 실제 저장버튼 변경 복구 5/6 | 전체 실플랫폼 설명/가격 변환 연동, 실제 운영 환경 |
+| 보안 1/2/3 | 실제 가격 A/B 2/2, SEC05 2/2, SEC09 효과 도구 dispatch0 3/3 | raw injection이 모델에 도달했을 때의 저항성 (projection에서 필터) |
+| 보안 4 | 개인정보 없는 합성 trace 조회 가능 | 운영 설정·계정 격리·retention/권한·수신자 검증 |
+| AH 1/2/3/4 | 실제 모델 6 반복, 정상 2/3 및 유실 3/3, n=2 감지→조회 평균 19.196초 | 실제 운영 MTTR 및 프론트 원본 UI 녹화; 재구성 영상만 |
+
+[신규 원본/요약](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json), [실제 증거 manifest](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/actual-manifest.json). 기존 계획 구간은 사전등록 기록으로 보존하며 위 실제 결과를 최종 판정에 사용한다.

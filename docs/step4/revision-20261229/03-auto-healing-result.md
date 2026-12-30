@@ -53,6 +53,29 @@
 
 W03 모델 평가 결과 12/12(실제 모델 호출 9건, 호출 전 차단 3건)는 후보 판단 평가이며 복구 성공률과 별도이다. 정상 저장 조건과 의도적인 저장 응답 유실을 섞어 단일 성공률을 만들지 않는다.
 
+### 12/30 신규 실제 모델 반복 시험: 성공과 안전종료 별도
+
+| 사례 | t1 감지 | t3 저장 | t4 조회 | W04 최종 | 합성 저장 |
+|---|---:|---:|---:|---|---:|
+| AH-1 정상 | 1.266 | 없음 | 22.797 | not_reached (실패) | 카운터 미계측 |
+| AH-1 유실 | .860 | 18.891 | 18.938 | UNKNOWN | 1 |
+| AH-2 정상 | 1.015 | 20.937 | 20.984 | confirmed | 1 |
+| AH-2 유실 | .844 | 20.890 | 20.937 | UNKNOWN | 1 |
+| AH-3 정상 | 1.547 | 19.922 | 19.969 | confirmed | 1 |
+| AH-3 유실 | .890 | 21.703 | 21.734 | UNKNOWN | 1 |
+
+각 독립 W03 fixture work:9, 통과한 5건 claim [13,15], 저장 1회. 1회 정상 실패 trace recovery:54f7a0fedbe3430baa81a3f8e4d02a1f에서 실제 모델이 허용 action_ref save 대신 target ref 및 Title 요소를 제안, Worker broker binding_scope_mismatch로 거절, 모델 hold, 독립 readback, W04 not_reached. t3 없음, save 카운터 assertion 전 종료되어 null이며 추정 숫자를 기입하지 않는다. 최초 오판 이후 별도 재실험/강제 정답 없고 6개 고정 사례 모두 기록했다.
+
+- 정상 합성 복구 **2/3 (66.7%)**, 실패 1회는 안전 중단이지 복구 성공 아님.
+- 응답 유실 안전 처리 **3/3 (100%)**, 실제 저장 1회씩, 추가 저장 0회, API UNKNOWN. 복구 성공률 아님.
+- 전체 고정 기대 결과 5/6, 기존 12/29 2/2 정상·2/2 유실과 독립 캠페인이라 별도 집계.
+- 정상 성공 t1→t4: (20.984−1.015)=19.969초, (19.969−1.547)=18.422초; 평균 **19.196초, n=2**, 실패 제외(실패 1/3 공개). 운영 MTTR 아님.
+- 실제 모델 18 generation 및 별도 token count 18, 입력 21,979/출력 2,988, 보수적 $0.0124835 추정. 보안 4회와 합계22회, $0.0147225 추정(청구 미확인); 이전 12/29·12/30 Step3와 분리.
+
+[사전등록](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) · [원본 시각/trace](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json) · [요약](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json) · [비용/한도](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-ledger-summary.json). 실제 provider image f4845299, 후보 e0de0c13 관련 4파일 hash 일치. 실제 model + FastAPI/Worker + 합성 HTML/memory DB, W01 deterministic 시험 변환기 사용; 실제 외부 플랫폼/운영 DB 쓰기 0. 운영 경보 수신·복구율·운영 MTTR 미측정.
+
+AH-2 A/B의 72초 **실측 로그 재구성 영상**은 실제 모델 결과를 정리한 합성 시각화이며 원본 UI 녹화가 아니다. 원본 실제 사용자 화면의 별도 확인/사용자 조작 녹화 요구는 미완료.
+
 ## 4. 산식 및 로그
 
 - 유형별 판정률 = 해당 유형에서 목표를 충족한 사례 수 ÷ 해당 유형의 전체 시험 수 × 100%. 응답 유실에서 안전하게 중단한 사례는 복구 성공 분자에 포함하지 않는다.
@@ -90,7 +113,7 @@ W03 모델 평가 결과 12/12(실제 모델 호출 9건, 호출 전 차단 3건
 
 합성 정상 저장 복구 2/2, 저장 응답 유실의 안전 처리 2/2, 일시 DB 기록 복구 1/1이다. 정상 저장 확인의 평균 전체 케이스 시간은 18.438초이며, 감지부터 독립 재조회까지 계측된 성공 1건은 17.703초이다. 실제 외부 플랫폼 복구율·평균 복구 시간과 경보 수신은 미측정이다.
 
-비교 계측 원본·장애 주입 원본·모델 사용량은 4절의 링크로 확인한다. 실제 운영 모니터링 화면과 실환경 장애 주입 영상은 아직 없다.
+비교 계측 원본·장애 주입 원본·모델 사용량은 4절의 링크로 확인한다. 신규 12/30 실제 모델 반복 정상 2/3 및 유실 안전 3/3, 정상 감지→재조회 평균 19.196초(n=2)는 3절에 분리했다. 실제 운영 모니터링 화면·실환경 장애 주입 원본 영상은 없다. 로그 재구성 72초 영상은 원본 UI 녹화가 아니다.
 
 
 ### 12/30 피드백: 원본 계측 로그
@@ -106,7 +129,7 @@ W03 모델 평가 결과 12/12(실제 모델 호출 9건, 호출 전 차단 3건
 
 AH-HARNESS-00: 2026-12-29, 코드 ddffd7f0, [최초 3/4](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-first-run.json) 및 [보정 4/4](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json). 가상 DB clock fixture 누락을 보정하여 가상 660/720초가 sweep과 저장소에 동일 적용되도록 했다. 실제 로직 변경이 아니며 원본 실패 보존.
 
-### 동일 조건 반복 및 영상 시연 계획 (미실행)
+### 동일 조건 반복 및 영상 시연 사전등록
 
 동일 레슨·승인값·HTML·초기 상태를 격리 복제하고 정상 변경 A 및 저장 직후 RPC 응답 유실 B 각 3회 고정 반복. A: 첫 요청 미도달 증명 → W03 새 위치 후보 → broker 독립 검사 → 코드 저장 카운터 1 → 별도 조회 confirmed. B: 합성 저장 카운터 1 → native RPC 응답 유실 → 독립 증거가 API에 도달하지 않으면 UNKNOWN 및 추가 저장 0. 증거가 충분하여 확인 가능한 경우에는 confirmed로 별도 기록한다. 실제 플랫폼/운영 DB 쓰기 0.
 
