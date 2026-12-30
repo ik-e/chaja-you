@@ -240,7 +240,8 @@ class PlaywrightReadAdapter:
                 if not claimed:
                     return self._read_access(page, profile, account_id, work_record_id)
                 renewal = None
-                if (self.allow_kmong_foreground_renewal and not existing_only and purpose is Purpose.READ
+                if (self.allow_kmong_foreground_renewal and not existing_only
+                        and purpose in {Purpose.READ, Purpose.IMPORT, Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE}
                         and self.settings.kmong_auth_renewal and self.settings.upstream_proxy
                         and work_record_id is not None and work_record_id > 0
                         and profile.origin == "https://kmong.com"

@@ -408,7 +408,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         adapter = PlaywrightReadAdapter(
             {body.platform_id: profile}, open_context, browser, live=viewer, require_live_for_work=True,
             allow_kmong_foreground_renewal=(body.keep_profile and not body.existing_only
-                                           and body.purpose == "READ" and body.work_record_id is not None
+                                           and body.purpose in {"READ", "IMPORT", "CREATE", "UPDATE", "DELETE"}
+                                           and body.work_record_id is not None
                                            and body.work_record_id > 0),
         )
         try:

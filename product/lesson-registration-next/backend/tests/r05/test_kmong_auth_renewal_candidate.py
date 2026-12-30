@@ -168,7 +168,8 @@ def test_observability_distinguishes_fetched_origin_response(caplog):
 
 
 @pytest.mark.parametrize("reservation,status,raises", [("reserved",307,False),("reserved",307,True),("already_attempted",202,False)])
-def test_d8_never_accepts_failed_renewal_even_if_marker_available(monkeypatch,reservation,status,raises):
+@pytest.mark.parametrize("purpose", ["READ", "IMPORT", "CREATE", "UPDATE", "DELETE"])
+def test_d8_never_accepts_failed_renewal_even_if_marker_available(monkeypatch,reservation,status,raises,purpose):
     from app.adapters.browser.reader import PlaywrightReadAdapter
     from app.adapters.browser.profile import ReadProfile
     from app.adapters.browser.session import BrowserSettings
@@ -195,7 +196,20 @@ def test_d8_never_accepts_failed_renewal_even_if_marker_available(monkeypatch,re
         if raises:raise Error("synthetic navigation error")
         return AccessObservation(Tri.NO,Tri.YES,Tri.YES,Tri.YES,datetime.now(UTC))
     monkeypatch.setattr(adapter,"_read_access",read)
-    result=adapter.observe_access(7,PlatformList(1),Purpose.READ,17)
+    result=adapter.observe_access(7,PlatformList(1),Purpose(purpose),17)
     assert result.login_required is Tri.UNKNOWN
     assert result.account_matches is Tri.UNKNOWN
     assert result.permission is Tri.UNKNOWN
+
+
+def test_local_opt_in_requires_explicit_local_verified_proxy_and_does_not_enable_production():
+    env={"BROWSER_KMONG_LOCAL_AUTH_RENEWAL":"true",
+         "BROWSER_KMONG_LOCAL_AUTH_RENEWAL_PROXY_VERIFIED":"true",
+         "BROWSER_UPSTREAM_PROXY":"egress-proxy:3128", "CHAJAYOU_DEPLOYMENT_ENV":"local"}
+    assert settings_from_env(env).kmong_auth_renewal
+    for key,value in (("BROWSER_KMONG_LOCAL_AUTH_RENEWAL_PROXY_VERIFIED","false"),
+                      ("CHAJAYOU_DEPLOYMENT_ENV","production"),
+                      ("BROWSER_UPSTREAM_PROXY","localhost:3128"),
+                      ("BROWSER_LOGIN_ALLOW_ANY_HOSTS","true"),
+                      ("BROWSER_KMONG_DEV_AUTH_RENEWAL","true")):
+        with pytest.raises(ValueError): settings_from_env({**env,key:value})

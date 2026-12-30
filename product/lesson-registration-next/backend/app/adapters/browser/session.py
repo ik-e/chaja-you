@@ -83,7 +83,7 @@ class BrowserSettings:
         8_000  # how long a page may take to draw what the profile looks for
     )
     locale: str = "ko-KR"
-    kmong_auth_renewal: bool = False  # reviewed dev-only transport, default off
+    kmong_auth_renewal: bool = False  # reviewed foreground dev/local transport, default off
     upstream_proxy: str | None = (
         None  # host:port of the deployment's egress proxy, if any (R01)
     )
@@ -305,15 +305,19 @@ def settings_from_env(environ) -> BrowserSettings:
             raise ValueError(
                 "BROWSER_UPSTREAM_PROXY must be a host and valid port without credentials"
             )
-    enabled = environ.get("BROWSER_KMONG_DEV_AUTH_RENEWAL", "false").lower() == "true"
-    if enabled and (
-        environ.get("CHAJAYOU_DEPLOYMENT_ENV") != "development"
-        or environ.get("DEV_QA_CELL_NAME") != "DevCell01"
-        or proxy != "egress-proxy:3128"
-        or environ.get("BROWSER_LOGIN_ALLOW_ANY_HOSTS", "false").lower() != "false"
-        or environ.get("BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED", "false").lower() != "true"
-    ):
-        raise ValueError("Kmong renewal requires DevCell01 development and independently verified explicit egress proxy")
+    dev_enabled = environ.get("BROWSER_KMONG_DEV_AUTH_RENEWAL", "false").lower() == "true"
+    local_enabled = environ.get("BROWSER_KMONG_LOCAL_AUTH_RENEWAL", "false").lower() == "true"
+    enabled = dev_enabled or local_enabled
+    if enabled:
+        deployment = environ.get("CHAJAYOU_DEPLOYMENT_ENV")
+        approved_dev = (dev_enabled and not local_enabled and deployment == "development"
+                        and environ.get("DEV_QA_CELL_NAME") == "DevCell01"
+                        and environ.get("BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED", "false").lower() == "true")
+        approved_local = (local_enabled and not dev_enabled and deployment == "local"
+                          and environ.get("BROWSER_KMONG_LOCAL_AUTH_RENEWAL_PROXY_VERIFIED", "false").lower() == "true")
+        if (not (approved_dev or approved_local) or proxy != "egress-proxy:3128"
+                or environ.get("BROWSER_LOGIN_ALLOW_ANY_HOSTS", "false").lower() != "false"):
+            raise ValueError("Kmong renewal requires an explicitly opted-in local/DevCell01 environment and independently verified explicit egress proxy")
     return BrowserSettings(
         kmong_auth_renewal=enabled,
         channel=environ.get("BROWSER_CHANNEL") or None,
