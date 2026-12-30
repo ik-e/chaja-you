@@ -237,6 +237,43 @@ def local_le_validation_enabled(env, origins):
     return local_platform_validation_enabled(env, origins, "CHAJAYOU_TEST_LE_WORKBENCH_ENABLED")
 
 
+def local_mule_validation_enabled(env, origins):
+    # Keep the exceptional POST route out of deployed cells even if a flag
+    # is accidentally supplied. Require exact plain-HTTP loopback origins.
+    from urllib.parse import urlsplit
+    if (env.get("CHAJAYOU_DEPLOYMENT_ENV", "").lower() not in {"", "local", "test"}
+            or env.get("BROWSER_UPSTREAM_PROXY","").strip()
+            or env.get("CHAJAYOU_TEST_MULE_READ_WORKBENCH_ENABLED", "false").lower() != "true"
+            or env.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() != "true"
+            or not origins):
+        return False
+    try:
+        return all((p:=urlsplit(o)).scheme == "http" and p.hostname in {"127.0.0.1","localhost","::1"}
+                   and p.username is None and p.password is None and p.path == ""
+                   and not p.query and not p.fragment and (p.port is None or 0 < p.port <= 65535)
+                   for o in origins)
+    except ValueError:
+        return False
+
+
+class LocalMuleValidationSupport(SupportPolicy):
+    """Explicit local-only READ of exact V2 reference; no IMPORT or writes."""
+    def __init__(self, ordinary, reference):
+        self.ordinary=ordinary
+        self.pin=canonical_digest(reference)
+
+    def facts(self, anchor, row, purpose, target=None):
+        if row.homepage_url!="https://www.mule.co.kr":
+            return self.ordinary.facts(anchor,row,purpose,target)
+        if purpose is Purpose.IMPORT:
+            return SupportFacts("unsupported","board_reverse_conversion_excluded")
+        if purpose is not Purpose.READ:
+            return SupportFacts("unsupported","mule_local_read_only")
+        if _version(row)==2 and canonical_digest(row.reference)==self.pin:
+            return SupportFacts("supported","local_validation_only")
+        return SupportFacts("unverified","support_evidence_missing")
+
+
 class LocalPrompieValidationSupport(SupportPolicy):
     """Pinned local curriculum validation; write requires explicit separate opt-in."""
     def __init__(self, ordinary, reference, *, allow_write=False):

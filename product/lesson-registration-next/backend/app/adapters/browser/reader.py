@@ -1,7 +1,7 @@
 """Read-only browser adapter: D8 access observation and D1 list/detail observation with Playwright.
 
 Safety (enforced in the browser, not by convention):
-- every request that is not GET/HEAD is aborted before it leaves the browser;
+- every request that is not GET/HEAD is aborted, except exact opt-in local Mule UI read actions;
 - every request to a host outside the platform profile is aborted;
 - the adapter never types or submits; pinned non-effect navigation/section expansion may be clicked under the read-only guard.
 `execute` (D4-D6) is deliberately disabled here and returns NOT_REACHED until real external writes are approved.
@@ -57,16 +57,26 @@ class GuardLog:
     """What the read-only guard refused during one observation (counts only, no URLs or bodies)."""
     blocked_methods: int = 0
     blocked_hosts: int = 0
+    auth_renewal_failed: bool = False
 
 
-def install_read_only_guard(context: BrowserContext, allowed_hosts: frozenset[str], log: GuardLog):
+def install_read_only_guard(context: BrowserContext, allowed_hosts: frozenset[str], log: GuardLog, *, mule_gate=None, renewal=None):
+    if mule_gate is not None and renewal is not None:
+        raise ValueError("External read exceptions must not be combined")
     metrics = context_metrics(context)
     def note(request, reason):
         if metrics is not None:
             metrics.guard(request, "read_only", reason)
     def guard(route: Route) -> None:
         request = route.request
+        if renewal is not None and renewal.handle(route):
+            note(request, "allowed")
+            return
         if request.method.upper() not in READ_METHODS:
+            if mule_gate is not None and "www.mule.co.kr" in allowed_hosts and mule_gate.accepts(request):
+                note(request, "allowed")
+                mule_gate.forward(route)
+                return
             log.blocked_methods += 1
             note(request, "method_not_read")
             route.abort("blockedbyclient")
@@ -116,14 +126,16 @@ class PlaywrightReadAdapter:
     last_guard: GuardLog = field(default_factory=GuardLog)
     live: "PlaywrightRemoteViewer | None" = None      # open login sessions, if the remote viewer is composed
     require_live_for_work: bool = False
+    mule_read_workbench: bool = False
+    allow_kmong_foreground_renewal: bool = False
 
     # ------------------------------------------------------------ plumbing
-    def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None, *, existing_only: bool = False):
+    def _open(self, account_id: int, profile: ReadProfile, work_record_id: int | None, *, existing_only: bool = False, mule_gate=None):
         self.last_guard = GuardLog()
         ctx_manager = browser_context(self.opener, account_id, profile.anchor, work_record_id, self.settings,
                                       profile.allowed_hosts, existing_only=existing_only)
         context = ctx_manager.__enter__()
-        install_read_only_guard(context, profile.allowed_hosts, self.last_guard)
+        install_read_only_guard(context, profile.allowed_hosts, self.last_guard, mule_gate=mule_gate)
         return ctx_manager, context
 
     @staticmethod
@@ -214,6 +226,7 @@ class PlaywrightReadAdapter:
 
     def _observe_access(self, account_id: int, target: Target, purpose: Purpose,
                         work_record_id: int | None, *, existing_only: bool) -> AccessObservation:
+        self.last_guard = GuardLog()
         profile = self.profiles.get(target.platform_id)
         if profile is None:
             return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "platform_not_supported")
@@ -226,9 +239,26 @@ class PlaywrightReadAdapter:
             def check(page):
                 if not claimed:
                     return self._read_access(page, profile, account_id, work_record_id)
-                guard = install_read_only_guard(page.context, profile.allowed_hosts, self.last_guard)
+                renewal = None
+                if (self.allow_kmong_foreground_renewal and not existing_only and purpose is Purpose.READ
+                        and self.settings.kmong_auth_renewal and self.settings.upstream_proxy
+                        and work_record_id is not None and work_record_id > 0
+                        and profile.origin == "https://kmong.com"
+                        and getattr(page.context, "_chaja_kmong_renewal_proxy", None) == self.settings.upstream_proxy):
+                    from app.adapters.browser.kmong_auth_renewal import KmongReadRenewal
+                    renewal = KmongReadRenewal(page, self.last_guard, lambda: self.live.reserve_kmong_read_renewal(
+                        account_id, target.platform_id, work_record_id))
+                guard = install_read_only_guard(page.context, profile.allowed_hosts, self.last_guard, renewal=renewal)
                 try:
-                    return self._read_access(page, profile, account_id, work_record_id)
+                    try:
+                        seen = self._read_access(page, profile, account_id, work_record_id)
+                    except PlaywrightError:
+                        if not self.last_guard.auth_renewal_failed:
+                            raise
+                        seen = None
+                    if self.last_guard.auth_renewal_failed:
+                        return AccessObservation(Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, _now(), "login_state_unclear")
+                    return seen
                 finally:
                     page.context.unroute("**/*", guard)
             seen = self.live.observe_login(account_id, target.platform_id, work_record_id, check)
@@ -278,6 +308,14 @@ class PlaywrightReadAdapter:
             return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
                                        reason_code="url_outside_platform")
 
+        mule_gate=None
+        if profile.origin=="https://www.mule.co.kr":
+            from app.adapters.browser.mule_read import MuleOwnReadGate,pinned_reference
+            if (not self.mule_read_workbench or self.settings.upstream_proxy or existing_only or not isinstance(work_record_id,int)
+                    or work_record_id <= 0 or not pinned_reference(reference)):
+                return ObservationEvidence(target,scope,ObservationStatus.UNKNOWN,observed_at=_now(),
+                    reason_code="read_support_unverified")
+            mule_gate=MuleOwnReadGate()
         require_live_session = require_live_session or (self.require_live_for_work and work_record_id is not None)
         # Interactive W02/I01 reads must use the exact browser context where the user just logged in.
         # Reopening a separate context here loses cookies whenever persistent-profile consent is off.
@@ -292,10 +330,10 @@ class PlaywrightReadAdapter:
             if callable(run_observation):
                 def guarded_observation(page):
                     context = page.context
-                    guard = install_read_only_guard(context, profile.allowed_hosts, self.last_guard)
+                    guard = install_read_only_guard(context, profile.allowed_hosts, self.last_guard, mule_gate=mule_gate)
                     before = set(context.pages)
                     try:
-                        return self._observe_page(page, account_id, target, scope, profile, reference)
+                        return self._observe_page(page, account_id, target, scope, profile, reference, mule_gate=mule_gate)
                     finally:
                         for tab in set(context.pages)-before:
                             try:tab.close()
@@ -311,7 +349,7 @@ class PlaywrightReadAdapter:
             return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
                                        reason_code="viewer_session_unavailable")
         try:
-            manager, context = self._open(account_id, profile, work_record_id, existing_only=existing_only)
+            manager, context = self._open(account_id, profile, work_record_id, existing_only=existing_only,mule_gate=mule_gate)
         except ProfileMissing:
             return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
                                        reason_code="profile_missing")
@@ -319,16 +357,50 @@ class PlaywrightReadAdapter:
             return ObservationEvidence(target, scope, ObservationStatus.UNKNOWN, observed_at=_now(),
                                        reason_code="profile_busy")
         try:
-            return self._observe_page(context.new_page(), account_id, target, scope, profile, reference)
+            return self._observe_page(context.new_page(), account_id, target, scope, profile, reference, mule_gate=mule_gate)
         finally:
             manager.__exit__(None, None, None)
 
     def _observe_page(self, page: Page, account_id: int, target: Target, scope: ObservationScope,
-                      profile: ReadProfile, reference: JsonObject | None = None) -> ObservationEvidence:
+                      profile: ReadProfile, reference: JsonObject | None = None, *, mule_gate=None) -> ObservationEvidence:
         def result(status: ObservationStatus, observed_at: datetime | None = None, reason: str | None = None, **kw):
             return ObservationEvidence(target, scope, status, observed_at=observed_at or _now(), reason_code=reason, **kw)
 
         try:
+            if profile.origin=="https://www.mule.co.kr":
+                from app.adapters.browser.mule_read import read_mule_own,exact_lesson_url
+                # Fail closed even if this adapter is called directly without a
+                # locally admitted D1 gate. Never infer ownership from public detail.
+                if mule_gate is None or not self.mule_read_workbench or self.settings.upstream_proxy:
+                    return result(ObservationStatus.UNKNOWN,reason="read_support_unverified")
+                if not ((isinstance(target,PlatformList) and scope is ObservationScope.LIST)
+                        or (isinstance(target,(LinkedDetail,ExternalDetail)) and scope is ObservationScope.DETAIL
+                            and exact_lesson_url(target.url))):
+                    return result(ObservationStatus.UNKNOWN,reason="unsupported_target")
+                status,items,reason=read_mule_own(page,profile,reference,mule_gate,settle_ms=self.settings.settle_timeout_ms)
+                if isinstance(target,PlatformList):
+                    return result(status,reason=reason,items=items)
+                if status not in {ObservationStatus.CONFIRMED,ObservationStatus.PARTIAL}:
+                    return result(status,reason=reason)
+                if mule_gate.failure or reason in {"http_403","http_429","http_error","platform_unreachable","mule_read_redirect","mule_read_duplicate"}:
+                    return result(ObservationStatus.UNKNOWN,reason=reason)
+                if not any(i["url"]==target.url for i in items):
+                    return result(ObservationStatus.UNKNOWN,reason="ownership_unconfirmed")
+                http_status=self._goto(page,target.url)
+                if http_status!=200 or page.url!=target.url:
+                    return result(ObservationStatus.UNKNOWN,reason="http_403" if http_status==403 else "http_429" if http_status==429 else "platform_unreachable")
+                if self._needs_login(page,profile):
+                    return result(ObservationStatus.AUTH_REQUIRED,reason="login_required")
+                if profile.detail_fields != {"title":"css=.body-wrapper-board > h2","description":"css=#bbsContent"}:
+                    return result(ObservationStatus.UNKNOWN,reason="structure_changed")
+                title=_text(page,profile.detail_fields["title"])
+                if not title or not _text(page,profile.detail_fields["description"]):
+                    return result(ObservationStatus.UNKNOWN,reason="structure_changed")
+                at=_now()
+                fields=(*(f for f in self._detail_fields(page,profile,target.url,at) if f.field_id not in STATUS_FIELDS),
+                        ObservedField("registration_status",FieldState.PRESENT,"등록됨"),
+                        *(ObservedField(k,FieldState.UNSUPPORTED) for k in ("exposure_status","review","student_requests")))
+                return result(ObservationStatus.CONFIRMED,at,items=[{"url":target.url,"title":title}],fields=fields)
             if (isinstance(target,PlatformList) and scope is ObservationScope.LIST and
                     profile.origin=="https://soomgo.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
                 from app.adapters.browser.soomgo_services import open_own_soomgo_profile, read_soomgo_public_form

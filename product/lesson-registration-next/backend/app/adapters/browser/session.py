@@ -83,6 +83,7 @@ class BrowserSettings:
         8_000  # how long a page may take to draw what the profile looks for
     )
     locale: str = "ko-KR"
+    kmong_auth_renewal: bool = False  # reviewed dev-only transport, default off
     upstream_proxy: str | None = (
         None  # host:port of the deployment's egress proxy, if any (R01)
     )
@@ -214,6 +215,12 @@ def profile_opener(
                     account_id, platform_anchor, creation_task_id=work_record_id
                 )
             )
+            # APIRequest (route.fetch) does not obey Chromium PAC. Keep PAC and
+            # explicitly bind the same independently verified egress gateway.
+            renewal_proxy = (settings.kmong_auth_renewal and platform_anchor == 0
+                             and settings.block_service_workers and settings.upstream_proxy)
+            proxy_options = {"proxy": {"server": f"http://{settings.upstream_proxy}",
+                                       "bypass": "<-loopback>"}} if renewal_proxy else {}
             context = pw.chromium.launch_persistent_context(
                 str(directory),
                 channel=settings.channel,
@@ -226,6 +233,7 @@ def profile_opener(
                 locale=settings.locale,
                 accept_downloads=False,
                 service_workers="block" if settings.block_service_workers else "allow",
+                **proxy_options,
                 **env,
             )
         except BaseException:
@@ -242,6 +250,8 @@ def profile_opener(
             finally:
                 lock.__exit__(None, None, None)
         context.on("close", close)
+        # Local provenance only, never a caller-supplied wire field.
+        context._chaja_kmong_renewal_proxy = settings.upstream_proxy if renewal_proxy else None
         return context
 
     def open_context(
@@ -295,7 +305,17 @@ def settings_from_env(environ) -> BrowserSettings:
             raise ValueError(
                 "BROWSER_UPSTREAM_PROXY must be a host and valid port without credentials"
             )
+    enabled = environ.get("BROWSER_KMONG_DEV_AUTH_RENEWAL", "false").lower() == "true"
+    if enabled and (
+        environ.get("CHAJAYOU_DEPLOYMENT_ENV") != "development"
+        or environ.get("DEV_QA_CELL_NAME") != "DevCell01"
+        or proxy != "egress-proxy:3128"
+        or environ.get("BROWSER_LOGIN_ALLOW_ANY_HOSTS", "false").lower() != "false"
+        or environ.get("BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED", "false").lower() != "true"
+    ):
+        raise ValueError("Kmong renewal requires DevCell01 development and independently verified explicit egress proxy")
     return BrowserSettings(
+        kmong_auth_renewal=enabled,
         channel=environ.get("BROWSER_CHANNEL") or None,
         executable_path=environ.get("BROWSER_EXECUTABLE") or None,
         navigation_timeout_ms=int(timeout),

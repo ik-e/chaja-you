@@ -211,6 +211,10 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     recovery_scopes = load_reviewed_scopes(values.get("BROWSER_RECOVERY_SCOPES_JSON"))
     store = FileSystemProfileStore(Path(root))
     preview_enabled = values.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() == "true"
+    from app.services.reference.service import local_mule_validation_enabled
+    mule_read_workbench = local_mule_validation_enabled(values,tuple(
+        x.strip() for x in values.get("TRUSTED_ORIGINS","").split(",") if x.strip()))
+
     previews = TestPreview()
     persistent = profile_opener(store, browser)
     temporary = ephemeral_opener(browser)
@@ -228,6 +232,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     write_enabled = values.get(
         "BROWSER_EXTERNAL_WRITES_ENABLED", "false"
     ).lower() == "true" and bool(write_hosts)
+    if mule_read_workbench and (values.get("BROWSER_EXTERNAL_WRITES_ENABLED", "false").lower() != "false" or write_hosts):
+        raise ValueError("Local Mule read workbench cannot enable writes")
 
     from app.adapters.platform_seed import load_read_roles
     roles = load_read_roles()
@@ -400,7 +406,10 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
                         "permission": "unknown", "observed_at": datetime.now(UTC).isoformat(), "reason_code": "profile_busy"}
             body = diagnostic
         adapter = PlaywrightReadAdapter(
-            {body.platform_id: profile}, open_context, browser, live=viewer, require_live_for_work=True
+            {body.platform_id: profile}, open_context, browser, live=viewer, require_live_for_work=True,
+            allow_kmong_foreground_renewal=(body.keep_profile and not body.existing_only
+                                           and body.purpose == "READ" and body.work_record_id is not None
+                                           and body.work_record_id > 0),
         )
         try:
             target = _target(body.target)
@@ -449,7 +458,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
                         "items": [], "fields": [], "observed_at": datetime.now(UTC).isoformat(), "reason_code": "profile_busy"}
             body = diagnostic
         adapter = PlaywrightReadAdapter(
-            {body.platform_id: profile}, open_context, browser, live=viewer, require_live_for_work=True
+            {body.platform_id: profile}, open_context, browser, live=viewer, require_live_for_work=True,
+            mule_read_workbench=mule_read_workbench and not body.existing_only and body.work_record_id is not None and body.work_record_id > 0
         )
         try:
             if body.work_record_id < 0:

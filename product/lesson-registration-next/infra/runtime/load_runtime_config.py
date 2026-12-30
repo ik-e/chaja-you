@@ -68,6 +68,12 @@ _CONFIG_KEYS = {
     "AI_STOP_AT_USD",
     "AI_TRANSFER_POLICY_VERSION",
 }
+# Optional, paired dev-only controls. Missing means OFF; keep existing
+# deployment parameters compatible until the operator approves activation.
+_KMONG_RENEWAL_FLAGS = {
+    "BROWSER_KMONG_DEV_AUTH_RENEWAL",
+    "BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED",
+}
 
 
 def reference_allowlists() -> tuple[set[str], set[str], set[str]]:
@@ -143,15 +149,18 @@ def fetch_config(parameter_name: str, run=subprocess.run) -> dict:
         shell=False,
     )
     value = json.loads(result.stdout)
-    if not isinstance(value, dict) or set(value) != _CONFIG_KEYS:
-        raise ValueError("app configuration fields do not match the fixed schema")
     validate_config(value)
     return value
 
 
 def validate_config(value: dict) -> None:
-    if not isinstance(value, dict) or set(value) != _CONFIG_KEYS:
+    if not isinstance(value, dict) or set(value) not in (_CONFIG_KEYS, _CONFIG_KEYS | _KMONG_RENEWAL_FLAGS):
         raise ValueError("app configuration fields do not match the fixed schema")
+    if _KMONG_RENEWAL_FLAGS <= set(value):
+        enabled = value["BROWSER_KMONG_DEV_AUTH_RENEWAL"]
+        verified = value["BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED"]
+        if type(enabled) is not bool or type(verified) is not bool or enabled != verified:
+            raise ValueError("Kmong renewal flags must be explicit paired booleans")
     for key in ("DB_DSN", "DB_MIGRATION_DSN"):
         raw_dsn = value[key]
         if not isinstance(raw_dsn, str) or any(c in raw_dsn for c in "\r\n$#'\""):
@@ -317,6 +326,10 @@ def install_config(value: dict, api_path: Path, worker_path: Path) -> None:
         "BROWSER_REFERENCE_PUBLIC_PAGES": ",".join(pages),
         "BROWSER_REFERENCE_PUBLIC_ASSETS": ",".join(value["BROWSER_REFERENCE_PUBLIC_ASSETS"]),
         "BROWSER_UPSTREAM_PROXY": "egress-proxy:3128",
+        "CHAJAYOU_DEPLOYMENT_ENV": "development",
+        "DEV_QA_CELL_NAME": "DevCell01",
+        "BROWSER_KMONG_DEV_AUTH_RENEWAL": str(value.get("BROWSER_KMONG_DEV_AUTH_RENEWAL", False)).lower(),
+        "BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED": str(value.get("BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED", False)).lower(),
     }
     migration_path = api_path.with_name("migration.env")
     egress_path = api_path.with_name("egress-proxy.env")

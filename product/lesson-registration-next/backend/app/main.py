@@ -156,10 +156,11 @@ def create_app(
         ):
             raise ServiceUnavailable()
         worker = getattr(current, "browser_worker_client", None)
-        if worker is not None and not worker.check_ready(
-            require_writes=settings.external_execution_enabled
-        ):
-            raise ServiceUnavailable()
+        if worker is not None:
+            worker_ready = (worker.check_read_only_ready() if current.browser_read_only_workbench
+                            else worker.check_ready(require_writes=settings.external_execution_enabled))
+            if not worker_ready:
+                raise ServiceUnavailable()
         try:
             from app.services.transaction import run_read
 
@@ -273,7 +274,15 @@ def compose_browser_services(
             and viewer_parts.hostname in {"localhost", "127.0.0.1", "::1"}
             and viewer_base.rstrip("/") in settings.trusted_origins
         )
-        if not worker.check_ready(require_writes=settings.external_execution_enabled):
+        from app.services.reference.service import local_mule_validation_enabled
+        read_only_workbench = local_mule_validation_enabled(env, settings.trusted_origins)
+        if read_only_workbench and (env.get("BROWSER_EXTERNAL_WRITES_ENABLED", "false").lower() != "false"
+                                    or env.get("BROWSER_EXTERNAL_WRITE_HOSTS", "").strip()):
+            raise ValueError("Local Mule read workbench cannot enable writes")
+        services.browser_read_only_workbench = read_only_workbench
+        worker_ready = (worker.check_read_only_ready() if read_only_workbench
+                        else worker.check_ready(require_writes=settings.external_execution_enabled))
+        if not worker_ready:
             raise ValueError("browser worker is not ready")
         services.external_profiles = worker
         services.external_access = worker
@@ -285,7 +294,7 @@ def compose_browser_services(
             # ReferenceService still has to prove purpose support before work is accepted. This
             # second gate only confirms the explicit deployment switch and isolated worker.
             services.write_admission = lambda uow, target, purpose: bool(
-                services.browser_isolated and services.browser_worker_client is worker
+                not read_only_workbench and services.browser_isolated and services.browser_worker_client is worker
             )
         return
     if viewer_base:
@@ -359,7 +368,9 @@ def compose_browser_services(
             browser_settings,
         )
 
-    reader = PlaywrightReadAdapter(profiles, opener, browser_settings, live=viewer)
+    from app.services.reference.service import local_mule_validation_enabled
+    reader = PlaywrightReadAdapter(profiles, opener, browser_settings, live=viewer,
+        mule_read_workbench=local_mule_validation_enabled(env,settings.trusted_origins))
     services.external_access = reader
     services.external_commands = reader
     services.external_viewer = viewer
@@ -473,6 +484,10 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     if local_le_validation_enabled(env, settings.trusted_origins):
         le_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/hiphople.json").read_text(encoding="utf8"))["reference"]
         services.support_policy = LocalLEValidationSupport(services.support_policy, le_reference)
+    from app.services.reference.service import LocalMuleValidationSupport, local_mule_validation_enabled
+    if local_mule_validation_enabled(env, settings.trusted_origins):
+        mule_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/mule.json").read_text(encoding="utf8"))["reference"]
+        services.support_policy = LocalMuleValidationSupport(services.support_policy,mule_reference)
     from app.services.reference.service import LocalPrompieValidationSupport, local_platform_validation_enabled
     if local_platform_validation_enabled(env, settings.trusted_origins, "CHAJAYOU_TEST_PROMPIE_WORKBENCH_ENABLED"):
         prompie_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/prompie.json").read_text(encoding="utf8"))["reference"]

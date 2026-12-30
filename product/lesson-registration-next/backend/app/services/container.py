@@ -46,6 +46,8 @@ class Services:
     external_viewer: RemoteViewer | None = None
     # True only for adapters reached through the separately sandboxed browser worker contract.
     browser_isolated: bool = False
+    # Local-only workbench: READ is enabled without admitting external writes.
+    browser_read_only_workbench: bool = False
     browser_worker_client: Any = None
     # Local-only development escape hatch for the same-origin viewer on loopback HTTP.
     allow_local_http_viewer: bool = False

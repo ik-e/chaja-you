@@ -173,6 +173,10 @@ class BrowserWorkerClient:
             not require_writes or status.get("read_only") is False
         )
 
+    def check_read_only_ready(self) -> bool:
+        status = self._call("/internal/v1/health", method="GET", timeout=2)
+        return status.get("ready") is True and status.get("read_only") is True
+
     def _profile(self, platform_id: int) -> ReadProfile:
         return self.profiles[platform_id]
 

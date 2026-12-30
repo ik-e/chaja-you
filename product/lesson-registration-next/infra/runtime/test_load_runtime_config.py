@@ -172,6 +172,26 @@ class LoadRuntimeConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_config(value)
 
+    def test_kmong_renewal_flags_default_off_and_require_paired_verified_opt_in(self):
+        enable = "BROWSER_KMONG_DEV_AUTH_RENEWAL"
+        verified = "BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED"
+        for extra in ({enable: True}, {verified: True},
+                      {enable: "true", verified: True},
+                      {enable: True, verified: False}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                validate_config({**config(), **extra})
+        for extra, expected in (({}, "false"), ({enable: False, verified: False}, "false"),
+                                ({enable: True, verified: True}, "true")):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                install_config({**config(), **extra}, base / "api.env", base / "browser-worker.env")
+                worker = (base / "browser-worker.env").read_text(encoding="ascii")
+                self.assertIn(f"{enable}={expected}", worker)
+                self.assertIn(f"{verified}={expected}", worker)
+                self.assertIn("CHAJAYOU_DEPLOYMENT_ENV=development", worker)
+                self.assertIn("DEV_QA_CELL_NAME=DevCell01", worker)
+                self.assertIn("BROWSER_UPSTREAM_PROXY=egress-proxy:3128", worker)
+
     def test_rejects_unsafe_env_chars(self):
         value = config()
         value["SESSION_SECRET"] = "x" * 30 + "#bad"

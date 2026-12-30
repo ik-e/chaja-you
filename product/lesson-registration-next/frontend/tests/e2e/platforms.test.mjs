@@ -59,7 +59,44 @@ appSuite('I3 플랫폼: 등록물과 조회', (t, { page, count, text, until, se
     await press('크몽','.panel--left'); await until('크몽',async()=> (await at()).endsWith('/1'));
     assert.match(await state(), /조회 결과 등록물 없음[\s\S]*마지막 확인/); assert.doesNotMatch(await state(),/로그인 성공/);
     clean();
-  });  test('등록물이 없다는 결과가 나오면 레슨을 다시 읽지 못해도 목록이 본문과 같은 상태를 보인다', async () => {
+  });
+  test('HTTP 429 외부 요청 제한: 이전 연결 보존, 오래된 로그인 상태 제거, 자체 대기 중 조회 차단 및 자동 재호출 없음', async () => {
+    await open('#/platforms/1',{authenticated:true});
+    works().readErrors[1]={code:'OBSERVATION_UNKNOWN',reason_code:'http_429',message:'외부 플랫폼이 요청을 제한했습니다.'};
+    await press('등록물 조회'); await main(/요청 제한 \(429\)/);
+    assert.match(await text('.app-main'), /최소 5분/);
+    assert.match(await text('.listing'), /심사중/);
+    assert.equal(await count('.modal--login'),0);
+    assert.equal(called('W02'),1);
+    assert.equal(await page.run(()=>sessionStorage.getItem('cju.lookup-auth.1')),null);
+    const disabled = () => page.run(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='다시 조회'&&b.checkVisibility())?.disabled);
+    assert.equal(await disabled(),true);
+    await page.run(()=>{location.hash='#/platforms/2';}); await main(/아직|목록 조회|마지막 조회/);
+    await page.run(()=>{location.hash='#/platforms/1';}); await main(/요청 제한 \(429\)/);
+    assert.equal(await disabled(),true); assert.equal(called('W02'),1);
+    // Advance only the stored synthetic test clock, no real external requests.
+    await page.run(()=>{const k='cju.lookup-history.1';const h=JSON.parse(sessionStorage.getItem(k));h.accessFailure.retryNotBefore=Date.now()-1;sessionStorage.setItem(k,JSON.stringify(h));location.hash='#/platforms/2';});
+    await main(/아직|목록 조회|마지막 조회/);
+    await page.run(()=>{location.hash='#/platforms/1';}); await main(/요청 제한 \(429\)/);
+    assert.equal(await disabled(),false); assert.equal(called('W02'),1);
+    works().readErrors={}; await press('다시 조회'); await main(/방금 조회한 결과/); assert.equal(called('W02'),2); clean();
+  });
+  test('HTTP 403은 로그인 필요가 아니고 조회 지원 미확인은 QA 후보여도 외부 조회를 시작하지 않는다', async () => {
+    await open('#/platforms/1',{authenticated:true});
+    works().readErrors[1]={code:'OBSERVATION_UNKNOWN',reason_code:'http_403',message:'외부 플랫폼이 접근을 거부했습니다.'};
+    await press('등록물 조회'); await main(/접근 거부 \(403\)/); assert.match(await text('.listing'),/심사중/);
+    assert.equal(called('W02'),1); assert.equal(await count('.modal--login'),0);
+    assert.equal(await page.run(()=>sessionStorage.getItem('cju.lookup-auth.1')),null);
+    assert.equal(await page.run(()=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='다시 조회'&&b.checkVisibility())?.disabled),false);
+    for (const p of t.server.state.platforms) p.qa_enabled=true;
+    try {
+      await open('#/platforms/3',{lessons:[],ready:{...SUPPORTED,READ:'unverified'}});
+      await main(/조회.*확인 전/); assert.match(await text('.platform-item:has(a[href="#/platforms/3"])'),/조회 지원 미확인/);
+      assert.equal(await page.run(()=>document.querySelector('.platform-login-actions .ui-btn--primary').disabled),true); assert.equal(called('W02'),0);
+    } finally { for (const p of t.server.state.platforms) delete p.qa_enabled; }
+    clean();
+  });
+  test('등록물이 없다는 결과가 나오면 레슨을 다시 읽지 못해도 목록이 본문과 같은 상태를 보인다', async () => {
     await open('#/platforms/3'); works().listings[3] = []; t.server.fail('L02', 'before', 'UNAVAILABLE'); await press('로그인 요청', '.platform-login-actions'); await main(/등록물을 찾지 못했습니다/); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); await until('다시 읽기', async () => called('L02') >= 2); assert.match(await text('.platform-item[data-kind="empty"]'), /숨고/); page.errors.length = 0; clean();
   });
   test('연결이 둘인 레슨도 목록 조회를 막지 않으며 개별 상세 요청을 허용하지 않는다', async () => {

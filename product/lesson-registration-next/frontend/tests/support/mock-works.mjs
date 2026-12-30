@@ -5,7 +5,7 @@ import { mockPrepare } from './mock-preparations.mjs';
 // 쓰기 업무: loginAt(로그인을 기다리는 플랫폼, 없으면 첫 대상), outcomes: { [플랫폼]: OUTCOMES의 이름 }, prep: 준비 장면(mock-preparations.mjs)
 const FIELDS = ['registration_status', 'exposure_status', 'review', 'student_requests'];
 const TEXT = { OBSERVATION_UNKNOWN: '외부 조회 결과를 확인할 수 없습니다.', OBSERVATION_PARTIAL: '요청 범위의 일부를 확인하지 못했습니다.', OBSERVATION_BLOCKED: '현재 조건에서는 외부 대상을 조회할 수 없습니다.', EXTERNAL_AUTH_REQUIRED: '외부 플랫폼 로그인이 필요합니다.', TARGET_NOT_FOUND: '외부 등록물이 존재하지 않습니다.', IMPORT_EVIDENCE_UNAVAILABLE: '불러오기 자료나 대상 기준을 확인하지 못했습니다.' };
-const error = (code) => ({ code, message: TEXT[code] });
+const error = (code) => (typeof code === 'object' ? structuredClone(code) : { code, message: TEXT[code] });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sorted = (targets) => [...targets].sort((a, b) => (`${a.platform_id} ${a.url}` < `${b.platform_id} ${b.url}` ? -1 : 1));
 export const freshWorks = () => ({ rows: new Map(), next: 100, hold: null, readErrors: {}, missing: new Set(), importErrors: new Set(), listings: {}, platformFields: {}, loginAt: null, outcomes: {}, prep: { missing: {}, errors: {}, values: null, files: {} }, preparations: new Map() });
@@ -32,7 +32,7 @@ export function workHandlers(state, MockError) {
   }
   function read({ platform_id, lesson_id, url }) {
     const code = state.works.readErrors[platform_id]; const all = state.works.listings[platform_id] ?? []; const now = new Date().toISOString();
-    const readStatus = (errorCode) => ({ EXTERNAL_AUTH_REQUIRED:'auth_required', OBSERVATION_PARTIAL:'partial', OBSERVATION_BLOCKED:'blocked', TARGET_NOT_FOUND:'not_found' }[errorCode] ?? 'unknown');
+    const readStatus = (errorCode) => ({ EXTERNAL_AUTH_REQUIRED:'auth_required', OBSERVATION_PARTIAL:'partial', OBSERVATION_BLOCKED:'blocked', TARGET_NOT_FOUND:'not_found' }[typeof errorCode === 'object' ? errorCode.code : errorCode] ?? 'unknown');
     if (lesson_id === undefined) {
       if (code) return { platform_id, read_status: readStatus(code), items: [], error: error(code) };
       const items = all.filter((x) => !state.works.missing.has(x.url)).map((x) => itemOf(platform_id, x)); items.forEach((i) => record(platform_id, i));

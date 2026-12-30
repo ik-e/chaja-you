@@ -201,6 +201,7 @@ class LoginSession:
         self._last_d8_result: tuple[str, str, str, str, str | None] | None = None
         self._judged = False                                # D8 saw the current logged-in look and said "not finished"
         self._authenticated_platforms: set[int] = set()
+        self._auth_renewal_work: int | None = None
         self._guard = threading.Lock()
         self._token: str | None = None
         self._listener: Callable[[bytes | None], None] | None = None
@@ -1058,6 +1059,24 @@ class PlaywrightRemoteViewer:
             if exact is not None and exact.alive and exact.profile.platform_id == platform_id:
                 return exact
             return None
+
+    def reserve_kmong_read_renewal(self, account_id: int, platform_id: int, work_record_id: int) -> str:
+        # Called only while the exact foreground D8 route is active. A previously
+        # confirmed platform in this same retained browser is eligibility, not D8 proof.
+        session = self._session_for(account_id, platform_id, work_record_id)
+        if (session is None or not self.settings.account_scoped or not session.keep_profile
+                or work_record_id <= 0 or session.profile.origin != "https://kmong.com"
+                or not session._automation_only or session._input_open.is_set()):
+            return "ineligible"
+        with session._guard:
+            if session.work_id != work_record_id or not session.alive:
+                return "ineligible"
+            if session._auth_renewal_work is not None and work_record_id <= session._auth_renewal_work:
+                return "already_attempted"
+            if platform_id not in session._authenticated_platforms:
+                return "ineligible"
+            session._auth_renewal_work = work_record_id
+            return "reserved"
 
     def is_retained_claim(self, account_id: int, platform_id: int, work_record_id: int | None) -> bool:
         session = self._session_for(account_id, platform_id, work_record_id)
