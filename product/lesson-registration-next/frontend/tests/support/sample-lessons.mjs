@@ -56,3 +56,11 @@ export function summaryOf(l) {
 export const SAMPLE_POLICY = { terms: 'https://policy.example/terms', privacy: 'https://policy.example/privacy' };
 /** 약관 주소는 배포할 때 두 문서에 넣는 값이다. policy: null(받기 전) | { terms, privacy } */
 export const dressPolicy = (html, policy) => (policy ? html.replace('name="terms-url" content=""', `name="terms-url" content="${policy.terms}"`).replace('name="privacy-url" content=""', `name="privacy-url" content="${policy.privacy}"`) : html);
+
+export function confirmedWorkListings(lessons){
+ const lists=sampleListings();for(const id of Object.keys(lists))lists[id]=lists[id].filter(i=>!i.unsure&&i.title);
+ for(const l of lessons)for(const a of l.applied??[]){
+  const list=lists[a.platform_id]??=[];if(!list.some(x=>x.url===a.url))list.push({url:a.url,title:a.content?.lesson?.title??'확인된 등록물',observation:observed()});
+ }
+ return lists;
+}

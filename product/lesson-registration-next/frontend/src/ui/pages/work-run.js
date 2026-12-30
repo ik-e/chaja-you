@@ -72,7 +72,7 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
   function draw() {
     const stage = ended() ? 'result' : 'login'; const name = waitingName(); drawBanner();
     const progress = stepStates({ stage, view, readable: Boolean(approved), notes: { login: name ? `${name} 로그인 대기` : ended() ? '인증 상태는 플랫폼별 결과에서 확인' : { settling: '결과 정리 중', lost: '지금 상태 확인 못함' }[now.phase] ?? '차례대로 처리 중' }, percents: { write: 100, approve: 100, login: null, result: 100 } });
-    if (ended()) progress[2] = { ...progress[2], state: 'open', note: '인증 상태는 플랫폼별 결과에서 확인', percent: null };
+    if (ended()) progress[2] = { ...progress[2], state: view==='login'?'now':'open', note: '인증 상태는 플랫폼별 결과에서 확인', percent: null };
     steps.update(progress);
     // 확인할 때마다 다시 그리면 누르려던 버튼의 초점을 잃는다. 보이는 것이 바뀔 때만 그린다.
     const key = [view, stage, name, JSON.stringify(now.progress ?? [])].join('|'); if (key === drawn) return; drawn = key;

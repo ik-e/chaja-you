@@ -83,16 +83,17 @@ export function createStepCards({ onOpen, onLocked, definitions = STEPS }) {
   return { element, miniElement, segmentBar, update };
 }
 
-/** Selection and confirmation are one visible phase; internal approval remains mandatory. */
+ /** Visible workflow: select/login + verify, approve, execute and see results. */
 export function createWorkStepCards({onOpen,onLocked}) {
-  let selectionView='write';
-  const definitions=[{id:'selection',name:'대상 선택·확인',picture:1},{id:'login',name:'필요 시 로그인',picture:2},{id:'result',name:'결과 확인',picture:3}];
-  const cards=createStepCards({definitions,onOpen:id=>onOpen(id==='selection'?selectionView:id),onLocked});
+  let resultView='login';
+  const definitions=[{id:'write',name:'플랫폼 선택 및 로그인',picture:2},{id:'approve',name:'업무 확정 승인',picture:1},{id:'result',name:'결과 확인',picture:3}];
+  const cards=createStepCards({definitions,onOpen:id=>onOpen(id==='result'?resultView:id),onLocked});
   const update=cards.update;
   return {...cards,update(states){
     const [write,approve,login,result]=states;
-    selectionView=write.state==='now'?'write':approve.state==='now'||approve.state==='done'||approve.state==='open'?'approve':'write';
-    const selected=write.state==='now'?write:approve.state==='now'?approve:write.state==='done'&&(approve.state==='done'||approve.state==='locked')?{...write,state:'done',note:'대상 확인 완료'}:write;
-    update([selected,login,result]);
+    resultView=result.state==='locked'?'login':'result';
+    const running=login.state==='now'||result.state==='locked'&&login.state==='running';
+    const execution=running?{...login,note:login.note,state:login.state}:result;
+    update([write,approve,execution]);
   }};
 }

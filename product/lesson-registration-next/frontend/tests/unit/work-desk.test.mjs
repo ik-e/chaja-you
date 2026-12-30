@@ -47,7 +47,7 @@ test('단계 이동 규칙: 승인 전에는 앞뒤로, 승인 뒤에는 보기�
   assert.equal(states({ stage: 'result', view: 'result', readable: true }), 'done done done now'); assert.equal(states({ stage: 'result', view: 'approve', readable: true }), 'done now done done'); assert.equal(states({ stage: 'result', view: 'login', readable: false }), 'done locked now done');
 });
 test('잠긴 단계는 언제 열리는지, 새로고침 뒤에는 왜 못 보는지 적는다 (S40, S42)', () => {
-  const note = (o, i) => stepStates(o)[i].note; assert.match(note({ stage: 'write', view: 'write' }, 1), /고르면 열림/); assert.match(note({ stage: 'write', view: 'write' }, 2), /승인하면 열림/); assert.match(note({ stage: 'login', view: 'login' }, 3), /끝나면 열림/); assert.match(note({ stage: 'login', view: 'login', readable: false }, 1), /새로고침/); assert.match(note({ stage: 'write', view: 'write', lost: true }, 1), /새로고침/);
+  const note = (o, i) => stepStates(o)[i].note; assert.match(note({ stage: 'write', view: 'write' }, 1), /등록물 확인 후 열림/); assert.match(note({ stage: 'write', view: 'write' }, 2), /승인하면 열림/); assert.match(note({ stage: 'login', view: 'login' }, 3), /끝나면 열림/); assert.match(note({ stage: 'login', view: 'login', readable: false }, 1), /새로고침/); assert.match(note({ stage: 'write', view: 'write', lost: true }, 1), /새로고침/);
   assert.equal(stepStates({ stage: 'login', view: 'login', notes: { login: '탈잉 로그인 대기' } })[2].note, '탈잉 로그인 대기'); assert.equal(stepStates({ stage: 'login', view: 'login' })[2].percent, null, '진행률을 추정하지 않는다');
 });
 

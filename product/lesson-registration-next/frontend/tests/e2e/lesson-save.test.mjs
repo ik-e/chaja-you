@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { appSuite } from '../support/gallery-suite.mjs';
-import { lesson, sampleLessons, uuid } from '../support/sample-lessons.mjs';
+import { lesson, sampleLessons, uuid, confirmedWorkListings } from '../support/sample-lessons.mjs';
 
 const TITLE = '[data-field="lesson.title"] input';
 appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until, seen, at, start, called, type }) => {
   const press = (label, inside = '#root') => page.run((l, s) => { const e = [...document.querySelectorAll(`${s} button, ${s} a`)].find((x) => x.checkVisibility() && (x.textContent.trim() === l || x.getAttribute('aria-label') === l)); if (!e) throw new Error(`버튼 없음: ${l}`); e.focus(); e.click(); }, label, inside);
-  const edit = async (n = 2, title = '내가 고친 제목') => { await start(`#/lessons/${uuid(n)}`, { lessons: sampleLessons() }); await seen('.ed-section'); if (title) await type(TITLE, title); };
+  const edit = async (n = 2, title = '내가 고친 제목') => { await start(`#/lessons/${uuid(n)}`, { lessons: sampleLessons() }); await seen('.ed-section');t.server.state.works.listings=confirmedWorkListings(t.server.state.lessons); if (title) await type(TITLE, title); };
   const row = (n) => t.server.state.lessons.find((l) => l.lesson_id === uuid(n)); const value = () => page.run((s) => document.querySelector(s).value, TITLE);
   const dialog = (pattern) => until(`창 ${pattern}`, async () => pattern.test(await text('dialog'))); const alert = (pattern) => until(`알림 ${pattern}`, async () => pattern.test(await text('.app-main .ui-alert--error'))); const saved = () => until('저장 알림', async () => /저장했습니다/.test(await text('.toast'))); const writes = () => ['L01', 'L04', 'L05', 'L06', 'L07'].map(called).reduce((a, b) => a + b, 0);
   const clean = () => { assert.deepEqual(t.server.contractErrors, []); };
@@ -34,22 +34,22 @@ appSuite('I2 레슨: 저장과 삭제', (t, { page, count, focused, text, until,
   };
   test('플랫폼 선택 후 준비: 선택한 플랫폼의 누락과 보완 동작을 확인한다',async()=>{
     await edit();await press('저장');await saved();assert.equal(called('W01'),0);
-    for(const p of t.server.state.platforms)p.operations.CREATE='supported';
+    for(const p of t.server.state.platforms)Object.assign(p.operations,{CREATE:'supported',READ:'supported'});
     const need={field_id:'test-title',label:'레슨 제목',lesson_path:'/latest/lesson/title',required:true};
     t.server.state.works.prep.missing={1:[need],2:[need],3:[{field_id:'test-desc',label:'상세 소개',lesson_path:'/latest/lesson/description',required:true}]};
     await chooseTargets('플랫폼 선택',['크몽','탈잉','숨고']);assert.equal(called('W01'),1);assert.equal(called('W03'),0);assert.match(await text('.review-card'),/레슨 제목[\s\S]*탈잉[\s\S]*상세 소개/);await press('레슨 제목 입력이 필요합니다. 보완하기');await seen('.ed-section');assert.equal(await page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field),'lesson.title');clean();
   });
   test('선택한 플랫폼 커리큘럼 보완은 상품명 대신 항목 추가 버튼에 초점을 둔다',async()=>{
-    await edit();await press('저장');await saved();for(const p of t.server.state.platforms)p.operations.CREATE='supported';
+    await edit();await press('저장');await saved();for(const p of t.server.state.platforms)Object.assign(p.operations,{CREATE:'supported',READ:'supported'});
     t.server.state.works.prep.missing={1:[{field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:'/latest/lesson/packages',required:true},{field_id:'KMONG-P08.3.1-F05',label:'패키지 작업 기간',required:true}]};
     await chooseTargets('플랫폼 선택',['크몽']);await press('커리큘럼 추가');await seen('.ed-section');await until('커리큘럼 초점',async()=>page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field==='packages.0.items'&&document.activeElement.tagName==='BUTTON'));assert.match(await focused(),/항목 추가/);assert.equal(called('W03'),0);clean();
   });
   test('상품이 여러 개면 일반 누락과 명시 상품 경로를 각각 정확히 이동한다',async()=>{
-    for(const exact of [false,true]){await edit(1,'');for(const p of t.server.state.platforms)p.operations.UPDATE='supported';t.server.state.works.prep.materialsSupported={1:true,2:true,3:true};t.server.state.works.prep.missing={1:[{field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:exact?'/latest/lesson/packages/1/curriculum':'/latest/lesson/packages',required:true}]};
+    for(const exact of [false,true]){await edit(1,'');for(const p of t.server.state.platforms)Object.assign(p.operations,{UPDATE:'supported',READ:'supported'});t.server.state.works.prep.materialsSupported={1:true,2:true,3:true};t.server.state.works.prep.missing={1:[{field_id:'KMONG-P08.5-F04',label:'커리큘럼',lesson_path:exact?'/latest/lesson/packages/1/curriculum':'/latest/lesson/packages',required:true}]};
     await chooseTargets('플랫폼 선택',['크몽']);await press(exact?'커리큘럼 추가':'커리큘럼 추가 (온라인반)');await seen('.ed-section');await until('두 번째 상품',async()=>page.run(()=>document.activeElement.closest('[data-field]')?.dataset.field==='packages.1.items'));assert.equal(called('W03'),0);clean();}
   });
   test('선택한 플랫폼 준비 실패는 저장 완료와 구분하고 선택을 유지한다',async()=>{
-    await edit();await press('저장');await saved();for(const p of t.server.state.platforms)p.operations.CREATE='supported';await press('플랫폼 선택');await seen('.targets');assert.equal(called('W01'),0);await page.run(()=>document.querySelector('.targets input').click());t.server.fail('W01','before','UNAVAILABLE');await press('1곳 준비 검사','.app-foot');await alert(/준비 검사를 하지 못했습니다[\s\S]*아무것도 보내지 않았습니다/);assert.equal(await count('.targets input:checked'),1);assert.equal(row(2).latest.lesson.title,'내가 고친 제목');assert.equal(called('W03'),0);clean();
+    await edit();await press('저장');await saved();for(const p of t.server.state.platforms)Object.assign(p.operations,{CREATE:'supported',READ:'supported'});await press('플랫폼 선택');await seen('.targets');assert.equal(called('W01'),0);await page.run(()=>document.querySelector('.targets input').click());t.server.fail('W01','before','UNAVAILABLE');await press('1곳 준비 검사','.app-foot');await alert(/준비 검사를 하지 못했습니다[\s\S]*아무것도 보내지 않았습니다/);assert.equal(await count('.targets input:checked'),1);assert.equal(row(2).latest.lesson.title,'내가 고친 제목');assert.equal(called('W03'),0);clean();
   });
   test('S26 두 창에서 같은 레슨 저장: 비교 화면에서 고르기 전에는 쓰지 않는다. 계속·서버 내용·내 내용', async () => {
     const conflict = async () => { await edit(); row(2).latest = { lesson: { title: '다른 곳에서 고친 제목', summary: '재즈가 처음인 분' } }; await press('저장'); await dialog(/어떤 내용으로 저장할까요/); assert.equal(writes(), 0); };

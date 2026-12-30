@@ -102,7 +102,7 @@ export function workHandlers(state, MockError) {
       return {message:'목표 로그인 취소 요청이 접수되었습니다.',data:{goal_index:index,cancel_requested:true}};
     },
     W04({ params, req }) {
-      const w = state.works.rows.get(Number(params.work_id)); if (!w) throw new MockError('NOT_FOUND'); const { operation } = w; const { hold } = state.works; const message = '조회되었습니다.';
+      const w = state.works.rows.get(Number(params.work_id)); if (!w) throw new MockError('NOT_FOUND'); const { operation } = w; const hold = operation==='READ'&&Object.hasOwn(state.works,'readHold')?state.works.readHold:state.works.hold; const message = '조회되었습니다.';
       if (!w.results && hold === 'login' && operation==='READ' && w.allowLogin===false) w.results=w.targets.map(({platform_id,lesson_id})=>({platform_id,...(lesson_id?{lesson_id}:{}),read_status:'auth_required',items:[],error:error('EXTERNAL_AUTH_REQUIRED')}));
         if (!w.results && hold === 'login') return { message, data: { operation, status: 'interaction_required', interaction: { platform_id: state.works.loginAt ?? w.targets[0].platform_id, url: `http://${req.headers.host}/viewer/mock-grant`, expires_at: (w.expires ??= {})[state.works.loginAt] ??= new Date(Date.now() + 80_000).toISOString() }, ...(operation === 'CREATE' || operation === 'UPDATE' || operation === 'DELETE' ? { target_progress: w.targets.map((target, goal_index) => ({ lesson_id:target.lesson_id, platform_id:target.platform_id, goal_index, state: target.platform_id === (state.works.loginAt ?? w.targets[0].platform_id) ? 'login_required' : 'pending' })) } : {}) } };
       if (!w.results && hold) return { message, data: { operation, status: hold } };

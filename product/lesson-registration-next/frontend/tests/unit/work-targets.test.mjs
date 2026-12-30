@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fingerprint, keepPicks, startOperation, targetRows, targetState } from '../../src/core/work-targets.js';
+import { fingerprint, keepPicks, operationGroups, targetRows, targetState } from '../../src/core/work-targets.js';
 import { SUPPORTED, applied, lesson, short, urlAt, uuid } from '../support/sample-lessons.mjs';
 
 const at = (platform_id, more) => ({ platform_id, name: `플랫폼 ${platform_id}`, operations: { ...SUPPORTED, ...more } });
@@ -21,7 +21,7 @@ test('고른 대상은 지금 고를 수 있는 것만 남긴다', () => {
   const rows = targetRows('CREATE', [at(1), at(2)], [full, lesson(2, { latest: short('다') })]); assert.equal(rows.length, 4);
   const pick = (n, platform_id) => ({ lesson_id: uuid(n), platform_id }); assert.deepEqual(keepPicks([pick(1, 1), pick(1, 2), pick(9, 2), pick(2, 1)], rows), [pick(1, 2), pick(2, 1)]);
 });
-test('처음 업무는 등록이고, 모두 연결된 레슨이면 수정으로 연다', () => { assert.equal(startOperation([at(1), at(2)], full), 'CREATE'); assert.equal(startOperation([at(1)], full), 'UPDATE'); });
+test('통합 선택은 연결을 기준으로 후보 업무를 분류하고 서로 다른 요청으로 묶는다',()=>{const rows=targetRows('APPLY',[at(1),at(2)],[full]);assert.deepEqual(rows.map(r=>r.operation),['UPDATE','CREATE']);assert.deepEqual(operationGroups(rows,[full]).map(g=>[g.operation,g.picks.map(p=>p.platform_id)]),[['CREATE',[2]],['UPDATE',[1]]]);});
 test('준비에 쓰이는 내용이 바뀌면 지문이 바뀌고, 임시저장본과 관측은 상관없다', () => {
   assert.notEqual(fingerprint(full), fingerprint({ ...full, latest: short('새') })); assert.notEqual(fingerprint(full), fingerprint({ ...full, applied: [] })); assert.equal(fingerprint(full), fingerprint({ ...full, draft: short('임시'), observations: [{}] }));
   assert.equal(fingerprint({ ...full, latest: { lesson: { title: 'a', summary: 'b' } } }), fingerprint({ ...full, latest: { lesson: { summary: 'b', title: 'a' } } }), '키 순서는 뜻이 없다');

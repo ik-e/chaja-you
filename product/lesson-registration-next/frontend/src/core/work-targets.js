@@ -73,7 +73,7 @@ export const targetRows = (operation, platforms, lessons) => lessons.flatMap((le
   const actual=operation==='APPLY'?operationFor(lesson,platform.platform_id):operation;
   const row=targetState(actual,platform,lesson);
   return { lesson_id:lesson.lesson_id,platform_id:platform.platform_id,lesson,platform,operation:actual,...row,
-    ...(operation==='APPLY'?{text:`${operationName(actual)} · ${row.text}`}: {}) };
+    ...(operation==='APPLY'?{text:`${operationName(actual)} 예정 · ${row.text}`}: {}) };
 }));
 export function operationGroups(picks, lessons){
   const byOp=new Map();
@@ -86,7 +86,6 @@ export function operationGroups(picks, lessons){
   return ['CREATE','UPDATE'].filter(op=>byOp.has(op)).map(operation=>({operation,picks:byOp.get(operation)}));
 }
 export function keepPicks(picks, rows) { const can = new Set(rows.filter((r) => r.can).map(keyOf)); return picks.filter((p) => can.has(keyOf(p))); }
-export const startOperation = (platforms, lesson) => (platforms.length > 0 && platforms.every((p) => (lesson.applied ?? []).some((a) => a.platform_id === p.platform_id)) ? 'UPDATE' : 'CREATE');
 
 /** 준비에 쓰이는 내용만 비교한다. 임시저장이나 상태 조회로는 준비를 버리지 않는다. */
 export const fingerprint = ({ latest, applied, materials }) => JSON.stringify([stable(latest), stable(applied ?? []), materials.map((m) => [m.url, m.targets.filter((t) => t.startsWith('/latest/')).sort()]).filter(([, t]) => t.length > 0)]);

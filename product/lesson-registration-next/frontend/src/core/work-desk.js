@@ -8,7 +8,8 @@ const isOperation = (v) => ['CREATE', 'UPDATE', 'DELETE'].includes(v);
 const isFrom = (v) => v !== null && typeof v === 'object' && (typeof v.lesson_id === 'string' || isId(v.platform_id));
 const isGroup = g=>g&&['CREATE','UPDATE'].includes(g.operation)&&isTargets(g.picks)&&g.picks.length>0&&(g.operation==='UPDATE'||!g.picks.some(hasUpdateFields));
 const isBatch = b=>b&&Array.isArray(b.plan)&&b.plan.every(isGroup)&&Array.isArray(b.remaining)&&b.remaining.every(isGroup)&&Array.isArray(b.completed)&&b.completed.every(x=>isId(x.id)&&['CREATE','UPDATE'].includes(x.operation));
-const isSession = (s) => s !== null && typeof s === 'object' && isFrom(s.from) && (s.operation === null || s.operation==='APPLY' || isOperation(s.operation)) && Array.isArray(s.lessons) && s.lessons.every((x) => typeof x === 'string') && isTargets(s.picks) && (['UPDATE','APPLY',null].includes(s.operation) || !s.picks.some(hasUpdateFields)) && (s.submit === undefined || (isId(s.submit?.preparation_id) && isTargets(s.submit.targets) && !s.submit.targets.some(hasUpdateFields))) && (s.work === undefined || isId(s.work)) && (s.batch===undefined||isBatch(s.batch));
+const isReadCheck=c=>c&&isId(c.id)&&isTargets(c.picks)&&typeof c.at==='number'&&typeof c.done==='boolean';
+const isSession = (s) => s !== null && typeof s === 'object' && isFrom(s.from) && (s.operation === null || s.operation==='APPLY' || isOperation(s.operation)) && Array.isArray(s.lessons) && s.lessons.every((x) => typeof x === 'string') && isTargets(s.picks) && (['UPDATE','APPLY',null].includes(s.operation) || !s.picks.some(hasUpdateFields)) && (s.submit === undefined || (isId(s.submit?.preparation_id) && isTargets(s.submit.targets) && !s.submit.targets.some(hasUpdateFields))) && (s.work === undefined || isId(s.work)) && (s.batch===undefined||isBatch(s.batch))&&(s.readCheck===undefined||isReadCheck(s.readCheck));
 const isWork = (w) => w !== null && typeof w === 'object' && isId(w.id) && isOperation(w.operation) && isTargets(w.targets) && (w.operation==='UPDATE'||!w.targets.some(hasUpdateFields)) && isFrom(w.from);
 const same = (a, b) => JSON.stringify(a.map(pickKey).sort()) === JSON.stringify(b.map(pickKey).sort());
 
@@ -72,7 +73,7 @@ export function createDesk(store, onWorks = () => {}) {
       const batch=session.batch;const [next,...remaining]=batch.remaining;
       const completed=[...batch.completed,{id,operation:session.operation}];
       session={...session,operation:next.operation,picks:next.picks.map(pickOf),batch:{...batch,remaining,completed}};
-      delete session.work;delete session.prepared;prep=null;lostPrep=false;this.auto=true;save();return true;
+      delete session.work;delete session.prepared;delete session.readCheck;prep=null;lostPrep=false;this.auto=true;save();return true;
     },
     prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(pickOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; lostPrep = false; session = { ...session, prepared: true }; save(); },
     reusable({ operation, picks, lessons }) { return Boolean(prep) && !prep.stale && prep.operation === operation && same(prep.picks, picks) && [...prep.marks].every(([id, mark]) => { const l = lessons.find((x) => x.lesson_id === id); return l && fingerprint(l) === mark; }); },
