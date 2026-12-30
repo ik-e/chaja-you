@@ -27,7 +27,7 @@ export const askDeleteLesson = ({ title, kinds, platforms, reason, onConfirm }) 
   title: '이 레슨을 차자유에서 삭제할까요?', focusCancel: true, actions: [CANCEL, { label: '레슨 삭제', grade: 'danger', onClick: onConfirm }],
   body: [reason && el('p', {}, reason), el('div', { class: 'ui-card' }, el('h3', {}, title), el('p', { class: 'ui-sub' }, `${kinds.join(', ')} 기록이 함께 폐기됩니다.`)), el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, `되돌릴 수 없습니다. ${platforms ? `${platforms}에 올린` : '플랫폼에 올린'} 등록물은 지워지지 않습니다.`))],
 });
-export const askDeleteDraft = (onConfirm) => openModal({ title: '작성 중이던 레슨을 삭제할까요?', focusCancel: true, actions: [CANCEL, { label: '삭제', grade: 'danger', onClick: onConfirm }], body: [el('p', {}, '저장한 레슨과 플랫폼에 올린 내용은 그대로 있습니다. 삭제한 내용은 되돌릴 수 없습니다.')] });
+export const askRestore = (onConfirm) => openModal({ title:'저장본을 불러올까요?', focusCancel:true, body:[el('p',{},'현재 작성 중인 내용이 사라지고 선택한 저장본으로 바뀝니다. 불러오기만으로 서버에 저장되거나 외부 등록물이 바뀌지는 않습니다.')], actions:[CANCEL,{label:'불러오기',grade:'primary',onClick:m=>{m.close('done');onConfirm();}}] });
 export const askOverwrite = (onConfirm) => openModal({ title: '작성 중이던 레슨을 바꿀까요?', focusCancel: true, actions: [CANCEL, { label: '바꾸기', grade: 'primary', onClick: (m) => { m.close('done'); onConfirm(); } }], body: [el('p', {}, '가져오지 않은 작성 중이던 레슨이 지금 내용으로 바뀝니다.')] });
 /** onSave가 없으면 임시저장하고 나가는 길을 보이지 않는다. */
 export const askLeave = ({ verb = '나가기', onDiscard, onSave }) => openModal({

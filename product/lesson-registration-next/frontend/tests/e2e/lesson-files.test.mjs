@@ -79,7 +79,7 @@ appSuite('I2 레슨: 사진과 자료', (t, { page, count, lowContrast, text, un
     await start('#/lessons/new', { lessons: 1 }); await seen('.ed-section'); await openPanel('/lesson'); await type('[data-field="lesson.title"] input', '영상 레슨'); await chooseVideo('영상.mp4'); await done(); await press('저장'); await until('L01', async () => called('L01') === 1 && t.server.state.lessons.length === 2);
     const created = t.server.state.lessons.at(-1); assert.deepEqual(created.materials[0].targets, ['/latest/lesson']); assert.equal(created.materials[0].purpose,'intro_video'); const url = created.materials[0].url;
     await type('[data-field="lesson.title"] input', '수정 레슨'); await press('임시저장'); await until('L04', async () => called('L04') === 1 && Boolean(created.draft)); assert.deepEqual(created.materials[0].targets.sort(), ['/draft/lesson', '/latest/lesson']);
-    await press('저장하고 등록할 플랫폼 고르기'); await until('이동', () => page.run(() => location.hash === '#/work')); assert.equal(created.latest.lesson.title, '수정 레슨'); assert.equal(created.materials[0].url, url); assert.equal(called('L05'), 1); clean();
+    await press('플랫폼 선택'); await until('이동', () => page.run(() => location.hash === '#/work')); assert.equal(created.latest.lesson.title, '수정 레슨'); assert.equal(created.materials[0].url, url); assert.equal(called('L05'), 1); clean();
   });
   test('기존 복수 target과 다른 snapshot을 보존하면서 특정 target만 해제한다', async () => {
     const url = 'https://outside.mock.example/a.png'; const content = { lesson: { title: '기존', packages: [{ title: '첫 상품' }, { title: '둘째 상품' }] }, profile: { headline: '강사' } };

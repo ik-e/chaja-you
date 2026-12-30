@@ -20,7 +20,7 @@ workSuite('크몽 금액만 수정: 플랫폼→준비→승인 계약',(t,{page
   }
   test('실제 카드 일반 수정에서 차이 기반 금액 범위 자동 결정, 준비에는 범위 1개, 승인은 기존 W03 ID 계약',async()=>{
     await open(); works().prep.forced={1:response()};
-    await press('수정','.pick .listing');await seen('.ed-section');await press('수정할 플랫폼 고르기','.app-foot');await heading(/수정할 플랫폼 고르기/);
+    await press('수정','.pick .listing');await seen('.ed-section');await press('플랫폼 선택','.app-foot');await heading(/수정할 플랫폼 고르기/);
     assert.doesNotMatch(await text('.app-main'),/금액만 수정/);await press('1곳 준비 검사','.app-foot');
     await heading(/수정 내용 확인/);
     assert.deepEqual(sent('W01'),[{operation:'UPDATE',targets:[scoped]}]);
@@ -32,21 +32,21 @@ workSuite('크몽 금액만 수정: 플랫폼→준비→승인 계약',(t,{page
     assert.deepEqual(sent('W03'),[{preparation_id:102,targets:[pick]}]);clean();
   });
   test('실제 승인 화면에서 동일 금액은 승인 체크·외부 실행 없음',async()=>{
-    await open();works().prep.forced={1:response(true)};await press('수정','.pick .listing');await seen('.ed-section');await press('수정할 플랫폼 고르기','.app-foot');await heading(/수정할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');
+    await open();works().prep.forced={1:response(true)};await press('수정','.pick .listing');await seen('.ed-section');await press('플랫폼 선택','.app-foot');await heading(/수정할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');
     await heading(/수정 내용 확인/);await main(/변경할 내용이 없어 승인 또는 외부 저장을 실행하지 않습니다/);
     assert.equal(await count('.work-check'),0);assert.doesNotMatch(await foot(),/금액만 수정 승인/);assert.equal(called('W03'),0);clean();
   });
   test('일반 수정 경로는 범위를 전송하지 않고, 저장된 금액 범위는 관측 상태가 변할 때 해제',async()=>{
-    await open(true);await press('수정','.pick .listing');await seen('.ed-section');await press('수정할 플랫폼 고르기','.app-foot');await heading(/수정할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');await heading(/수정 내용 확인/);
+    await open(true);await press('수정','.pick .listing');await seen('.ed-section');await press('플랫폼 선택','.app-foot');await heading(/수정할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');await heading(/수정 내용 확인/);
     assert.deepEqual(sent('W01')[0],{operation:'UPDATE',targets:[pick]});assert.doesNotMatch(await text('.review-card'),/금액만 수정 ·/);
-    await open();await press('수정','.pick .listing');await seen('.ed-section');await press('수정할 플랫폼 고르기','.app-foot');await heading(/수정할 플랫폼 고르기/);
+    await open();await press('수정','.pick .listing');await seen('.ed-section');await press('플랫폼 선택','.app-foot');await heading(/수정할 플랫폼 고르기/);
     t.server.state.lessons[0].observations[0].registration_status.value='판매중';
     await page.go(t.server.origin+'/?scope-stale#/work');await heading(/수정할 플랫폼 고르기/);await main(/준비한 수정 범위를 해제했습니다/);
     assert.deepEqual(await primary(),[['준비 검사',true]]);assert.equal(called('W01'),0);clean();
   });
   test('준비 응답에서 요청 수정 범위가 빠지면 승인 화면으로 이동하지 않는다',async()=>{
     await open();works().prep.forced={1:{...response(),omit_update_fields:true}};
-    await press('수정','.pick .listing');await seen('.ed-section');await press('수정할 플랫폼 고르기','.app-foot');await heading(/수정할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');
+    await press('수정','.pick .listing');await seen('.ed-section');await press('플랫폼 선택','.app-foot');await heading(/수정할 플랫폼 고르기/);await press('1곳 준비 검사','.app-foot');
     await main(/요청한 수정 범위와 준비 결과가 다릅니다/);assert.equal(called('W03'),0);clean();
   });
 });

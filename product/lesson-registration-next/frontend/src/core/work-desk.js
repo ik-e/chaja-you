@@ -6,7 +6,9 @@ const isTarget = (t) => t !== null && typeof t === 'object' && typeof t.lesson_i
 const isTargets = (v) => Array.isArray(v) && v.every(isTarget);
 const isOperation = (v) => ['CREATE', 'UPDATE', 'DELETE'].includes(v);
 const isFrom = (v) => v !== null && typeof v === 'object' && (typeof v.lesson_id === 'string' || isId(v.platform_id));
-const isSession = (s) => s !== null && typeof s === 'object' && isFrom(s.from) && (s.operation === null || isOperation(s.operation)) && Array.isArray(s.lessons) && s.lessons.every((x) => typeof x === 'string') && isTargets(s.picks) && (s.operation === 'UPDATE' || !s.picks.some(hasUpdateFields)) && (s.submit === undefined || (isId(s.submit?.preparation_id) && isTargets(s.submit.targets) && !s.submit.targets.some(hasUpdateFields))) && (s.work === undefined || isId(s.work));
+const isGroup = g=>g&&['CREATE','UPDATE'].includes(g.operation)&&isTargets(g.picks)&&g.picks.length>0&&(g.operation==='UPDATE'||!g.picks.some(hasUpdateFields));
+const isBatch = b=>b&&Array.isArray(b.plan)&&b.plan.every(isGroup)&&Array.isArray(b.remaining)&&b.remaining.every(isGroup)&&Array.isArray(b.completed)&&b.completed.every(x=>isId(x.id)&&['CREATE','UPDATE'].includes(x.operation));
+const isSession = (s) => s !== null && typeof s === 'object' && isFrom(s.from) && (s.operation === null || s.operation==='APPLY' || isOperation(s.operation)) && Array.isArray(s.lessons) && s.lessons.every((x) => typeof x === 'string') && isTargets(s.picks) && (['UPDATE','APPLY',null].includes(s.operation) || !s.picks.some(hasUpdateFields)) && (s.submit === undefined || (isId(s.submit?.preparation_id) && isTargets(s.submit.targets) && !s.submit.targets.some(hasUpdateFields))) && (s.work === undefined || isId(s.work)) && (s.batch===undefined||isBatch(s.batch));
 const isWork = (w) => w !== null && typeof w === 'object' && isId(w.id) && isOperation(w.operation) && isTargets(w.targets) && (w.operation==='UPDATE'||!w.targets.some(hasUpdateFields)) && isFrom(w.from);
 const same = (a, b) => JSON.stringify(a.map(pickKey).sort()) === JSON.stringify(b.map(pickKey).sort());
 
@@ -41,6 +43,27 @@ export function createDesk(store, onWorks = () => {}) {
     fromPlatform({ operation, platform_id, lesson_id, lesson_ids, update_fields, target_url }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; const picks=lessons.map((id)=>pickOf({lesson_id:id,platform_id,...(update_fields!==undefined ? {update_fields} : {})})); if (picks.some(priceOnly) && operation!=='UPDATE') throw new TypeError('수정 범위는 수정 업무에만 적용됩니다.'); begin({ from:{platform_id,...(typeof target_url==='string'?{target_url}:{})},operation,lessons,picks,fixedOperation:true }); },
     retry({ from, operation, targets, explicit = false }) { begin({ from, operation, fixedOperation:true, lessons:[...new Set(targets.map((t)=>t.lesson_id))], picks:explicit ? [] : targets.map(pickOf), ...(explicit?{reviewScope:true}:{}) }); this.auto = !explicit; },
     change(next) { session = { ...session, ...next }; save(); },
+    startBatch(groups,{reuse=false}={}){
+      if(session?.submit||session?.work||!groups.length||!groups.every(isGroup))return false;
+      const [first,...remaining]=groups;
+      const kept=reuse&&prep?.operation===first.operation&&same(prep.picks,first.picks);
+      if(!kept)prep=null;lostPrep=false;
+      session={...session,operation:first.operation,picks:first.picks.map(pickOf),fixedOperation:true,batch:{plan:groups,remaining,completed:[]}};
+      if(!kept)delete session.prepared;save();return true;
+    },
+    backToSelection(){
+      if(!session?.batch||session.submit||session.work||session.batch.completed.length)return false;
+      const picks=session.batch.plan.flatMap(g=>g.picks);
+      delete session.batch;
+      session={...session,operation:'APPLY',picks,fixedOperation:true};save();return true;
+    },
+    continueBatch(id){
+      if(session?.work!==id||session.submit||!session.batch?.remaining.length)return false;
+      const batch=session.batch;const [next,...remaining]=batch.remaining;
+      const completed=[...batch.completed,{id,operation:session.operation}];
+      session={...session,operation:next.operation,picks:next.picks.map(pickOf),batch:{...batch,remaining,completed}};
+      delete session.work;delete session.prepared;prep=null;lostPrep=false;this.auto=true;save();return true;
+    },
     prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(pickOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; lostPrep = false; session = { ...session, prepared: true }; save(); },
     reusable({ operation, picks, lessons }) { return Boolean(prep) && !prep.stale && prep.operation === operation && same(prep.picks, picks) && [...prep.marks].every(([id, mark]) => { const l = lessons.find((x) => x.lesson_id === id); return l && fingerprint(l) === mark; }); },
     drop() { prep = null; this.pendingPreparation = null; lostPrep = false; if (session) { session = { ...session }; delete session.prepared; save(); } },
@@ -54,7 +77,7 @@ export function createDesk(store, onWorks = () => {}) {
       const { operation, from, submit } = session; const keys = new Set(submit.targets.map(keyOf));
       if (prep?.id === submit.preparation_id) approved.set(id, { operation, requestId, targets: prep.targets.filter((t) => keys.has(keyOf(t))) });
       const recordedTargets=submit.targets.map((t)=>pickOf(session.picks.find((p)=>keyOf(p)===keyOf(t)) ?? t));
-      const record = { id, operation, targets: recordedTargets, from }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; save();
+      const record = { id, operation, targets: recordedTargets, from }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
     },
     approved: (id) => approved.get(id) ?? null,
     workOf: (id) => records.get(id) ?? null,
@@ -65,7 +88,7 @@ export function createDesk(store, onWorks = () => {}) {
     /** 이 레슨을 담은 준비 결과가 아직 쓸 만한지 */
     covers: (lesson) => Boolean(prep) && !prep.stale && prep.marks.get(lesson.lesson_id) === fingerprint(lesson),
     /** 결과를 확인했거나 없는 업무다. 탭에 남긴 값을 지운다. */
-    seen(id) { works = works.filter((w) => w.id !== id); saveWorks(); if (session?.work === id) store.forget(SESSION); },
+    seen(id) { works = works.filter((w) => w.id !== id); saveWorks(); if(session?.work===id){if(session.batch?.plan.length>1)save();else store.forget(SESSION);} },
   };
   return desk;
 }

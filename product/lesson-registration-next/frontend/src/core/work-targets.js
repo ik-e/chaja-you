@@ -1,7 +1,7 @@
 import { sameView, viewOf, stable } from './draft-recovery.js';
 
 export const OPERATIONS = [['CREATE', '등록'], ['UPDATE', '수정'], ['DELETE', '외부 등록물 삭제']];
-const NAMES = { CREATE: '등록', UPDATE: '수정', DELETE: '삭제' };
+const NAMES = { CREATE: '등록', UPDATE: '수정', DELETE: '삭제', APPLY:'등록·수정' };
 const SUPPORT = { unsupported: '지원하지 않음', unverified: '지원 여부 확인 전' };
 export const operationName = (operation) => NAMES[operation];
 export const keyOf = (t) => `${t.lesson_id} ${t.platform_id}`;
@@ -68,7 +68,23 @@ export function targetState(operation, platform, lesson) {
   const support = SUPPORT[platform.operations[operation]]; if (support && platform.qa_enabled) return { can: true, text: '개발 QA 대상 · 준비 검사에서 검증', next: null, url }; if (support) return no(support, operation === 'CREATE' ? 'manual' : null);
   return { can: true, text: `${NAMES[operation]}할 수 있음`, next: null, url };
 }
-export const targetRows = (operation, platforms, lessons) => lessons.flatMap((lesson) => platforms.map((platform) => ({ lesson_id: lesson.lesson_id, platform_id: platform.platform_id, lesson, platform, ...targetState(operation, platform, lesson) })));
+export const operationFor = (lesson,platformId) => (lesson.applied??[]).some(a=>a.platform_id===platformId)?'UPDATE':'CREATE';
+export const targetRows = (operation, platforms, lessons) => lessons.flatMap((lesson) => platforms.map((platform) => {
+  const actual=operation==='APPLY'?operationFor(lesson,platform.platform_id):operation;
+  const row=targetState(actual,platform,lesson);
+  return { lesson_id:lesson.lesson_id,platform_id:platform.platform_id,lesson,platform,operation:actual,...row,
+    ...(operation==='APPLY'?{text:`${operationName(actual)} · ${row.text}`}: {}) };
+}));
+export function operationGroups(picks, lessons){
+  const byOp=new Map();
+  for(const pick of picks){
+    const lesson=lessons.find(l=>l.lesson_id===pick.lesson_id);if(!lesson)continue;
+    const op=operationFor(lesson,pick.platform_id);
+    if(!byOp.has(op))byOp.set(op,[]);
+    byOp.get(op).push(pickOf(pick));
+  }
+  return ['CREATE','UPDATE'].filter(op=>byOp.has(op)).map(operation=>({operation,picks:byOp.get(operation)}));
+}
 export function keepPicks(picks, rows) { const can = new Set(rows.filter((r) => r.can).map(keyOf)); return picks.filter((p) => can.has(keyOf(p))); }
 export const startOperation = (platforms, lesson) => (platforms.length > 0 && platforms.every((p) => (lesson.applied ?? []).some((a) => a.platform_id === p.platform_id)) ? 'UPDATE' : 'CREATE');
 

@@ -23,15 +23,18 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     await edit(); assert.match(await text('[data-field="lesson.title"]'), /플랫폼별 제목 형식은 준비 검사에서 확인합니다/);
     assert.match(await page.run((s) => document.querySelector(s).getAttribute('aria-describedby').split(' ').map((id) => document.getElementById(id).textContent).join(''), field('lesson.title')), /준비 검사에서 확인합니다/); clean();
   });
-  test('최신본이 없으면 다른 저장본을 자동으로 열지 않는다', async () => {
-    await edit(3); await seen('.option-list'); assert.equal(await count('.ed-section'), 0); assert.match(await text('.app-main'), /작성 중인 레슨이 있습니다/); assert.equal(await text('.app-main .ui-btn--primary'), '이어서 작성하기');
-    await press('이어서 작성하기'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '랩 메이킹 클래스'); assert.match(await text('.ui-badge--accent'), /편집 중: 작성 중이던 레슨/);
-    await edit(5); await seen('.option-list'); assert.equal(await text('.app-main .ui-btn--primary'), '크몽에 올린 레슨 가져오기'); await press('빈 칸에 새로 작성'); await seen('.ed-section'); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), ''); clean();
+  test('최신본이 없으면 빈 입력폼과 가능한 불러오기 버튼을 표시한다',async()=>{
+    await edit(3);await seen('.ed-section');assert.equal(await page.run(s=>document.querySelector(s).value,field('lesson.title')),'');
+    assert.doesNotMatch(await text('.app-main'),/작성 중인 레슨이 있습니다/);await press('임시저장본 불러오기');
+    await until('임시저장본',()=>page.run(s=>document.querySelector(s).value==='랩 메이킹 클래스',field('lesson.title')));
+    await edit(5);await seen('.ed-section');assert.equal(await page.run(s=>document.querySelector(s).value,field('lesson.title')),'');
+    assert.equal(await page.run(()=>[...document.querySelectorAll('button')].some(b=>b.checkVisibility()&&b.textContent==='반영본 불러오기')),true);clean();
   });
-  test('저장된 내용 가져오기: 내용을 골라 바꾸고, 쓰던 내용이 있으면 먼저 묻는다', async () => {
-    await edit(); await press('저장된 내용 가져오기'); assert.equal(await count('dialog .option'), 4); await press('이 내용 가져오기', 'dialog'); await until('임시저장본', async () => /편집 중: 작성 중이던 레슨/.test(await text('.ui-badge--accent')));
-    await type(field('lesson.title'), '더 고친 제목'); await press('저장된 내용 가져오기'); await page.click('dialog .option-group:nth-child(2) .option'); await press('이 내용 가져오기', 'dialog'); await until('확인 창', async () => /저장하지 않은 내용이 있습니다/.test(await text('dialog'))); assert.equal(await focused(), '계속 편집');
-    await press('버리고 가져오기', 'dialog'); await until('반영본', async () => /편집 중: 크몽에 올린 레슨/.test(await text('.ui-badge--accent'))); assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '힙합 기초 크몽판'); assert.equal(called('L04') + called('L05'), 0); clean();
+  test('임시저장본·반영본 복원, 미저장 내용이 있으면 먼저 묻는다',async()=>{
+    await edit();await press('임시저장본 불러오기');await until('임시저장본',()=>page.run(s=>document.querySelector(s).value==='힙합 기초 (고치는 중)',field('lesson.title')));
+    await type(field('lesson.title'),'더 고친 제목');await press('반영본 불러오기');assert.equal(await count('dialog .option'),2);await press('이 내용 가져오기','dialog');
+    await until('확인 창',async()=>/현재 작성 중인 내용이 사라지고/.test(await text('dialog')));assert.equal(await focused(),'취소');await press('불러오기','dialog');
+    await until('반영본',()=>page.run(s=>document.querySelector(s).value==='힙합 기초 크몽판',field('lesson.title')));assert.equal(called('L04')+called('L05'),0);clean();
   });
   test('상품 추가·삭제, 미정, 조건부 입력과 빈 선택항목 저장', async () => {
     await start('#/lessons/new', { lessons: 1 }); await seen('.ed-section');
@@ -94,7 +97,7 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     assert.deepEqual(row.latest.profile,{headline:'기존 소개',contacts:[{type:'PHONE',value:'010-0000-0000',public:true},{type:'PHONE',value:'010-1111-1111',public:false}]});clean();
   });
   test('전체 항목이 있는 레슨을 열기만 하면 바뀐 것으로 보지 않고 값을 잃지 않는다', async () => {
-    await start(`#/lessons/${uuid(1)}`, { lessons: [lesson(1, { latest: FULL })] }); await seen('.ed-section'); assert.equal(await text('.app-foot .ui-btn--primary'), '등록할 플랫폼 고르기'); await type(field('lesson.summary'), '새 요약'); assert.equal(await text('.app-foot .ui-btn--primary'), '저장하고 등록할 플랫폼 고르기');
+    await start(`#/lessons/${uuid(1)}`, { lessons: [lesson(1, { latest: FULL })] }); await seen('.ed-section'); assert.equal(await text('.app-foot .ui-btn--primary'), '플랫폼 선택'); await type(field('lesson.summary'), '새 요약'); assert.equal(await text('.app-foot .ui-btn--primary'), '플랫폼 선택');
     await press('저장'); await until('저장', async () => (await count('.toast')) > 0); assert.deepEqual(t.server.state.lessons[0].latest, { ...FULL, lesson: { ...FULL.lesson, summary: '새 요약' } }); clean();
   });
   test('나갈 때: 주소를 되돌리고 묻는다. 계속·버리기·임시저장', async () => {
@@ -103,10 +106,9 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     await press('플랫폼', '.app-bar'); await seen('dialog'); await press('버리고 나가기', 'dialog'); await until('이동', async () => (await at()).endsWith('#/platforms')); assert.equal(await page.run(() => sessionStorage.length), 0);
     await opened(); await press('임시저장하고 나가기', 'dialog'); await until('이동', async () => (await at()).endsWith('#/platforms')); assert.equal(t.server.state.lessons[1].draft.lesson.title, '고친 제목'); assert.equal(t.server.state.lessons[1].latest.lesson.title, '재즈 피아노 입문'); clean();
   });
-  test('가져오기 창: 두 묶음으로 나누고, 등록을 확인하지 못한 곳은 이유와 함께 잠근다', async () => {
-    await start('#/settings', { lessons: sampleLessons() }); t.server.state.works.hold = 'running'; t.server.state.works.rows.set(5, { operation: 'CREATE', targets: [{ lesson_id: uuid(1), platform_id: 3 }] }); await page.run((id) => sessionStorage.setItem('cju.works', JSON.stringify([{ id: 5, operation: 'CREATE', targets: [{ lesson_id: id, platform_id: 3 }, { lesson_id: id, platform_id: 1 }], from: { lesson_id: id } }])), uuid(1)); await page.go(`${t.server.origin}/?r#/lessons/${uuid(1)}`); await seen('.ed-section'); await press('저장된 내용 가져오기');
-    assert.match(await text('dialog'), /가져오기만으로 저장되지는 않습니다[\s\S]*내가 작성한 내용[\s\S]*마지막으로 저장한 레슨[\s\S]*작성 중이던 레슨[\s\S]*플랫폼에 올린 내용[\s\S]*크몽에 올린 레슨[\s\S]*탈잉에 올린 레슨[\s\S]*숨고 등록 확인 중[\s\S]*확인되면 가져올 수 있어요/);
-    assert.deepEqual(await page.run(() => [...document.querySelectorAll('dialog input')].map((x) => [x.disabled, x.checked])), [[false, false], [false, true], [false, false], [false, false], [true, false]]); assert.deepEqual(await lowContrast(), []); clean();
+  test('반영본 불러오기는 확인된 플랫폼만 표시한다',async()=>{
+    await start('#/settings',{lessons:sampleLessons()});t.server.state.works.hold='running';t.server.state.works.rows.set(5,{operation:'CREATE',targets:[{lesson_id:uuid(1),platform_id:3}]});await page.run(id=>sessionStorage.setItem('cju.works',JSON.stringify([{id:5,operation:'CREATE',targets:[{lesson_id:id,platform_id:3}],from:{lesson_id:id}}])),uuid(1));await page.go(`${t.server.origin}/?r#/lessons/${uuid(1)}`);await seen('.ed-section');await press('반영본 불러오기');
+    assert.equal(await count('dialog .option'),2);assert.match(await text('dialog'),/크몽[\s\S]*탈잉/);assert.doesNotMatch(await text('dialog'),/숨고/);clean();
   });
   test('새로고침: 저장하지 않은 입력이 있으면 브라우저가 묻고, 새로 열면 서버의 내용을 보인다', async () => {
     await edit(2); await seen('.ed-section'); const asked = page.asked; await page.go(`${t.server.origin}/?a#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.equal(page.asked, asked, '쓴 것이 없으면 묻지 않는다');
@@ -131,7 +133,7 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.deepEqual([await count('.panel__body'), await count('.step-card')], [0, 0]); clean();
   });
   test('버튼 위계: 화면마다 주 버튼은 하나이고 이름 없는 입력칸이 없다', async () => {
-    for (const n of [1, 3]) { await edit(n); await seen(n === 1 ? '.ed-section' : '.option-list'); assert.equal(await count('.ui-btn--primary'), 1); }
+    for (const n of [1, 3]) { await edit(n); await seen('.ed-section'); assert.equal(await count('.ui-btn--primary'), 1); }
     await edit(); await seen('.ed-section'); await page.run(() => document.querySelectorAll('details').forEach((d) => { d.open = true; })); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-main input, .app-main select, .app-main textarea')].filter((e) => e.checkVisibility() && !e.getAttribute('aria-label') && !e.labels?.length).map((e) => e.outerHTML)), []);
     assert.deepEqual(await page.run(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i); }), []);
   });
