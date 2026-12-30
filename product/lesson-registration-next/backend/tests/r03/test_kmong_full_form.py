@@ -20,7 +20,7 @@ def test_form_conversion_is_independent_of_work_and_preserves_stage_values():
     req = _request(seed, latest=fixture, materials=materials, purpose=Purpose.CREATE)
     form = engine.convert_form(fixture, req.snapshot.platform_id, snapshot=req.snapshot, materials=materials)
     assert form.readiness == "READY_FOR_APPROVAL"
-    assert Counter(row["status"] for row in form.items) == {"READY": 34, "NOT_CONVERTED": 5}
+    assert Counter(row["status"] for row in form.items) == {"READY": 34, "NOT_CONVERTED": 7}
     assert len({row["field_id"] for row in form.items}) == len(form.items)
     assert len({row["form_page"] for row in form.items}) == 2
     assert form.resolved_target_url is None

@@ -60,9 +60,9 @@ def test_contract_rejects_wrong_type(bad):
 def test_public_link_safety(unsafe):
  with pytest.raises(Unprocessable):_validate_public_links({'profile':{'public_links':[{'kind':'HOMEPAGE','url':unsafe}]}})
 
-def test_kmong_keywords_control_category_and_typed_options_win_legacy_note():
+def test_kmong_subject_controls_category_keywords_stay_search_tags_and_typed_options_win_legacy_note():
  c=content()
- assert value('KMONG-P07-F04',c)=='보컬 레슨'
+ assert value('KMONG-P07-F04',c)=='랩 레슨'
  assert value('KMONG-P08.4-F01',c)==['보컬','피아노']
  assert value('KMONG-P08.3.1-F05',c)==[1]
  assert value('KMONG-P08.3.1-F06',c)==[0]

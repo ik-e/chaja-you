@@ -739,6 +739,8 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
         "KMONG-P08.4-F04",
         "KMONG-P08.4-F06",
         "KMONG-P08.2.1-F01-ONLINE",
+        "KMONG-P08.2.1-ONLINE-PLACE",
+        "KMONG-P08.3.1-F09",
         "KMONG-EDIT-TITLE",
         "KMONG-P07-F01",
         "KMONG-P07-F02",
@@ -836,6 +838,8 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             "KMONG-P08.4-F04",
             "KMONG-P08.4-F06",
             "KMONG-P08.2.1-F01-ONLINE",
+            "KMONG-P08.2.1-ONLINE-PLACE",
+            "KMONG-P08.3.1-F09",
             "KMONG-EDIT-TITLE",
             "MULE-P04-F05",
             "HIPHOPPLAYA-P05-F01",
@@ -851,6 +855,8 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             "KMONG-P08.3.1-F10",
         }
     )
+    assert runtime["KMONG-P08.2.1-ONLINE-PLACE"].executor == "CODE"
+    assert runtime["KMONG-P08.3.1-F09"].executor == "CODE"
     assert soomgo_v3 <= set(runtime)
     assert all(runtime[f"SOOMGO-PREF-{i:02d}"].executor == "USER" for i in range(1,17))
     assert all(runtime[k].executor == "CODE" for k in soomgo_v3 if not k.startswith("SOOMGO-PREF-"))

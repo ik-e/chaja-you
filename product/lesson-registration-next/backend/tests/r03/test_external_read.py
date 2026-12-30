@@ -105,7 +105,9 @@ def test_structured_detail_fields_survive_common_projection_with_identity_and_ti
     target=ExternalDetail(1,"https://platform.invalid/item/1")
     evidence=ObservationEvidence(target,ObservationScope.DETAIL,ObservationStatus.CONFIRMED,
         items=({"url":target.url,"title":"Observed"},),
-        fields=(ObservedField(form_field,FieldState.PRESENT,fields,"browser:1:"+"a"*24),
+        fields=(ObservedField(form_field,FieldState.PRESENT,
+                    ({**{k: {"state":"present","value":v} for k,v in fields.items()},
+                      "KMONG-UNKNOWN":{"state":"unknown"}} if form_field=="kmong_form" else fields),"browser:1:"+"a"*24),
                 ObservedField("registration_status",FieldState.PRESENT,"profile_exists"),
                 *(ObservedField(k,FieldState.NOT_APPLICABLE) for k in ("exposure_status","review","student_requests"))),
         observed_at=NOW)

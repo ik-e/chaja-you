@@ -303,9 +303,9 @@ def test_independent_kmong_draft_price_update(mode, monkeypatch):
         full = prep("UPDATE")
         assert not full["targets"][0]["executable"]
         assert any(
-            e["code"] == "LENGTH_EXCEEDED" and e.get("field_id") == "KMONG-P08.5-F03"
+            e["code"] == "EXTERNAL_OBSERVATION_REQUIRED"
             for e in full["targets"][0]["errors"]
-        ), full
+        ), json.dumps(full, ensure_ascii=True)
     # Price-only writes require an independent target observation.
     assert accept(client, csrf, [{"platform_id": 2, "lesson_id": str(lid)}]).status_code == 202
     p = prep("UPDATE", scoped=True)
