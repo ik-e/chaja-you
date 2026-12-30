@@ -14,9 +14,24 @@ appSuite('I3 플랫폼: 카드 단위 불러오기', (t,{page,count,text,until,s
   });
   test('두 카드 불러오기는 각각 독립 한 건이며 이전 레슨을 변경하지 않는다',async()=>{
     await open();const prev=structuredClone(t.server.state.lessons);const n=prev.length;
-    await clickCard(1);await main(/새 레슨 편집본을 만들었습니다/);await press('다시 조회');await main(/방금 조회한 결과/);
-    await clickCard(2);await main(/새 레슨 편집본을 만들었습니다/);
+    await clickCard(1);await main(/새 레슨 편집본을 만들었습니다/);
+    await clickCard(2);await until('second import complete',async()=>/새 레슨 편집본을 만들었습니다/.test(await text('.pick .listing:nth-child(2)')));assert.equal(called('W02'),1);
     assert.deepEqual(sent('I01').map(x=>x.targets),[[target(11)],[target(12)]]);const saved=rows=>rows.map(({observations,...record})=>record);assert.deepEqual(saved(t.server.state.lessons.slice(0,n)),saved(prev));assert.equal(t.server.state.lessons.length,n+2);clean();
+  });
+  test('processing spinner stays on selected card and other cards stay visible',async()=>{
+    await open();
+    const original=await count('.pick .listing');
+    assert.equal(await page.run(()=>[...document.querySelectorAll('.app-foot button')].some(b=>b.textContent==='다시 조회'&&b.checkVisibility())),true);
+    await page.run(()=>{window.otherCard=document.querySelector('.pick .listing:nth-child(2)');});
+    w().hold='running';await clickCard(1);
+    await until('inline busy button',async()=>await page.run(()=>{const b=document.querySelector('.pick .listing:first-child .listing__actions > button');return b.textContent==='불러오기 진행 중'&&b.getAttribute('aria-busy')==='true'&&b.disabled}));
+    assert.equal(await count('.pick .listing'),original);
+    assert.equal(await page.run(()=>window.otherCard===document.querySelector('.pick .listing:nth-child(2)')&&window.otherCard.checkVisibility()),true);
+    w().hold=null;
+    await until('inline result',async()=>/새 레슨 편집본을 만들었습니다/.test(await text('.pick .listing:first-child')));
+    assert.equal(await count('.pick .listing'),original);
+    assert.equal(await page.run(()=>window.otherCard===document.querySelector('.pick .listing:nth-child(2)')),true);
+    assert.equal(called('I01'),1);assert.equal(called('W02'),1);clean();
   });
   test('서버 거절은 이유를 보여 주고 새 승인이나 외부 쓰기로 이어지지 않는다',async()=>{
     await open();t.server.fail('I01','before','CONFLICT');await clickCard(1);await main(/다른 작업이 진행 중입니다/);assert.equal(called('I01'),1);assert.equal(called('W03'),0);

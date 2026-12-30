@@ -109,14 +109,18 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
   const currentAccessFailure = () => accessFailureView(historyOf(id).accessFailure);
   const retryWaiting = () => (currentAccessFailure()?.wait ?? 0) > 0;
-  let watch = null; let gone = false; let titles = new Map(); let retryTimer = null;
+  let watch = null; let gone = false; let titles = new Map(); let retryTimer = null; let activeResults = null;
   const heading = el('h1', { tabindex: -1 }, name); const lead = el('p', { role: 'status' }); const stage = el('div', { class: 'platform-stage' }); const cards = el('div', { class: 'platform-stage' });
-  const guide = el('div', { class: 'ui-slot' });
+  const guide = el('div', { class: 'ui-slot' }); const footActions=el('div',{class:'ui-row'});
   const right = createPanel({ side: 'right', title: '이 화면 가이드', content: guide });
 
   /** 화면의 한 상태를 그린다. 누른 버튼이 잠기거나 사라져 초점이 갈 곳을 잃으면 제목으로 옮긴다. */
   function draw({ text, note = '', content = [], buttons, guideId = 'platforms', withCards = true }) {
-    lead.textContent = text; const actions=buttons.filter(Boolean);
+    lead.textContent = text; const allActions=buttons.filter(Boolean);
+    const sticky=allActions.filter(b=>authConfirmed(id)&&b.hasAttribute('data-lookup-action')&&b.textContent==='다시 조회');
+    const actions=allActions.filter(b=>!sticky.includes(b));
+    footActions.replaceChildren(...sticky);
+    const foot=footActions.closest('.app-foot');if(foot)foot.hidden=sticky.length===0;
     stage.replaceChildren(...(actions.length ? [el('div',{class:authConfirmed(id)?'platform-page-actions':'platform-login-actions',role:'group','aria-label':'플랫폼 요청'},actions)] : []),...content,...(note?[el('p',{class:'ui-sub'},note)]:[]));
     cards.hidden = !withCards; guide.replaceChildren(...guideContent(guideId)); syncRetryButtons();
     if (document.activeElement === document.body) heading.focus({ preventScroll: true });
@@ -128,8 +132,8 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (retryTimer !== null) clearTimeout(retryTimer);
     retryTimer = null;
     const wait = currentAccessFailure()?.wait ?? 0;
-    for (const root of [stage]) for (const b of root.querySelectorAll('[data-lookup-action]')) {
-      if (b.getAttribute('aria-busy') !== 'true') b.disabled = Boolean(locked) || wait > 0;
+    for (const root of [stage,footActions]) for (const b of root.querySelectorAll('[data-lookup-action]')) {
+      if (b.getAttribute('aria-busy') !== 'true') b.disabled = Boolean(locked) || wait > 0 || Boolean(activeResults?.busy() && footActions.contains(b));
     }
     if (wait > 0) retryTimer = setTimeout(() => {
       if (!gone) { syncRetryButtons(); }
@@ -221,7 +225,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       if (r.ok) { const lookup = { op: 'READ', id: r.data.work_id, probe:!allowLogin, ...(lessonId ? { detailTarget: lessonId, detailUrl:listingsOf(id).find(x=>x.lessonId===lessonId)?.url, intent } : {}) }; keepLookup(store, id, lookup); if (!gone) follow(lookup,null,allowLogin&&!lessonId); return; }
       if (REFUSED.includes(r.code)) await refresh(); // 다른 곳에서 지운 레슨이 섞여 있으면 새로 읽어야 다음 조회가 받아들여진다.
       if (!gone) showFailure(r.effect === 'unknown' ? '조회가 시작됐는지 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.' : '조회를 시작하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', REFUSED.includes(r.code) || r.code === 'CSRF_INVALID' ? r.message : null, lessonId);
-    } finally { startingLookups.delete(store); if (!gone && by.isConnected) { setButtonBusy(by, false); syncRetryButtons(); } }
+    } finally { startingLookups.delete(store); if (!gone && by.isConnected && !(intent==='IMPORT'&&activeResults&&watch)) { setButtonBusy(by, false); syncRetryButtons(); } }
   }
   function showBusy(other, reason) {
     const otherName = platforms.find((p) => p.platform_id === other)?.name ?? '다른 플랫폼';
@@ -255,13 +259,19 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const login = createLogin({ note: '로그인해도 등록이나 수정이 승인되지는 않습니다.', onCheck: () => watch?.check(), onCancel: reading ? requestCancel : undefined });
     /** 새 결과가 들어올 자리. 이전에 확인한 카드는 그 아래에 그대로 둔다. */
     const place = () => [el('p', { class: 'ui-sub' }, `조회가 끝나면 새 결과가 여기에 표시됩니다.${!lookup.probe&&listingsOf(id).length > 0 ? ' 그 아래는 이전에 확인한 내용입니다.' : ''}`), skeletonCards(2)];
-    const show = (key, text, buttons, bar, coming = false, center = false) => { waiting.show(...bar); if (shown === key) return; shown = key; draw({ text, content: [waiting.element, ...(center ? [el('div', {class:'platform-login-actions',role:'group','aria-label':'로그인 요청'}, buttons)] : []), ...(coming && reading ? place() : [])], buttons: center ? [] : buttons, guideId: reading ? 'platforms' : 'results',withCards:!lookup.probe&&!center&&!authNeeded(id) }); };
+    const inline = (!reading && activeResults?.source===lookup.source) || (reading && lookup.intent==='IMPORT' && activeResults) ? activeResults : null;
+    const targetUrl = lookup.targets?.[0]?.url ?? lookup.detailUrl;
+    if(inline)inline.begin(targetUrl);
+    const show = (key, text, buttons, bar, coming = false, center = false) => { waiting.show(...bar); if (shown === key) return; shown = key;
+      if(inline){inline.table.status(targetUrl,...(center || key.startsWith('lost') || key.startsWith('settling') ? [el('p',{class:'ui-sub'},text),el('div',{class:'ui-row'},buttons)] : []));return;}
+      draw({ text, content: [waiting.element, ...(center ? [el('div', {class:'platform-login-actions',role:'group','aria-label':'로그인 요청'}, buttons)] : []), ...(coming && reading ? place() : [])], buttons: center ? [] : buttons, guideId: reading ? 'platforms' : 'results',withCards:!lookup.probe&&!center&&!authNeeded(id) }); };
     show('running', doing, [check], [null], true); drawList();
     const job = watchWork({ call: api.call, workId: lookup.id, onChange({ phase, paused, interaction, work }) {
       // A transient 503 or lost response is not proof that a granted login is finished.
       if (!['lost', 'settling'].includes(phase)) login.sync(phase === 'login' ? interaction : null, name);
       if (phase === 'ended' || phase === 'gone') { waiting.stop(); watch = null; }
       if (phase === 'ended') { if (reading) { if (lookup.detailTarget) showDetailResults(lookup, work.results); else showResults(lookup.id, work.results, message,lookup.probe===true); } else showImported(lookup, work.results); return; }
+      if (phase === 'gone' && inline) { inline.finish(targetUrl,alertBox('불러오기 기록을 찾을 수 없습니다. 다시 조회해 주세요.'));forgetLookup(store,id);return; }
       if (phase === 'gone') { showFailure(`${what} 기록을 찾을 수 없습니다. 다시 조회해 주세요.`, null, lookup.detailTarget); return; }
       const stopped = paused ? ' 자동 확인을 멈췄습니다. 지금 상태 확인을 눌러 주세요.' : '';
       if (['lost', 'settling'].includes(phase) && login.active()) {
@@ -306,14 +316,17 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
             available.length?el('dl',{class:'facts'},available.flatMap(r=>[el('dt',{},r.label),el('dd',{},format(r.saved,r.unit),' → ',format(r.external,r.unit))])):el('p',{class:'ui-sub'},'불러올 수 있는 변경값이 없습니다.'),
             unconfirmed>0&&el('p',{class:'ui-sub'},'확인하거나 안전하게 대응하지 못한 항목은 그대로 유지합니다.'),
             available.length>0&&button('편집본으로 불러오기',{grade:'primary',onClick:()=>onApplyExternal?.({lesson_id:lessonId,platform_id:id,url:expectedUrl,work_id:lookup.id,platform_name:name,latest_snapshot:latest.data.latest,values:available.map(r=>({field_ids:r.fieldIds,label:r.label,values:r.values}))})}));
+          if(activeResults){activeResults.finish(expectedUrl,view);drawList();return;}
           draw({text:'등록물의 변경값을 확인했습니다.',content:[view],buttons:[lookButton('다시 조회')],withCards:false});drawList();return;
         }
         startWork({operation:'UPDATE',platform_id:id,lesson_id:lessonId,target_url:expectedUrl});
         return;
       }
+      if(lookup.intent==='IMPORT'&&activeResults){activeResults.finish(expectedUrl,alertBox('레슨 저장값 또는 연결 상태가 바뀌었습니다. 다시 조회해 주세요.'));return;}
       draw({text:'등록물의 연결을 확인하지 못했습니다.',content:[alertBox('레슨 저장값 또는 연결 상태가 바뀌었습니다. 다시 조회해 주세요.')],buttons:[lookButton('다시 조회')]}); drawCards(); return;
     }
     const access=accessFailure(result?.error,'detail')?currentAccessFailure():null;
+    if(lookup.intent==='IMPORT'&&activeResults){activeResults.finish(expectedUrl,alertBox(access?.message??result?.error?.message??'이전에 확인한 내용과 연결은 유지됩니다.',access?.note??null,'warn'),auth&&loginButton());drawList();return;}
     draw({text:access?name+' '+access.label:auth?name+' 로그인이 필요합니다.':missing?'선택한 등록물을 찾지 못했습니다.':'요청한 등록물 정보를 확인하지 못했습니다.',content:[alertBox(access?.message??result?.error?.message??'이전에 확인한 내용과 연결은 유지됩니다.',access?.note??null,'warn')],buttons:[auth?loginButton():lookButton('다시 조회')],withCards:!auth});
     drawCards(); drawList();
   }
@@ -338,24 +351,28 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (items.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.'), ...omittedCards], withCards:false, buttons: [lookButton('다시 조회')] }); drawList(); refresh(); return; }
 
     const slot=el('div',{class:'ui-slot'}); let importing=false;
-    const lessonNames = new Map(data.lessons.map(l=>[l.lesson_id,titleOf(l)]));
+    const lessonName = lessonId=>{const row=data.lessons.find(l=>l.lesson_id===lessonId);return row?titleOf(row):null;};
     const again=lookButton('다시 조회','secondary');
-    const table=createResults({items,platformName:name,platformId:id,availability:!['크몽','숨고','프람피'].includes(name)?'unsupported':platform.qa_enabled&&platform.operations.IMPORT!=='unsupported'?'supported':platform.operations.IMPORT,nameOf,lessonName:lessonId=>lessonNames.get(lessonId),savedFor:url=>mine.get(url),canDetail:exactDetail,
+    const table=createResults({items,platformName:name,platformId:id,availability:!['크몽','숨고','프람피'].includes(name)?'unsupported':platform.qa_enabled&&platform.operations.IMPORT!=='unsupported'?'supported':platform.operations.IMPORT,nameOf,lessonName,savedFor:url=>listingsOf(id).find(x=>x.url===url),canDetail:exactDetail,
       onImport:authConfirmed(id)?send:null,onReimport:authConfirmed(id)&&importLinkedSupported?(event,row)=>{if(row.hasLatest)beginReimport(event,row);}:null,
       onUpdate:authConfirmed(id)&&updateSupported?beginUpdate:null,
       onDelete:authConfirmed(id)&&deleteSupported?beginDelete:null});
     async function send(target,by) {
       if(importing||gone||!authConfirmed(id)||by.disabled)return;
-      const targets=[target]; importing=true;
-      const lookup={op:'IMPORT',source,targets,id:null};keepLookup(store,id,lookup);table.lock(true);again.disabled=true;setButtonBusy(by,true);
+      const targets=[target];
+      const lookup={op:'IMPORT',source,targets,id:null};keepLookup(store,id,lookup);activeResults.begin(target.url);
       const r=await api.call('I01',{body:{work_id:source,targets}});
       if(r.ok) keepLookup(store,id,{...lookup,id:r.data.work_id});else if(r.effect==='none')keepLookup(store,id,{op:'READ',id:source});
       if(gone)return;
       if(r.ok){follow({...lookup,id:r.data.work_id});return;}
-      if(r.effect==='unknown'){showUnknown(lookup,{response:r,onRefused:text=>{paint();pickAgain(text,by);}});return;}
-      pickAgain(refusal(r),by);
+      if(r.effect==='unknown'){showUnknown(lookup,{response:r,onRefused:text=>pickAgain(text,target.url)});return;}
+      pickAgain(refusal(r),target.url);
     }
-    function pickAgain(text,by){importing=false;table.lock(false);again.disabled=Boolean(locked)||retryWaiting();setButtonBusy(by,false);by.focus();slot.replaceChildren(alertBox(text));}
+    function pickAgain(text,url){activeResults.finish(url,alertBox(text));}
+    activeResults={source,table,busy:()=>importing,
+      begin(url){importing=true;table.lock(true);again.disabled=true;table.busy(url,true);},
+      finish(url,...content){importing=false;table.busy(url,false);table.lock(false);again.disabled=Boolean(locked)||retryWaiting();table.refresh(url);table.status(url,...content);if(!authConfirmed(id))table.lock(true);}
+    };
     const at=lastChecked(items);const paint=()=>draw({text:`방금 조회한 결과입니다.${at? ` ${clock(at)}`:''}`,content:[slot,unreadNotice,partly,table.element,...omittedCards].filter(Boolean),buttons:[again],guideId:'results',withCards:false});
     if(message)slot.append(alertBox(message));if(!authConfirmed(id))table.lock(true);paint();drawList();refresh();
   }
@@ -368,25 +385,44 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       if (!r.ok && !REFUSED.includes(r.code)) { modal.setBusy(false, r.code === 'CSRF_INVALID' ? r.message : '현재 상태도 확인하지 못했습니다. 잠시 후 다시 확인해 주세요.', { error: true }); return; }
       keepLookup(store, id, r.ok ? { ...lookup, id: r.data.work_id } : { op: 'READ', id: lookup.source }); modal.setBusy(false); modal.close('done'); if (gone) return;
       if (r.ok) { follow({ ...lookup, id: r.data.work_id }); return; }
-      const text = `불러오기가 접수되지 않은 것을 확인했습니다. ${refusal(r)}`; if (onRefused) onRefused(text); else follow({ op: 'READ', id: lookup.source }, text);
+      const text = `불러오기가 접수되지 않은 것을 확인했습니다. ${refusal(r)}`; if (onRefused) onRefused(text); else if(activeResults?.source===lookup.source)activeResults.finish(lookup.targets[0].url,alertBox(text));else follow({ op: 'READ', id: lookup.source }, text);
     } });
-    draw({ text: '불러오기 결과를 확인해야 합니다.', content: [alertBox('불러오기가 접수됐는지 확인하지 못했습니다. 두 번 처리되지 않도록 다시 보내지 않았습니다.')], buttons: [button('현재 상태 확인', { grade: 'primary', onClick: open })], guideId: 'results' }); if (ask) open();
+    const notice=alertBox('불러오기가 접수됐는지 확인하지 못했습니다. 두 번 처리되지 않도록 다시 보내지 않았습니다.');
+    const check=button('현재 상태 확인',{grade:'primary',onClick:open});
+    if(activeResults?.source===lookup.source){activeResults.begin(lookup.targets[0].url);activeResults.table.status(lookup.targets[0].url,notice,check);}
+    else draw({ text: '불러오기 결과를 확인해야 합니다.', content: [notice], buttons: [check], guideId: 'results' });
+    if (ask) open();
   }
   async function showImported(lookup, results) {
     // 새로고침했으면 제목을 모르므로 바탕이 된 조회에서 다시 읽는다.
     if (lookup.targets.some((x) => !titles.has(x.url))) { const r = await api.call('W04', { params: { work_id: lookup.source } }); if (r.ok && r.data.status === 'ended') titles = new Map(r.data.results.flatMap((x) => x.items).map((i) => [i.url, i.title])); }
     if (gone) return; forgetLookup(store, id); looked = null; const done = results.filter((r) => r.result === 'confirmed'); if (results.some(r=>r.error?.code==='EXTERNAL_AUTH_REQUIRED')) markAuth(id,true); const all = done.length === results.length;
     const open = done.length === 1 ? linkButton('레슨 열기', { grade: 'primary', href: `#/lessons/${done[0].lesson_id}` }) : linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' });
+    if(activeResults?.source===lookup.source){
+      const inline=activeResults;
+      await refresh();if(gone)return;
+      for(const r of results){
+        const ok=r.result==='confirmed';
+        inline.finish(r.url,el('div',{class:`ui-alert ui-alert--${ok?'success':'warn'}`},el('span',{},ok?'새 레슨 편집본을 만들었습니다':r.result==='unknown'?'가져왔는지 확인하지 못했습니다':'가져오지 못했습니다',!ok&&r.error?.message&&el('span',{class:'ui-sub alert-more'},r.error.message)),ok&&linkButton('레슨 열기',{grade:'link',href:`#/lessons/${r.lesson_id}`})));
+      }
+      drawList();return;
+    }
     draw({ text: `${results.length}건 가운데 ${done.length}건을 가져왔습니다.`, note: done.length > 0 ? '불러온 레슨의 편집본을 열어 내용을 확인하고 부족한 값을 채워 주세요.' : '', guideId: 'results', withCards: false,
       content: [importReport(results.map((r) => ({ title: titles.get(r.url), target: lookup.targets.find((x) => x.url === r.url), result: r }))), !all && el('p', { class: 'ui-sub' }, '가져오지 못한 등록물은 다시 조회한 뒤 가져올 수 있습니다.')].filter(Boolean),
       buttons: done.length > 0 ? [lookButton('다시 조회', 'secondary'), open] : [lookButton('다시 조회')] });
     await refresh();
   }
 
-  const shell = createShell({ current: 'platforms', left, right, main: [header([heading, el('p',{class:'ui-sub'}, '조회 대상: '+targetKind(platform)), lead]), stage, cards], view: platformId === null ? 'list' : 'main', back: platformId === null ? null : back });
+  const shell = createShell({ current: 'platforms', left, right, footEnd:[footActions], main: [header([heading, el('p',{class:'ui-sub'}, '조회 대상: '+targetKind(platform)), lead]), stage, cards], view: platformId === null ? 'list' : 'main', back: platformId === null ? null : back });
   drawCards(); const kept = lookups.get(id);
-  if (kept?.op === 'IMPORT' && kept.id === null) showUnknown(kept, { ask: false });
-  else if (kept?.op === 'IMPORT') follow(kept);
+  async function resumeImport(lookup){
+    showSaved();
+    const source=await api.call('W04',{params:{work_id:lookup.source}});
+    if(gone)return;
+    if(source.ok&&source.data.status==='ended'){const required=authNeeded(id);showResults(lookup.source,source.data.results);if(required){markAuth(id,true);drawList();}}
+    if(lookup.id===null)showUnknown(lookup,{ask:false});else follow(lookup);
+  }
+  if (kept?.op === 'IMPORT') resumeImport(kept);
   else if (detailTarget && !locked) {
     showSaved(); const access=currentAccessFailure();
     const row=listingsOf(id).find(x=>x.lessonId===detailTarget);

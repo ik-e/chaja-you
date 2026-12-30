@@ -15,9 +15,9 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    await main(/방금 조회한 결과/);
  }
  const sane=()=>{assert.deepEqual(page.errors,[]);assert.deepEqual(t.server.contractErrors,[]);assert.equal(called('W03'),0);};
- test('카드 단위 작업, 필터/체크박스/스티키 제거, 한 건 I01',async()=>{
+ test('카드 단위 작업, 필터/체크박스 제거, 다시 조회만 스티키, 한 건 I01',async()=>{
    await open();await seen('.pick .listing');
-   assert.equal(await count('.app-foot'),0);assert.equal(await count('.app-main input[type=checkbox]'),0);
+   assert.deepEqual(await page.run(()=>[...document.querySelectorAll('.app-foot button')].filter(b=>b.checkVisibility()).map(b=>b.textContent)),['다시 조회']);assert.equal(await count('.app-main input[type=checkbox]'),0);
    assert.doesNotMatch(await text('.app-main'),/연결된 등록물 보기|가져올 수 있는 항목 모두 선택|미연결 \d|전체 \d|상세 확인|금액만 수정|레슨 등록|선택한 항목 불러오기/);
    const buttons=await page.run(()=>[...document.querySelectorAll('.pick .listing')].map(card=>[...card.querySelectorAll('.listing__actions button')].map(b=>[b.textContent,b.disabled])));
    assert.deepEqual(buttons[0],[['불러오기',false],['수정',true],['외부 등록물 삭제',true]]);
@@ -92,7 +92,7 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    try{await start('#/settings',{lessons:[]});
      t.server.state.works.listings[4]=[{url:'https://hiphople.com/lesson/123',title:'게시글 시험',observation:observed()}];
      await page.run(()=>{sessionStorage.setItem('cju.lookup-auth.4','confirmed');location.hash='#/platforms/4';});
-     await main(/힙합LE/);assert.equal(called('W02'),0);await click('다시 조회');await seen('.pick .listing');
+     await main(/힙합LE/);assert.equal(called('W02'),0);await click('다시 조회','.app-foot');await seen('.pick .listing');
      const b=await page.run(()=>[...document.querySelectorAll('.pick .listing button')].find(x=>x.textContent==='불러오기').disabled);
      assert.equal(b,true);assert.equal(called('I01'),0);sane();
    }finally{t.server.state.platforms.pop();}
