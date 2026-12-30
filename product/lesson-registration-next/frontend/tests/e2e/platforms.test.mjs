@@ -12,6 +12,8 @@ appSuite('I3 플랫폼: 등록물과 인증 확인', (t, {page,count,text,until,
  async function setup({lessons=sampleLessons(),ready=SUPPORTED,size=[1440,900],configure=()=>{}}={}){
    for(const p of t.server.state.platforms)p.operations={...ready};
    await start('#/settings',{lessons,size});
+   // Wait for authenticated settings to finish mounting before changing the route.
+   await seen('.switch');
    works().listings=sampleListings();configure(works());
  }
  async function enter(id=1){const old=called('P01');await page.run(id=>location.hash=id===null?'#/platforms':'#/platforms/'+id,id);await until('platform loaded',async()=>called('P01')>old);await seen('.platform-list');}
@@ -63,7 +65,11 @@ appSuite('I3 플랫폼: 등록물과 인증 확인', (t, {page,count,text,until,
  });
  test('기존 레슨 다시 읽기 실패에도 정상 빈 목록 상태 유지',async()=>{
    await setup({configure:w=>w.listings[3]=[]});await enter(3);await main(/등록물을 찾지 못했습니다/);
-   t.server.fail('L02','before','UNAVAILABLE');await press('다시 조회');await main(/등록물을 찾지 못했습니다/);assert.match(await text('.platform-item:has(a[href="#/platforms/3"])'),/등록물 없음/);page.errors.length=0;clean();
+   // The first W02 result starts a background L02 refresh. Let it finish before injecting the next failure.
+   await until('initial refresh',async()=>called('L02')===2);
+   const previousRead=called('L02'),previousLookup=called('W02');
+   t.server.fail('L02','before','UNAVAILABLE');await press('다시 조회');
+   await until('new lookup and failed refresh received',async()=>called('W02')===previousLookup+1&&called('L02')===previousRead+1);await main(/등록물을 찾지 못했습니다/);assert.match(await text('.platform-item:has(a[href="#/platforms/3"])'),/등록물 없음/);page.errors.length=0;clean();
  });
  test('숨고 활동명만 안전하게 가져오고 저장 전 서버값은 그대로다',async()=>{
    const url='https://soomgo.com/profile/synthetic-1',v=lesson(88,{latest:{lesson:{title:'차자유 레슨 제목',description:'레슨 설명'},profile:{activity_name:'차자유 활동명',summary:'차자유 프로필 소개'}},applied:[{platform_id:3,url,content:short('숨고 프로필')}]});
