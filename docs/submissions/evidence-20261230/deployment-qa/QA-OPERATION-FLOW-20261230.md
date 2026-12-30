@@ -54,3 +54,7 @@ Local-only candidate 76914562: one editor CTA ("플랫폼 선택") saving latest
 
 Exact local source lint and relevant browser 67/67 passed (lesson edit 19, operation flow 5, work-run 19, work-setup 24). Mock external writes only. Copy of nine modified source assets to local runtime verified SHA256 equality and HTTP 200. Additional wider browser/unit regression running separately.
 Actual local DB V14 post-migration I01 request #125 ended SUCCESS (#129/#130); lesson rows 2 -> 3; subsequent L05 requests #131 and #133 received responses. No new real external write authorized by this UI work.
+
+## Regression: retained DELETE intent (16:00 KST)
+
+User observed platform-selection entering DELETE. The tab-local desk.fromLesson implementation treated a null requested operation as matching every unfinished session. Reproduced abandoned external-delete -> back to lesson -> normal platform selection. Local candidate ef2f1ec1 resets incompatible DELETE sessions while preserving explicit deletion, current compatible selection, and unknown submission protection. Browser test proves all platforms appear, no W01/W03/L06 before choosing, linked Kmong sends UPDATE rather than DELETE. Layout mock label also synchronized. Broader run 260/261 before final corrections (one old gallery-label mismatch), exact follow-up 26/26 including layout, operation flow and work desk with new DELETE regression. Source disk hash confirmed and HTTP 200. No AWS deployment.
