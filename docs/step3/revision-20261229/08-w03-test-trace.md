@@ -39,3 +39,14 @@
 TC05: call-1 최초 적격 관측 el:9a0c1770842fbdc625db8d29 / ev:9a0c1770842fbdc625db8d29 → DOM 변화 후 binding_unverified/not_reached; call-2 observe completed; call-3 새 el:a33ecf66d7287a2291652596 / ev:a33ecf66d7287a2291652596 → binding:a9fd9012054044d3fc0ad865; 제4 판단 candidate_complete. 실제 외부 효과 없음.
 
 고정 사전등록 3a6da419 / add0d1db, 실제 시험일 2026-12-30. 재현은 동일 후보 backend와 승인된 AWS 키·격리 budget 설정 후에만: python -X utf8 step3_paired_harness.py --mode live --confirm-live --out actual-paired-run.json; python -X utf8 step3_extra_paired_harness.py --mode live --confirm-live --out actual-tc05.json. 유료 재현은 별도 승인 필요. 무료 --mode dry는 하니스 검증이다. 원본 manifest와 ledger는 각 결과 경로에 있다.
+
+
+## 12/29 원본 재현 파일과 실행 여부
+
+| 고정 파일 | 실행 방법·역할 | 마지막 관측 |
+|---|---|---|
+| [repro/ai_campaign_budget.py](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/ai_campaign_budget.py) | provider runner가 import하는 비용 장부 모듈; 단독 CLI 명령 없음 | 12/29 실제 공급자 캠페인 사용 |
+| [repro/instrumented_fixture_source.py](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/instrumented_fixture_source.py) | observed_fixture(tmp_path, monkeypatch, mode, provider_override=...) 함수 정의; 단독 CLI 없음. 격리 driver에서 호출 | 12/29 복구 OFF/ON 및 수신 유실 계측 |
+| [repro/run_supplement_faults.py](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/run_supplement_faults.py) | 코드 ddffd7f0의 backend 환경·시험 의존성에서 EVIDENCE_DIR을 새 격리 출력 폴더로 지정하고 python -X utf8 <repro경로>/run_supplement_faults.py. 실제 모델/외부 쓰기 없이 4개 controlled fault 측정 | 12/29 최초 3/4·보정 후 4/4 |
+
+[증거 README](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/README.md) 및 원본 파일의 함수/환경 변수 사용법 기준이다. 앞의 두 파일은 모듈/함수이며 이를 단독 실행 명령으로 꾸미지 않는다. 원본 driver 전체 실행 명령이 고정 evidence에 없는 경우 재현 가능성을 확정하지 않는다. 이번 문서 정리에서는 세 파일을 재실행하지 않았다.

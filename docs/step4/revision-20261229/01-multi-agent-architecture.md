@@ -26,7 +26,22 @@ flowchart TB
 
 ### 12/30 피드백: 변환부터 복구까지 한 건의 설계 예시
 
-DB lesson.latest(설명·160,000원·자료) → W01 코드 변환(레퍼런스) → Operations RESPONSE(변환 후보, lesson_version, materials_digest) → 사용자 승인 → W03/Worker 실행(승인값 및 계획) → 저장 위치 변경·독립 미도달 확인 → 단일 W03 AI(오류·대상 ref·reference version/digest·허용 위치/승인값 ref·관측·한도) → Worker 후보 독립 검증 → native 저장(기존 승인값, 1회) → 독립 조회/AttemptEvidence → Operations END 및 W04, confirmed인 경우만 반영본 갱신.
+설명·160,000원·자료가 저장된 한 레슨의 처리 예시다.
+
+```mermaid
+flowchart TD
+  DB["DB lesson.latest"] -->|"설명·160000원·자료 + platform reference"| W01["W01 코드 준비"]
+  W01 -->|"변환 후보 + lesson_version / materials_digest"| AP["Operations RESPONSE·사용자 승인"]
+  AP -->|"승인값·목표·계획"| NAT["Worker 첫 코드 실행"]
+  NAT -->|"정상"| VER["독립 조회 / AttemptEvidence"]
+  NAT -->|"structure_changed + 독립 미도달 proof"| W03["단일 W03 AI 예외 판단"]
+  W03 -->|"error/target/reference/scope ref · 관측·한도 → 후보 binding"| GATE["Worker 독립 후보 검사"]
+  GATE -->|"기존 승인값만 코드 저장 1회"| SAVE["native 저장"]
+  GATE -->|"근거 부족·거절"| VER
+  SAVE --> VER
+  VER -->|"effect 결과 / END"| R["W04 조회·confirmed만 반영본 갱신"]
+```
+
 
 W01은 DB 레슨 본문을 재저장하지 않고 준비 응답을 기록한다. AI 두 개 사이의 인계는 없으며 값 결정은 W01·승인·native 코드 책임이다. 이 설명+가격+저장 버튼 한 건은 설계 예시이며 실제 증거는 W03와 broker/실행·검증 코드 연동까지만 입증한다.
 
@@ -43,19 +58,30 @@ W01은 DB 레슨 본문을 재저장하지 않고 준비 응답을 기록한다.
 
 화면 구조 변경으로 첫 입력 요소 확인이 실패했을 때만 제한적인 W03 복구 후보를 이용한다. 권한·업무 상태·외부 쓰기·성공 판정은 결정적 코드와 Worker가 소유한다. 이 구조는 모델이 허용 ref와 후보를 제안하되 임의 URL, selector, JavaScript, 승인값을 실행 입력으로 만들지 않게 한다. 복수 AI를 도입하지 않은 이유는 권한·저장·성공 판정을 코드에 고정하여 실행을 단순화하고 승인 범위를 유지하기 위해서다. 복수 AI 간 역할 분담·인계·협업 시험은 수행하지 않았으므로 가이드의 멀티에이전트 구현 및 협업 검증 요구는 미충족이다.
 
+### 설계 후보 비교 (정성적 설계 판단, 실험 비교 아님)
+
+| 기준 | 단일 AI + 독립 결정적 실행 (채택) | 복수 AI 변환·검증·복구 | 코드 전용 복구 |
+|---|---|---|---|
+| 승인 일관성 | 값/권한을 코드와 사용자 승인에 고정 | AI 인계 중 일관성 재검사·경합 제어가 추가로 필요 | 동일 규칙에 한정하기 쉬움 |
+| 격리/권한 | 단일 후보 생성만 허용, Worker 재검사 | 여러 AI의 scope/인계·provider 입력을 각각 통제해야 함 | 모델 전송 경로 자체 없음 |
+| 구성 복잡도 | broker/독립 판정 하나, 오류 원인 추적 단순 | 공유 상태·handoff·종료·동기화 부담 | 상태 흐름 단순, 구조 변경마다 규칙 및 관측 근거 보완 |
+| 지연·비용 | 예외 시에만 모델 호출·한도 적용 | 추가 판단·인계의 지연/비용 증가 가능(미계측) | 모델 지연·비용 없음, 미지원 화면 변경 시 즉시 중단 |
+
+채택안은 화면 변화에 대한 복원 후보 제안이 가능하되 모델 오판으로 복구 실패가 생길 수 있다. 후보의 독립 검증, UNKNOWN 재시도 금지, 한도와 사용자 조치로 완화한다. 복수 AI의 잠재적 전문화 효과·상대 지연은 실측하지 않았다.
+
 OpenAI Responses API strict JSON Schema를 선택한 W03 시험의 공급자는 `gpt-6-luna`로 기록되어 있다. 모델 ID는 실행 설정에 의해 정해지므로 이를 모든 배포의 고정 모델로 확대하지 않는다. 대안 모델·다중 에이전트 비교는 수행되지 않았다. 시험 입력에서 모델 제공자 tools는 비어 있었고, 애플리케이션이 모델 JSON을 자체 broker에 전달했다. **MCP 프로토콜/서버/도구 registry는 이 W03 계약에 구성되어 있지 않다.**
 
 ## 3. 역할·권한
 
 | 역할 | 입력 → 출력 | 허용 | 금지·소유권 경계 |
 |---|---|---|---|
-| 인증 사용자 | W03 요청 → 접수 ID, W04 결과 | 자기 계정에서 CSRF 보호 요청 및 준비된 대상 선택 | 모델/Worker 권한 직접 부여, 다른 계정 결과 열람 |
-| API `ChangeWorkService` + `AIRuntime` | preparation, 대상, 계정 → durable work/claim/result 및 W03 invocation | freshness·승인 범위·transfer/schema/deadline 검증, 결과 기록 | AI가 만든 값을 승인이나 DB 전이로 해석 |
-| 단일 W03 AI | API가 제한한 입력·관측 → tool_call 또는 final_disposition | 제한된 tool/ref만 요청 | 직접 네트워크·브라우저·DB 접근, 임의 명령/URL/값 생성, 성공 확정 |
-| API `RemoteToolBroker` | W03 call → typed Worker request/result | 요청 전달과 bounded result projection | browser ref resolve/직접 실행 권한 없음 |
-| Worker `ToolBroker` | schema-valid call + local session 승인 범위 → bounded result | ref/페이지/값/deadline/활성 실행 선점 기록 검증, call ID 재사용 방지 | 승인 범위 밖 요청 또는 `candidate_only` write 수행 |
-| RecoveryHost/native writer | broker가 승인한 code-owned 참조 → 실행·관측 근거 | fenced browser context, 코드 소유 locator/value와 코드 직접 저장, 독립 재조회 | 모델이 준 selector/URL/인증정보 사용 |
-| 코드 기반 verifier/API | AttemptEvidence + 독립 관측 → `confirmed/failed/not_reached/unknown` 및 업무 결과 | effect 검증·영속 END·조회 projection | 모델 disposition만으로 성공 처리 |
+| 인증 사용자 ([W03/W04 API](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/api/works.py)) | W03 요청 → 접수 ID, W04 결과 | 자기 계정에서 CSRF 보호 요청 및 준비된 대상 선택 | 모델/Worker 권한 직접 부여, 다른 계정 결과 열람 |
+| API [ChangeWorkService.accept_execution](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L226) / [AIRuntime](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/runtime.py#L237-L261) | preparation, 대상, 계정 → durable work/claim/result 및 W03 invocation | freshness·승인 범위·transfer/schema/deadline 검증, 결과 기록 | AI가 만든 값을 승인이나 DB 전이로 해석 |
+| 단일 [W03 AI](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L600) | API가 제한한 입력·관측 → tool_call 또는 final_disposition | 제한된 tool/ref만 요청 | 직접 네트워크·브라우저·DB 접근, 임의 명령/URL/값 생성, 성공 확정 |
+| API [RemoteToolBroker](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L446) | W03 call → typed Worker request/result | 요청 전달과 bounded result projection | browser ref resolve/직접 실행 권한 없음 |
+| Worker [ToolBroker.handle](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246) | schema-valid call + local session 승인 범위 → bounded result | ref/페이지/값/deadline/활성 실행 선점 기록 검증, call ID 재사용 방지 | 승인 범위 밖 요청 또는 `candidate_only` write 수행 |
+| [RecoveryHost/native writer](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/native_recovery.py#L365-L399) | broker가 승인한 code-owned 참조 → 실행·관측 근거 | fenced browser context, 코드 소유 locator/value와 코드 직접 저장, 독립 재조회 | 모델이 준 selector/URL/인증정보 사용 |
+| [코드 기반 verifier/API](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/operations/recovery_execution.py) | AttemptEvidence + 독립 관측 → `confirmed/failed/not_reached/unknown` 및 업무 결과 | effect 검증·영속 END·조회 projection | 모델 disposition만으로 성공 처리 |
 
 확장 가능한 agent 역할 후보와 실제 배포 활성 역할은 구분한다. 확인된 이 W03 구조에서는 하나의 AI 판단 역할만 있다. 증거의 실제 외부 플랫폼 쓰기 0, 운영 DB 쓰기 0, AWS `recovery scopes` 미설정은 운영 복구 활성화·운영 성공을 증명하지 않는다.
 

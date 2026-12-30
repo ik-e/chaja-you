@@ -71,3 +71,11 @@ Guide links: [architecture guide snapshot](../../guidelines/instructor-snapshots
 | AH 1/2/3/4 | 실제 모델 6 반복, 정상 2/3 및 유실 3/3, n=2 감지→조회 평균 19.196초 | 실제 운영 MTTR 및 프론트 원본 UI 녹화; 재구성 영상만 |
 
 [신규 원본/요약](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json), [실제 증거 manifest](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/actual-manifest.json). 계획은 사전등록 원본에 보존하며 위 실제 결과를 최종 판정에 사용한다.
+
+### 최종 가이드 대조 보완
+
+| 항목 | 이번 반영 | 남은 검증 |
+|---|---|---|
+| 아키텍처 1/2/3 | 한 레슨 데이터·승인·정상/AI 분기 그림, 3개 설계 후보/4개 기준 비교, 역할표 직접 코드 링크 | 다중 AI 비교는 정성적, 실행·실측하지 않음 |
+| 보안 1/3/8/9 | OWASP LLM Top 10 2025 실제 위험 대응, role/code 및 실제 gate 코드, SEC05/09 후속 원본, 운영 검증 날짜 제안 | raw injection/운영 audit stream·단일 audit_id·실제 담당자 수신 미검증; 운영 체크 12/31 제안 미확정 |
+| Auto-Healing 2/4/6/7 | 12/29·12/30 재현 파일, save→readback 0.047초 n=2 vs 감지→readback 19.196초 n=2, 사람 조치 필요 판정 분모/원인, 시연 재구성 코드 | t2 경보·운영 MTTR·실제 handoff/알림 및 원본 UI 녹화/모니터 화면 캡처 미검증 |

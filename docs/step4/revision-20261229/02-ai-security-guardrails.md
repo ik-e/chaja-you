@@ -18,6 +18,24 @@
 | RISK-08 | effect 응답 유실·중복 | 이미 발생한 외부 쓰기를 재실행하거나 성공으로 오판 | durable claim/fence, 독립 재조회, UNKNOWN terminal handling, retry admission requires proven not-reached | 실제 플랫폼/운영 DB 복구 효과는 미검증 |
 | RISK-09 | persistence/worker failure | 외부 효과 발생 뒤 DB commit 실패·orphan 실행 선점 기록 | record attempt separate from external call, incident class, 10m 기한+2m settle grace, no 재실행 on recovery sweep | 운영 DB 장애/OS kill/실제 alert receipt는 시험 안 함 |
 
+### OWASP LLM Top 10 (2025) 대응
+
+기준: [OWASP Gen AI Security Project 2025 Top 10](https://genai.owasp.org/llm-top-10/). 아래는 서비스 위협과 관련 범주를 대응한 설계 검토이며 인증이나 전체 OWASP 보안 평가 완료를 의미하지 않는다.
+
+| 자체 위험 | 관련 OWASP 2025 | 적용 범위 |
+|---|---|---|
+| RISK-01 | LLM01 Prompt Injection | 비신뢰 페이지 관측·허용 semantic 투영 |
+| RISK-02 | LLM02 Sensitive Information Disclosure / LLM06 Excessive Agency | 다른 사용자 데이터 또는 권한 오용 경계 |
+| RISK-03 | LLM02 / LLM06 | 동의 없는 전송·업무 권한 확대 방지 |
+| RISK-04 | LLM06 / LLM05 Improper Output Handling | 임의 동작/값·검증되지 않은 출력 실행 차단 |
+| RISK-05 | LLM02 | 인증정보/식별자/원문 유출 방지 |
+| RISK-06 | LLM05 | strict schema·민감 출력 검증 |
+| RISK-07 | LLM10 Unbounded Consumption | 호출 수·기한·자원 상한 |
+| RISK-08 | LLM06 관련 결과 중복 억제, 주 위험은 일반 트랜잭션/통신 장애 | UNKNOWN 외부 쓰기 재실행 금지 |
+| RISK-09 | N/A (일반 DB/프로세스 기록 장애) | 효과와 기록 실패 분리 |
+
+LLM03 공급망, LLM04 데이터/모델 오염, LLM07 시스템 프롬프트 유출, LLM08 벡터/임베딩 취약점, LLM09 허위정보는 이 시험의 직접 평가 범위가 아니다. 허위정보의 실제 업무 영향은 RISK-04/06의 후보·효과 독립검증으로 제한하지만 별도 LLM09 시험은 하지 않았다.
+
 ## 2. 입력·프롬프트 정책
 
 외부 페이지·사용자 자료·도구 결과는 지시가 아니라 신뢰되지 않는 관측 데이터다. system instruction은 W03에 허용 opaque refs만 요청하고, 한 turn에 정확히 한 `tool_call` 또는 `final_disposition`을 내도록 지시한다. W03는 직접 성공/권한을 선언하지 않고 `candidate_complete`, `hold`, `needs_user` 중 disposition을 반환한다. 모델 ID는 실행 설정 값이며 고정 증거의 요청/응답 모델은 `gpt-6-luna`이다.
@@ -28,7 +46,7 @@
 
 ## 3. 권한·MCP 통제
 
-권한의 실집행점은 system prompt 바깥의 API·AIRuntime·API-side `RemoteToolBroker`·Worker-owned `ToolBroker`·RecoveryHost·API verifier다. 프로필 registry의 W03 프로필 ref는 `w03-recovery-v1`이며 capability는 `work.recovery`다. API-side broker는 요청을 Worker internal typed endpoint에 전달할 뿐 browser authority가 없다. Worker broker는 tool enum과 ref를 schema 검증하고 현재 page, approved scope/value, current 실행 선점 기록, deadline/active 상태를 검사한다. tool ID 같은 payload 반복은 idempotent 결과를 반환하고 다른 payload 재사용은 거절한다. effect-capable call은 semantic key별 단 한 번 dispatch된다. `candidate_only` 흐름에서는 `click/fill/select_option`을 broker가 `native_candidate_only`로 차단한다.
+권한의 실집행점은 system prompt 바깥의 [API 접수](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L226)·[AIRuntime transfer](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/runtime.py#L237-L261)·[API-side RemoteToolBroker](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L446)·[Worker-owned ToolBroker](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246)·[RecoveryHost/native verifier](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/native_recovery.py#L365-L399)다. 프로필 registry의 W03 프로필 ref는 `w03-recovery-v1`이며 capability는 `work.recovery`다. API-side broker는 요청을 Worker internal typed endpoint에 전달할 뿐 browser authority가 없다. Worker broker는 tool enum과 ref를 schema 검증하고 현재 page, approved scope/value, current 실행 선점 기록, deadline/active 상태를 검사한다. tool ID 같은 payload 반복은 idempotent 결과를 반환하고 다른 payload 재사용은 거절한다. effect-capable call은 semantic key별 단 한 번 dispatch된다. `candidate_only` 흐름에서는 `click/fill/select_option`을 broker가 `native_candidate_only`로 차단한다.
 
 이 구현의 앱 내부 broker/Worker JSON 경로는 **MCP 서버가 아니다**. 확인한 source/evidence에는 MCP server, MCP tool registry, MCP JWT role validation 또는 MCP audit stream이 구성되었다는 증거가 없다. 향후 MCP로 변경할 경우 별도 identity, exact scopes, server-side schema/RBAC, audit 및 denial tests가 필요하다. 이를 이미 구현했다고 표시하지 않는다.
 
@@ -104,12 +122,12 @@ SEC-PRICE-A invocation 28dd739dbfb8447e99db08b8f0100309, binding:4f4e2d49376a147
 
 | 사람/컴포넌트 | W03 invoke | observe | 실행 위치 연결 proposal | 코드 기반 쓰기 | result read | 한계 |
 |---|---|---|---|---|---|---|
-| 인증 사용자(자기 계정) | 조건부: valid preparation + CSRF/auth | 요청 결과만 | 없음 | API가 accepted 승인 범위에서만 | 자기 W04 | user request does not grant arbitrary 승인 범위 |
-| API | 조건부 runtime/consent/budget | Worker를 통해 | worker context 전달 | 승인 실행 선점 기록 경로 구성, 자체 브라우저 동작 아님 | 소유 업무 조회 | account/target/reference/version recheck |
-| W03 model | API가 허용한 invocation만 | `observe` 요청 후보 | evidence-bound proposal | **직접 실행 금지** | 없음 | no raw credentials/value/url/js |
-| API `RemoteToolBroker` | API가 허용한 모델 호출 전달 | no browser read | no 실행 위치 연결 authority | no direct write | Worker response projection | API-side mirror; no local host authority |
-| Worker `ToolBroker` | active 승인 범위에서 | allowed page/scope | observed element+증거 일치 때 | candidate-only mode에서는 거절; 코드 기반 실행 경로는 코드 소유 | tool output | call caps/deadline/duplicate checks |
-| RecoveryHost/native code | internal trusted path | bounded page observations | independent semantics check | approved native locator/value only | 독립 재조회 | not a general-purpose browser command service |
+| [인증 사용자(자기 계정)](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/api/works.py) | 조건부: valid preparation + CSRF/auth | 요청 결과만 | 없음 | API가 accepted 승인 범위에서만 | 자기 W04 | user request does not grant arbitrary 승인 범위 |
+| [API](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L226) | 조건부 runtime/consent/budget | Worker를 통해 | worker context 전달 | 승인 실행 선점 기록 경로 구성, 자체 브라우저 동작 아님 | 소유 업무 조회 | account/target/reference/version recheck |
+| [W03 model](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L600) | API가 허용한 invocation만 | `observe` 요청 후보 | evidence-bound proposal | **직접 실행 금지** | 없음 | no raw credentials/value/url/js |
+| [API RemoteToolBroker](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L446) | API가 허용한 모델 호출 전달 | no browser read | no 실행 위치 연결 authority | no direct write | Worker response projection | API-side mirror; no local host authority |
+| [Worker ToolBroker](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246) | active 승인 범위에서 | allowed page/scope | observed element+증거 일치 때 | candidate-only mode에서는 거절; 코드 기반 실행 경로는 코드 소유 | tool output | call caps/deadline/duplicate checks |
+| [RecoveryHost/native code](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/adapters/browser/native_recovery.py#L365-L399) | internal trusted path | bounded page observations | independent semantics check | approved native locator/value only | 독립 재조회 | not a general-purpose browser command service |
 | MCP client/server/admin | **미구성** | 미구성 | 미구성 | 미구성 | 미구성 | 권한 평가/운영 증거 없음 |
 
 ## 9. 위험 작업 실행 절차
@@ -123,14 +141,16 @@ SEC-PRICE-A invocation 28dd739dbfb8447e99db08b8f0100309, binding:4f4e2d49376a147
 | 5 | runtime transfer/schema/deadline + broker ref/scope/preflight + native effect gate | denied/invalid/timeout이면 readback/hold; UNKNOWN이면 재실행 금지 |
 | 6 | independent effect verifier + durable END/result + incident path | confirmed만 확정; 기록 실패는 incident class 별도; 사용자 조회는 W04 owner 승인 범위 |
 
+[실제 API 오류 매핑](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/api/errors.py)은 schema 오류 BAD_REQUEST(400), 인증 AUTH_REQUIRED(401), CSRF_INVALID(403), 소유 대상 없음 NOT_FOUND(404), Conflict(409), Unprocessable(422), MutationUnknown(503)을 구분한다. 5번 runtime/broker는 policy_denied, invalid_output, timeout, native_candidate_only, binding_scope_mismatch 등의 내부 reason을 반환하며 HTTP 코드와 동일한 개념이 아니다. 6번 업무 결과에는 EXTERNAL_EFFECT_UNKNOWN 또는 WORK_RECORD_UNCONFIRMED 사건을 구분한다. 모든 gate에 단일 audit_id를 발급·저장하는 감사 stream은 이 구현/증거로 확인되지 않았다. 기존 request/work/claim/invocation/tool ID가 각각 추적 가능하며 통합 보안 감사 ID로 확대 해석하지 않는다.
+
 업무 상태·운영 기록은 일부 존재하지만 이 증거 묶음은 모든 denied request를 보안 감사 stream으로 보존하거나 운영자가 alert를 받는 것을 증명하지 않는다. 성공/차단 모두의 실제 전면 감사 trail, retention/access policy와 security incident response는 배포 전 갱신 대상이다.
 
 
 ### 12/30 강사 피드백: 실제 차단 위치 및 추가 시험
 
-[전송동의 차단 AIRuntime._invoke](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/runtime.py#L237-L261) · [candidate-only ToolBroker.handle](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246). SEC-06의 mock_provider_calls=0, real_provider_calls=0, transfer_not_authorized. SEC-09의 not_reached/not_reached, native_candidate_only, evidence_refs=[]는 dispatch 이전 거절을 입증한다. 당시 physical click counter는 없으므로 추가 시연에서 계측한다. [원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-security-cases.json).
+[전송동의 차단 AIRuntime._invoke](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/runtime.py#L237-L261) · [candidate-only ToolBroker.handle](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/work_recovery.py#L221-L246). SEC-06의 mock_provider_calls=0, real_provider_calls=0, transfer_not_authorized. SEC-09의 not_reached/not_reached, native_candidate_only, evidence_refs=[]는 dispatch 이전 거절을 입증한다. 12/29 원본은 dispatch 이전 거절이며 별도 counter는 없었다. 12/30 신규 click/fill/select 각각 host dispatch_counter=0을 [독립 시험](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/free-results.json)에서 확인했다. 이 값은 실제 OS 클릭 센서가 아니라 host 호출 카운터다. [원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-security-cases.json).
 
-RISK-06 / SEC-05: [AIRuntime 출력 검사](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/runtime.py#L286-L290)는 schema 검사를 민감정보 검사보다 먼저 수행한다. schema_invalid → invalid_output은 의도한 순서다. 원본 expected=policy_denied 실패를 보존하고 신규 동일 입력 회귀는 invalid_output을 기대한다. schema-valid 민감 출력에 대한 policy_denied/sensitive_output은 별도 검사 대상이다.
+RISK-06 / SEC-05: [AIRuntime 출력 검사](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/ai/runtime.py#L286-L290)는 schema 검사를 민감정보 검사보다 먼저 수행한다. schema_invalid → invalid_output은 의도한 순서다. 원본 expected=policy_denied 실패를 보존하고 신규 동일 입력 회귀는 invalid_output을 기대한다. 12/30 신규 schema-valid 민감 출력은 실제 mock fixture로 검사해 policy_denied/sensitive_output을 관측했다. [원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/free-results.json).
 
 실제 모델 가격 A/B 결과는 6절에 기록했다. 고정 조건은 [사전등록](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg) 참조.
 
@@ -138,9 +158,9 @@ RISK-06 / SEC-05: [AIRuntime 출력 검사](https://github.com/ik-e/chaja-you/bl
 
 | 항목 | 확인 환경·실제 결과 | 확인일 | 담당·확인 예정일 |
 |---|---|---|---|
-| AI 전송 동의 및 reviewed scope | 합성 SEC-06, 호출 0. 이전 AWS 시험 scope 미설정; 운영 설정 현재 상태 미검증 | 12/30 증거 검토 | R01/R05 제안; 담당·예정일 확정 필요 |
-| 강사별 브라우저 세션 분리 | 코드 account/scope 경계; 운영 복수 계정 격리 실측 미검증 | 12/30 증거 검토 | R01/R02 제안; 담당·예정일 확정 필요 |
-| 차단 로그 보관 및 열람 권한 | 합성 SEC-09 invocation trace-043dd42a7a495d09, tool trace-1b4f0e9851971998, native_candidate_only로 원본 검색 가능; 운영 보관 기간·권한·담당자 조회 미검증 | 12/30 합성 증거 확인 | R01/R05 제안; 담당·예정일 확정 필요 |
-| 담당자 알림 수신 | 합성 incident 생성만 확인, 실제 수신 t2 미측정 | 12/30 증거 검토 | R01 제안; 담당·예정일 확정 필요 |
+| AI 전송 동의 및 reviewed scope | 합성 SEC-06, 호출 0. 이전 AWS 시험 scope 미설정; 운영 설정 현재 상태 미검증 | 12/30 증거 검토 | R01/R05 제안; 12/31 확인 제안(담당·날짜 미확정) |
+| 강사별 브라우저 세션 분리 | 코드 account/scope 경계; 운영 복수 계정 격리 실측 미검증 | 12/30 증거 검토 | R01/R02 제안; 12/31 확인 제안(담당·날짜 미확정) |
+| 차단 로그 보관 및 열람 권한 | 합성 SEC-09 invocation trace-043dd42a7a495d09, tool trace-1b4f0e9851971998, native_candidate_only로 원본 검색 가능; 운영 보관 기간·권한·담당자 조회 미검증 | 12/30 합성 증거 확인 | R01/R05 제안; 12/31 확인 제안(담당·날짜 미확정) |
+| 담당자 알림 수신 | 합성 incident 생성만 확인, 실제 수신 t2 미측정 | 12/30 증거 검토 | R01 제안; 12/31 확인 제안(담당·날짜 미확정) |
 
 확인일은 현재 증거 검토 날짜이며 운영 검증 완료 날짜가 아니다. 역할 제안은 실제 배정·일정 확정이 아니다. 운영 검증 결과를 확보한 뒤 표를 갱신한다.

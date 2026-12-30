@@ -154,4 +154,4 @@ W03 평가표 12/12, 서비스 합성 시험 2/2, 비교 계측 시험 3/3으로
 
 **결론:** 실제 모델을 사용한 동일 최초 판단 기반 A/B 네 쌍과 독립 도구 피드백으로 재탐색·안전종료를 입증했다. 최초 모델 오판이 없으므로 오판 교정률은 N/A이며 판단 개선율을 주장하지 않는다. 별도의 답안 비평·수정 구조와 실제 플랫폼 업무 성공은 미검증이다.
 
-재현 코드·명령 및 고정 실행 원본은 [08 시험 추적표](08-w03-test-trace.md)에 있다. 이번 원고 정리에서 새 시험은 실행하지 않았다.
+재현 코드·명령: [비용 장부 모듈](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/ai_campaign_budget.py), [계측 fixture 함수](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/instrumented_fixture_source.py), [장애 주입 실행 스크립트](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/run_supplement_faults.py). 최초 두 파일은 독립 CLI가 아니며 마지막 기록은 12/29이다. 마지막 파일은 EVIDENCE_DIR을 격리 경로로 지정한 후 python -X utf8 <repro경로>/run_supplement_faults.py로 실행한다. [08 시험 추적표](08-w03-test-trace.md)에 상세 설명과 신규 A/B 재현 명령이 있다. 이번 원고 정리에서 새 시험은 실행하지 않았다.

@@ -26,6 +26,8 @@
 | 추가 장애 주입 4건 | 가상 DB 기록 오류(일시·지속), 실행 중 프로세스 종료 예외와 가상 시각 660/720초 | 기록·재실행 횟수, 안전 상태 |
 | 최초 계측 4건 | 가상 시각 설정 누락으로 한 사례 실패 | 최초 기록 보존, 보정 후 별도 결과 |
 
+재현 경로: [12/29 controlled fault runner](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/run_supplement_faults.py), [계측 fixture](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/repro/instrumented_fixture_source.py); [12/30 반복 runner](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/step4_healing_pair.py), [계측 fixture source](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/healing-instrumented-source.py), [사전등록 및 조건](https://github.com/ik-e/chaja-you/blob/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg/PREREGISTRATION.md). 실제 공급자 재실행은 승인된 격리 환경에서만 가능하다.
+
 시간은 각 시험 시작 기준이다. 실제 PostgreSQL 장애나 OS 프로세스 종료 대신 가상 DB·예외를 사용했고, 운영 DB나 외부 플랫폼에 쓰지 않았다.
 
 ## 3. 장애별 측정 결과
@@ -87,6 +89,8 @@ AH-2 A/B의 72초 **실측 로그 재구성 영상**은 실제 모델 결과를 
 
 원본: [서비스 합성 시험](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-live-service-fixture.json), [비교 계측](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-paired-timings.json), [장애 주입](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-supplement-fault-injection.json), [모델·비용 기록](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/manifest.json).
 
+추가 성공 사례의 save 시작→Worker 조회: AH-2 20.984−20.937=0.047초, AH-3 19.969−19.922=0.047초, 평균 0.047초(n=2). 이 값은 모델 판단을 포함한 감지→조회 19.196초와 다른 구간이며 t3는 save 시작일 뿐 복구 작업 전체 시작이 아니다. t2 알림 시각은 미측정. [원본 events](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json) 및 [요약](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/summary.json).
+
 ## 5. 복구 정책
 
 1. 첫 실행이 `NOT_REACHED`이며 독립 증거와 동일 대상·승인 범위·기한·실행 조건이 모두 확인될 때만 한 번 더 실행한다. 외부 실행은 최초 포함 최대 2회이다.
@@ -108,6 +112,10 @@ AH-2 A/B의 72초 **실측 로그 재구성 영상**은 실제 모델 결과를 
 | AH-HARNESS-00 `w03-supplement-first-run` | 최초 시험에서 가상 DB 시각 설정 누락 | 3/4 통과; 1건 실패 기록 보존, 보정 후 4/4 |
 
 12/30 추가 A/B는 기존 Auto-Healing 외부 효과 시험 통계에 합치지 않는다. 동일 첫 판단 4쌍, 후보 3/3, 안전종료 1/1, TC05 실제 stale binding 독립 거절 후 재관측·새 후보 검증 1/1. 이것은 후보 수준의 복구이며 실제 등록/수정 확인이 아니다. 생성 9회, 추정 $0.0057275, 외부 쓰기/운영 DB 쓰기 0. [추가 증거](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/).
+
+### 복구 실패·사람 조치 필요 기록
+
+12/30 정상 복구 3건 중 1건은 broker가 binding_scope_mismatch를 거절한 뒤 모델 hold로 끝나 사용자의 후속 확인 대상이다(1/3); 응답 유실 3건은 모두 UNKNOWN(3/3)으로 외부 상태 재조회 필요, 추가 쓰기 0회. 12/30 Step3 후보 A/B 4쌍의 needs_user 1/4는 유효 Title 2개 때문에 선택이 필요한 사례이며, 실제 사용자 인계·응답/처리는 시험하지 않았다. 12/29 matrix는 needs_user 1/12(중복 후보)와 hold 5/12(불확실 2 및 호출 전 차단 3), 해당 사용자의 실제 수신·조치는 미측정이다. 이 수치는 사람 조치 필요 상태 분류이며 실제 human handoff 발생 건수는 관찰하지 않았다. [신규 원본](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/healing-actual.json) 및 [12/29 평가 원본](https://github.com/ik-e/chaja-you/blob/140464fd0e0bc775e1e689ea8e2b3eeecddf3f11/docs/submissions/evidence-20261229/ai/w03-aws-matrix-actual.json).
 
 ## 7. 결과 및 증빙
 
@@ -131,4 +139,4 @@ AH-HARNESS-00: 2026-12-29, 코드 ddffd7f0, [최초 3/4](https://github.com/ik-e
 
 ### 반복 시험 및 시연 증빙
 
-동일 조건 실제 모델 반복 시험 6건: 정상 복구 2/3, 응답 유실 3/3 UNKNOWN·추가 저장 0. 정상 성공 감지→독립 재조회 19.969/18.422초, 평균 19.196초(n=2). t2 경보 수신은 미측정이고 t3는 **native save 시작**으로 복구 전체 시작은 아니다. 운영 MTTR은 미측정이다. 72초 실측 로그 재구성 영상은 합성 결과 시각화이며 실제 UI 조작 원본 녹화는 하지 않았다. 고정 조건은 [사전등록](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg)에 보존한다.
+동일 조건 실제 모델 반복 시험 6건: 정상 복구 2/3, 응답 유실 3/3 UNKNOWN·추가 저장 0. 정상 성공 감지→독립 재조회 19.969/18.422초, 평균 19.196초(n=2). t2 경보 수신은 미측정이고 t3는 **native save 시작**으로 복구 전체 시작은 아니다. 운영 MTTR은 미측정이다. 72초 실측 로그 재구성 영상은 [재구성 코드](https://github.com/ik-e/chaja-you/blob/eb2b088623debbac1f970512da4e298f83570ba5/docs/submissions/evidence-20261230/step4-instructor-actual/build_log_reconstruction.py)를 이용한 합성 결과 시각화이며, 실제 UI 조작 원본 녹화나 운영 모니터링 화면 캡처는 하지 않았다. 고정 조건은 [사전등록](https://github.com/ik-e/chaja-you/tree/d47e6da4/docs/submissions/evidence-20261230/step4-instructor-prereg)에 보존한다.
