@@ -34,6 +34,7 @@
 
 - 구현 계약과 source: 개발 배포 기준 `acdf410cc1db2abccd405c3567b98e41eeef00bd`.
 - 시험 결과와 environment: evidence tree commit `140464fd0e0bc775e1e689ea8e2b3eeecddf3f11`; manifest가 test code `ddffd7f0be379a2f7935f0e2a38746e406645160`을 지정한다. 두 코드 SHA를 동등한 것으로 간주하지 않았다.
+- 12/30 추가 W03 후보 A/B 네 쌍: 최종 후보 e0de0c13, CI 52655433083 성공, 실제 증거 b33e936c와 f85083e; AWS provider 이미지의 관련 코드 4개 LF SHA 일치. 최초 적절 4/4, 오판 0으로 교정률 N/A, 실제 stale-feedback 재탐색 1/1. 운영 장애, 다중 AI 협업, 실제 외부 효과 성공은 기존 미검증 상태 유지.
 - AI evidence model: W03 actual provider requests/responses use `gpt-6-luna` on this fixed run, OpenAI Responses API, strict schema, store=false. Model ID is not a universal runtime pin.
 - Evidence boundaries: synthetic host/HTML, memory test DB, no external platform writes, no production DB writes, AWS recovery scopes absent, no verified invoice. Regression 198/198 is existing test evidence, not tests re-run in this document task.
 

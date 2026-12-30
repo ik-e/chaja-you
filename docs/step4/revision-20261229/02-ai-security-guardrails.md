@@ -34,7 +34,7 @@
 
 | 경계 | 관측된 제한 | 실제 범위 / 미확인 |
 |---|---|---|
-| LLM | OpenAI Responses API structured output, strict schema, store=false; 모델 제공자 tools 없음 | 증거에서 실제 공급자 호출 31회. OpenAI 계정/조직 운영 보존 설정 전체 감사는 아님 |
+| LLM | OpenAI Responses API structured output, strict schema, store=false; 모델 제공자 tools 없음 | 12/29 실제 공급자 호출 31회 및 12/30 추가 A/B 9회(별도 집계). OpenAI 계정/조직 운영 보존 설정 전체 감사는 아님 |
 | AIRuntime | transfer consent 재검사, safe input/schema, timeout, call concurrency/token pool | 시험 synthetic consent/config. 실제 운영 transfer policy 설정 확인 필요 |
 | Worker | target-bound browser context, broker tool cap/deadline, stale 실행 선점 기록 inactive, code-owned 승인 범위 | 증거는 isolated Docker + synthetic host/HTML. 운영 OS/container hardening·per-user isolation 검증은 아님 |
 | RecoveryHost/native writer | Playwright locator 재검증, approved code-owned operation/value만; direct model selector/URL 금지 | 합성 합성 시험에 한정; 실제 플랫폼 egress, redirect/DNS, credentials 및 site policy 동작 검증 안 함 |

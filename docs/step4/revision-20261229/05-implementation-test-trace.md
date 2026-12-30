@@ -12,6 +12,10 @@
 | deployed API image in evidence | `sha256:d7ca82cb7663669cb8cd4f35347d900f415ba984396366da7c166fc20fd43bfc` | test manifest image; not a claim that every production component used it |
 | execution environments | isolated Docker model/fixture campaign; synthetic host/HTML; live FastAPI + Playwright Worker + in-memory test DB; limited AWS SSM bridge for actual model requests | test evidence description; real external CRUD and production DB writes are 0 |
 
+## 12/30 최종 후보 및 추가 시험
+
+[e0de0c13 CI](https://github.com/ik-e/chaja-you/actions/runs/52655433083) 성공, 12/30 actual A/B 기록 b33e936c/f85083e, 공급자 이미지 e89bab84의 W03 runtime/adapter/host 등 4개 파일 LF SHA 동등성 확인. 12/29 ddffd7f0의 31회와 12/30 9회를 분리. TC05는 독립 stale binding 거절 후 실제 model+synthetic browser 재관측 및 새 후보, 최종 candidate_complete. 실제 external effect 복구 성공/운영 alert 발생으로 집계하지 않음. [TC05 원본](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/).
+
 ## Implementation and existing test evidence
 
 The source basis is browsable at [`acdf410` backend application tree](https://github.com/ik-e/chaja-you/tree/acdf410cc1db2abccd405c3567b98e41eeef00bd/product/lesson-registration-next/backend/app). The evidence manifest pins test code `ddffd7f`; test files are browsable at [`ddffd7f` backend tests tree](https://github.com/ik-e/chaja-you/tree/ddffd7f0be379a2f7935f0e2a38746e406645160/product/lesson-registration-next/backend/tests).

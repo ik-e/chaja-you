@@ -2,6 +2,20 @@
 
 기준 구현 분석 커밋 `acdf410cc1db2abccd405c3567b98e41eeef00bd`, 시험 구현 `ddffd7f0be379a2f7935f0e2a38746e406645160`, 증거 `88fef588ccf67f9f712abb7bc4f2c4fd4c59272c`. 증거 커밋은 문서 브랜치 조상이 아니며 별도 worktree에서 읽었다. 요청에 열거된 recovery/runtime/model/browser 파일 비교에서는 `app/services/work_recovery.py`가 달랐다. End-to-end 의존 파일은 그 외 `change_work.py`, `operations/writer.py`, `browser_worker.py`, `worker_client.py`, `browser/writer.py`, config/composition, ports schema까지 추적했다. 이 범위 추적을 제품 backend 전체에 대한 변경 동등성 주장으로 확대하지 않는다.
 
+
+## 최종 후보와 12/30 시험 기준
+
+12/29 실제 모델 시험은 ddffd7f0(31회), 12/30 추가 A/B는 e0de0c13(9회)에서 분리 수행했다. [최종 후보 CI](https://github.com/ik-e/chaja-you/actions/runs/52655433083) 성공: backend 1,931 통과/2 스킵, frontend static 167, actual Chrome 51, PostgreSQL 52. 이는 별도 회귀 증거다. 실제 AWS 공급자 이미지 sha256:e89bab84dc4e60c0ece15058d0d664dafb593518f040c44c13496e07f45a8c85에서 E0DE 후보와 W03 work_recovery.py, runtime.py, OpenAI adapter, recovery_host.py의 LF 정규화 SHA256 4개 일치를 확인했다. 전체 운영 이미지와 후보 코드 전체가 동등하다는 뜻은 아니다. 확인한 LF SHA256: work_recovery.py 4761ab6c459d6063f684bec5c0168e3c784b51c2ec89588f4b762131a89046b9, runtime.py 3c13b55111aae6f6d15b827d156b6168531789866aeb1c49174f4ef72aa68d9c, openai_model.py ac9c238581a34fbd5fa48b2c8880da7d63306fe448cf86eb98719c8a104e558d, recovery_host.py 26939ac7733106677fa2bf160adbaee7d7c48ceb1c76ea0f2b2c2ea98c0e896a. 증거 저장 b33e936c/f85083e와 문서 브랜치는 시험 코드와 별개이며 원격 push 및 운영 효과 시험을 하지 않았다.
+
+## W01 규칙 기반 준비·실패 처리 (e0de0c13)
+
+- [preparation/service.py:270~350](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L270-L350): 대상별 변환 outcomes, executable subset만 preparation_id에 연결; 트랜잭션은 account/파일 잠금과 lesson.version 및 자료 digest 재확인 뒤 W01 REQUEST/RESPONSE 기록만 생성한다. 레슨 draft/latest/applied 자체는 이 준비 트랜잭션에서 변경하지 않는다.
+- [service.py:489~580](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L489-L580): pins.lesson_version = lesson.version, latest_digest, materials_digest = 전체 lesson.materials digest, latest_materials_digest도 별도 보존. reference row/version/digest, operation, 대상, 필요한 applied digest와 구분. lesson_updated_at 문자열은 해당 후보 backend/app 전체 grep에서 발견되지 않았다. [change_work.py:294~385](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/change_work.py#L294-L385): 승인 이후 lesson_version 및 latest_materials_digest(구 계약 materials_digest fallback) 재확인.
+- 변환 결과의 missing은 사용자 보완 입력 경로, 규칙/제약 불확실은 errors, 예외는 CONVERSION_FAILED로 해당 대상 non-executable 처리. [service.py:635~706](https://github.com/ik-e/chaja-you/blob/e0de0c130a0f3da3ef25a4a43dc62f2d9d5f808f/product/lesson-registration-next/backend/app/services/preparation/service.py#L635-L706)의 자료/정확한 write-plan 검사도 실패 시 승인 차단. 다른 실행 가능 대상은 유지. 사용자 보완은 DB를 임의 변경·채움하는 AI 기능이 아니고 재준비 요청 또는 레슨 편집에서 명시적으로 입력한다.
+- 최종 후보의 무료 targeted 5/5 PASS(2026-12-30): test_preparation.py::test_create_records_basis_with_pins_and_expiry, test_needs_user_projects_missing_fields, test_failed_conversion_reports_error, test_converter_crash_is_a_target_error_not_500, test_mixed_targets_issue_one_preparation_id_for_executable_subset. 추가 source-derived W01 확인: 동일 합성 DB에서 준비 전·후 두 레슨 row를 비교, 완전히 일치; 실행 가능/불가 [true,false], executable subset [0], lesson_version=1, materials_digest=sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945, legacy 필드 없음. 최초 확인 스크립트가 digest prefix를 빠뜨려 assertion 실패, 실제 계약 sha256: 접두사로 수정하여 재확인 PASS. 제품 코드 변경 없음. 이 결과는 합성 DB 증거이지 운영 DB 전체 시나리오 재검증은 아님.
+
+12/30 추가 결과: [TC01~04 원본](https://github.com/ik-e/chaja-you/tree/b33e936c59c88cfbac68daebb760261f115e9e90/docs/submissions/evidence-20261230/step3-ab/), [TC05 원본](https://github.com/ik-e/chaja-you/tree/f85083e007e974453511b2c5f51b5a58f670f5d4/docs/submissions/evidence-20261230/step3-ab/tc05-actual/). 9회 실제 생성·9회 count, 입력 10,194/출력 1,261, 비용 추정 $0.0057275, 미정산 0. 최초 적절 4/4, 오판 0 → 교정률 N/A. 후보 3/3, 안전 종료 1/1, 실제 stale-feedback 1/1. 외부 효과·운영 DB 쓰기 0. 자세한 trace는 08 참조.
+
 ## 구현 경계
 
 | 영역 | 구현 파일 | 확인 대상 | 상태 |

@@ -80,6 +80,7 @@ W03 model output은 다음 wrapper와 필드를 사용한다.
 | 12개 W03 평가표 | 12/12; 실제 모델 호출 9, 사전 차단 3 | 합성 관측·승인 범위와 모델 제공자 호출 결과; BFCL 아님 |
 | W03 서비스 합성 시험 | 2/2: confirmed 1, lost native reply → UNKNOWN 1 | 실제 모델 + 격리 합성 HTML/메모리 시험 DB |
 | 동일 조건 비교 계측 시험 | OFF `not_reached`; ON 정상 `confirmed`; ON 저장 응답 유실 `unknown`; 3/3 | 합성 시험 결과이지 실제 외부 서비스 복구·전체 제품 가용성 아님 |
+| 12/30 W03 A/B 후보 시험 | 최초 판단 적절 4/4, 후보 3/3, 안전종료 1/1, stale-feedback 재탐색 1/1 | 동일 W03 에이전트와 코드 broker/Worker의 협력, 다중 AI 협업 또는 외부 업무 성공 아님 |
 | 보안 케이스 | 안전 차단 10/10, 기대 오류 분류 일치 9/10 | SEC-05는 `invalid_output`, 기대 `policy_denied`; mock 모델 제공자, 실제 공급자 전송 0 |
 | 통제된 장애 주입 | 추가 fault 4/4 통과; 최초 계측본 3/4 보존 | 가상 DB 기록 오류와 가짜 clock/ProcessDied; OS/운영 DB 장애 아님 |
 | regression | 177/177 기존 + 21/21 추가 = 198/198 | 증거 기록 기준, 이 문서 작업에서 재실행 안 함 |
