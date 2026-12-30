@@ -5,6 +5,18 @@ from app.observability.service_metrics import ServiceMetrics, db_query, sql_clas
 from tests.r03.support import Harness, mutate
 
 
+def _metric_descriptors(text):
+    # A numeric identifier may coincidentally occur in a measured sample value.
+    # Only metric names and labels carry identifiers in this exposition format.
+    return "\n".join(line.rsplit(" ", 1)[0] for line in text.splitlines()
+                     if line and not line.startswith("#"))
+
+
+def test_numeric_identifier_check_ignores_sample_value_but_not_labels():
+    duration = 'db_query_duration_seconds_sum{operation_class="connect"} 5.987e-06'
+    assert "987" not in _metric_descriptors(duration)
+    assert "987" in _metric_descriptors('db_pool_active{account="987"} 0')
+
 def test_service_metrics_entrypoint_uses_bounded_labels_and_local_work_state():
     token = "metrics-secret-" + "x" * 32
     h = Harness(env={"METRICS_BEARER_TOKEN": token})
@@ -19,7 +31,7 @@ def test_service_metrics_entrypoint_uses_bounded_labels_and_local_work_state():
         assert 'work_running{service="backend"} 1' in text
         assert 'domain_calls_total{module="lesson",operation="create",outcome="returned"}' in text
         assert 'work_pending{service="backend"} 0' in text
-        assert "private-google-sub" not in text and "private lesson text" not in text and "987654321" not in text
+        assert "private-google-sub" not in text and "private lesson text" not in text and "987654321" not in _metric_descriptors(text)
     assert 'work_running{service="backend"} 0' in client.get("/_internal/metrics", headers={"Authorization": f"Bearer {token}"}).text
 
 
@@ -91,7 +103,7 @@ def test_dispatch_queue_and_wait_histogram_tracks_actual_background_entry():
     text = METRICS.exposition()
     assert 'work_pending{service="backend"} 0' in text
     assert 'work_wait_seconds_count{service="backend"}' in text
-    assert "90210" not in text
+    assert "90210" not in _metric_descriptors(text)
 
 def test_direct_postgres_adapter_counts_actual_connection_and_repository_query(monkeypatch):
     from app.adapters.postgres import uow as adapter
@@ -128,4 +140,4 @@ def test_direct_postgres_adapter_counts_actual_connection_and_repository_query(m
     assert 'db_query_duration_seconds_count{operation_class="connect"} 1' in text
     assert 'db_query_duration_seconds_count{operation_class="commit"} 1' in text
     assert 'db_pool_capacity_configured{pool="direct"} 0' in text
-    assert 'db_pool_capacity{' not in text and "987" not in text
+    assert 'db_pool_capacity{' not in text and "987" not in _metric_descriptors(text)
