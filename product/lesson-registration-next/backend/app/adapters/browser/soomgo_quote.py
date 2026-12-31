@@ -412,7 +412,15 @@ def prepare_quote_modal(page, modal, operation, desired, *, witness,
     if baseline.price_time_unit != desired.price_time_unit:
         unit_buttons[desired.price_time_unit].click()
     if baseline.amount != desired.amount:
-        cost.fill(str(desired.amount))
+        if operation == "UPDATE":
+            # The native editor displays a comma-formatted controlled input.
+            # Replace its existing value using ordinary keyboard input, then
+            # verify the exact typed amount and every unchanged field below.
+            cost.press("ControlOrMeta+a")
+            cost.press_sequentially(str(desired.amount))
+            cost.press("Tab")
+        else:
+            cost.fill(str(desired.amount))
     if baseline.description != desired.description:
         description.fill(desired.description)
     after = read_quote_modal(page, modal, operation, witness=witness)
@@ -974,7 +982,26 @@ def execute_quote_page(page, command, reference):
         stamp=canonical_digest({"url":quote_detail_url(identity),"values":desired,"claim":command.claim_record_id})[:24]
         fields=tuple(ObservedField(key,FieldState.PRESENT,values[key],f"browser:{command.target.platform_id}:{stamp}") for key in plan.changed_fields)
         return AttemptEvidence(EffectState.CONFIRMED,command.claim_record_id,quote_detail_url(identity),command.expected_effects,fields)
-    except (PlaywrightError,ValueError,TypeError):
+    except (PlaywrightError,ValueError,TypeError) as exc:
+        # Never log native error text or request data. Only our fixed reason
+        # literals distinguish local form-contract failures.
+        import logging
+        known = {
+            "quote form value readback mismatch": "readback_mismatch",
+            "quote form not ready for explicit approval": "submit_disabled",
+            "quote modal not in observed pristine state": "baseline_submit_enabled",
+            "quote form no longer matches current owner detail": "baseline_mismatch",
+            "quote form structure changed": "form_structure",
+            "quote attachment identities and counter disagree": "attachment_mismatch",
+            "quote selected-state class changed": "unit_class",
+            "unrecognized quote amount display": "amount_format",
+            "missing or ambiguous quote control": "control_unavailable",
+            "missing or ambiguous quote button": "button_unavailable",
+        }
+        reason = known.get(str(exc), "other_contract") if isinstance(exc, ValueError) else type(exc).__name__
+        logging.getLogger("uvicorn.error").info(
+            "soomgo_quote_write operation=%s stage=%s reason=%s sent=%s",
+            plan.operation, stage.value, reason, sent)
         return fail("response_lost" if sent else "structure_changed")
     finally:
         page.context.unroute("**/*",guard)

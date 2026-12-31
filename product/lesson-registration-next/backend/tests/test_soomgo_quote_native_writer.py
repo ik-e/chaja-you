@@ -224,3 +224,21 @@ def test_quote_native_read_resolves_attachment_count_without_file_mutation(monke
             assert not writes
             assert not any(method in ("POST","PATCH","DELETE") for method,_,_ in calls)
         finally:context.close();browser.close()
+
+
+def test_v6_price_only_update_preserves_all_other_quote_fields(monkeypatch):
+    from app.adapters.browser.soomgo_quote import load_active_quote_reference
+    ref = load_active_quote_reference()
+    writer, state, writes, calls = native_fixture(monkeypatch, "null_detail_files", version=6)
+    initial = deepcopy(state)
+    old = qvalues("QA price only", "Unchanged description", 165000)
+    result = writer.execute(command(Purpose.CREATE, after=old, version=6), ref)
+    assert result.effect is EffectState.CONFIRMED
+    new = qvalues("QA price only", "Unchanged description", 168000)
+    result = writer.execute(command(Purpose.UPDATE, before=old, after=new, version=6), ref)
+    assert result.effect is EffectState.CONFIRMED, (result.reason_code, result.failure_stage)
+    assert {f.field_id:f.value for f in result.observed} == {"SOOMGO-QUOTE-AMOUNT": 168000}
+    assert state[4]["cost"] == 168000 and state[4]["unit"] == "F"
+    assert state[4]["title"] == "QA price only" and state[4]["description"] == "Unchanged description"
+    assert state[2] == initial[2]
+    assert writes == [("CREATE",4), ("UPDATE",4)]
