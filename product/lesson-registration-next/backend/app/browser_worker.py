@@ -150,7 +150,11 @@ def _profile(raw: dict[str, Any]) -> ReadProfile:
     for key in ("detail_fields", "status_selectors", "list_status_selectors"):
         if value.get(key) is None:
             value[key] = {} if key != "list_status_selectors" else None
-    return ReadProfile(**value)
+    profile = ReadProfile(**value)
+    from app.services.reference.service import DISCONTINUED_PLATFORM_ORIGINS
+    if profile.origin in DISCONTINUED_PLATFORM_ORIGINS:
+        raise HTTPException(status_code=403, detail="platform_support_discontinued")
+    return profile
 
 
 def _target(raw: dict[str, Any]):

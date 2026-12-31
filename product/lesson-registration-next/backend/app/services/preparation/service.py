@@ -791,6 +791,24 @@ class PreparationService:
             public = {**base,"target_url":target_url,"executable":False,"update_status":"no_change",
                       "inputs":[],"changes":[],"missing":[],"errors":[],"effects":[]}
             return self._finish(public,{**base,"executable":False,"update_status":"no_change"},blocked,target_url)
+        # These native converters explicitly report equality as a hold marker.
+        # Project it as the standard no-change state only with fresh exact
+        # observed fields, no other unresolved obligations, and typed equality
+        # for every mapped row. No plan or external effect may be authorized.
+        equality_marker = {"https://soomgo.com": "SOOMGO_QUOTE_NO_CHANGES",
+                           "https://prompie.com": "PROMPIE_NO_CHANGES"}.get(snapshot.homepage_url)
+        if (purpose is Purpose.UPDATE and equality_marker is not None
+                and isinstance(observed_fields, dict) and not result.error
+                and len(result.unresolved) == 1
+                and result.unresolved[0].get("target") == equality_marker
+                and result.items
+                and all(r.get("status") in _INPUT_STATUSES and r.get("applied_diff") == "SAME"
+                        and "applied_value" in r and r.get("value") is not None
+                        and type(r["value"]) is type(r["applied_value"])
+                        and r["value"] == r["applied_value"] for r in result.items)):
+            public = {**base,"target_url":target_url,"executable":False,"update_status":"no_change",
+                      "inputs":[],"changes":[],"missing":[],"errors":[],"effects":[]}
+            return self._finish(public,{**base,"executable":False,"update_status":"no_change"},blocked,target_url)
         if snapshot.homepage_url in ROUTES and result.readiness=="READY_FOR_APPROVAL" and not result.error:
             inputs=tuple({**row, **({"expected_previous":row["applied_value"]} if "applied_value" in row else {})}
                          for row in result.items if row.get("value") is not None and row.get("status") in _INPUT_STATUSES)

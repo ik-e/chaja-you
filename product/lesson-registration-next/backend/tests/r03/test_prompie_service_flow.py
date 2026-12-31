@@ -243,7 +243,7 @@ def test_import_save_prepare_preserves_same_target_observed_curriculum(monkeypat
     assert "tax_included" not in pkg["pricing"] and "price_group_scope" not in pkg["pricing"]
     unchanged = save_and_prepare(original, "UPDATE")
     assert not unchanged["executable"] and not unchanged["missing"], unchanged
-    assert all(e.get("field_id") == "PROMPIE_NO_CHANGES" for e in unchanged["errors"]), unchanged
+    assert unchanged["update_status"] == "no_change" and not unchanged["errors"] and not unchanged["effects"], unchanged
     altered_price = deepcopy(changed)
     altered_price["lesson"]["packages"][0]["pricing"]["amount"] = 70000
     price_and_title = save_and_prepare(altered_price, "UPDATE")

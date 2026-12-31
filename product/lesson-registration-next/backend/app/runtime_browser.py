@@ -19,7 +19,9 @@ from app.services.transaction import run_read
 class StoredReadProfiles(Mapping[int, ReadProfile]):
     def __init__(self, factory: Callable[[], UnitOfWork], roles: Mapping[str, JsonObject]):
         self._factory = factory
-        self._roles = roles
+        from app.services.reference.service import DISCONTINUED_PLATFORM_ORIGINS
+        self._roles = {origin: role for origin, role in roles.items()
+                       if origin not in DISCONTINUED_PLATFORM_ORIGINS}
 
     def _current(self) -> dict[int, ReadProfile]:
         return run_read(self._factory, lambda uow: read_profiles(uow.platforms.list_all(), self._roles))

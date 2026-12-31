@@ -119,6 +119,11 @@ def test_quote_list_import_create_update_delete_and_profile_scope(monkeypatch):
     run('UPDATE',observation)
     assert h.db.lessons.get(lid,account).applied[0]['content']==updated
     assert state[NEW]['SOOMGO-QUOTE-UNIT']=='PER_HOUR'
+    current_work,_=read(client,csrf,lid)
+    unchanged=prepare((client,csrf,account),'UPDATE',(lid,2),observation_work_id=current_work).json()['data']['targets'][0]
+    assert not unchanged['executable'] and unchanged['update_status']=='no_change',unchanged
+    assert not unchanged['errors'] and not unchanged['changes'] and not unchanged['effects'],unchanged
+    assert len(calls)==2
     run('DELETE'); assert NEW not in state and state[QUOTE]==facts()
     assert [cmd.purpose for cmd in calls]==[Purpose.CREATE,Purpose.UPDATE,Purpose.DELETE]
     assert h.db.lessons.get(lid,account).applied is None

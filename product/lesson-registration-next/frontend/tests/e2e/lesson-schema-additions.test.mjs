@@ -15,7 +15,7 @@ appSuite('Expanded lesson form', (t,{page,start,seen,until,type,called,count,tex
    await start('#/lessons/new',{lessons:1});await seen('.ed-section');
    const hint=path=>text(field(path)+' .platform-requirement');
    assert.match(await hint('lesson.subject'),/필수: 크몽 · 프람피/);
-   assert.equal(await hint('lesson.description'),'필수: 숨고(견적) · 크몽 / 조건부: 프람피 · 뮬 · 힙합플레이야 · 힙합LE');
+   assert.equal(await hint('lesson.description'),'필수: 숨고(견적) · 크몽 / 조건부: 프람피 · 뮬 · 힙합플레이야');
    await openKmong();assert.equal(await hint('packages.0.workDays'),'필수: 크몽');
    assert.equal(await hint('packages.0.revisionCount'),'필수: 크몽');
    assert.match(await text('[data-material-purpose="cover_image"] .platform-requirement'),/필수: 크몽/);

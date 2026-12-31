@@ -20,7 +20,8 @@ def test_profiles_follow_the_stored_references_without_a_restart():
     profiles = StoredReadProfiles(db.uow, load_read_roles())
     assert dict(profiles) == {}
     seed_all(db.uow)
-    assert len(profiles) == 6
+    assert len(profiles) == 5
+    assert all(p.origin != "https://hiphople.com" for p in profiles.values())
     assert {p.anchor for p in profiles.values()} == set(profiles)
     assert profiles.get(999) is None
 

@@ -78,9 +78,37 @@ def board_import_excluded(homepage_url: str) -> bool:
     return homepage_url in _BOARD_IMPORT_EXCLUDED
 
 
+# Product decision: preserve historical reference/records while making every
+# new external action for this platform unavailable.
+DISCONTINUED_PLATFORM_ORIGINS = frozenset({"https://hiphople.com"})
+
+
 class SupportPolicy:
     def facts(self, anchor: int, row: PlatformRow, purpose: Purpose, target: Target | None = None) -> SupportFacts:
         raise NotImplementedError
+
+
+class DiscontinuedPlatformSupport(SupportPolicy):
+    """Final runtime gate: never inherit retired support from old QA flags or revisions."""
+    def __init__(self, ordinary):
+        self._ordinary = ordinary
+
+    def facts(self, anchor, row, purpose, target=None):
+        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS:
+            return SupportFacts("unsupported", "platform_support_discontinued")
+        return self._ordinary.facts(anchor, row, purpose, target)
+
+    def qa_candidate(self, row):
+        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS:
+            return False
+        check = getattr(self._ordinary, "qa_candidate", None)
+        return bool(callable(check) and check(row))
+
+    def bindings_for(self, anchor, row):
+        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS:
+            return ()
+        resolver = getattr(self._ordinary, "bindings_for", None)
+        return resolver(anchor, row) if callable(resolver) else ()
 
 
 class NoEvidenceSupport(SupportPolicy):

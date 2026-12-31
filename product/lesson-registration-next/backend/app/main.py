@@ -515,6 +515,8 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         )
     from app.services.reference.revision_support import VerifiedRevisionSupport
     services.support_policy = VerifiedRevisionSupport(services.support_policy, services.uow_factory)
+    from app.services.reference.service import DiscontinuedPlatformSupport
+    services.support_policy = DiscontinuedPlatformSupport(services.support_policy)
     compose_import_projector(services)
     if settings.openai_api_key and env.get("DEV_QA_AI_BUDGET_ENABLED") != "true":
         raise ValueError("OpenAI calls require the synchronous development cost gate")

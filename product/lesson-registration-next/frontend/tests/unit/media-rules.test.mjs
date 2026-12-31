@@ -11,7 +11,7 @@ test('S58 WebP 사진은 크몽 메인·상세와 숨고 프로필에 잠기고 
   assert.deepEqual(check('kmong-main', webp), { state: 'no', text: '이 사진은 WebP라 크몽 메인 이미지로 쓸 수 없습니다. PNG 또는 JPG 사진을 선택해 주세요.' });
   assert.match(check('kmong-detail', webp).text, /PNG, JPG 또는 GIF 사진을 선택해 주세요/); assert.equal(state('soomgo-profile', webp), 'no');
   assert.equal(state('prompie', webp), 'check', '목록이 "등"으로 끝나는 곳은 막지 않는다');
-  for (const id of ['soomgo-portfolio', 'mule-main', 'mule-body', 'hiphople', 'hiphopplaya']) { assert.equal(state(id, webp), 'unknown', id); assert.match(check(id, webp).text, /막지 않습니다/, id); }
+  for (const id of ['soomgo-portfolio', 'mule-main', 'mule-body', 'hiphopplaya']) { assert.equal(state(id, webp), 'unknown', id); assert.match(check(id, webp).text, /막지 않습니다/, id); }
 });
 test('확인된 용량과 크기에 맞지 않으면 막고, 안내 크기와 다른 것은 확인 필요로 둔다', () => {
   assert.deepEqual(check('kmong-main', photo()), { state: 'check', text: '크몽은 652×488px로 안내합니다. 이 사진은 1200×900px입니다.' }); assert.equal(state('kmong-main', photo({ width: 652, height: 488 })), 'ok');
@@ -27,7 +27,7 @@ test('형식·용량·크기를 모르면 막지 않고 확인 필요로 둔다'
 });
 test('S59 유튜브 주소는 영상을 쓰는 곳만 보이고 크몽 동영상은 잠긴다', () => {
   const video = { video: true }; const list = usesFor(video); const ids = list.map(({ use }) => use.id);
-  assert.deepEqual(ids, ['kmong-video', 'soomgo-profile', 'soomgo-portfolio', 'prompie', 'mule-body', 'hiphople', 'hiphopplaya']);
+  assert.deepEqual(ids, ['kmong-video', 'soomgo-profile', 'soomgo-portfolio', 'prompie', 'mule-body', 'hiphopplaya']);
   assert.deepEqual(list.filter(({ result }) => result.state === 'no').map(({ use }) => use.id), ['kmong-video']); assert.match(check('kmong-video', video).text, /MP4 파일만 받습니다/);
   assert.equal(state('soomgo-portfolio', video), 'unknown'); assert.equal(usesFor(photo()).some(({ use }) => use.id === 'kmong-video'), false);
 });

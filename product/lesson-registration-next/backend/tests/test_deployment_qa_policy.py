@@ -71,6 +71,9 @@ def test_create_runtime_app_accepts_exact_dev_https_origin_and_keeps_platform_ga
     app = create_runtime_app(env)
     assert app.state.services.browser_isolated
     assert app.state.services.support_policy.qa_candidate(platform_row(load_seeds()[0]))
+    le=platform_row(next(s for s in load_seeds() if s.key=="hiphople"),6)
+    assert not app.state.services.support_policy.qa_candidate(le)
+    assert all(app.state.services.support_policy.facts(6,le,p).availability=="unsupported" for p in Purpose)
 
 def _soomgo_candidate(version=5):
     from pathlib import Path
@@ -142,3 +145,34 @@ def test_runtime_local_soomgo_v6_actual_gate_composition(monkeypatch):
         "DEV_QA_REFERENCE_POLICY_ENABLED":"true","DEV_QA_CELL_NAME":"DevCell01","CHAJAYOU_DEPLOYMENT_ENV":"development",
         "CHAJAYOU_DEV_QA_ENABLED":"true","CHAJAYOU_DEV_QA_ORIGIN":origin,"BROWSER_EXTERNAL_WRITES_ENABLED":"true"})
     assert app.state.services.support_policy.facts(1,exact,Purpose.CREATE,target).availability!="supported"
+
+
+def test_discontinued_le_cannot_inherit_stored_local_or_dev_support():
+    from dataclasses import replace
+    from app.services.reference.service import DiscontinuedPlatformSupport, LocalLEValidationSupport, StoredPlatformSupport
+    seeds={s.key:s for s in load_seeds()}
+    row=replace(platform_row(seeds["hiphople"],6),is_supported=True)
+    local=LocalLEValidationSupport(StoredPlatformSupport(),row.reference)
+    dev=DevelopmentQASupport(local,{s.homepage_url:s.reference for s in seeds.values()})
+    assert dev.qa_candidate(row)
+    for underlying in (StoredPlatformSupport(),local,dev):
+        policy=DiscontinuedPlatformSupport(underlying)
+        assert not policy.qa_candidate(row)
+        assert all(policy.facts(6,row,p).availability=="unsupported" for p in Purpose)
+        assert policy.bindings_for(6,row)==()
+    other=platform_row(seeds["kmong"],1)
+    assert DiscontinuedPlatformSupport(dev).qa_candidate(other)
+    assert DiscontinuedPlatformSupport(dev).facts(1,other,Purpose.CREATE).availability=="supported"
+
+
+def test_worker_rejects_discontinued_le_before_browser_creation():
+    from app.browser_worker import _profile
+    from fastapi import HTTPException
+    from dataclasses import asdict
+    from app.adapters.browser.profile import ReadProfile
+    profile=ReadProfile(6,"https://hiphople.com","/","/market","input[type=email]")
+    import pytest
+    with pytest.raises(HTTPException) as exc:
+        _profile(asdict(profile))
+    assert exc.value.status_code==403
+    assert exc.value.detail=="platform_support_discontinued"

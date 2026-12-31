@@ -1,7 +1,7 @@
 /**
  * 플랫폼별 사진·영상 사용처와 조건(R02 조사, 2026-12-24).
  * 플랫폼 화면의 안내와 설정값이 기준이며, 어겼을 때 실제로 거부되는지는 확인하지 않았다. 확인하지 못한 조건으로는 막지 않는다.
- * 힙합LE의 파일당 10MB와 힙합플레이야의 300MB·60초는 적용 범위를 모르는 설정값이라 판정에 쓰지 않는다.
+ * 힙합플레이야의 300MB·60초는 적용 범위를 모르는 설정값이라 판정에 쓰지 않는다.
  */
 const MB = 1024 * 1024; const PNG = 'image/png'; const JPG = 'image/jpeg'; const GIF = 'image/gif';
 const NAMES = { [PNG]: 'PNG', [JPG]: 'JPG', [GIF]: 'GIF', 'image/webp': 'WebP' };
@@ -17,7 +17,6 @@ export const USES = [
   { id: 'prompie', platform: '프람피', name: '포트폴리오', image: { formats: [JPG, PNG, GIF], more: true, bytes: 8 * MB, min: 300 }, video: {}, note: '사진은 JPG·JPEG·PNG·GIF 등, 8MB 이하, 가로·세로 300px 이상. 영상은 유튜브 주소를 한 번에 하나씩. 합쳐서 20개까지' },
   { id: 'mule-main', platform: '뮬', name: '메인사진', image: { unknown: NOT_KNOWN }, note: '본문 사진과 올리는 곳이 다릅니다. 형식·용량·장수를 아직 확인하지 못했습니다' },
   { id: 'mule-body', platform: '뮬', name: '본문', image: { bytes: 30 * MB, unknown: '사진 형식 조건을 아직 확인하지 못해 막지 않습니다.' }, video: {}, note: '사진은 30MB 이하. 영상은 유튜브·인스타그램·비메오 주소' },
-  { id: 'hiphople', platform: '힙합LE', name: '거래·장터 글', image: { unknown: '사진 형식 조건을 아직 확인하지 못해 막지 않습니다.' }, video: {}, note: '첨부는 합계 20MB 이하. 영상은 본문에 유튜브 주소' },
   { id: 'hiphopplaya', platform: '힙합플레이야', name: '게시글 본문', image: { unknown: NOT_KNOWN }, video: {}, note: '사진 첨부 조건을 아직 확인하지 못했습니다. 영상은 본문에 주소' },
 ];
 export const useName = (id) => { const u = USES.find((x) => x.id === id); return u ? `${u.platform} ${u.name}` : id; };

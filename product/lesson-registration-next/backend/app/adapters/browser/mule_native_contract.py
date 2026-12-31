@@ -55,10 +55,10 @@ class MuleNativePlan:
     execution_admitted: bool = field(default=False,init=False)
 
 
-def _owner_urls(command,evidence,now):
+def _owner_urls(target,evidence,now):
     if (not isinstance(evidence,ObservationEvidence)
             or not isinstance(evidence.target,PlatformList)
-            or evidence.target.platform_id!=command.target.platform_id
+            or evidence.target.platform_id!=target.platform_id
             or evidence.scope is not ObservationScope.LIST
             or evidence.status is not ObservationStatus.CONFIRMED
             or evidence.reason_code is not None
@@ -102,7 +102,7 @@ def prepare_native_mule(command,reference,baseline,owner_evidence,*,recommendati
     if not isinstance(now,datetime) or now.tzinfo is None:
         raise WritePlanRejected("approved_input_invalid")
     purpose=command.purpose
-    owned=_owner_urls(command,owner_evidence,now)
+    owned=_owner_urls(command.target,owner_evidence,now)
     target=getattr(command.target,"url",None)
     if purpose is Purpose.CREATE:
         if not isinstance(command.target,CreateTarget) or target is not None or recommendations is not None:
