@@ -27,6 +27,18 @@ def pinned_v4_observation(reference):
             and reference.get("session_policy",{}).get("automation_permission")=="denied"
             and canonical_digest(reference)==V4_OBSERVATION_PIN)
 
+V5_OBSERVATION_PIN = "79fdff90433bb3dabf97850c22d3cea4c5862d204958aaaf31af71fa0903a2df"
+
+
+def pinned_v5_observation(reference):
+    return (isinstance(reference,dict) and reference.get("version")==5
+            and reference.get("session_policy",{}).get("automation_permission")=="denied"
+            and canonical_digest(reference)==V5_OBSERVATION_PIN)
+
+
+def pinned_mule_observation(reference):
+    return pinned_v4_observation(reference) or pinned_v5_observation(reference)
+
 
 CREATE_PAGE = ORIGIN + "/bbs/info/lesson?v=w"
 EDIT_TEMPLATE = ORIGIN + "/bbs/info/lesson?idx={postId}&v=w"
@@ -67,7 +79,7 @@ class MuleFormCandidate:
 
 
 def _form_actions(reference):
-    if not (pinned_reference(reference) or pinned_v4_observation(reference)):
+    if not (pinned_reference(reference) or pinned_mule_observation(reference)):
         raise WritePlanRejected("reference_version_mismatch")
     pages = [p for p in reference["pages"] if p["page_url"] == CREATE_PAGE]
     if len(pages) != 1:

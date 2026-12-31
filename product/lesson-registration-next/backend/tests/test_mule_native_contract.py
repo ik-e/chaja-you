@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from app.adapters.browser.mule_form import (
-    BODY, CATEGORY, PRICE, TITLE, WEBSITE, REGION, pinned_v4_observation, read_mule_form,
+    BODY, CATEGORY, PRICE, TITLE, WEBSITE, REGION, pinned_v4_observation, pinned_v5_observation, read_mule_form,
 )
 from app.adapters.browser.mule_native_contract import (
     compare_mule_native_dom,inspect_mule_detail_dom,inspect_mule_form_dom,
@@ -40,16 +40,19 @@ def cmd(purpose,inputs=(),target=None):
     return replace(command(purpose,inputs,target=target),reference_version=4)
 
 
-def test_v4_candidate_actual_conversion_preview_and_standard_api_entrypoints(monkeypatch):
-    CONTRACT.validate_component("DB_PlatformReference",V4)
-    assert pinned_v4_observation(V4) and not pinned_reference(V4)
+@pytest.mark.parametrize("version",[4,5])
+def test_candidate_actual_conversion_preview_and_standard_api_entrypoints(monkeypatch,version):
+    ref=json.loads((Path(__file__).parents[1]/f"app/adapters/platform_seed/reference_candidates/mule-v{version}-observation.json")
+                   .read_text(encoding="utf8"))["reference"]
+    CONTRACT.validate_component("DB_PlatformReference",ref)
+    assert (pinned_v4_observation(ref) if version==4 else pinned_v5_observation(ref)) and not pinned_reference(ref)
     external=NoExternal()
     h=Harness(env={"EXTERNAL_EXECUTION_ENABLED":"true"},
-        support_policy=DevelopmentQASupport(NoEvidenceSupport(),{ORIGIN:V4}),
+        support_policy=DevelopmentQASupport(NoEvidenceSupport(),{ORIGIN:ref}),
         converter=ConversionEngine(StaticRules(candidate_rule_sets())),
         external_access=external,external_commands=external,write_admission=lambda *_:False)
     user=h.sign_in()
-    h.db.platforms.seed("Mule",ORIGIN,V4)
+    h.db.platforms.seed("Mule",ORIGIN,ref)
     lid=seed_lesson(h,user[2],latest=LATEST,applied=[linked(POST,content=LATEST)])
     monkeypatch.setenv("CHAJAYOU_TEST_PREVIEW_ENABLED","true")
     preview=user[0].get(f"/lessons/{lid}/conversion-form/1")

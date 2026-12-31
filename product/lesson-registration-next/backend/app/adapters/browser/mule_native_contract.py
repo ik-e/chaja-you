@@ -8,11 +8,12 @@ UI, alternative API, or live writer.
 """
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+import re
 
 from app.adapters.browser.mule_form import (
     BODY, CATEGORY, CORE, CREATE_PAGE, EDIT_TEMPLATE, LOCATORS, TITLE, MuleFormState,
     _form_actions, _validated_value, _one_visible, read_mule_form,
-    compile_mule_form_candidate, pinned_v4_observation,
+    compile_mule_form_candidate, pinned_mule_observation, pinned_v5_observation, V5_OBSERVATION_PIN,
 )
 from app.adapters.browser.mule_read import (
     ORIGIN, OWN, SECTION, LOGIN_MARKER, exact_lesson_url,post_identity,
@@ -88,7 +89,7 @@ def prepare_native_mule(command,reference,baseline,owner_evidence,*,recommendati
     Owner-to-account provenance and claim/consent freshness must additionally
     be enforced by the existing service/runtime, not inferred from a URL.
     """
-    if (not pinned_v4_observation(reference) or not isinstance(command,WriteCommand)
+    if (not pinned_mule_observation(reference) or not isinstance(command,WriteCommand)
             or command.reference_version!=reference["version"]
             or command.purpose not in {Purpose.CREATE,Purpose.UPDATE,Purpose.DELETE}):
         raise WritePlanRejected("reference_version_mismatch")
@@ -172,6 +173,8 @@ def prepare_native_mule(command,reference,baseline,owner_evidence,*,recommendati
                          "CURRENT_POINT_DEBIT_APPROVAL_CONTRACT_MISSING",
                          "POINT_LEDGER_CONTROL_UNVERIFIED")
         alert=DELETE_ALERT
+    if pinned_v5_observation(reference):
+        blockers=tuple("INDEPENDENT_POINT_LEDGER_READ_UNVERIFIED" if b=="POINT_LEDGER_CONTROL_UNVERIFIED" else b for b in blockers)
     return MuleNativePlan(command.claim_record_id, command.account_id,
         command.work_record_id,purpose,target,canonical_digest(reference),owned,
         tuple(sorted(values.items())),changes,routes,controls,blockers,
@@ -221,7 +224,7 @@ class MuleFormDOM:
 
 def inspect_mule_owned_dom(page,reference):
     """Inspect already-rendered owned rows; no click, request or W02 result."""
-    if not pinned_v4_observation(reference) or page.url!=OWN:
+    if not pinned_mule_observation(reference) or page.url!=OWN:
         raise WritePlanRejected("reference_version_mismatch")
     _one_visible(page,LOGIN_MARKER)
     section=page.locator(SECTION)
@@ -238,7 +241,7 @@ def inspect_mule_owned_dom(page,reference):
 
 def inspect_mule_detail_dom(page,reference,target,owned):
     """Exact same-ID detail and controls from an observed own-list only."""
-    if (not pinned_v4_observation(reference) or not isinstance(owned,MuleOwnedDOM)
+    if (not pinned_mule_observation(reference) or not isinstance(owned,MuleOwnedDOM)
             or not owned.total_nonempty_rows_verified or not exact_lesson_url(target)
             or sum(url==target for url,_ in owned.posts)!=1 or page.url!=target):
         raise WritePlanRejected("reference_page_url_parameter_unresolved")
@@ -266,7 +269,7 @@ def inspect_mule_detail_dom(page,reference,target,owned):
 
 def inspect_mule_form_dom(page,reference,purpose,*,target=None,owner_evidence=None):
     """Exact native fields plus Save/terms marker; no DOM mutation or submit."""
-    if not pinned_v4_observation(reference):
+    if not pinned_mule_observation(reference):
         raise WritePlanRejected("reference_version_mismatch")
     state=read_mule_form(page,reference,purpose,target=target,owner_evidence=owner_evidence)
     route=CREATE_PAGE if purpose is Purpose.CREATE else EDIT_TEMPLATE
@@ -282,7 +285,7 @@ def inspect_mule_form_dom(page,reference,purpose,*,target=None,owner_evidence=No
 
 def inspect_mule_free_premium_dom(page,reference,post_url):
     """Check same-ID free control only, never click or select paid options."""
-    if not pinned_v4_observation(reference) or not exact_lesson_url(post_url):
+    if not pinned_mule_observation(reference) or not exact_lesson_url(post_url):
         raise WritePlanRejected("reference_version_mismatch")
     expected=PREMIUM_TEMPLATE.replace("{postId}",post_identity(post_url)[1])
     if page.url!=expected:
@@ -300,11 +303,12 @@ class MuleDOMComparison:
     scalar_match: bool
     exact_owned_id_set_match: bool
     missing: tuple[str, ...]
+    point_match: bool | None = None
     external_effect_confirmed: bool = field(default=False,init=False)
     retry_allowed: bool = field(default=False,init=False)
 
 
-def compare_mule_native_dom(plan,after_owned,*,target_url=None,after_form=None):
+def compare_mule_native_dom(plan,after_owned,*,target_url=None,after_form=None,before_points=None,after_points=None):
     """Compare DOM facts only; a match never means independent W03 proof.
 
     No writer currently records trusted wire/ledger evidence for V4. Absence
@@ -333,4 +337,130 @@ def compare_mule_native_dom(plan,after_owned,*,target_url=None,after_form=None):
                and tuple(sorted(after_form.values))==plan.expected_scalars)
     if not match:
         issues.append("NATIVE_SCALAR_MISMATCH")
-    return MuleDOMComparison(match,ids_match,tuple(issues)+plan.blockers)
+    point_match=None
+    if plan.reference_pin==V5_OBSERVATION_PIN:
+        point_match=compare_mule_point_delta(plan,before_points,after_points)
+        if not point_match:
+            issues.append("NATIVE_POINT_DELTA_UNVERIFIED")
+    return MuleDOMComparison(match,ids_match,tuple(issues)+plan.blockers,point_match)
+
+
+POINT_PAGE = ORIGIN + "/mymule/profile"
+BALANCE_LOCATOR = 'css=div.mymule-box > table.small-table:has(th:text-is("항목")):has(td:text-is("포인트"))'
+LEDGER_LOCATOR = 'css=div.mymule-box > table.small-table:has(th:text-is("적립/차감")):has(th:text-is("등록일"))'
+POINT_CREATE_REASON = "새로운 글 작성"
+POINT_DELETE_REASON = "기존글 삭제"
+
+
+@dataclass(frozen=True)
+class MulePointEntry:
+    delta: int
+    reason: str
+    minute: datetime
+
+
+@dataclass(frozen=True)
+class MulePointsDOM:
+    accumulated: int
+    available: int
+    row_count: int
+    newest: tuple[MulePointEntry, ...]
+    # Current rendered DOM alone is not independent authenticated wire proof.
+    independent_read_verified: bool = field(default=False, init=False)
+
+
+def _point_number(value):
+    if not isinstance(value,str) or not re.fullmatch(r"(?:0|[1-9]\d{0,2}(?:,\d{3})*|[1-9]\d*)",value):
+        raise WritePlanRejected("reference_result_readback_missing")
+    n=int(value.replace(",",""))
+    if n>10**12:
+        raise WritePlanRejected("reference_result_readback_missing")
+    return n
+
+
+def inspect_mule_points_dom(page,reference):
+    """Observe the two tables on the already-open owner profile, no navigation.
+
+    The live UI displays at most 100 entries and the apparent row number can
+    be just a display ordinal. Retain only three recent events in memory;
+    neither row number nor point totals authorize a write or identify its post.
+    """
+    if not pinned_v5_observation(reference) or page.url!=POINT_PAGE:
+        raise WritePlanRejected("reference_version_mismatch")
+    _one_visible(page,LOGIN_MARKER)
+    _item(reference,POINT_PAGE,BALANCE_LOCATOR,"READ")
+    ledger_actions=[a.get("property") for p in reference["pages"] if p["page_url"]==POINT_PAGE
+        for i in p["items"] if i["locator"].get("fixed")==LEDGER_LOCATOR
+        for a in i["actions"] if a["type"]=="READ"]
+    if sorted(ledger_actions)!=["count","text"]:
+        raise WritePlanRejected("reference_operation_missing")
+    balance=_one_visible(page,BALANCE_LOCATOR)
+    ledger=_one_visible(page,LEDGER_LOCATOR)
+    def header(table):
+        return tuple(c.inner_text().strip() for c in table.locator("tr").first.locator("th").all())
+    if header(balance)!=("항목","정보","") or header(ledger)!=("번호","적립/차감","포인트","메세지","등록일"):
+        raise WritePlanRejected("reference_result_readback_missing")
+    balance_rows=[]
+    for row in balance.locator("tr").all():
+        cells=row.locator("td")
+        if cells.count() and cells.first.inner_text().strip()=="포인트":
+            balance_rows.append(cells)
+    if len(balance_rows)!=1 or balance_rows[0].count()!=2:
+        raise WritePlanRejected("reference_result_readback_missing")
+    match=re.fullmatch(r"누적: ([0-9,]+)P \(가용: ([0-9,]+)P\)",balance_rows[0].nth(1).inner_text().strip())
+    if not match:
+        raise WritePlanRejected("reference_result_readback_missing")
+    accumulated,available=map(_point_number,match.groups())
+    rows=ledger.locator("tr").all()[1:]
+    if not 1<=len(rows)<=100:
+        raise WritePlanRejected("reference_result_readback_missing")
+    newest=[]
+    for row in rows[:3]:
+        cells=row.locator("td")
+        if cells.count()!=5 or not row.is_visible():
+            raise WritePlanRejected("reference_result_readback_missing")
+        values=[c.inner_text().strip() for c in cells.all()]
+        _,kind,amount,reason,at=values
+        amount_match=re.fullmatch(r"(-?)([0-9,]+)P",amount)
+        if (not amount_match or kind not in ("적립","차감")
+                or (kind=="차감") != bool(amount_match[1]) or not reason or len(reason)>100):
+            raise WritePlanRejected("reference_result_readback_missing")
+        delta=_point_number(amount_match[2])*(-1 if amount_match[1] else 1)
+        try:
+            minute=datetime.strptime(at,"%Y-%m-%d %H:%M")
+        except ValueError as exc:
+            raise WritePlanRejected("reference_result_readback_missing") from exc
+        if minute.strftime("%Y-%m-%d %H:%M")!=at or delta==0:
+            raise WritePlanRejected("reference_result_readback_missing")
+        newest.append(MulePointEntry(delta,reason,minute))
+    if (any(a.minute<b.minute for a,b in zip(newest,newest[1:])) or page.url!=POINT_PAGE):
+        raise WritePlanRejected("reference_result_readback_missing")
+    return MulePointsDOM(accumulated,available,len(rows),tuple(newest))
+
+
+def compare_mule_point_delta(plan,before,after):
+    """Compare visible point facts without claiming payment or external effect.
+
+    Creation credits both totals; deletion reduces available points only,
+    as observed on the native UI. Update changes neither. A single new
+    ledger message and retained prior prefix are required, otherwise hold.
+    """
+    if (not isinstance(plan,MuleNativePlan) or not isinstance(before,MulePointsDOM)
+            or not isinstance(after,MulePointsDOM) or not before.newest or not after.newest
+            or any(type(v) is not int or v<0 for v in (before.available,after.available,before.accumulated,after.accumulated))):
+        return False
+    delta=plan.expected_point_delta
+    if type(delta) is not int or after.available-before.available!=delta:
+        return False
+    if plan.purpose is Purpose.UPDATE:
+        return delta==0 and before==after
+    if plan.purpose not in (Purpose.CREATE,Purpose.DELETE):
+        return False
+    if after.accumulated-before.accumulated!=(delta if plan.purpose is Purpose.CREATE else 0):
+        return False
+    reason=POINT_CREATE_REASON if plan.purpose is Purpose.CREATE else POINT_DELETE_REASON
+    entry=after.newest[0]
+    if (entry.delta!=delta or entry.reason!=reason or entry.minute<before.newest[0].minute
+            or entry==before.newest[0] or after.row_count!=min(100,before.row_count+1)):
+        return False
+    return after.newest==(entry,*before.newest)[:min(3,after.row_count)]
