@@ -8,21 +8,23 @@ from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
-from app.adapters.browser.mule_form import pinned_v6_observation, TITLE
+from app.adapters.browser.mule_form import pinned_mule_wire_observation, TITLE
 from app.adapters.browser.mule_read import exact_lesson_url, post_identity
 from app.ports.types import Purpose
 from app.services.operations.digest import canonical_digest
 
 WIRE_PIN = "ba101a9f4e0fa9eafb6adb8d7e262d68d7c45397ed9f9319e4636397d19f6380"
+V7_WIRE_PIN = "394a231d4ef951f5edd7273d92dcd6a90a89357161fb0b389a841a334aac8713"
 
 
 def load_mule_wire_contract(reference):
-    if not pinned_v6_observation(reference):
-        raise ValueError("Mule V6 reference pin required")
-    path = Path(__file__).parents[1] / "platform_seed/reference_candidates/mule-v6-observation.json"
+    if not pinned_mule_wire_observation(reference):
+        raise ValueError("Mule wire reference pin required")
+    version = reference["version"]
+    path = Path(__file__).parents[1] / f"platform_seed/reference_candidates/mule-v{version}-observation.json"
     candidate = json.loads(path.read_text(encoding="utf8"))
-    wire = json.loads(path.with_name("mule-v6-wire-evidence.json").read_text(encoding="utf8"))
-    if candidate["reference"] != reference or canonical_digest(wire) != WIRE_PIN:
+    wire = json.loads(path.with_name(f"mule-v{version}-wire-evidence.json").read_text(encoding="utf8"))
+    if candidate["reference"] != reference or canonical_digest(wire) != (WIRE_PIN if version == 6 else V7_WIRE_PIN):
         raise ValueError("Mule wire contract pin mismatch")
     return wire
 
@@ -90,7 +92,7 @@ def review_mule_wire(reference, plan, *, method, url, request_json, status, resp
     if not isinstance(plan,MuleNativePlan) or plan.reference_pin!=canonical_digest(reference):
         return held("plan_pin_mismatch")
     if plan.purpose is Purpose.CREATE:
-        return held("create_wire_unobserved")
+        return held("create_live_wire_unobserved" if reference["version"] == 7 else "create_wire_unobserved")
     if plan.purpose not in (Purpose.UPDATE,Purpose.DELETE) or not exact_lesson_url(plan.target_url):
         return held("target_unverified")
     idx = int(post_identity(plan.target_url)[1])

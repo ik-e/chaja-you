@@ -13,7 +13,7 @@ import re
 from app.adapters.browser.mule_form import (
     BODY, CATEGORY, CORE, CREATE_PAGE, EDIT_TEMPLATE, LOCATORS, TITLE, MuleFormState,
     _form_actions, _validated_value, _one_visible, read_mule_form,
-    compile_mule_form_candidate, pinned_mule_observation, pinned_mule_points, pinned_v6_observation, V5_OBSERVATION_PIN, V6_OBSERVATION_PIN,
+    compile_mule_form_candidate, pinned_mule_observation, pinned_mule_points, pinned_mule_wire_observation, V5_OBSERVATION_PIN, V6_OBSERVATION_PIN, V7_OBSERVATION_PIN,
 )
 from app.adapters.browser.mule_read import (
     ORIGIN, OWN, SECTION, LOGIN_MARKER, exact_lesson_url,post_identity,
@@ -112,7 +112,7 @@ def prepare_native_mule(command,reference,baseline,owner_evidence,*,recommendati
 
     common=("PLATFORM_AUTOMATION_NOT_AUTHORIZED","NATIVE_WIRE_RESPONSE_UNVERIFIED",
             "INDEPENDENT_NATIVE_RESULT_UNVERIFIED","ACCOUNT_BOUND_READ_AND_CLAIM_REQUIRED")
-    if pinned_v6_observation(reference):
+    if pinned_mule_wire_observation(reference):
         from app.adapters.browser.mule_wire_contract import load_mule_wire_contract
         wire = load_mule_wire_contract(reference)
         if "request" in wire[purpose.value] and "response" in wire[purpose.value]:
@@ -343,7 +343,7 @@ def compare_mule_native_dom(plan,after_owned,*,target_url=None,after_form=None,b
     if not match:
         issues.append("NATIVE_SCALAR_MISMATCH")
     point_match=None
-    if plan.reference_pin in {V5_OBSERVATION_PIN,V6_OBSERVATION_PIN}:
+    if plan.reference_pin in {V5_OBSERVATION_PIN,V6_OBSERVATION_PIN,V7_OBSERVATION_PIN}:
         point_match=compare_mule_point_delta(plan,before_points,after_points)
         if not point_match:
             issues.append("NATIVE_POINT_DELTA_UNVERIFIED")

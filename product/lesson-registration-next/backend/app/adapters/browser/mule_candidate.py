@@ -7,7 +7,7 @@ separate. These helpers make that distinction explicit without adding API/UI.
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from app.adapters.browser.mule_form import CATEGORY, PRICE, TITLE, pinned_v6_observation
+from app.adapters.browser.mule_form import CATEGORY, PRICE, TITLE, pinned_mule_wire_observation
 from app.adapters.browser.mule_native_contract import (
     MuleOwnedDOM, MuleDetailDOM, prepare_native_mule, compare_mule_native_dom,
 )
@@ -49,7 +49,7 @@ def candidate_mule_read(reference, target, scope, owned, *, detail=None, observe
     be displayed by W04's usual projection, but cannot establish registration,
     independent authenticated effect, owner-list completeness, or deletion.
     """
-    if not pinned_v6_observation(reference):
+    if not pinned_mule_wire_observation(reference):
         raise WritePlanRejected("reference_version_mismatch")
     now = observed_at or datetime.now(timezone.utc)
     if not _aware(now):
@@ -111,7 +111,7 @@ def _bound_owner(context, command, now):
 
 def prepare_mule_v6_candidate(command, reference, baseline, context, *, recommendations=None, now=None):
     """Common W01 command shape with exact account-scoped independent list prerequisite."""
-    if not isinstance(command, WriteCommand) or not pinned_v6_observation(reference):
+    if not isinstance(command, WriteCommand) or not pinned_mule_wire_observation(reference):
         raise WritePlanRejected("reference_version_mismatch")
     now = now or datetime.now(timezone.utc)
     evidence = _bound_owner(context, command, now)
@@ -143,7 +143,7 @@ def review_mule_v6_receipt(command, reference, plan, before, after, *, before_fo
     evidence. Even a full match remains UNVERIFIED, not a live receipt.
     """
     now = now or datetime.now(timezone.utc)
-    if not isinstance(command, WriteCommand) or not pinned_v6_observation(reference):
+    if not isinstance(command, WriteCommand) or not pinned_mule_wire_observation(reference):
         raise WritePlanRejected("reference_version_mismatch")
     from app.adapters.browser.mule_native_contract import MuleNativePlan
     if (not isinstance(plan, MuleNativePlan)
