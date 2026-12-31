@@ -1462,6 +1462,13 @@ def _kmong_common_location_value(facts: Any, public: Any, field: str) -> Any:
     raise UnresolvedMapping("public location fields are insufficient")
 
 
+# Region and district labels observed on the real Kmong form; do not add unobserved ones.
+_KMONG_OBSERVED_DISTRICTS = (
+    ("관악/동작", {"관악구", "동작구", "관악", "동작"}, "서울대", {"서울대입구", "서울대입구역", "서울대"}),
+    ("강북/도봉/노원", {"강북구", "강북"}, "수유", {"수유", "수유역", "수유동"}),
+)
+
+
 def _kmong_location_value(values: list[Any], field: str) -> Any:
     locations = values[0] if values else []
     if not locations:
@@ -1506,12 +1513,14 @@ def _kmong_location_value(values: list[Any], field: str) -> Any:
         return address
     region = location.get("region", "")
     tokens = set(re.findall(r"[가-힣]+", region))
+    regions = [label for label, names, _, _ in _KMONG_OBSERVED_DISTRICTS if tokens & names]
+    if len(regions) > 1:
+        raise UnresolvedMapping("Kmong region is ambiguous")
     if field == "region":
-        if tokens & {"관악구", "동작구", "관악", "동작"}:
-            return "관악/동작"
-        return region
-    if tokens & {"서울대입구", "서울대입구역", "서울대"}:
-        return "서울대"
+        return regions[0] if regions else region
+    details = [(label, detail) for label, _, detail, names in _KMONG_OBSERVED_DISTRICTS if tokens & names]
+    if len(details) == 1 and regions in ([], [details[0][0]]):
+        return details[0][1]
     raise UnresolvedMapping("Kmong district option is unconfirmed")
 
 
