@@ -583,14 +583,14 @@ class PreparationService:
             if not isinstance(external_observation, dict):
                 return blocked("EXTERNAL_OBSERVATION_REQUIRED")
             work_id = external_observation.get("work_id")
-            request = run_read(self._s.uow_factory, lambda uow: uow.operations.get(work_id)) if type(work_id) is int else None
-            if (request is None or request.account_id != account_id
-                    or not timedelta(0) <= self._s.clock() - request.created_at <= timedelta(minutes=5)
-                    or external_observation.get("operation") != "READ" or external_observation.get("status") != "ended"):
+            from app.services.preparation.observed_update import fresh_owned_list_goal
+            if external_observation.get("operation")!="READ" or external_observation.get("status")!="ended":
                 return blocked("EXTERNAL_OBSERVATION_UNCONFIRMED")
-            rows = [r for r in external_observation.get("results", []) if isinstance(r, dict)
-                    and r.get("platform_id") == platform_id and r.get("lesson_id") is None]
-            if len(rows) != 1 or rows[0].get("read_status") != "confirmed" or rows[0].get("error"):
+            goal=run_read(self._s.uow_factory, lambda uow: fresh_owned_list_goal(
+                uow,work_id,account_id,platform_id,snapshot,self._s.clock()))
+            rows=[r for r in external_observation.get("results",[]) if isinstance(r,dict)
+                  and r.get("platform_id")==platform_id and r.get("lesson_id") is None]
+            if goal is None or len(rows)!=1 or rows[0]!=goal:
                 return blocked("EXTERNAL_OBSERVATION_UNCONFIRMED")
             try:
                 groups = verify_service_groups(rows[0].get("prompie_services"),

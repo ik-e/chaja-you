@@ -1,12 +1,12 @@
 """Typed frequent-quote conversion independent of Soomgo public profile."""
 from app.adapters.browser.soomgo_quote import (QUOTE_FIELDS, QUOTE_ATTACH_COUNT, QUOTE_NATIVE_UNIT,
     QUOTE_UNIT_LABELS, LIST_PAGE, quote_reference_supported, quote_bookmark_id, quote_form_from_lesson,
-    quote_form_draft, project_quote_form)
+    quote_form_draft, project_quote_form, quote_group_scope_equivalent)
 from app.ports.types import Purpose
 from app.services.operations.digest import canonical_digest
 from app.services.preparation.conversion import ConversionResult
 
-QUOTE_RULES_BLOB="sha256:"+canonical_digest({"format":"soomgo-quote/v1","fields":QUOTE_FIELDS,"units":QUOTE_UNIT_LABELS})
+QUOTE_RULES_BLOB="sha256:"+canonical_digest({"format":"soomgo-quote/v2","fields":QUOTE_FIELDS,"units":QUOTE_UNIT_LABELS})
 
 
 def quote_binding(field, value):
@@ -57,7 +57,7 @@ def prepare_quote_conversion(request):
             block("SOOMGO-QUOTE-AMOUNT","NUMBER_OUT_OF_RANGE",user=True,path=QUOTE_FIELDS["SOOMGO-QUOTE-AMOUNT"][4])
         if price.get("price_time_unit") not in ("TOTAL","PER_HOUR"):
             block("SOOMGO-QUOTE-UNIT","MAPPING_UNCONFIRMED","총 비용 또는 시간당 비용을 선택해 주세요.",user=True,path=QUOTE_FIELDS["SOOMGO-QUOTE-UNIT"][4])
-        if price.get("price_group_scope") is not None:
+        if not quote_group_scope_equivalent(packages[0]):
             block("SOOMGO-QUOTE-UNIT","MAPPING_UNCONFIRMED","견적의 인원별 단위는 확인되지 않았습니다.",user=True,path="/lesson/packages/0/pricing/price_group_scope")
     if errors:return result([])
     try: desired=quote_field_values(quote_form_from_lesson(request.latest))

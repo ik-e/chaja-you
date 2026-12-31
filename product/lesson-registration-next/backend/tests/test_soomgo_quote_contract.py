@@ -457,3 +457,15 @@ def test_detail_missing_attachment_never_implies_empty_and_witness_is_owner_boun
         fact=confirmed_quote_detail(payload,expected_identity=identity,owner_index=owner_index,
                                     attachment_witness=QuoteAttachmentWitness(identity,1))
         assert fact.attachment_count==1
+
+
+@pytest.mark.parametrize('scope',['PER_PERSON','PER_GROUP'])
+@pytest.mark.parametrize('unit',['TOTAL','PER_HOUR'])
+def test_quote_one_exact_participant_price_units_are_equivalent(scope,unit):
+    from app.adapters.browser.soomgo_quote import quote_form_from_lesson
+    package={'pricing':{'amount':1000,'price_time_unit':unit,'price_group_scope':scope},'participants':{'min':1,'max':1}}
+    content={'lesson':{'title':'Title','description':'Desc','packages':[package]}}
+    assert quote_form_from_lesson(content).amount==1000
+    assert quote_form_from_lesson(content).price_time_unit==unit
+    package['participants']['max']=2
+    with pytest.raises(ValueError):quote_form_from_lesson(content)

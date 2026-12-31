@@ -38,14 +38,27 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
    await ready([applied(1,FULL)]);await press('플랫폼 선택');await main(/플랫폼 선택/);
    await page.run(()=>document.querySelector('[aria-label="크몽 고르기"]').click());t.server.state.works.readHold='login';
    await press('1곳 준비 검사');await main(/크몽 로그인이 필요합니다/);assert.equal(called('W02'),1);assert.equal(called('W01')+called('W03'),0);
-   await press('크몽 로그인 열기','.app-main');await seen('iframe');t.server.state.works.readHold=null;await press('지금 상태 확인','dialog');await main(/수정 내용 확인/);
+   assert.match(await text('.step-card.is-now'),/크몽 로그인 필요/);assert.match(await text('.app-foot'),/크몽 로그인 후 다음 플랫폼/);assert.equal(await count('dialog'),0);
+   await press('크몽 로그인 열기','.app-foot');await seen('iframe');t.server.state.works.readHold=null;await press('지금 상태 확인','dialog');await main(/수정 내용 확인/);
    assert.equal(called('W01'),1);assert.equal(called('W03'),0);assert.equal(called('W02'),1);
+ });
+ test('복수 플랫폼 로그인 대기에서 현재 플랫폼과 하단 버튼을 즉시 바꾼다',async()=>{
+   await ready([applied(1,FULL),applied(3,FULL)]);await press('플랫폼 선택');await main(/플랫폼 선택/);
+   await page.run(()=>{document.querySelector('[aria-label="크몽 고르기"]').click();document.querySelector('[aria-label="숨고 고르기"]').click();});
+   const works=t.server.state.works;works.readHold='login';works.loginAt=1;
+   await press('2곳 준비 검사');await main(/크몽 로그인이 필요합니다/);assert.equal(await primary(),'크몽 로그인 열기');
+   assert.equal(await page.run(()=>[...document.querySelectorAll('.targets tr')].filter(r=>r.querySelector('.ui-badge')?.checkVisibility()).map(r=>r.querySelector('th').textContent).join(',')),'크몽');
+   await press('크몽 로그인 열기','.app-foot');await seen('iframe');works.loginAt=3;await press('지금 상태 확인','dialog');
+   await main(/숨고 로그인이 필요합니다/);await until('sticky login action',async()=>await primary()==='숨고 로그인 열기');
+   await until('previous viewer closed',async()=>await count('dialog')===0);assert.match(await text('.step-card.is-now'),/숨고 로그인 필요/);
+   assert.equal(called('W02'),1);assert.equal(called('W01')+called('W03'),0);
+   works.readHold=null;await press('지금 상태 확인','.app-main');await main(/수정 내용 확인/);assert.equal(called('W01'),1);
  });
  test('선택 확인 로그인 대기를 새로고침해도 같은 W02만 확인하고 취소하면 승인하지 않는다',async()=>{
     await ready([applied(1,FULL)]);await press('플랫폼 선택');await main(/플랫폼 선택/);
     await page.run(()=>document.querySelector('[aria-label="크몽 고르기"]').click());t.server.state.works.hold='login';
     await press('1곳 준비 검사');await main(/크몽 로그인이 필요합니다/);await page.go(t.server.origin+'/?r#/work');await main(/크몽 로그인이 필요합니다/);assert.equal(called('W02'),1);
-    await press('크몽 로그인 열기','.app-main');await seen('iframe');await press('로그인 취소','dialog');await main(/확정하지 못한 곳|로그인 취소/);
+    await press('크몽 로그인 열기','.app-foot');await seen('iframe');await press('로그인 취소','dialog');await main(/확정하지 못한 곳|로그인 취소/);
     assert.equal(called('W01')+called('W03'),0);assert.equal(called('W02'),1);
  });
  test('조회 실패나 등록물 누락은 신규 등록으로 바뀌지 않는다',async()=>{

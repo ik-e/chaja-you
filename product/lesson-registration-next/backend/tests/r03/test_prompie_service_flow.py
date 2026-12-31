@@ -23,7 +23,8 @@ IMPORT_URL=EDIT.format(lessonId='fixtureB')
 import pytest
 
 @pytest.mark.parametrize("unknown_update", [False, True])
-def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatch):
+@pytest.mark.parametrize("delayed_login", [False, True])
+def test_prompie_service_normal_forms_crud_and_import(unknown_update, delayed_login, monkeypatch):
     monkeypatch.setattr("app.adapters.mock.in_memory._now", lambda: NOW)
     h,client,csrf,account,browser=setup()
     h.db.platforms.seed(SEED['name'],SEED['homepage_url'],SEED['reference'])
@@ -87,6 +88,20 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
             read=accept(client,csrf,[{"platform_id":2,**({"lesson_id":str(lid)} if op=="UPDATE" else {})}])
             assert read.status_code==202,read.text
             observation_work_id=read.json()["data"]["work_id"]
+            if delayed_login and op=="CREATE":
+                # User logins can consume 7 minutes before this goal finishes.
+                # Mutate timestamps only inside the in-memory fixture.
+                rows=h.db.operations.rows
+                task=next(r for r in rows if r.action=="EXTERNAL_GOAL" and r.record_refs[:1]==(observation_work_id,))
+                rows[:]=[replace(r,created_at=NOW-timedelta(minutes=7)) if r.id in (observation_work_id,task.id) else r for r in rows]
+                # Stale exact-goal completion must not borrow later work-end freshness.
+                end=next(r for r in rows if r.type.value=="END" and r.record_refs[:1]==(task.id,))
+                rows[:]=[replace(r,created_at=NOW-timedelta(minutes=6)) if r.id==end.id else r for r in rows]
+                stale=prepare((client,csrf,account),op,(lid,2),observation_work_id=observation_work_id).json()["data"]["targets"][0]
+                assert not stale["executable"] and stale["errors"][0]["code"]=="EXTERNAL_OBSERVATION_UNCONFIRMED"
+                # Preparation opens a transaction and may replace the fixture list.
+                rows=h.db.operations.rows
+                rows[:]=[replace(r,created_at=NOW) if r.id==end.id else r for r in rows]
         prep=prepare((client,csrf,account),op,(lid,2),observation_work_id=observation_work_id); assert prep.status_code==200,prep.text
         pd=prep.json()['data'];assert pd['targets'][0]['executable'],json.dumps(pd,ensure_ascii=True)
         if op=='UPDATE':

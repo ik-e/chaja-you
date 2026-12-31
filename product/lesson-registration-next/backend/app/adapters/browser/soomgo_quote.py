@@ -144,6 +144,19 @@ def quote_form_draft(*, title, description, amount, price_time_unit):
     return QuoteFormDraft(title, description, amount, price_time_unit)
 
 
+def quote_group_scope_equivalent(package):
+    """Soomgo has no group-unit selector. For exactly one participant,
+    per-person and per-group prices are numerically identical to the quote.
+    Never infer scope in reverse conversion or collapse a variable group.
+    """
+    scope=package.get("pricing",{}).get("price_group_scope")
+    participants=package.get("participants",{})
+    return (scope is None or scope in ("PER_PERSON","PER_GROUP")
+            and type(participants.get("min")) is int and type(participants.get("max")) is int
+            and participants["min"]==participants["max"]==1
+            and participants.get("max_unlimited") is not True)
+
+
 def quote_form_from_lesson(content):
     """Project one canonical lesson into an independent frequent-quote draft.
 
@@ -162,7 +175,7 @@ def quote_form_from_lesson(content):
     if len(packages) != 1:
         raise ValueError("one selected pricing package is required for a quote")
     pricing = packages[0].get("pricing", {})
-    if pricing.get("price_group_scope") is not None:
+    if not quote_group_scope_equivalent(packages[0]):
         raise ValueError("quote does not establish a per-person or per-group price scope")
     draft = quote_form_draft(title=lesson.get("title"), description=lesson.get("description"),
                              amount=pricing.get("amount"), price_time_unit=pricing.get("price_time_unit"))

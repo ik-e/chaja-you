@@ -57,3 +57,47 @@ def exact_observed_values(work, platform_id, lesson_id, target_url, now, *, kmon
             if registration.get("observed_at") == observed_at and isinstance(registration.get("value"), str):
                 values["KMONG-OWNER-REGISTRATION-STATUS"] = registration["value"]
     return values, observed_at
+
+
+def fresh_owned_list_goal(uow, work_id, account_id, platform_id, snapshot, now):
+    """Pin freshness to the exact completed W02 platform goal, not request start.
+
+    Multi-platform work can legitimately wait for other logins. A recent goal
+    END is valid even when the encompassing request began over five minutes ago.
+    A stale goal cannot borrow freshness from a later sibling or work END.
+    """
+    from app.ports.types import OperationType
+    from app.services.read_work import work_rows
+    if type(work_id) is not int:
+        return None
+    request=uow.operations.get(work_id)
+    if (request is None or request.account_id!=account_id or request.type is not OperationType.REQUEST
+            or request.action!="W02" or request.data.get("operation")!="READ"):
+        return None
+    targets=request.data.get("targets")
+    target={"platform_id":platform_id}
+    if not isinstance(targets,list) or targets.count(target)!=1:
+        return None
+    index=targets.index(target)
+    tasks=[t for t in work_rows(uow,request,OperationType.TASK,"EXTERNAL_GOAL")
+           if t.data.get("goal_index")==index]
+    if len(tasks)!=1:
+        return None
+    task=tasks[0]
+    if (task.data.get("operation")!="READ" or task.data.get("target")!=target
+            or task.data.get("reference_row_id")!=snapshot.row_id
+            or task.data.get("reference_version")!=snapshot.version):
+        return None
+    ends=work_rows(uow,task,OperationType.END)
+    if len(ends)!=1:
+        return None
+    end=ends[0];result=end.data.get("result",{})
+    wire=result.get("result")
+    if (not request.created_at<=task.created_at<=end.created_at<=now
+            or now-end.created_at>timedelta(minutes=5)
+            or end.data.get("outcome")!="SUCCESS" or result.get("goal_index")!=index
+            or result.get("read_status")!="confirmed" or not isinstance(wire,dict)
+            or wire.get("platform_id")!=platform_id or wire.get("lesson_id") is not None
+            or wire.get("read_status")!="confirmed" or wire.get("error")):
+        return None
+    return wire
