@@ -53,6 +53,11 @@ class ReasonCode(str, Enum):
     HTTP_ERROR = "http_error"
     HTTP_403 = "http_403"
     HTTP_429 = "http_429"
+    # Observation provenance only; never authorizes a write or retry by itself.
+    DETAIL_REDIRECT_UNCONFIRMED = "detail_redirect_unconfirmed"
+    EXACT_HTTP_NOT_FOUND = "exact_http_not_found"
+    OWNER_INVENTORY_EXACT_ABSENCE = "owner_inventory_exact_absence"
+    OWNER_LIST_COMPLETE = "owner_list_complete"
     # shared by attempts and observations
     PLATFORM_UNREACHABLE = "platform_unreachable"
     PLATFORM_NOT_SUPPORTED = "platform_not_supported"

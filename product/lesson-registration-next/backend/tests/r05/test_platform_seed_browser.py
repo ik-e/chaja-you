@@ -161,7 +161,11 @@ def test_listing_is_read_gone_or_unclear(browser, key):
         values = {f.field_id: f.value for f in there.fields if f.state is FieldState.PRESENT}
         assert values["description"] == "설명" and values.get("price", "50,000원") == "50,000원"
         stand.state = "gone"
-        assert read().status is ObservationStatus.NOT_FOUND
+        gone = read()
+        if key == "hiphopplaya":  # redirect is not exact owner-bound absence proof
+            assert gone.status is ObservationStatus.UNKNOWN and gone.reason_code == "detail_redirect_unconfirmed"
+        else:
+            assert gone.status is ObservationStatus.NOT_FOUND and gone.reason_code == "exact_http_not_found"
         stand.state = "changed"                            # a redesigned page is not a removed listing
         changed = read()
         assert changed.status is ObservationStatus.UNKNOWN and changed.reason_code == "structure_changed"
