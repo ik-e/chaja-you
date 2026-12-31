@@ -40,6 +40,11 @@ def _index(reference: JsonObject) -> set[tuple[str, str]]:
 
 def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, roles: Mapping[str, object]) -> ReadProfile:
     known, pages = _index(reference), {page["page_url"] for page in reference["pages"]}
+    if homepage_url == "https://www.mule.co.kr":
+        from app.adapters.browser.mule_form import pinned_v9_observation
+        if pinned_v9_observation(reference):
+            roles = dict(roles)
+            roles["login_form"] = [homepage_url + "/", "css=ul.header-icon li.l-login"]
 
     def locate(role: str, where: object) -> str:
         if not isinstance(where, list) or len(where) != 2 or tuple(where) not in known:
@@ -69,11 +74,22 @@ def read_profile(platform_id: int, homepage_url: str, reference: JsonObject, rol
                "list_total_selector": locate("list total", listing["total"]),
                "list_status_selectors": {"registration_status": inside("list status", item, listing["registration_status"])}}
     parts = urlsplit(homepage_url)
+    account_path = roles["account_url"]
+    login_path = roles.get("login_url")
+    if homepage_url == "https://www.mule.co.kr":
+        from app.adapters.browser.mule_form import pinned_owner_qa_observation
+        if pinned_owner_qa_observation(reference):
+            # User-facing initial entry uses the recorded homepage, not a board/request shortcut.
+            home = homepage_url + "/"
+            if home not in pages:
+                raise ReferenceMismatch("Mule homepage is missing from owned reference")
+            account_path = home
+            login_path = home
     return ReadProfile(
-        platform_id=platform_id, origin=f"{parts.scheme}://{parts.netloc}", account_path=roles["account_url"],
+        platform_id=platform_id, origin=f"{parts.scheme}://{parts.netloc}", account_path=account_path,
         login_form_selector=locate("login_form", roles["login_form"]),
         logged_in_selector=locate("logged_in", roles["logged_in"]) if roles.get("logged_in") else None,
-        account_handle_attr=roles.get("account_mark"), login_path=roles.get("login_url"),
+        account_handle_attr=roles.get("account_mark"), login_path=login_path,
         update_readback=dict(roles.get("update_readback", {})),
         detail_fields={field: locate(field, where) for field, where in roles.get("detail", {}).items()},
         gone_url=roles.get("gone_url"), extra_hosts=tuple(roles.get("extra_hosts", ())),

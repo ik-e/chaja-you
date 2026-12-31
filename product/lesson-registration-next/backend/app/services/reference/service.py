@@ -318,6 +318,45 @@ class LocalMuleValidationSupport(SupportPolicy):
         return SupportFacts("unverified","support_evidence_missing")
 
 
+def local_mule_owner_qa_account(env, origins):
+    """A single explicitly selected local QA account; no production or background read."""
+    import re
+    from urllib.parse import urlsplit
+    account = env.get("CHAJAYOU_TEST_MULE_OWNER_QA_ACCOUNT_ID", "")
+    if (env.get("CHAJAYOU_DEPLOYMENT_ENV", "").lower() != "local"
+            or env.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() != "true"
+            or not env.get("BROWSER_UPSTREAM_PROXY", "").strip()
+            or not re.fullmatch(r"[1-9][0-9]{0,15}", account) or not origins):
+        return None
+    try:
+        if not all((p:=urlsplit(o)).scheme == "http" and p.hostname in {"127.0.0.1","localhost","::1"}
+                   and not p.username and not p.password and not p.path
+                   and not p.query and not p.fragment and (p.port is None or 0 < p.port <= 65535)
+                   for o in origins):
+            return None
+    except ValueError:
+        return None
+    return int(account)
+
+
+class LocalMuleOwnerQASupport(SupportPolicy):
+    """Local owner-initiated inventory validation only. Worker binds the exact account."""
+    def __init__(self, ordinary):
+        self.ordinary = ordinary
+
+    def facts(self, anchor, row, purpose, target=None):
+        if row.homepage_url != "https://www.mule.co.kr":
+            return self.ordinary.facts(anchor, row, purpose, target)
+        if purpose is Purpose.IMPORT:
+            return SupportFacts("unsupported", "board_reverse_conversion_excluded")
+        if purpose is not Purpose.READ:
+            return SupportFacts("unverified", "support_evidence_missing")
+        from app.adapters.browser.mule_form import pinned_owner_qa_observation
+        if pinned_owner_qa_observation(row.reference) and (target is None or isinstance(target, PlatformList)):
+            return SupportFacts("supported", "local_owner_qa_only")
+        return SupportFacts("unverified", "support_evidence_missing")
+
+
 class LocalPrompieValidationSupport(SupportPolicy):
     """Pinned local curriculum validation; write requires explicit separate opt-in."""
     def __init__(self, ordinary, reference, *, allow_write=False, candidate_reference=None):

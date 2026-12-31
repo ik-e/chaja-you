@@ -30,7 +30,7 @@ from app.services.operations.digest import canonical_digest
 SAVE_CONTROL = "css=#bt-save"
 
 def _pinned_native_ui(reference):
-    return pinned_mule_wire_observation(reference) and reference["version"] in (7, 8)
+    return pinned_mule_wire_observation(reference) and reference["version"] in (7, 8, 9)
 
 
 def execute_mule_owned_ui(command, reference):

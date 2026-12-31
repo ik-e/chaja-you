@@ -217,9 +217,10 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     recovery_scopes = load_reviewed_scopes(values.get("BROWSER_RECOVERY_SCOPES_JSON"))
     store = FileSystemProfileStore(Path(root))
     preview_enabled = values.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() == "true"
-    from app.services.reference.service import local_mule_validation_enabled, local_platform_validation_enabled
+    from app.services.reference.service import local_mule_validation_enabled, local_platform_validation_enabled, local_mule_owner_qa_account
     origins=tuple(x.strip() for x in values.get("TRUSTED_ORIGINS","").split(",") if x.strip())
     mule_read_workbench = local_mule_validation_enabled(values,origins)
+    mule_owner_qa_account = local_mule_owner_qa_account(values,origins)
     # Private RPC defense in depth: this new candidate is local-only, independently
     # pinned by both the API admission policy and the Worker deployment flags.
     from app.services.operations.digest import canonical_digest
@@ -474,7 +475,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
             body = diagnostic
         adapter = PlaywrightReadAdapter(
             {body.platform_id: profile}, open_context, browser, live=viewer, require_live_for_work=True,
-            mule_read_workbench=mule_read_workbench and not body.existing_only and body.work_record_id is not None and body.work_record_id > 0
+            mule_read_workbench=mule_read_workbench and not body.existing_only and body.work_record_id is not None and body.work_record_id > 0,
+            mule_owner_qa_account=mule_owner_qa_account
         )
         try:
             if body.work_record_id < 0:

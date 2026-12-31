@@ -13,7 +13,7 @@ import re
 from app.adapters.browser.mule_form import (
     BODY, CATEGORY, CORE, CREATE_PAGE, EDIT_TEMPLATE, LOCATORS, TITLE, MuleFormState,
     _form_actions, _validated_value, _one_visible, read_mule_form,
-    compile_mule_form_candidate, pinned_mule_observation, pinned_mule_points, pinned_mule_wire_observation, V5_OBSERVATION_PIN, V6_OBSERVATION_PIN, V7_OBSERVATION_PIN, V8_OBSERVATION_PIN,
+    compile_mule_form_candidate, pinned_mule_observation, pinned_mule_points, pinned_mule_wire_observation, V5_OBSERVATION_PIN, V6_OBSERVATION_PIN, V7_OBSERVATION_PIN, V8_OBSERVATION_PIN, V9_OBSERVATION_PIN,
 )
 from app.adapters.browser.mule_read import (
     ORIGIN, OWN, SECTION, LOGIN_MARKER, exact_lesson_url,post_identity,
@@ -343,7 +343,7 @@ def compare_mule_native_dom(plan,after_owned,*,target_url=None,after_form=None,b
     if not match:
         issues.append("NATIVE_SCALAR_MISMATCH")
     point_match=None
-    if plan.reference_pin in {V5_OBSERVATION_PIN,V6_OBSERVATION_PIN,V7_OBSERVATION_PIN,V8_OBSERVATION_PIN}:
+    if plan.reference_pin in {V5_OBSERVATION_PIN,V6_OBSERVATION_PIN,V7_OBSERVATION_PIN,V8_OBSERVATION_PIN,V9_OBSERVATION_PIN}:
         point_match=compare_mule_point_delta(plan,before_points,after_points)
         if not point_match:
             issues.append("NATIVE_POINT_DELTA_UNVERIFIED")

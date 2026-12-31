@@ -1,0 +1,163 @@
+{
+  "contract_version": 1,
+  "reference_generation": 9,
+  "evidence_status": "historical_native_update_delete_and_loaded_create_source_only",
+  "evidence_context": {
+    "date": "2026-12-31",
+    "test_post_id": 70123822,
+    "source": "Retained user-operated Edge Network log; title-only update and deletion",
+    "automation_authorized": false,
+    "create_source": "User-opened Edge DevTools, already loaded app.42374417131d19b78d43.js; native CREATE actual unique request not retained"
+  },
+  "CREATE": {
+    "request_status": "source_observed_not_live",
+    "response_status": "source_branch_observed_not_live",
+    "free_route_observed": true,
+    "note": "Static loaded source establishes top-level shared save shape and create destination branching. Native CREATE current full object and actual response remain unobserved. Historical free same-ID path retained. No new submission.",
+    "source_contract": {
+      "source_file": "app.42374417131d19b78d43.js",
+      "method": "POST",
+      "path": "/api/saveBbs",
+      "encoding": "application/json; charset=utf-8",
+      "exact_top_level": {
+        "bbs": "object",
+        "part": "string:lesson",
+        "request_id": "string"
+      },
+      "native_form_state": "The browser sends its current bbs object; do not reconstruct absent or private fields or replay a historic request ID.",
+      "branch_condition": "Public create when not temporary and current bbs has no idx; title and body validated; new post requires isAgree.",
+      "success_branch": "JSON response used as created post identifier; same-ID premium route if enabled, otherwise exact same-ID lesson detail. Numeric type and actual response not independently observed for CREATE.",
+      "live_response_required": true
+    },
+    "preflight_observed": {
+      "method": "POST",
+      "path": "/api/canNewBbs",
+      "request": {
+        "part": "lesson"
+      },
+      "http_status": 200,
+      "response": {
+        "limit": 0,
+        "count": 0,
+        "remain": 0,
+        "message": ""
+      },
+      "interpretation": "Observed values only; no inferred quota meaning or permission; not an authorization or success receipt."
+    },
+    "terms_observed": {
+      "unchecked_class": "checker pointer",
+      "control_selector": "div.check-box > div.checker",
+      "checked_state": "unobserved",
+      "requires_user_agreement": true
+    }
+  },
+  "UPDATE": {
+    "request": {
+      "method": "POST",
+      "url": "https://www.mule.co.kr/api/saveBbs",
+      "encoding": "JSON",
+      "exact_top_level": {
+        "bbs": "object",
+        "part": "string:lesson",
+        "request_id": "string"
+      },
+      "required_bbs": {
+        "idx": "integer",
+        "userid": "string",
+        "part": "string:lesson",
+        "category": "string",
+        "region": "string",
+        "title": "string",
+        "content": "string",
+        "content_text": "string",
+        "price": "integer",
+        "homepage": "string|null",
+        "tel": "string",
+        "isAgree": "boolean",
+        "isHiddenNumber": "boolean",
+        "isDeleteBbsAttachments": "boolean",
+        "good": "integer",
+        "hasVirtualNumber": "boolean"
+      },
+      "preservation": "Full independently observed current bbs object required. All keys and exact typed values must remain identical except the approved title. No guessed field, hidden state, request ID or account identity. Compare only in memory; no raw DTO retention.",
+      "observed_changed_fields": [
+        "title"
+      ],
+      "observed_bbs_flags": {
+        "isAgree": false,
+        "isHiddenNumber": false,
+        "isDeleteBbsAttachments": false,
+        "hasVirtualNumber": false
+      },
+      "nested_shape_notes": "Native object also contains current object/owner identifiers, timestamps, address, contact, counters, content/media, status and permission fields. These are current baseline values, not reference constants. location was null in the observed update; no shape for non-null values has been verified.",
+      "observed_nullable_values": {
+        "location": null,
+        "homepage": null
+      }
+    },
+    "response": {
+      "http_status": 200,
+      "body_type": "integer",
+      "body_equals": "approved exact post ID"
+    },
+    "independent_result": {
+      "same_id": true,
+      "readback": "full current form and exact owner inventory; no new post",
+      "expected_point_delta": 0
+    }
+  },
+  "DELETE": {
+    "request": {
+      "method": "POST",
+      "url": "https://www.mule.co.kr/api/deleteBbs",
+      "encoding": "JSON",
+      "exact_top_level": {
+        "idx": "integer",
+        "userid": "string",
+        "part": "string:lesson",
+        "category": "string",
+        "good": "integer"
+      },
+      "identity": "Approved post ID and independently verified current owner, category, recommendation count"
+    },
+    "response": {
+      "http_status": 200,
+      "body_type": "string",
+      "body_equals": "success delete All"
+    },
+    "independent_result": {
+      "absent_id": true,
+      "readback": "complete owner inventory; other IDs unchanged",
+      "expected_point_delta": "-(100 + 50 * recommendations)"
+    }
+  },
+  "success_policy": "Native response is only a receipt; external effect must be independently confirmed. No replay or automatic activation. Current platform automation permission and execution admission remain missing.",
+  "OWN_READ": {
+    "scope": "authenticated account's own list only; lesson records only; never public board crawl",
+    "source": "Existing V2 exact observed owner-list control and request contract; current V8 is candidate, no new external request.",
+    "route": "/mymule/mybbs",
+    "first_action": "existing own list button only",
+    "request_endpoints": [
+      "/api/getMyBbs",
+      "/api/getMyBbsCount"
+    ],
+    "forbidden": [
+      "public board collection",
+      "cross-account access",
+      "unbounded traversal",
+      "scheduled background reads",
+      "request replay",
+      "write through read gate"
+    ],
+    "actual_admission": false
+  },
+  "AUTH_ENTRY": {
+    "url": "https://www.mule.co.kr/",
+    "observed_homepage_http_status": 200,
+    "login_form_selector": "css=ul.header-icon li.l-login",
+    "logged_out_observed": true,
+    "logged_in_shared_header_selector": "css=ul.header-icon li.l-logout",
+    "logged_in_marker_observed_on": "native authenticated write page",
+    "activation_requires_user_login": true
+  }
+}

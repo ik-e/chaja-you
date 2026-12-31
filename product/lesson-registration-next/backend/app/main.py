@@ -513,6 +513,9 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         services.support_policy = DevelopmentQASupport(
             services.support_policy, {seed.homepage_url: seed.reference for seed in load_seeds()}
         )
+    from app.services.reference.service import LocalMuleOwnerQASupport, local_mule_owner_qa_account
+    if local_mule_owner_qa_account(env, settings.trusted_origins) is not None:
+        services.support_policy = LocalMuleOwnerQASupport(services.support_policy)
     from app.services.reference.revision_support import VerifiedRevisionSupport
     services.support_policy = VerifiedRevisionSupport(services.support_policy, services.uow_factory)
     from app.services.reference.service import DiscontinuedPlatformSupport

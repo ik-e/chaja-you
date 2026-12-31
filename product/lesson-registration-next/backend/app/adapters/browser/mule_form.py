@@ -63,9 +63,22 @@ def pinned_v8_observation(reference):
             and canonical_digest(reference) == V8_OBSERVATION_PIN)
 
 
+V9_OBSERVATION_PIN = "8cfe7442efa627c41235183460a6d3b36371a71a0365c308daa22b8f669cb5d0"
+
+
+def pinned_v9_observation(reference):
+    return (isinstance(reference, dict) and reference.get("version") == 9
+            and reference.get("session_policy", {}).get("automation_permission") == "denied"
+            and canonical_digest(reference) == V9_OBSERVATION_PIN)
+
+
+def pinned_owner_qa_observation(reference):
+    return pinned_v8_observation(reference) or pinned_v9_observation(reference)
+
+
 def pinned_mule_wire_observation(reference):
     return (pinned_v6_observation(reference) or pinned_v7_observation(reference)
-            or pinned_v8_observation(reference))
+            or pinned_owner_qa_observation(reference))
 
 
 def pinned_mule_points(reference):

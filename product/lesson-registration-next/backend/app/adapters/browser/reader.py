@@ -127,6 +127,7 @@ class PlaywrightReadAdapter:
     live: "PlaywrightRemoteViewer | None" = None      # open login sessions, if the remote viewer is composed
     require_live_for_work: bool = False
     mule_read_workbench: bool = False
+    mule_owner_qa_account: int | None = None
     allow_kmong_foreground_renewal: bool = False
 
     # ------------------------------------------------------------ plumbing
@@ -312,10 +313,21 @@ class PlaywrightReadAdapter:
         mule_gate=None
         if profile.origin=="https://www.mule.co.kr":
             from app.adapters.browser.mule_read import MuleOwnReadGate,pinned_reference
-            if (not self.mule_read_workbench or self.settings.upstream_proxy or existing_only or not isinstance(work_record_id,int)
-                    or work_record_id <= 0 or not pinned_reference(reference)):
+            from app.adapters.browser.mule_form import pinned_owner_qa_observation
+            interactive_owner = (self.mule_owner_qa_account is not None
+                and account_id == self.mule_owner_qa_account and bool(self.settings.upstream_proxy)
+                and pinned_owner_qa_observation(reference)
+                and isinstance(target, PlatformList) and scope is ObservationScope.LIST
+                and not existing_only and type(work_record_id) is int and work_record_id > 0
+                and self.live is not None)
+            legacy = (self.mule_read_workbench and not self.settings.upstream_proxy
+                and not existing_only and type(work_record_id) is int and work_record_id > 0
+                and pinned_reference(reference))
+            if not (interactive_owner or legacy):
                 return ObservationEvidence(target,scope,ObservationStatus.UNKNOWN,observed_at=_now(),
                     reason_code="read_support_unverified")
+            if interactive_owner:
+                require_live_session = True
             mule_gate=MuleOwnReadGate()
         require_live_session = require_live_session or (self.require_live_for_work and work_record_id is not None)
         # Interactive W02/I01 reads must use the exact browser context where the user just logged in.
@@ -372,14 +384,20 @@ class PlaywrightReadAdapter:
                 from app.adapters.browser.mule_read import read_mule_own,exact_lesson_url,pinned_reference
                 # Fail closed even if this adapter is called directly without a
                 # locally admitted D1 gate. Never infer ownership from public detail.
-                if (mule_gate is None or not self.mule_read_workbench or self.settings.upstream_proxy
-                        or not pinned_reference(reference)):
+                from app.adapters.browser.mule_form import pinned_owner_qa_observation
+                owner_qa = (mule_gate is not None and self.mule_owner_qa_account is not None
+                    and account_id == self.mule_owner_qa_account and bool(self.settings.upstream_proxy)
+                    and pinned_owner_qa_observation(reference)
+                    and isinstance(target, PlatformList) and scope is ObservationScope.LIST)
+                legacy = (mule_gate is not None and self.mule_read_workbench
+                    and not self.settings.upstream_proxy and pinned_reference(reference))
+                if not (owner_qa or legacy):
                     return result(ObservationStatus.UNKNOWN,reason="read_support_unverified")
                 if not ((isinstance(target,PlatformList) and scope is ObservationScope.LIST)
                         or (isinstance(target,(LinkedDetail,ExternalDetail)) and scope is ObservationScope.DETAIL
                             and exact_lesson_url(target.url))):
                     return result(ObservationStatus.UNKNOWN,reason="unsupported_target")
-                status,items,reason=read_mule_own(page,profile,reference,mule_gate,settle_ms=self.settings.settle_timeout_ms)
+                status,items,reason=read_mule_own(page,profile,reference,mule_gate,settle_ms=self.settings.settle_timeout_ms,**({"max_expansions":1} if owner_qa else {}))
                 if isinstance(target,PlatformList):
                     return result(status,reason=reason,items=items)
                 if status not in {ObservationStatus.CONFIRMED,ObservationStatus.PARTIAL}:

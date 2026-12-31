@@ -24,6 +24,7 @@ MORE_LABEL = "더보기"
 MAX_EXPANSIONS = 4
 LOGIN_MARKER = "css=ul.header-icon li.l-logout"
 LOGIN_FORM = "css=.profile-box.l-login"
+HOME_LOGIN_FORM = "css=ul.header-icon li.l-login"
 
 @lru_cache(maxsize=1)
 def _pin():
@@ -44,8 +45,8 @@ def pinned_reference(reference):
 
 def own_read_reference_compatible(reference):
     """Owner-only read contract compatibility; not platform/access admission."""
-    from app.adapters.browser.mule_form import pinned_v8_observation
-    return pinned_reference(reference) or (pinned_v8_observation(reference)
+    from app.adapters.browser.mule_form import pinned_owner_qa_observation
+    return pinned_reference(reference) or (pinned_owner_qa_observation(reference)
                                            and _has_own_list_actions(reference))
 
 
@@ -224,7 +225,8 @@ def _action(page,section,gate,label,*,initial,previous_rows,settle_ms):
 
 def read_mule_own(page,profile,reference,gate,*,settle_ms=8_000,max_expansions=MAX_EXPANSIONS):
     if (not own_read_reference_compatible(reference) or profile.origin!=ORIGIN
-            or profile.logged_in_selector!=LOGIN_MARKER or profile.login_form_selector!=LOGIN_FORM):
+            or profile.logged_in_selector!=LOGIN_MARKER
+            or profile.login_form_selector!=(HOME_LOGIN_FORM if reference.get("version")==9 else LOGIN_FORM)):
         return _incomplete([],"structure_changed")
     response=page.goto(OWN,wait_until="domcontentloaded")
     status=response.status if response else None

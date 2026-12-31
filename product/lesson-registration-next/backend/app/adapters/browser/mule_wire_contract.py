@@ -16,6 +16,7 @@ from app.services.operations.digest import canonical_digest
 WIRE_PIN = "ba101a9f4e0fa9eafb6adb8d7e262d68d7c45397ed9f9319e4636397d19f6380"
 V7_WIRE_PIN = "394a231d4ef951f5edd7273d92dcd6a90a89357161fb0b389a841a334aac8713"
 V8_WIRE_PIN = "ee6b3ff39ad718a9cf15bb87d329b413569a40e51479b22d513db53b7c8abf41"
+V9_WIRE_PIN = "dd29f7c12946fba3b2b3c228fa6ba37c1e2bbc4869f6a743d4d5078e17ad23f9"
 
 
 def load_mule_wire_contract(reference):
@@ -25,7 +26,7 @@ def load_mule_wire_contract(reference):
     path = Path(__file__).parents[1] / f"platform_seed/reference_candidates/mule-v{version}-observation.json"
     candidate = json.loads(path.read_text(encoding="utf8"))
     wire = json.loads(path.with_name(f"mule-v{version}-wire-evidence.json").read_text(encoding="utf8"))
-    if candidate["reference"] != reference or canonical_digest(wire) != {6: WIRE_PIN, 7: V7_WIRE_PIN, 8: V8_WIRE_PIN}[version]:
+    if candidate["reference"] != reference or canonical_digest(wire) != {6: WIRE_PIN, 7: V7_WIRE_PIN, 8: V8_WIRE_PIN, 9: V9_WIRE_PIN}[version]:
         raise ValueError("Mule wire contract pin mismatch")
     return wire
 
