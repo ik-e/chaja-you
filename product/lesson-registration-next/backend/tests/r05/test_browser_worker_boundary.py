@@ -107,8 +107,10 @@ def test_read_failure_does_not_discard_authorized_login(tmp_path, monkeypatch, o
     token = "local-test-worker-token-with-at-least-32-bytes"
     calls = []
     status = ObservationStatus.UNKNOWN
+    reads = []
 
     def read(self, account_id, target, scope, reference, work_id):
+        reads.append(work_id)
         return ObservationEvidence(target, scope, status, reason_code="structure_changed")
 
     monkeypatch.setattr(PlaywrightReadAdapter, "observe_in_viewer", read)
@@ -130,6 +132,10 @@ def test_read_failure_does_not_discard_authorized_login(tmp_path, monkeypatch, o
     headers = {"Authorization": f"Bearer {token}"}
     with TestClient(app) as client:
         result = client.post("/internal/v1/observe", headers=headers, json=body)
+        if origin == "https://hiphople.com":
+            assert result.status_code == 403 and result.json()["detail"] == "platform_support_discontinued"
+            assert not reads and not calls
+            return
         assert result.status_code == 200 and result.json()["status"] == "unknown"
         assert calls == [(10, 3, 53)]
         for status in (ObservationStatus.AUTH_REQUIRED, ObservationStatus.BLOCKED):
@@ -176,6 +182,10 @@ def test_unknown_write_preserves_only_consented_login(tmp_path, monkeypatch, ori
     headers = {"Authorization": f"Bearer {token}"}
     with TestClient(app) as client:
         result = client.post("/internal/v1/execute", headers=headers, json=body)
+        if origin == "https://hiphople.com":
+            assert result.status_code == 403 and result.json()["detail"] == "platform_support_discontinued"
+            assert not writes and not calls
+            return
         assert result.status_code == 200, result.text
         assert result.json()["effect"] == "unknown" and result.json()["effects"] == []
         assert calls == [(10, 3, 53)] and writes == [54]

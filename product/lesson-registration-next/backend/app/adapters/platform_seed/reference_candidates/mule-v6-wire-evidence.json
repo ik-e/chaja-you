@@ -1,0 +1,98 @@
+{
+  "contract_version": 1,
+  "reference_generation": 6,
+  "evidence_status": "observed_native_historical_only",
+  "evidence_context": {
+    "date": "2026-12-31",
+    "test_post_id": 70123822,
+    "source": "Retained user-operated Edge Network log; title-only update and deletion",
+    "automation_authorized": false
+  },
+  "CREATE": {
+    "request_status": "unobserved",
+    "response_status": "unobserved",
+    "free_route_observed": true,
+    "note": "Do not infer create payload from update. V5 native Save→premium→same-ID free return and points observations retained."
+  },
+  "UPDATE": {
+    "request": {
+      "method": "POST",
+      "url": "https://www.mule.co.kr/api/saveBbs",
+      "encoding": "JSON",
+      "exact_top_level": {
+        "bbs": "object",
+        "part": "string:lesson",
+        "request_id": "string"
+      },
+      "required_bbs": {
+        "idx": "integer",
+        "userid": "string",
+        "part": "string:lesson",
+        "category": "string",
+        "region": "string",
+        "title": "string",
+        "content": "string",
+        "content_text": "string",
+        "price": "integer",
+        "homepage": "string|null",
+        "tel": "string",
+        "isAgree": "boolean",
+        "isHiddenNumber": "boolean",
+        "isDeleteBbsAttachments": "boolean",
+        "good": "integer",
+        "hasVirtualNumber": "boolean"
+      },
+      "preservation": "Full independently observed current bbs object required. All keys and exact typed values must remain identical except the approved title. No guessed field, hidden state, request ID or account identity. Compare only in memory; no raw DTO retention.",
+      "observed_changed_fields": [
+        "title"
+      ],
+      "observed_bbs_flags": {
+        "isAgree": false,
+        "isHiddenNumber": false,
+        "isDeleteBbsAttachments": false,
+        "hasVirtualNumber": false
+      },
+      "nested_shape_notes": "Native object also contains current object/owner identifiers, timestamps, address, contact, counters, content/media, status and permission fields. These are current baseline values, not reference constants. location was null in the observed update; no shape for non-null values has been verified.",
+      "observed_nullable_values": {
+        "location": null,
+        "homepage": null
+      }
+    },
+    "response": {
+      "http_status": 200,
+      "body_type": "integer",
+      "body_equals": "approved exact post ID"
+    },
+    "independent_result": {
+      "same_id": true,
+      "readback": "full current form and exact owner inventory; no new post",
+      "expected_point_delta": 0
+    }
+  },
+  "DELETE": {
+    "request": {
+      "method": "POST",
+      "url": "https://www.mule.co.kr/api/deleteBbs",
+      "encoding": "JSON",
+      "exact_top_level": {
+        "idx": "integer",
+        "userid": "string",
+        "part": "string:lesson",
+        "category": "string",
+        "good": "integer"
+      },
+      "identity": "Approved post ID and independently verified current owner, category, recommendation count"
+    },
+    "response": {
+      "http_status": 200,
+      "body_type": "string",
+      "body_equals": "success delete All"
+    },
+    "independent_result": {
+      "absent_id": true,
+      "readback": "complete owner inventory; other IDs unchanged",
+      "expected_point_delta": "-(100 + 50 * recommendations)"
+    }
+  },
+  "success_policy": "Native response is only a receipt; external effect must be independently confirmed. No replay or automatic activation. Current platform automation permission and execution admission remain missing."
+}

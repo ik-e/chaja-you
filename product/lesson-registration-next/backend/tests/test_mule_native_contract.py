@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from app.adapters.browser.mule_form import (
-    BODY, CATEGORY, PRICE, TITLE, WEBSITE, REGION, pinned_v4_observation, pinned_v5_observation, read_mule_form,
+    BODY, CATEGORY, PRICE, TITLE, WEBSITE, REGION, pinned_v4_observation, pinned_v5_observation, pinned_v6_observation, read_mule_form,
 )
 from app.adapters.browser.mule_native_contract import (
     compare_mule_native_dom,inspect_mule_detail_dom,inspect_mule_form_dom,
@@ -40,12 +40,12 @@ def cmd(purpose,inputs=(),target=None):
     return replace(command(purpose,inputs,target=target),reference_version=4)
 
 
-@pytest.mark.parametrize("version",[4,5])
+@pytest.mark.parametrize("version",[4,5,6])
 def test_candidate_actual_conversion_preview_and_standard_api_entrypoints(monkeypatch,version):
     ref=json.loads((Path(__file__).parents[1]/f"app/adapters/platform_seed/reference_candidates/mule-v{version}-observation.json")
                    .read_text(encoding="utf8"))["reference"]
     CONTRACT.validate_component("DB_PlatformReference",ref)
-    assert (pinned_v4_observation(ref) if version==4 else pinned_v5_observation(ref)) and not pinned_reference(ref)
+    assert ({4:pinned_v4_observation,5:pinned_v5_observation,6:pinned_v6_observation}[version](ref)) and not pinned_reference(ref)
     external=NoExternal()
     h=Harness(env={"EXTERNAL_EXECUTION_ENABLED":"true"},
         support_policy=DevelopmentQASupport(NoEvidenceSupport(),{ORIGIN:ref}),

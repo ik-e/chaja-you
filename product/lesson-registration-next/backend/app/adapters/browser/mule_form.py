@@ -36,8 +36,21 @@ def pinned_v5_observation(reference):
             and canonical_digest(reference)==V5_OBSERVATION_PIN)
 
 
+V6_OBSERVATION_PIN = "458658e5015969ef188df694ccc7cfed4ce4bb2fa811a06d64eb4091a46704b7"
+
+
+def pinned_v6_observation(reference):
+    return (isinstance(reference,dict) and reference.get("version")==6
+            and reference.get("session_policy",{}).get("automation_permission")=="denied"
+            and canonical_digest(reference)==V6_OBSERVATION_PIN)
+
+
+def pinned_mule_points(reference):
+    return pinned_v5_observation(reference) or pinned_v6_observation(reference)
+
+
 def pinned_mule_observation(reference):
-    return pinned_v4_observation(reference) or pinned_v5_observation(reference)
+    return pinned_v4_observation(reference) or pinned_mule_points(reference)
 
 
 CREATE_PAGE = ORIGIN + "/bbs/info/lesson?v=w"
