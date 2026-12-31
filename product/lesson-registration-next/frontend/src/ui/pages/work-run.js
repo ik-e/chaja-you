@@ -1,3 +1,4 @@
+import { companionResult } from '../work/soomgo-profile.js';
 import { platformName, titleOf } from '../../core/lesson-list.js';
 import { readPrepared } from '../../core/preparation.js';
 import { currentSummaryText } from '../../core/work-results.js';
@@ -84,13 +85,13 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
     else showResult(put);
   }
   function showResult(put) {
-    const { results } = now.work; desk.seen(workId); const retry = (list) => { const selection=retrySelection(operation,list,results,record?.targets??approved?.targets,nameOf); desk.retry({from:from??{lesson_id:results[0].lesson_id},operation,...selection});go('#/work'); };
+    const { results } = now.work; desk.seen(workId); const retry = (list) => { const selection=retrySelection(operation,list,results,record?.targets??approved?.targets,nameOf); if(desk.retry({workId,from:from??{lesson_id:results[0].lesson_id},operation,...selection}))go('#/work');else toast.show('접수 여부를 먼저 확인해 주세요.','warn'); };
     const alive = from?.lesson_id && !results.some((r) => r.lesson_id === from.lesson_id && r.effects.includes('LESSON_RETIRE')); const home = from?.platform_id ? ['플랫폼으로 돌아가기', `#/platforms/${from.platform_id}`] : alive ? ['레슨으로 돌아가기', `#/lessons/${from.lesson_id}`] : ['레슨 목록 보기', '#/lessons'];
     const batch=desk.session?.work===workId?desk.session.batch:null;
     const prior=batch?.completed?.length&&el('section',{class:'ui-card'},el('h2',{},'앞서 진행한 결과'),batch.completed.map(w=>linkButton(`${operationName(w.operation)} 결과 보기`,{grade:'secondary',href:`#/works/${w.id}`})));
     const next=batch?.remaining?.length&&button('남은 플랫폼 준비',{grade:'primary',onClick:()=>{if(desk.continueBatch(workId))go('#/work');}});
     const remaining=next&&el('section',{class:'ui-card'},el('h2',{},'남은 플랫폼'),batch.remaining.map(g=>el('p',{},`${operationName(g.operation)} · ${g.picks.map(t=>nameOf(t.platform_id)).join(', ')}`)),el('p',{class:'ui-sub'},'아직 승인하거나 실행하지 않았습니다.'));
-    put({ script: 'result', title: '결과 확인', lead: currentSummaryText(results, operation, now.work.current_checks ?? []), guide: 'work-result', content: [prior,...resultCards({ results, currentChecks: now.work.current_checks ?? [], operation, nameOf, titleOf: lessonTitle, fresh: !arrived, onRetry: retry, onLook: (id, lessonId) => { desk.look = id; desk.detailLook = lessonId ? { platform_id: id, lesson_id: lessonId } : null; go(`#/platforms/${id}`); } }),remaining], start: [details('오류 상세와 요청 번호', results)], end: [prev('login'), linkButton(home[0], { grade: next?'secondary':'primary', href: home[1] }),next] }); arrived = true;
+    put({ script: 'result', title: '결과 확인', lead: currentSummaryText(results, operation, now.work.current_checks ?? []), guide: 'work-result', content: [prior,companionResult(record?.soomgoCompanion??(desk.session?.work===workId?desk.session.soomgoCompanion:null)),...resultCards({ results, currentChecks: now.work.current_checks ?? [], operation, nameOf, titleOf: lessonTitle, fresh: !arrived, onRetry: retry, onLook: (id, lessonId) => { desk.look = id; desk.detailLook = lessonId ? { platform_id: id, lesson_id: lessonId } : null; go(`#/platforms/${id}`); } }),remaining], start: [details('오류 상세와 요청 번호', results)], end: [prev('login'), linkButton(home[0], { grade: next?'secondary':'primary', href: home[1] }),next] }); arrived = true;
   }
   function showGone() {
     desk.seen(workId); login.close(); badge.stop(); steps.update(stepStates({ stage: 'write', view: 'write' })); page.title = '업무 · 차자유 레슨';

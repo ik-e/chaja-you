@@ -279,12 +279,26 @@ def _editor(page, selector):
     return node
 
 
-def _playa_has_existing_draft(page):
+def _playa_draft_markers(page):
     # Do not click delete/restore or write to the shared autosave slot.
     # The live editor displays this marker for an earlier saved draft.
     marker = page.get_by_text(re.compile(r"\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\s*에 저장된 글이 있습니다\."))
     delete = page.get_by_role("button", name="임시 저장된 글 삭제")
-    return marker.count() > 0 or delete.count() > 0
+    marker_count = marker.count()
+    delete_count = delete.count()
+    def visible_count(locator,count):
+        # Visibility is diagnostics only, never a reason to admit a write when
+        # a marker exists. No timestamp, text, draft contents or IDs are logged.
+        try:
+            return sum(locator.nth(i).is_visible() for i in range(count))
+        except PlaywrightError:
+            return None
+    return marker_count,delete_count,visible_count(marker,marker_count),visible_count(delete,delete_count)
+
+
+def _playa_has_existing_draft(page):
+    marker_count,delete_count,*_ = _playa_draft_markers(page)
+    return marker_count > 0 or delete_count > 0
 
 
 def _radio_group(page, selector):
@@ -419,14 +433,46 @@ def _playa_delete_readback(page,route,target,timeout_ms):
             continue
     return False
 
+def _playa_delete_owned_readback(page, reference, target):
+    """Verify absence only from a complete, authenticated owner-list observation.
+
+    Called after the exact owned target and delete confirmation were verified.
+    Partial/blocked listings and contradictory target presence never prove deletion.
+    """
+    from app.adapters.browser.board_read import read_playa_own
+    from app.ports.external import ObservationStatus
+
+    try:
+        status, items = read_playa_own(page, reference)
+    except PlaywrightError:
+        return None
+    ident = _id(PLAYA.detail, target)
+    if ident is None:
+        return None
+    if any(_id(PLAYA.detail, item.get("url", "")) == ident for item in items):
+        return False
+    if status is not ObservationStatus.CONFIRMED:
+        return None
+    return True
+
+
 def execute_board_page(page, plan, command, reference, settings, *, resolve_save=None):
-    """A page in the application's isolated browser. Caller installs its host guard."""
+    """One dedicated action page in the isolated browser, closed by its caller."""
     route=plan.route; touched=False; result_url=plan.target_url
     # Page-level gate keeps autosave and other side writes out of the input phase.
     write_permit={"armed":False,"used":False}
     save_response={"status":None,"target":None,"response":None,"navigation_ids":set()}
     stage="page_access"
     is_playa_write=route.origin == PLAYA.origin and plan.purpose is not Purpose.DELETE
+    submit_started=False
+    dialog_attached=False
+    def observe_dialog(dialog):
+        # A native alert can precede or accompany an actual successful save.
+        # Acknowledge an alert normally, dismiss unexpected confirmations, and
+        # never use the alert text itself as effect or non-effect evidence.
+        if dialog.type == "alert" and "\uc2e4\uba85 \uc815\ubcf4\uac00 \uc785\ub825\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4" in dialog.message:
+            _LOG.warning("playa_submit_notice claim=%s real_name_notice_present=true",command.claim_record_id)
+        dialog.dismiss()
     def observe_save_response(response):
         if not write_permit["used"] or response.url != _PLAYA_SAVE or response.request.method != "POST":
             return
@@ -471,7 +517,7 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
             else:
                 r.fallback()
         elif (write_permit["armed"] and not write_permit["used"]
-              and req.method=="POST" and req.url==_PLAYA_SAVE):
+              and req.method=="POST" and req.url==_PLAYA_SAVE and req.frame==page.main_frame):
             write_permit["used"]=True
             r.fallback()
         else:
@@ -522,6 +568,14 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
                             return evidence(EffectState.UNKNOWN,"response_lost")
                     if not accepted:
                         return evidence(EffectState.UNKNOWN,"response_lost")
+                    # A complete authenticated owner list is stronger evidence than
+                    # a public-board page. The same independent W02 reader proved
+                    # absence after an actual deletion response was lost.
+                    owner_absence = _playa_delete_owned_readback(page, reference, plan.target_url)
+                    if owner_absence is True:
+                        return evidence(EffectState.CONFIRMED)
+                    if owner_absence is False:
+                        return evidence(EffectState.UNKNOWN, "save_unconfirmed")
                     return evidence(EffectState.CONFIRMED) if _playa_delete_readback(page,route,plan.target_url,settings.navigation_timeout_ms) else evidence(EffectState.UNKNOWN,"response_lost")
                 else:
                     link.click()
@@ -546,7 +600,10 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
         if route.origin == PLAYA.origin:
             page.wait_for_load_state("load")
             # Check before any fill/select; even starting to type can autosave.
-            if _playa_has_existing_draft(page):
+            marker_count,delete_count,visible_markers,visible_delete = _playa_draft_markers(page)
+            if marker_count > 0 or delete_count > 0:
+                _LOG.warning("playa_draft_precondition claim=%s purpose=%s marker_count=%s delete_control_count=%s visible_marker_count=%s visible_delete_control_count=%s",
+                             command.claim_record_id,plan.purpose.value,marker_count,delete_count,visible_markers,visible_delete)
                 return evidence(EffectState.NOT_REACHED, "precondition_failed")
             # Wait for the editor to be usable, not just for the backing textarea.
             # Verify before any field input so a missing script is not an unknown write.
@@ -604,29 +661,19 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
                 return evidence(EffectState.NOT_REACHED,"reference_result_check_missing")
             write_permit["armed"]=True
         stage="submit"
-        rejection=[]
-        def observe_dialog(dialog):
-            # The platform can reject submission locally before a write request.
-            # Never accept an unexpected confirmation or retain the raw alert.
-            if dialog.type == "alert" and "\uc2e4\uba85 \uc815\ubcf4\uac00 \uc785\ub825\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4" in dialog.message:
-                rejection.append(True)
-            dialog.dismiss()
-        if route.origin == PLAYA.origin:
+        if is_playa_write:
             page.on("dialog",observe_dialog)
+            dialog_attached=True
         touched=True
+        submit_started=True
         try:
-            try:
-                submit.click()
-            except PlaywrightError:
-                # A navigation exception can occur after the POST response.
-                # Only continue to read-back, never click again.
-                if not is_playa_write or response_target() is None:
-                    raise
-            if route.origin == PLAYA.origin and rejection and not write_permit["used"]:
-                return evidence(EffectState.NOT_REACHED,"precondition_failed")
-        finally:
-            if route.origin == PLAYA.origin:
-                page.remove_listener("dialog",observe_dialog)
+            submit.click()
+        except PlaywrightError:
+            # A navigation exception can occur before an asynchronously delayed
+            # save receipt is observed. Continue bounded verification once,
+            # never click again and never infer failed publication from a dialog.
+            if not is_playa_write:
+                raise
         stage="result_navigation"
         # Same post ID, regardless of the observed cosmetic query suffix.
         try:
@@ -672,13 +719,19 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
                     f"browser:{command.target.platform_id}:{command.claim_record_id}:board-readback:{field}"))
         return evidence(EffectState.CONFIRMED,observed=observed)
     except (PlaywrightError,WritePlanRejected,ValueError,TypeError):
-        # For PLAYA CREATE/UPDATE, the gate blocks autosave and all non-approved
-        # requests. Before the one POST is admitted, there is no external effect.
-        possible_effect=write_permit["used"] if is_playa_write else touched
+        # Before a PLAYA submit the exact gate excludes writes. After starting
+        # submit, absence of a receipt or an alert is not proof of non-effect;
+        # conservatively hold UNKNOWN for independent reconciliation, no retry.
+        possible_effect=(write_permit["used"] or submit_started) if is_playa_write else touched
         return evidence(EffectState.UNKNOWN if possible_effect else EffectState.NOT_REACHED,
                         "response_lost" if possible_effect else "structure_changed")
     finally:
         if is_playa_write:
+            # Close the permit before releasing observation listeners. Keep the
+            # disarmed page guard until the dedicated action page is closed by
+            # its caller, so a delayed script cannot escape after our outcome.
+            write_permit["armed"]=False
+            if dialog_attached:
+                page.remove_listener("dialog",observe_dialog)
             page.remove_listener("response",observe_save_response)
             page.remove_listener("framenavigated",observe_result_navigation)
-            page.unroute("**/*",form_write_gate)

@@ -25,8 +25,12 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
   });
   test('최신본이 없으면 빈 입력폼과 가능한 불러오기 버튼을 표시한다',async()=>{
     await edit(3);await seen('.ed-section');assert.equal(await page.run(s=>document.querySelector(s).value,field('lesson.title')),'');
+    assert.equal(await page.run(()=>document.querySelectorAll('.ed-section')[1].open),false);
+    await page.click('.ed-section:nth-of-type(2) > summary');await seen('[data-field="packages.0.amount"] input');
+    assert.equal(await page.run(()=>document.querySelectorAll('.ed-section')[1].open),true);
     assert.doesNotMatch(await text('.app-main'),/작성 중인 레슨이 있습니다/);await press('임시저장본 불러오기');
     await until('임시저장본',()=>page.run(s=>document.querySelector(s).value==='랩 메이킹 클래스',field('lesson.title')));
+    assert.equal(await page.run(()=>document.querySelectorAll('.ed-section')[1].open),true);assert.equal(called('L04')+called('L05'),0);
     await edit(5);await seen('.ed-section');assert.equal(await page.run(s=>document.querySelector(s).value,field('lesson.title')),'');
     assert.equal(await page.run(()=>[...document.querySelectorAll('button')].some(b=>b.checkVisibility()&&b.textContent==='반영본 불러오기')),true);clean();
   });

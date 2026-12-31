@@ -1,0 +1,271 @@
+{
+  "status": "OBSERVED_NOT_ACTIVATED",
+  "date": "2026-12-31",
+  "platform": "soomgo",
+  "current_reference_version": 4,
+  "scope": "Frequent quote template only; not an independently published lesson or shared public profile",
+  "evidence_sources": [
+    "2026-12-29 R02 QA: public provider profile and frequent quote templates are different edit surfaces; quote title, description, amount, total/hourly choice observed",
+    "Existing app/adapters/browser/soomgo_quote.py records non-sensitive quote list response contract and form limits; raw source capture/selector provenance not yet preserved",
+    "2026-12-31 live authenticated UI observation (R01 Dot): opened and closed add/edit modals with price-mode toggle without submitting; no actual write or deletion",
+    "2026-12-31 authorized native private test quote #1449576: CREATE total 65000, fresh list read; UPDATE title/description/hourly 70000, fresh list and detail read with same identity and unit H. Existing original quote retained. Actual save request metadata not captured; no direct endpoints invoked.",
+    "2026-12-31 authorized deletion of trial quote #1449576 only. Native preview target confirmed, delete confirmation text and exact DELETE /v2/quote/bookmarks/{quoteBookmarkId} returned HTTP 200 / code 0 / empty response. Fresh list showed trial absent and original quote unchanged (total 250000).",
+    "SOOMGO-NATIVE-WIRE-QA-20261231.md: disposable quote POST/PATCH/DELETE and independent readback"
+  ],
+  "identity": {
+    "owner_key": "providerId",
+    "target_key": "quoteBookmarkId",
+    "scope": "authenticated owner's current bookmark list; exact detail identity must match",
+    "title_is_identity": false,
+    "stable_individual_ui_url": null,
+    "public_profile_url_is_quote_url": false
+  },
+  "read_surface": {
+    "page_url": "https://soomgo.com/mypage/quote-template",
+    "observed_list_response_url": "https://api.soomgo.com/v2/quote/bookmarks",
+    "policy": "observe only normal authenticated UI responses; no direct private endpoint probing",
+    "response_shape": {
+      "success_code": 0,
+      "list_key": "response",
+      "row_keys": [
+        "providerId",
+        "quoteBookmarkId",
+        "title",
+        "description",
+        "cost",
+        "unit",
+        "files"
+      ]
+    },
+    "detail_response_shape": {
+      "success_code": 0,
+      "detail_key": "response",
+      "required_identity": [
+        "providerId",
+        "quoteBookmarkId"
+      ]
+    },
+    "exact_detail_request_path": "/v2/quote/bookmarks/{quoteBookmarkId}",
+    "owner_verification": "positive current provider ID plus unique identity per authenticated list then matching independently observed detail; foreign or duplicate IDs rejected"
+  },
+  "form": {
+    "page_url": "https://soomgo.com/mypage/quote-template",
+    "fields": [
+      {
+        "field_id": "SOOMGO-QUOTE-TITLE",
+        "label": "견적 제목",
+        "type": "string",
+        "required_for_draft": true,
+        "max_length": 20,
+        "exact_locator": "css=input[name=\"title\"]",
+        "response_key": "title",
+        "canonical_path": "/lesson/title"
+      },
+      {
+        "field_id": "SOOMGO-QUOTE-DESCRIPTION",
+        "label": "견적 설명",
+        "type": "string",
+        "required_for_draft": true,
+        "max_length": 1000,
+        "exact_locator": "css=textarea[name=\"description\"]",
+        "response_key": "description",
+        "canonical_path": "/lesson/description"
+      },
+      {
+        "field_id": "SOOMGO-QUOTE-AMOUNT",
+        "label": "금액",
+        "type": "integer",
+        "required_for_draft": true,
+        "canonical_min": 0,
+        "native_min": null,
+        "native_max": null,
+        "exact_locator": "css=input[name=\"cost\"][type=\"text\"]",
+        "response_key": "cost",
+        "canonical_path": "/lesson/packages/selected/pricing/amount",
+        "placeholder": "금액을 입력해주세요."
+      },
+      {
+        "field_id": "SOOMGO-QUOTE-UNIT",
+        "label": "금액 방식",
+        "type": "enum",
+        "required_for_draft": true,
+        "options": [
+          {
+            "label": "총 비용",
+            "canonical_value": "TOTAL",
+            "observed_response_value": "F",
+            "exact_locator": "role=button[name=\"총 비용\"]"
+          },
+          {
+            "label": "시간당 비용",
+            "canonical_value": "PER_HOUR",
+            "observed_response_value": "H",
+            "exact_locator": "role=button[name=\"시간 당\"]",
+            "button_text": "시간 당"
+          }
+        ],
+        "exact_locator": null,
+        "response_key": "unit",
+        "canonical_path": "/lesson/packages/selected/pricing/price_time_unit",
+        "selected_state_marker": {
+          "selected_css_class_token": "css-16a9iey",
+          "unselected_css_class_token": "css-1y1vngw",
+          "caveat": "Generated classes observed swapping on toggle. Require precisely one selected state and one unselected state; fail closed on drift."
+        },
+        "button_type": "button"
+      },
+      {
+        "field_id": "SOOMGO-QUOTE-ATTACHMENTS",
+        "label": "첨부",
+        "response_key": "files",
+        "metadata_observed": true,
+        "original_transfer_verified": false,
+        "exact_locator": "css=input[type=\"file\"]",
+        "observed_limit": 10,
+        "observed_counter": "1/10",
+        "choose_accessible_name": "파일 선택",
+        "remove_accessible_name": "파일 삭제",
+        "existing_attachment_identity_marker": null
+      }
+    ],
+    "unknown_or_not_observed_fields": [
+      "수업 횟수",
+      "회당 시간",
+      "장소",
+      "세금 포함 여부",
+      "그룹 단위",
+      "커리큘럼",
+      "카테고리"
+    ],
+    "write_controls_verified": true,
+    "write_endpoint_verified": true,
+    "modal_container": {
+      "create": "css=form:has(.add-template)",
+      "update": "css=form:has(.edit-template)"
+    },
+    "ui_actions": {
+      "open_create": "견적 추가",
+      "open_edit_from_preview": "견적 수정",
+      "delete_from_preview": "견적 삭제",
+      "create_submit": "추가하기",
+      "update_submit": "수정하기",
+      "create_submit_initially_disabled": true,
+      "update_submit_initially_disabled": true,
+      "edit_cancel": [
+        "수정 취소",
+        "나가기"
+      ],
+      "delete_confirm_behavior": {
+        "heading": "견적 삭제",
+        "text": "이 견적을 삭제하시겠습니까?",
+        "confirm": "삭제",
+        "cancel": "취소"
+      }
+    },
+    "write_controls_scope": "Native create, update and specifically approved deletion controls and effects verified through fresh UI reads. Create/update endpoint metadata and reusable owner-bound modal root/persisted attachment witness are not verified. Product execution not activated.",
+    "wire": {
+      "create": {
+        "method": "POST",
+        "url": "https://api.soomgo.com/v2/quote/bookmarks",
+        "receipt": "HTTP 200, code=0, response identifies provider/quote bookmark"
+      },
+      "update": {
+        "method": "PATCH",
+        "url": "https://api.soomgo.com/v2/quote/bookmarks/{quoteBookmarkId}",
+        "receipt": "HTTP 200, {} followed by fresh own list and exact detail"
+      },
+      "delete": {
+        "method": "DELETE",
+        "url": "https://api.soomgo.com/v2/quote/bookmarks/{quoteBookmarkId}",
+        "receipt": "HTTP 200, code=0, response={} followed by fresh own list"
+      },
+      "create_update_exact_body_keys": {
+        "title": "string",
+        "cost": "integer",
+        "unit": "F or H",
+        "description": "string",
+        "files": "empty array verified only",
+        "quoteFormType": "D"
+      },
+      "delete_body": "No payload shown in observed native DELETE request; enforce empty body."
+    },
+    "readiness_detail": "Two authorized disposable native UI CRUD trials verified; no runtime activation, no live product adapter writes."
+  },
+  "mapping": {
+    "forward": "One unambiguous canonical lesson and one selected pricing package. Preserve title/description/amount and TOTAL or PER_HOUR. Do not coerce PER_CLASS or explicit per-person/per-group scope; no silent truncation.",
+    "reverse": "Owner-scoped confirmed quote detail -> lesson title/description and pricing only when native unit explicitly maps. Unknown unit does not populate canonical pricing, raw unit remains in observation. No profile or category inferred. No attachment originals inferred.",
+    "verified_native_write_effect": true,
+    "adapter": "app/adapters/browser/soomgo_quote.py",
+    "offline_test": "tests/test_soomgo_quote_contract.py",
+    "verified_native_write_scope": "Authorized owner-private test template native CREATE, UPDATE, DELETE, and independent reads; no customer communication. Product workflow not activated.",
+    "native_product_live_effect": false
+  },
+  "readiness": {
+    "public_profile": {
+      "read": "OFFLINE_AND_PREVIOUS_OBSERVATION",
+      "import": "OFFLINE_VERIFIED",
+      "update": "OFFLINE_VERIFIED_NARROW_FIELDS",
+      "create": "NOT_APPLICABLE",
+      "delete": "NOT_APPLICABLE"
+    },
+    "frequent_quote": {
+      "read": "NATIVE_UI_OBSERVED_OFFLINE_PRODUCT_VERIFIED",
+      "import": "OFFLINE_PRODUCT_VERIFIED",
+      "create": "NATIVE_EFFECT_CONFIRMED",
+      "update": "NATIVE_EFFECT_CONFIRMED",
+      "delete": "NATIVE_EFFECT_CONFIRMED"
+    },
+    "activation_blockers": [
+      "local V5 append and explicitly enabled quote workbench/write configuration",
+      "external product QA after explicit user approval",
+      "attachment write/transfer remains excluded; duplicate heading without stable native identity locator remains held"
+    ],
+    "product_integration": "OFFLINE_VERIFIED_NOT_ACTIVATED"
+  },
+  "synthetic_verification": {
+    "status": "ISOLATED_BROWSER_FIXTURE_ONLY",
+    "adapter": "prepare_quote_modal, read_quote_modal, read_observed_quote_unit",
+    "tests": "tests/test_soomgo_quote_contract.py",
+    "scope": [
+      "exact observed form controls",
+      "selected generated class swap; drift fails closed",
+      "identity and attachment count + individual synthetic identity witness",
+      "pristine form and exact independent baseline match",
+      "preparation never submits/deletes",
+      "synthetic create/read/update/read/delete/readback, each fixture write separately authorized"
+    ],
+    "not_real_platform_evidence": [
+      "fixture modal root and identity attributes",
+      "synthetic request URLs and request bodies",
+      "fixture deletion confirmation",
+      "actual upload or persisted attachment identity selectors"
+    ]
+  },
+  "native_qa": {
+    "scope": "Native UI only; user-approved single disposable quote. No direct endpoint requests.",
+    "trial_bookmark_id": 1449576,
+    "create": {
+      "total_amount": 65000,
+      "readback": "confirmed"
+    },
+    "update": {
+      "amount": 70000,
+      "unit": "H",
+      "same_id": true,
+      "list_and_detail": "confirmed"
+    },
+    "delete": {
+      "confirmation": "explicit exact trial only",
+      "path": "/v2/quote/bookmarks/{quoteBookmarkId}",
+      "method": "DELETE",
+      "http_status": 200,
+      "application_code": 0,
+      "response": {},
+      "independent_fresh_read": "absent",
+      "remaining_original_count": 1,
+      "remaining_original_amount": 250000
+    },
+    "customer_messages": 0,
+    "actual_product_W03_verified": false
+  }
+}

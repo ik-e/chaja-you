@@ -159,7 +159,11 @@ def test_verified_reference_change_live_service_without_restart(
             ObservationStatus.CONFIRMED,
             observed_at=NOW,
             items=({"url": target.url, "title": facts["title"]},),
-            fields=(ObservedField("playa_form", FieldState.PRESENT, facts, "fixture:observed"),),
+            fields=(
+                ObservedField("playa_form", FieldState.PRESENT, facts, "browser:2:0123456789abcdef01234567"),
+                *(ObservedField(k, FieldState.UNSUPPORTED, None, "fixture:" + k)
+                  for k in ("registration_status", "exposure_status", "review", "student_requests")),
+            ),
         )
 
     browser.execute, browser.observe = execute, observe
@@ -180,11 +184,12 @@ def test_verified_reference_change_live_service_without_restart(
     )
     evidence = {p["page_url"]: (f"fixture:page:{i}",) for i, p in enumerate(new["pages"])}
     normalized = Observation("complete", new["pages"], evidence, rebindings)
-    schema_path = (
-        Path(__file__).resolve().parents[5]
-        / "docs/members/R01/workspace/api-design-20261216/db-v12-candidate/json-values.schema.json"
-    )
-    schema = json.loads(schema_path.read_text(encoding="utf8"))
+    # The archived V12 candidate file is no longer canonical. Use the runtime
+    # contract's current DB_PlatformReference, preserving its internal refs.
+    schema_path = Path(__file__).resolve().parents[2] / "app/schemas/openapi-v17.5.json"
+    contract = json.loads(schema_path.read_text(encoding="utf8"))
+    schema = {"$schema":"https://json-schema.org/draft/2020-12/schema", "components":contract["components"],
+              "$defs":{"PlatformReference":{"$ref":"#/components/schemas/DB_PlatformReference"}}}
     change = ReferenceChangeService(
         h.db, schema, lambda b, o, c, changed: b == base and c == new and bool(changed)
     )
@@ -331,7 +336,12 @@ def test_verified_reference_change_live_service_without_restart(
         )
 
     def run(operation):
-        prep = prepare(user, operation, (lid, row.id)).json()["data"]
+        read_work_id = None
+        if operation == "UPDATE":
+            read = accept(client, csrf, [{"platform_id": row.id, "lesson_id": str(lid)}])
+            assert read.status_code == 202, read.text
+            read_work_id = read.json()["data"]["work_id"]
+        prep = prepare(user, operation, (lid, row.id), observation_work_id=read_work_id).json()["data"]
         assert prep["targets"][0]["executable"], prep
         res = mutate(
             client,
@@ -670,9 +680,15 @@ def test_native_board_title_relocation_uses_only_new_dom_control(name):
                 cmd = command(purpose, title, previous)
                 plan = compile_board_plan(cmd, reference, route.origin)
                 assert plan.route.title == "css=#moved-title"
-                result = execute_board_page(
-                    page, plan, cmd, reference, SimpleNamespace(navigation_timeout_ms=3000)
-                )
+                action=context.new_page() if route is PLAYA else page
+                action.set_default_timeout(3000)
+                action.set_default_navigation_timeout(3000)
+                try:
+                    result = execute_board_page(
+                        action, plan, cmd, reference, SimpleNamespace(navigation_timeout_ms=3000)
+                    )
+                finally:
+                    if action is not page:action.close()
                 assert result.effect is EffectState.CONFIRMED, result
                 assert state["title"] == title
             assert state["writes"] == ["New title", "Edited title"]

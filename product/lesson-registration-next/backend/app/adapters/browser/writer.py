@@ -1849,6 +1849,15 @@ class ReferenceBrowserWriter:
                 reason_code="platform_not_supported",
                 failure_stage=WriteFailureStage.BROWSER_CREATION,
             )
+        # Mule has no reviewed native write executor. Its V2 historical
+        # effect descriptions must never reach the generic writer or recovery
+        # staging, even if a stale/misconfigured purpose flag admitted W03.
+        if profile.origin == "https://www.mule.co.kr":
+            return AttemptEvidence(
+                EffectState.NOT_REACHED, command.claim_record_id,
+                reason_code="purpose_not_writable",
+                failure_stage=WriteFailureStage.BROWSER_CREATION,
+            )
         if self.live is not None:
             invoked = False
             def execute_in_context(page):
@@ -1865,7 +1874,11 @@ class ReferenceBrowserWriter:
                 runner._borrowed_context = page.context
                 runner._borrowed_scope = (command.account_id, profile.anchor, command.work_record_id)
                 runner._scoped_guards = []
+                from app.adapters.browser.soomgo_quote import quote_bookmark_id, quote_reference_supported
+                quote_action=profile.origin=="https://soomgo.com" and quote_reference_supported(reference) and (
+                    command.purpose is Purpose.CREATE or quote_bookmark_id(getattr(command.target,"url",None)) is not None)
                 if (runner.recovery_sessions is not None and runner.recovery_scopes and title_change is None
+                        and command.prompie_membership is None and not quote_action
                         and not any("kmong_delta_guard" in i for i in command.inputs)):
                     from app.adapters.browser.native_recovery import try_stage_native_save
                     staged = try_stage_native_save(page,runner,profile,command,reference,runner.recovery_sessions,runner.recovery_scopes,runner.recovery_sessions.clock)
@@ -1889,6 +1902,22 @@ class ReferenceBrowserWriter:
             return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
                 reason_code="access_unavailable", failure_stage=WriteFailureStage.BROWSER_CREATION)
         if profile.origin == "https://soomgo.com":
+            from app.adapters.browser.soomgo_quote import quote_bookmark_id,quote_reference_supported,compile_quote_plan,execute_quote_page
+            if quote_bookmark_id(getattr(command.target,"url",None)) is not None or (command.purpose is Purpose.CREATE and quote_reference_supported(reference)):
+                complete=None;entered=False
+                try:
+                    compile_quote_plan(command,reference)
+                    with self._browser_context(self.open_context,command.account_id,profile.anchor,
+                                               command.work_record_id,self.settings,profile.allowed_hosts) as context:
+                        self._write_guard(context,profile.allowed_hosts)
+                        page=context.new_page();entered=True
+                        complete=execute_quote_page(page,command,reference)
+                        return complete
+                except (OSError,ProfileStoreError,PlaywrightError,RuntimeError,ValueError):
+                    if isinstance(complete,AttemptEvidence):return complete
+                    return AttemptEvidence(EffectState.UNKNOWN if entered else EffectState.NOT_REACHED,command.claim_record_id,
+                        reason_code="response_lost" if entered else "reference_plan_rejected",
+                        failure_stage=WriteFailureStage.UNKNOWN if entered else WriteFailureStage.BROWSER_CREATION)
             from app.adapters.browser.soomgo_services import compile_soomgo_update, execute_soomgo_update
             entered = False
             completed = None
@@ -1911,7 +1940,7 @@ class ReferenceBrowserWriter:
                         "reference_plan_rejected" if isinstance(exc, WritePlanRejected) else "platform_unreachable"),
                     failure_stage=WriteFailureStage.UNKNOWN if entered else WriteFailureStage.BROWSER_CREATION)
         if profile.origin == "https://prompie.com":
-            from app.adapters.browser.prompie_lesson import compile_prompie_plan, execute_prompie_page, resolve_single_service
+            from app.adapters.browser.prompie_lesson import compile_prompie_plan, execute_prompie_page, resolve_approved_service, resolve_curriculum_service
             permit={"url":None,"method":None,"used":False,"status":None}
             def run_page(page):
                 # The authenticated context may still own a login page. Only the
@@ -1941,7 +1970,27 @@ class ReferenceBrowserWriter:
                 page.route("**/*",guard)
                 page.on("response",response)
                 try:
-                    code=resolve_single_service(page,reference)
+                    if command.prompie_membership is not None:
+                        from app.adapters.browser.prompie_service_membership import execute_membership, plan_from_wire, SERVICES
+                        from app.ports.types import PlatformList
+                        if (not isinstance(command.target,PlatformList) or command.purpose is not Purpose.UPDATE
+                                or tuple(command.expected_effects)!=("EXTERNAL_UPDATE",) or command.inputs or command.materials):
+                            raise WritePlanRejected("approved_effect_mismatch")
+                        service_plan=plan_from_wire(command.prompie_membership)
+                        result=execute_membership(page,reference,service_plan,permit,command=command,settings=self.settings)
+                        service_url=next(g["url"] for g in service_plan.before if g["label"]==service_plan.label) if service_plan.action=="INTRO" else SERVICES
+                        effect=EffectState(result.status)
+                        observed=() if effect is not EffectState.CONFIRMED else (
+                            ObservedField("prompie_membership_result",FieldState.PRESENT,
+                                {"groups":list(result.groups),"created_children":list(result.created_children),
+                                 "removed_children":list(result.removed_children)},f"browser:{command.target.platform_id}:{command.claim_record_id}:membership"),)
+                        return AttemptEvidence(effect,command.claim_record_id,
+                            service_url if effect is EffectState.CONFIRMED else None,
+                            command.expected_effects if effect is EffectState.CONFIRMED else (),observed,
+                            None if effect is EffectState.CONFIRMED else "response_lost" if effect is EffectState.UNKNOWN else "precondition_failed",
+                            None if effect is EffectState.CONFIRMED else WriteFailureStage.SAVE if effect is EffectState.UNKNOWN else WriteFailureStage.INPUT_ELEMENT_CHECK)
+                    code=(resolve_approved_service(page,reference,command.prompie_service) if command.purpose is Purpose.CREATE
+                          else resolve_curriculum_service(page,reference,command.target.url))
                     plan=compile_prompie_plan(command,reference,code)
                     return execute_prompie_page(page,plan,command,reference,self.settings,permit=permit,resolve_save=self.recovery_save_resolver) if self.recovery_save_resolver is not None else execute_prompie_page(page,plan,command,reference,self.settings,permit=permit)
                 finally:

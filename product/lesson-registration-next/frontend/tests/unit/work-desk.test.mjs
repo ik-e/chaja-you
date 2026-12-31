@@ -64,3 +64,25 @@ test('일반 플랫폼 선택은 미승인 DELETE 세션을 재사용하지 않�
  const store=memory(), desk=createDesk(store);desk.fromLesson(uuid(1),'DELETE');desk.change({picks:[pick]});
  const resumed=createDesk(store);resumed.fromLesson(uuid(1));assert.equal(resumed.session.operation,null);assert.deepEqual(resumed.session.picks,[]);
 });
+
+test('mixed batch retry preserves only exact finished work history and pending groups across reload',()=>{
+  const store=memory(),desk=createDesk(store);
+  const unknown={...pick,platform_id:3},update={...pick,platform_id:1};
+  const plan=[{operation:'CREATE',picks:[pick,unknown]},{operation:'UPDATE',picks:[update]}];
+  desk.fromLesson(uuid(1));assert.ok(desk.startBatch(plan));
+  desk.change({readCheck:{id:10,picks:[pick,unknown,update],at:Date.now(),done:true}});
+  prepared(desk,{picks:[pick,unknown]});desk.submitting([pick,unknown]);
+  assert.equal(desk.retry({workId:50,from:{lesson_id:uuid(1)},operation:'CREATE',targets:[pick]}),false);
+  assert.equal(desk.session.submit.preparation_id,7);
+  desk.accepted(50);desk.seen(50);
+  desk.detailObservations.set(`${pick.lesson_id}:${pick.platform_id}`,{work_id:10});
+  assert.equal(desk.retry({workId:50,from:{lesson_id:uuid(1)},operation:'CREATE',targets:[pick]}),true);
+  assert.equal(desk.auto,true);assert.equal(desk.prep,null);assert.equal(desk.session.readCheck,undefined);
+  assert.equal(desk.detailObservations.has(`${pick.lesson_id}:${pick.platform_id}`),false);
+  assert.deepEqual(desk.session.picks,[pick]);
+  const reload=createDesk(store);
+  assert.deepEqual(reload.session.batch,{plan,remaining:[plan[1]],completed:[{id:50,operation:'CREATE'}]});
+  assert.deepEqual(reload.session.picks,[pick]);assert.equal(reload.prep,null);assert.equal(reload.session.submit,undefined);
+  assert.equal(reload.session.work,undefined);assert.equal(reload.auto,false,'reload never auto-approves');
+  assert.doesNotMatch(JSON.stringify([...store.map]),/승인할 값/);
+});

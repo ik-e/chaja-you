@@ -1,3 +1,4 @@
+import { requirementText } from '../../core/lesson-requirements.js';
 import { button, iconButton } from '../button.js';
 import { el } from '../dom.js';
 
@@ -40,7 +41,7 @@ export function createFields({ onChange }) {
   }
   function register(path, element, inputs) {
     const error = el('span', { class: 'ui-field__error', id: nextId() }); fields.set(path, { element, inputs, error });
-    element.dataset.field = path; element.append(error); inputs.forEach((n) => n.setAttribute('aria-describedby', error.id));
+    element.dataset.field = path; const requirement=requirementText(path); const note=requirement?el('span',{class:'ui-field__note platform-requirement',id:nextId()},requirement):null; if(note)element.append(note); element.append(error); inputs.forEach((n) => n.setAttribute('aria-describedby', [note?.id,error.id].filter(Boolean).join(' ')));
     element.addEventListener('focusout', (e) => { if (element.contains(e.relatedTarget)) return; if (element.isConnected) { left.add(path); paint(path); } });
     paint(path); return element;
   }

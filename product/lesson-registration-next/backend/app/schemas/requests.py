@@ -51,7 +51,7 @@ class L05Request(L04Request):
 
 
 class TargetIn(StrictModel):
-    lesson_id: UUID
+    lesson_id: UUID | None
     platform_id: int
 
 
@@ -60,6 +60,8 @@ class PreparationTargetIn(TargetIn):
     omit_materials: StrictBool = False
     update_fields: list[Literal["KMONG-P08.3.1-F04"]] | None = None
     observation_work_id: int | None = None
+    prompie_membership: dict[str, Any] | None = None
+    soomgo_profile_source_lesson_id: UUID | None = None
 
 
 class W01Request(StrictModel):

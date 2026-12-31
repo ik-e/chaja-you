@@ -60,7 +60,13 @@ def reference_text_mappings(row, platform_id: int) -> tuple[LessonTextMapping, .
                              if r.binding and r.binding.get("page_url", "").startswith("https://kmong.com/my-gigs/edit/")})
     else:
         return ()
-    return tuple(LessonTextMapping(platform_id, version, rules.digest, key, dest) for key, dest in destinations.items())
+    mappings=tuple(LessonTextMapping(platform_id, version, rules.digest, key, dest) for key, dest in destinations.items())
+    if row.homepage_url=="https://soomgo.com":
+        from app.adapters.browser.soomgo_quote import quote_reference_supported,QUOTE_FIELDS
+        from app.services.lesson.soomgo_quote_conversion import QUOTE_RULES_BLOB
+        if quote_reference_supported(reference):
+            mappings+=tuple(LessonTextMapping(platform_id,version,QUOTE_RULES_BLOB,key,"soomgo-quote:"+key) for key in QUOTE_FIELDS)
+    return mappings
 
 
 @dataclass(frozen=True)
@@ -225,6 +231,18 @@ def approved_text_plan(
     # Board text is a lossy presentation. Preserve verified platform values
     # explicitly instead of reconstructing a price/keyword or package that was
     # not read back independently.
+    quote_candidates = {m.field_id:m.destination for m in mappings
+                        if m.platform_id==basis["platform_id"] and m.reference_version==pins.get("reference_version")
+                        and m.rules_blob==pins.get("rules_blob") and m.destination.startswith("soomgo-quote:")}
+    if quote_candidates and items:
+        from app.services.lesson.soomgo_quote_conversion import quote_plan_values
+        if not all(row.get("field_id") in quote_candidates for row in items):return None
+        value=quote_plan_values(items,basis)
+        if value is None:return None
+        lesson,guard=value
+        if not element_is_safe("Content",{"lesson":lesson}):return None
+        return TextPlan(tuple({**row,"soomgo_quote_guard":guard} for row in items),lesson,
+                        {row["field_id"]:quote_candidates[row["field_id"]] for row in items})
     soomgo_candidates = {m.field_id: m.destination for m in mappings
                          if m.platform_id == basis["platform_id"] and m.reference_version == pins["reference_version"]
                          and m.rules_blob == pins.get("rules_blob") and m.destination.startswith("soomgo:")}

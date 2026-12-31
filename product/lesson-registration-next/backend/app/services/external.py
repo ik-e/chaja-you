@@ -134,6 +134,7 @@ class ReadObservation:
     reason_code: str | None = None
     kmong_update_observation: JsonObject | None = None
     kmong_update_diagnostic: JsonObject | None = None
+    prompie_services: tuple[JsonObject, ...] | None = None
 
     @property
     def error(self) -> JsonObject | None:
@@ -185,6 +186,15 @@ def _field_body(evidence: ObservationEvidence) -> JsonObject:
     return body
 
 
+def _soomgo_target_kind(url):
+    import re
+    from app.adapters.browser.soomgo_quote import quote_bookmark_id
+    from app.adapters.browser.soomgo_services import PUBLIC_PROFILE_PATTERN
+    if quote_bookmark_id(url) is not None:return "soomgo_quote"
+    if isinstance(url,str) and re.fullmatch(PUBLIC_PROFILE_PATTERN,url):return "soomgo_public_profile"
+    return None
+
+
 def _list_item(raw: JsonObject, links: Mapping[str, str | None]) -> JsonObject | None:
     url = raw.get("url")
     if not is_safe_business_url(url):
@@ -202,6 +212,8 @@ def _list_item(raw: JsonObject, links: Mapping[str, str | None]) -> JsonObject |
         if element_is_safe("ObservationBody", {**empty_observation(), key: value}):
             body[key] = value
     item = {"url": url, "title": raw.get("title"), "lesson_id": links.get(url), "observation": body}
+    kind=_soomgo_target_kind(url)
+    if kind is not None: item["target_kind"]=kind
     if url in links and links[url] is None:
         item.pop("lesson_id")
         item["error"] = ReadObservation(ObservationStatus.UNKNOWN).error
@@ -244,6 +256,8 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
         item = {"url": target.url, "title": evidence.items[0].get("title") if evidence.items else None,
                 "lesson_id": str(target.lesson_id) if isinstance(target, LinkedDetail) else links.get(target.url),
                 "observation": body}
+        kind=_soomgo_target_kind(target.url)
+        if kind is not None: item["target_kind"]=kind
         platform_fields = _platform_detail_fields(evidence)
         if platform_fields:
             item["platform_fields"] = platform_fields
@@ -270,19 +284,49 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
             except UnsafePayload:
                 witness = None
                 diagnostic = {"reason_code": "unsafe_witness_payload"}
+    groups = None
+    if isinstance(target, PlatformList) and status is ObservationStatus.CONFIRMED:
+        candidates = [f for f in evidence.fields if f.field_id == "prompie_service_groups"]
+        if candidates:
+            from app.adapters.browser.prompie_service_catalog import verify_service_groups
+            try:
+                if len(candidates) != 1 or candidates[0].state is not FieldState.PRESENT:
+                    raise ValueError("unverified service groups")
+                groups = verify_service_groups(candidates[0].value, {i["url"] for i in items})
+                if not all(element_is_safe("PrompieServiceGroup", g) for g in groups):
+                    raise ValueError("invalid service group schema")
+            except (ValueError, TypeError):
+                return ReadObservation(ObservationStatus.PARTIAL, tuple(items))
     return ReadObservation(status, tuple(items), kmong_update_observation=witness,
-                           kmong_update_diagnostic=diagnostic)
+                           kmong_update_diagnostic=diagnostic, prompie_services=groups)
 
 
 def _platform_detail_fields(evidence: ObservationEvidence) -> list[JsonObject]:
-    """Project only observed form fields from the three structured detail adapters."""
-    allowed = {"kmong_form", "prompie_form", "soomgo_form"}
+    """Project only exact observed form fields; board values are comparison evidence only."""
+    from app.services.lesson.playa_observation import is_playa_detail_target, observed_board_values
+
+    allowed = {"kmong_form", "prompie_form", "soomgo_form", "soomgo_quote_form", "playa_form"}
+    playa_forms = [f for f in evidence.fields if f.field_id == "playa_form"]
     rows: list[JsonObject] = []
     for observed in evidence.fields:
         if observed.field_id not in allowed or observed.state is not FieldState.PRESENT or not isinstance(observed.value, dict):
             continue
-        for field_id, value in observed.value.items():
-            if not isinstance(field_id, str) or not field_id.startswith(("KMONG-", "PROMPIE-", "SOOMGO-")):
+        fields = observed.value
+        if observed.field_id == "soomgo_quote_form":
+            from app.adapters.browser.soomgo_quote import quote_bookmark_id, project_quote_form
+            if (quote_bookmark_id(getattr(evidence.target,"url",None)) is None or not observed.evidence_ref
+                    or project_quote_form(fields) is None
+                    or len([f for f in evidence.fields if f.field_id=="soomgo_quote_form"])!=1):
+                continue
+        if observed.field_id == "playa_form":
+            # Do not publish guessed or partially represented board fields. The
+            # source is comparison evidence, not a structured lesson import.
+            fields = observed_board_values(fields) if (len(playa_forms) == 1 and observed.evidence_ref and is_playa_detail_target(evidence.target)) else None
+            if fields is None:
+                continue
+        for field_id, value in fields.items():
+            allowed_prefixes = ("HIPHOPPLAYA-",) if observed.field_id == "playa_form" else ("KMONG-", "PROMPIE-", "SOOMGO-")
+            if not isinstance(field_id, str) or not field_id.startswith(allowed_prefixes):
                 continue
             # Kmong detail has per-field state wrappers. Expose only actually
             # observed values, not an outer PRESENT label around an unknown field.
@@ -487,7 +531,9 @@ def observe_import_detail(services: Services, account_id: int, work_id: int, tar
             or observed.observed_at is None or observed.observed_at.utcoffset() is None):
         return ()
     if snapshot.homepage_url in ("https://prompie.com","https://soomgo.com"):
-        field_id = "prompie_form" if snapshot.homepage_url=="https://prompie.com" else "soomgo_form"
+        from app.adapters.browser.soomgo_quote import quote_bookmark_id
+        field_id = ("prompie_form" if snapshot.homepage_url=="https://prompie.com" else
+                    "soomgo_quote_form" if quote_bookmark_id(target.url) is not None else "soomgo_form")
         forms = [f for f in observed.fields if f.field_id == field_id]
         if len(forms)!=1 or forms[0].state is not FieldState.PRESENT or not forms[0].evidence_ref or not isinstance(forms[0].value,dict):
             return ()

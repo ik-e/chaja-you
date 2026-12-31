@@ -24,7 +24,7 @@ def test_development_policy_is_pinned_to_exact_seed_and_purpose_matrix():
     }
     for index, (name, purposes) in enumerate(expected.items(), 1):
         row = platform_row(seeds[name], index)
-        assert support.qa_candidate(row)
+        assert support.qa_candidate(row) is (name != "mule")
         assert {p for p in Purpose if support.facts(index, row, p).availability == "supported"} == purposes
         if name in {"hiphopplaya", "hiphople", "mule"}:
             facts = support.facts(index, row, Purpose.IMPORT)
@@ -71,3 +71,74 @@ def test_create_runtime_app_accepts_exact_dev_https_origin_and_keeps_platform_ga
     app = create_runtime_app(env)
     assert app.state.services.browser_isolated
     assert app.state.services.support_policy.qa_candidate(platform_row(load_seeds()[0]))
+
+def _soomgo_candidate(version=5):
+    from pathlib import Path
+    import json
+    from dataclasses import replace
+    seed=next(s for s in load_seeds() if s.key=="soomgo")
+    raw=json.loads((Path(__file__).parents[1]/f"app/adapters/platform_seed/reference_candidates/soomgo-v{version}.json").read_text(encoding="utf8"))
+    return replace(platform_row(seed),reference=raw["reference"])
+
+
+def test_dev_wrapper_delegates_only_exact_local_v5_quote_pin():
+    from dataclasses import replace
+    from uuid import uuid4
+    from app.ports.types import CreateTarget,LinkedDetail
+    from app.services.reference.service import LocalSoomgoQuoteValidationSupport, StoredPlatformSupport
+    exact=_soomgo_candidate()
+    seeds={s.homepage_url:s.reference for s in load_seeds()}
+    target=CreateTarget(1,uuid4())
+    quote=LinkedDetail(1,uuid4(),"https://api.soomgo.com/v2/quote/bookmarks/17")
+    profile=LinkedDetail(1,uuid4(),"https://soomgo.com/profile/users/1?from=my_info_preview")
+    for allow in (True,False):
+        local=LocalSoomgoQuoteValidationSupport(NoEvidenceSupport(),exact.reference,allow_quote_write=allow,allow_profile_write=True)
+        dev=DevelopmentQASupport(local,seeds)
+        for purpose,identity in ((Purpose.CREATE,target),(Purpose.DELETE,quote)):
+            assert (dev.facts(1,exact,purpose,identity).availability=="supported") is allow
+            assert dev.facts(1,exact,purpose,profile).availability=="unsupported"
+        assert dev.facts(1,exact,Purpose.UPDATE,profile).availability=="supported"
+        tampered=deepcopy(exact.reference);tampered["pages"][0]["page_url"]+="?changed=1"
+        assert dev.facts(1,replace(exact,reference=tampered),Purpose.CREATE,target).availability=="unsupported"
+        assert dev.facts(1,platform_row(next(s for s in load_seeds() if s.key=="soomgo")),Purpose.CREATE,target).availability=="unsupported"
+    dev=DevelopmentQASupport(StoredPlatformSupport(),seeds)
+    assert dev.facts(1,replace(exact,is_supported=True),Purpose.CREATE,target).availability=="unsupported"
+    assert dev.facts(1,replace(exact,is_supported=True),Purpose.DELETE,quote).availability=="unsupported"
+
+
+def test_runtime_local_soomgo_v6_actual_gate_composition(monkeypatch):
+    from app.main import create_runtime_app
+    from app.adapters.browser.worker_client import BrowserWorkerClient
+    from app.ports.types import CreateTarget,LinkedDetail
+    from uuid import uuid4
+    monkeypatch.setattr(BrowserWorkerClient,"check_ready",lambda self,**kw:True)
+    monkeypatch.setattr("app.services.reference.revision_support.run_read",lambda factory,read:[])
+    exact=_soomgo_candidate(6)
+    origin="http://127.0.0.1:15176"
+    base={"DB_DSN":"postgresql://app:synthetic@127.0.0.1:5432/postgres",
+          "GOOGLE_CLIENT_ID":"synthetic.apps.googleusercontent.com","SESSION_SECRET":"s"*48,
+          "PUBLIC_ORIGIN":origin,"TRUSTED_ORIGINS":origin,"REMOTE_VIEWER_BASE_URL":origin,
+          "ALLOW_LOCAL_HTTP_VIEWER":"true","EXTERNAL_EXECUTION_ENABLED":"true",
+          "BROWSER_WORKER_URL":"http://browser-worker:8100","BROWSER_WORKER_TOKEN":"s"*48,
+          "CHAJAYOU_TEST_PREVIEW_ENABLED":"true","CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED":"true",
+          "CHAJAYOU_TEST_SOOMGO_QUOTE_WRITE_ENABLED":"true","CHAJAYOU_TEST_SOOMGO_V6_PROFILE_WRITE_ENABLED":"true"}
+    target=CreateTarget(1,uuid4())
+    quote=LinkedDetail(1,uuid4(),"https://api.soomgo.com/v2/quote/bookmarks/17")
+    profile=LinkedDetail(1,uuid4(),"https://soomgo.com/profile/users/1?from=my_info_preview")
+    for changes,enabled in (({},True),({"CHAJAYOU_TEST_SOOMGO_QUOTE_WRITE_ENABLED":"false"},False),
+                            ({"CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED":"false"},False),
+                            ({"CHAJAYOU_TEST_PREVIEW_ENABLED":"false"},False)):
+        app=create_runtime_app({**base,**changes})
+        policy=app.state.services.support_policy
+        assert (policy.facts(1,exact,Purpose.CREATE,target).availability=="supported") is enabled
+        assert (policy.facts(1,exact,Purpose.DELETE,quote).availability=="supported") is enabled
+        assert policy.facts(1,exact,Purpose.DELETE,profile).availability!="supported"
+        assert policy.facts(1,_soomgo_candidate(5),Purpose.CREATE,target).availability!="supported"
+    old_flag_only=create_runtime_app({**base,"CHAJAYOU_TEST_SOOMGO_V6_PROFILE_WRITE_ENABLED":"false","CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED":"true","CHAJAYOU_TEST_SOOMGO_V5_PROFILE_WRITE_ENABLED":"true"})
+    assert old_flag_only.state.services.support_policy.facts(1,exact,Purpose.UPDATE,profile).availability!="supported"
+    # HTTPS development identity never inherits the local candidate, even with local switches supplied.
+    origin="https://d111111abcdef8.cloudfront.net"
+    app=create_runtime_app({**base,"PUBLIC_ORIGIN":origin,"TRUSTED_ORIGINS":origin,"REMOTE_VIEWER_BASE_URL":origin,
+        "DEV_QA_REFERENCE_POLICY_ENABLED":"true","DEV_QA_CELL_NAME":"DevCell01","CHAJAYOU_DEPLOYMENT_ENV":"development",
+        "CHAJAYOU_DEV_QA_ENABLED":"true","CHAJAYOU_DEV_QA_ORIGIN":origin,"BROWSER_EXTERNAL_WRITES_ENABLED":"true"})
+    assert app.state.services.support_policy.facts(1,exact,Purpose.CREATE,target).availability!="supported"

@@ -43,7 +43,7 @@ def test_six_platforms_without_taling():
 def test_reference_follows_the_agreed_v12_schema(key):
     from app.schemas.contract import CONTRACT
     CONTRACT.validate_component("DB_PlatformReference", SEEDS[key].reference)
-    assert SEEDS[key].reference["version"] in ({15} if key == "kmong" else {3, 4} if key == "soomgo" else {1, 2, 3} if key in {"hiphople","hiphopplaya","prompie"} else {1, 2})
+    assert SEEDS[key].reference["version"] in ({15} if key == "kmong" else {3, 4} if key == "soomgo" else {4} if key == "prompie" else {1, 2, 3} if key in {"hiphople","hiphopplaya"} else {1, 2})
 
 
 def test_every_reviewed_input_location_is_still_there():

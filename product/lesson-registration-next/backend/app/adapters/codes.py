@@ -89,6 +89,12 @@ class ReasonCode(str, Enum):
     REFERENCE_VERSION_MISMATCH = "reference_version_mismatch"
     REQUIRED_CREATE_INPUT_MISSING = "required_create_input_missing"
     SAVE_UNCONFIRMED = "save_unconfirmed"
+    # Prompie service-membership diagnostics; effect is classified independently.
+    CLEANUP_DELETE_UNCONFIRMED = "cleanup_delete_unconfirmed"
+    MEMBERSHIP_VERIFICATION_FAILED = "membership_verification_failed"
+    RECEIPT_UNCONFIRMED = "receipt_unconfirmed"
+    SAVE_NOT_REACHED = "save_not_reached"
+    SAVE_RECEIPT_UNKNOWN = "save_receipt_unknown"
     CURRENT_VALUES_MATCH_EFFECT_UNKNOWN = "current_values_match_effect_unknown"
     VIEWER_SESSION_UNAVAILABLE = "viewer_session_unavailable"
     WORKER_FAILURE = "worker_failure"

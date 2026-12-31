@@ -110,17 +110,30 @@ def test_soomgo_reverses_links_into_typed_roles():
  assert result is not None
  assert result.content['profile']['public_links']==[{'kind':'HOMEPAGE','url':'https://example.com'},{'kind':'INSTAGRAM','url':'https://instagram.com/teacher'}]
  assert 'description' not in result.content['profile']
-def test_w01_reads_saved_typed_purpose_and_level():
+@pytest.mark.parametrize("subject,required", [("랩",None),("보컬","보컬 레슨")])
+def test_w01_reads_saved_typed_purpose_and_level(monkeypatch,subject,required):
+ from tests.r03.support import NOW
+ from tests.r03.test_external_read import accept
+ from app.ports.external import ObservationEvidence, ObservationStatus, ObservedField, FieldState
+ from app.adapters.browser.prompie_lesson import LIST
+ monkeypatch.setattr("app.adapters.mock.in_memory._now",lambda:NOW)
  h,client,csrf,account,browser=setup()
- seed=json.loads((Path(__file__).resolve().parents[1]/'app/adapters/platform_seed/references/prompie.json').read_text(encoding='utf-8'))
+ seed=json.loads((Path(__file__).resolve().parents[1]/'app/adapters/platform_seed/reference_candidates/prompie-v4.json').read_text(encoding='utf-8'))
  h.db.platforms.seed(seed['name'],seed['homepage_url'],seed['reference'])
  h.app.state.services.converter=ENGINE
  compose_write_projection(h.app.state.services)
- c=content()
+ c=content();c["lesson"]["subject"]=subject
  lid=seed_lesson(h,account,latest=c)
- prep=prepare((client,csrf,account),'CREATE',(lid,2))
+ groups=[{'code':'rap','label':'랩 레슨','url':LIST.format(service_code='rap'),'curriculum_urls':[]}]
+ browser.observe=lambda owner,target,scope,reference,work: ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=(ObservedField('prompie_service_groups',FieldState.PRESENT,groups),),items=())
+ read=accept(client,csrf,[{'platform_id':2}]);assert read.status_code==202,read.text
+ prep=prepare((client,csrf,account),'CREATE',(lid,2),observation_work_id=read.json()['data']['work_id'])
  assert prep.status_code==200,prep.text
  d=prep.json()['data']['targets'][0];fields={i['field_id']:i['value'] for i in d['inputs']}
  assert fields['PROMPIE-P18-F02']=='취미' and fields['PROMPIE-P18-F03']=='초급'
  assert fields['PROMPIE-P18-F07']=='60분' and fields['PROMPIE-P18-F08']=='30000'
- assert d['executable'],d
+ if required:
+  assert d['prompie_service_required']==required and not d['executable'] and not d['effects'],d
+  assert prep.json()['data'].get('preparation_id') is None
+ else:
+  assert d['executable'],d

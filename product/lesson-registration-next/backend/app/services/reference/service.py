@@ -146,18 +146,34 @@ class DevelopmentQASupport(SupportPolicy):
         }
         for origin, (version, allowed) in purposes.items():
             reference = references.get(origin)
-            if isinstance(reference, dict) and reference.get("version") == version:
-                self._reviewed[(origin, version, canonical_digest(reference))] = allowed
+            accepted_versions=(3,4) if origin=="https://prompie.com" else (version,)
+            if isinstance(reference, dict) and reference.get("version") in accepted_versions:
+                self._reviewed[(origin, reference["version"], canonical_digest(reference))] = allowed
 
     def qa_candidate(self, row):
         """Permit entering a dev test, not executing an unimplemented operation."""
+        # Mule's native form can be previewed offline, but no consented
+        # automated development path is reviewed. Do not advertise actionable
+        # QA controls on the platform page merely because V2 is a known seed.
+        if row.homepage_url == "https://www.mule.co.kr":
+            return False
         return (_version(row) is not None and
                 (row.homepage_url, _version(row), canonical_digest(row.reference)) in self._qa_seeds)
 
     def facts(self, anchor, row, purpose, target=None):
         if purpose is Purpose.IMPORT and board_import_excluded(row.homepage_url):
             return SupportFacts("unsupported", "board_reverse_conversion_excluded")
+        if row.homepage_url == "https://www.mule.co.kr":
+            # Do not inherit a stale stored support flag into the dev QA
+            # surface. Explicit local READ fixture policy is separate.
+            return SupportFacts("unverified", "support_evidence_missing")
         if row.homepage_url == "https://soomgo.com" and purpose in {Purpose.CREATE, Purpose.DELETE}:
+            # A separately composed, explicitly enabled local V5 quote policy
+            # owns this target-aware decision. Never allow a stored flag or a
+            # different V5 digest to bypass the established V4 profile block.
+            if (isinstance(self._ordinary, LocalSoomgoQuoteValidationSupport)
+                    and _version(row)==self._ordinary.version and canonical_digest(row.reference)==self._ordinary.pin):
+                return self._ordinary.facts(anchor,row,purpose,target)
             return SupportFacts("unsupported", "profile_has_no_listing_create_delete")
         version = _version(row)
         if version is not None and purpose in self._reviewed.get(
@@ -276,14 +292,14 @@ class LocalMuleValidationSupport(SupportPolicy):
 
 class LocalPrompieValidationSupport(SupportPolicy):
     """Pinned local curriculum validation; write requires explicit separate opt-in."""
-    def __init__(self, ordinary, reference, *, allow_write=False):
+    def __init__(self, ordinary, reference, *, allow_write=False, candidate_reference=None):
         self.ordinary = ordinary
-        self.pin = canonical_digest(reference)
+        self.pins = {canonical_digest(reference)} | ({canonical_digest(candidate_reference)} if candidate_reference else set())
         self.purposes = {Purpose.READ, Purpose.IMPORT} | ({Purpose.CREATE, Purpose.UPDATE, Purpose.DELETE} if allow_write else set())
 
     def facts(self, anchor, row, purpose, target=None):
-        if (row.homepage_url == "https://prompie.com" and _version(row) == 3
-                and canonical_digest(row.reference) == self.pin and purpose in self.purposes):
+        if (row.homepage_url == "https://prompie.com" and _version(row) in (3,4)
+                and canonical_digest(row.reference) in self.pins and purpose in self.purposes):
             return SupportFacts("supported", "local_validation_only")
         return self.ordinary.facts(anchor, row, purpose, target)
 
@@ -303,6 +319,37 @@ class LocalSoomgoValidationSupport(SupportPolicy):
                 return SupportFacts("supported","local_validation_only")
             return SupportFacts("unverified","support_evidence_missing")
         return self.ordinary.facts(anchor,row,purpose,target)
+
+
+class LocalSoomgoQuoteValidationSupport(SupportPolicy):
+    """Pinned V5 local/fixture only, separated by actual target type.
+
+    Production/deployment policies do not inherit quote support. Public profile
+    UPDATE retains its existing narrow authority; CREATE defaults to quote only.
+    """
+    def __init__(self, ordinary, reference, *, allow_quote_write=False, allow_profile_write=False):
+        from app.adapters.browser.soomgo_quote import quote_reference_supported
+        if not quote_reference_supported(reference):raise ValueError("quote reference unavailable")
+        self.ordinary=ordinary;self.pin=canonical_digest(reference);self.version=reference["version"]
+        self.allow_quote_write=allow_quote_write;self.allow_profile_write=allow_profile_write
+    def facts(self,anchor,row,purpose,target=None):
+        if row.homepage_url!="https://soomgo.com":return self.ordinary.facts(anchor,row,purpose,target)
+        if _version(row)!=self.version or canonical_digest(row.reference)!=self.pin:
+            return self.ordinary.facts(anchor,row,purpose,target)
+        import re
+        from app.adapters.browser.soomgo_quote import quote_bookmark_id
+        from app.adapters.browser.soomgo_services import PUBLIC_PROFILE_PATTERN
+        from app.ports.types import CreateTarget,PlatformList
+        url=getattr(target,"url",None)
+        is_quote=quote_bookmark_id(url) is not None or isinstance(target,CreateTarget)
+        is_profile=isinstance(url,str) and re.fullmatch(PUBLIC_PROFILE_PATTERN,url) is not None
+        if target is not None and not isinstance(target,PlatformList) and not (is_quote or is_profile):
+            return SupportFacts("unsupported","target_kind_not_supported")
+        if purpose in (Purpose.READ,Purpose.IMPORT):return SupportFacts("supported","local_quote_validation_only")
+        if is_profile and purpose in (Purpose.CREATE,Purpose.DELETE):return SupportFacts("unsupported","profile_has_no_listing_create_delete")
+        allowed=self.allow_profile_write if is_profile else self.allow_quote_write
+        if target is None and purpose is Purpose.UPDATE:allowed=self.allow_quote_write or self.allow_profile_write
+        return SupportFacts("supported","local_quote_validation_only") if allowed else SupportFacts("unverified","quote_write_not_enabled")
 
 
 def _version(row: PlatformRow) -> int | None:
@@ -352,9 +399,16 @@ class ReferenceService:
 
     # ---------- P1 ----------
     def list_platforms(self) -> list[dict[str, Any]]:
+        from app.adapters.browser.prompie_service_catalog import _OBSERVED_LABELS
+        def service_labels(g):
+            if (g.homepage_url=="https://prompie.com" and g.current is not None
+                    and _version(g.current)==4 and self._facts(g,Purpose.UPDATE).availability=="supported"):
+                return {"prompie_service_labels":list(_OBSERVED_LABELS)}
+            return {}
         qa_candidate = getattr(self._support, "qa_candidate", None)
         return [{"platform_id": g.anchor_id, "name": g.name,
                  "operations": {p: self._facts(g, Purpose(p)).availability for p in PURPOSES},
+                 **service_labels(g),
                  **({"qa_enabled": True} if g.current is not None and callable(qa_candidate)
                      and qa_candidate(g.current) else {})}
                 for g in self.groups()]

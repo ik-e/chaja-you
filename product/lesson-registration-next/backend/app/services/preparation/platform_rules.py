@@ -469,7 +469,7 @@ _CANDIDATES = (
         "platform_key": "https://hiphopplaya.com",
         "field_id": "HIPHOPPLAYA-P05-F01",
         "field_name": "게시물 분류",
-        "lesson_paths": ["/lesson/keywords[]", "/lesson/title", "/lesson/description"],
+        "lesson_paths": ["/lesson/keywords[]", "/lesson/title", "/lesson/description", "/lesson/subject", "/lesson/packages"],
         "page_url": "https://hiphopplaya.com/g2/bbs/write.php?bo_table=advertise",
         "locator": 'css=[name="ca_name"]',
         "value_type": "string",
@@ -514,6 +514,25 @@ _CANDIDATES = (
         "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
         "locator": "css=#input-category",
         "transform": "mule_category",
+    },
+    {
+        "platform_key": "https://www.mule.co.kr",
+        "field_id": "MULE-P04-F11",
+        "field_name": "본문",
+        "lesson_paths": ["/lesson/description", "/lesson/packages[]", "/lesson/summary", "/lesson/faq", "/lesson/notice", "/lesson/subject"],
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": 'css=[contenteditable="true"][role="textbox"]',
+        "transform": "mule_body",
+    },
+    {
+        "platform_key": "https://www.mule.co.kr",
+        "field_id": "MULE-P04-F04",
+        "field_name": "홈페이지",
+        "lesson_paths": ["/profile/description", "/profile/public_links"],
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?v=w",
+        "locator": "placeholder=http://를 포함한 전체 경로를 입력하세요.",
+        "transform": "mule_homepage_url",
+        "required": False,
     },
     {
         "platform_key": "https://hiphopplaya.com",
@@ -624,7 +643,7 @@ _CANDIDATES = (
         "field_name": "상위 카테고리",
         "lesson_paths": ["/lesson/keywords", "/lesson/title", "/lesson/description", "/lesson/subject"],
         "page_url": "https://prompie.com/partners/profile/me/services/",
-        "locator": "css=select.service-select",
+        "locator": "css=select#category_2",
         "transform": "prompie_category",
     },
     {
@@ -733,7 +752,7 @@ _CANDIDATES = (
         "field_name": "레슨 소개",
         "lesson_paths": ["/lesson/packages[]", "/lesson/description"],
         "page_url": "https://prompie.com/partners/profile/me/service-intro/?service_code={service_code}",
-        "locator": 'css=textarea[name="text"]',
+        "locator": 'css=#id_text',
         "transform": "prompie_intro",
     },
     {
@@ -791,6 +810,18 @@ _CANDIDATES = (
 # the decision; no default value or AI guess is synthesized. Entries with Reference value_type=null remain
 # unmapped and are surfaced by ConversionEngine as a system HOLD until the source contract is clarified.
 _USER_INPUTS = (
+    # The native Mule form has no price time-unit selector. The author must
+    # choose the displayed amount; the body preserves the explicit lesson units.
+    ("https://www.mule.co.kr", "MULE-P04-F02", "지역", "string",
+     "https://www.mule.co.kr/bbs/info/lesson?v=w", 'xpath=//select[option[normalize-space(.)="무관"]]'),
+    ("https://www.mule.co.kr", "MULE-P04-F03", "주소 검색", "string",
+     "https://www.mule.co.kr/bbs/info/lesson?v=w", "css=#search-map-text"),
+    ("https://www.mule.co.kr", "MULE-P04-F06", "팩스", "string",
+     "https://www.mule.co.kr/bbs/info/lesson?v=w", "placeholder=예) 021231234"),
+    ("https://www.mule.co.kr", "MULE-P04-F07", "수강료", "integer",
+     "https://www.mule.co.kr/bbs/info/lesson?v=w", 'css=input[type="number"][min="0"][step="1000"]'),
+    ("https://www.mule.co.kr", "MULE-P04-F09", "사운드클라우드", "string",
+     "https://www.mule.co.kr/bbs/info/lesson?v=w", "placeholder=https://soundcloud.com/xxx/xyz 형태의 전체 경로를 입력하세요."),
     (
         "https://hiphopplaya.com",
         "HIPHOPPLAYA-P05-POLL-OPTIONS",

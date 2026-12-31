@@ -21,6 +21,7 @@ from app.ports.types import (
     JsonObject,
     LessonRow,
     LinkedDetail,
+    PlatformList,
     OperationRow,
     OperationType,
     Purpose,
@@ -201,6 +202,8 @@ def _group_links(lesson, anchors, platform_id):
 
 
 def _goal_conflict(uow, account_id: int, goals: list[JsonObject]) -> None:
+    service_platforms={i["platform_id"] for i in goals if i.get("prompie_membership")}
+    all_platforms={i["platform_id"] for i in goals}
     destinations = {_destination(i) for i in goals if i.get("lesson_id")}
     urls = {(i["platform_id"], i["url"]) for i in goals if i.get("url")}
     for active_action in ("W03", "I01"):
@@ -209,7 +212,8 @@ def _goal_conflict(uow, account_id: int, goals: list[JsonObject]) -> None:
             if terminal(uow, request, representative) is not None:
                 continue
             for item in request.data["targets"]:
-                if (item.get("lesson_id") and _destination(item) in destinations) or (
+                if (item["platform_id"] in service_platforms or (item.get("prompie_membership") and item["platform_id"] in all_platforms)
+                        or (item.get("lesson_id") and _destination(item) in destinations)) or (
                     item.get("url") and (item["platform_id"], item["url"]) in urls
                 ):
                     raise Conflict(
@@ -232,7 +236,7 @@ class ChangeWorkService:
         targets: list[tuple[UUID, int]],
     ) -> tuple[int, bool]:
         chosen = [
-            {"lesson_id": str(lesson), "platform_id": platform}
+            {"lesson_id": str(lesson) if lesson is not None else None, "platform_id": platform}
             for lesson, platform in targets
         ]
         if len(_selection(chosen)) != len(chosen):
@@ -288,6 +292,9 @@ class ChangeWorkService:
         stale = Conflict(
             "준비 이후 레슨 또는 플랫폼 기준이 변경되었습니다. 다시 준비해 주세요."
         )
+        if basis.get("prompie_membership") is not None:
+            from app.services.prompie_membership import recheck_membership
+            return recheck_membership(uow,self._s,account_id,purpose,basis)
         pins = basis["pins"]
         lesson_id, platform_id = UUID(basis["lesson_id"]), basis["platform_id"]
         lesson = uow.lessons.get(lesson_id, account_id)
@@ -378,7 +385,7 @@ class ChangeWorkService:
             if effects != basis["effects"]:
                 raise stale
         elif (
-            lesson.latest is None
+            (lesson.latest is None and pins.get("soomgo_profile_source") is None)
             or _digest(lesson.latest) != pins.get("latest_digest")
             or (
                 _digest(latest_materials(lesson.materials)) != pins["latest_materials_digest"]
@@ -388,6 +395,11 @@ class ChangeWorkService:
             or not basis.get("plan_items")
         ):
             raise stale
+        if pins.get("soomgo_profile_source") is not None:
+            from app.services.lesson.soomgo_profile_source import match_source
+            if (purpose is not Purpose.UPDATE or current.homepage_url!="https://soomgo.com"
+                    or not match_source(uow,account_id,pins["soomgo_profile_source"])):
+                raise stale
         return goal
 
     @domain("change_work", "accept_import")
@@ -517,6 +529,7 @@ class ChangeWorkService:
                         and self._enabled
                         and (
                             request.data["operation"] == "DELETE"
+                            or all(goal.get("prompie_membership") for goal in request.data["targets"])
                             or self._s.write_text_mappings
                             or self._s.write_mapping_resolver is not None
                         )
@@ -601,15 +614,19 @@ class ChangeWorkService:
         purpose = Purpose(request.data["operation"])
         effect_name = f"EXTERNAL_{purpose.value}"
         claim_action = f"{purpose.value}_EXTERNAL"
-        platform_id, lesson_id = goal["platform_id"], UUID(goal["lesson_id"])
-        if purpose is Purpose.CREATE:
+        membership=goal.get("prompie_membership") is not None
+        platform_id, lesson_id = goal["platform_id"], UUID(goal["lesson_id"]) if not membership else None
+        from app.services.prompie_membership import membership_scope
+        if membership:
+            target=PlatformList(platform_id)
+        elif purpose is Purpose.CREATE:
             target = CreateTarget(platform_id, lesson_id)
         else:
             target = LinkedDetail(platform_id, lesson_id, goal["url"])
-        scope = external_write_scope(account_id, platform_id, lesson_id, None if purpose is Purpose.CREATE else target.url)
+        scope = membership_scope(account_id,platform_id) if membership else external_write_scope(account_id, platform_id, lesson_id, None if purpose is Purpose.CREATE else target.url)
         plan = (
             run_read(self._factory, lambda uow: approved_text_plan(basis, self._write_mappings(uow, basis)))
-            if purpose is not Purpose.DELETE
+            if purpose is not Purpose.DELETE and not membership
             else None
         )
         locks = [Lock.account(account_id), work_lock, Lock.scope(scope)]
@@ -651,6 +668,17 @@ class ChangeWorkService:
                 return None
             # R01 D-1 (2026-12-22): retention consent is optional. Without it the browser uses a temporary profile
             # (runtime_browser.consent_opener); consent does not gate CREATE/UPDATE.
+            if membership:
+                try:
+                    if (self._recheck_basis(uow,account_id,purpose,basis,current_work_id=request.id)!=goal
+                            or not self._s.write_admission(uow,target,purpose)
+                            or self._active_scope(uow,scope)):
+                        return None
+                except Conflict:
+                    return None
+                return 0  # internal marker: no lesson version belongs to a service goal
+            if self._active_scope(uow,membership_scope(account_id,platform_id)):
+                return None
             version = version_after_applied_goals(
                 uow, request, index, goal["lesson_id"], basis["pins"]["lesson_version"]
             )
@@ -752,7 +780,7 @@ class ChangeWorkService:
                     "attempt_no": 1,
                     "goal_task_ref": task,
                     "preparation_id": request.data["preparation_id"],
-                    "lesson_version": admitted_version,
+                    **({"service_reference_version":basis["pins"]["reference_version"]} if membership else {"lesson_version": admitted_version}),
                 },
             )
             reference = next(
@@ -778,7 +806,7 @@ class ChangeWorkService:
                 or claim.data.get("scope_key") != scope
                 or claim.data.get("execution_claim") is not True
                 or type(claim.data.get("attempt_no", 1)) is not int or claim.data.get("attempt_no", 1) != 1
-                or claim.data.get("lesson_version") != admitted_version
+                or (claim.data.get("service_reference_version")!=basis["pins"]["reference_version"] if membership else claim.data.get("lesson_version") != admitted_version)
             ):
                 raise MutationUnknown()
             reference = next(
@@ -894,6 +922,7 @@ class ChangeWorkService:
             execution_diagnostic = None
             result_url = goal.get("url")
             confirmation = "unknown"
+            membership_result=None
             if decision is AccessDecision.AVAILABLE:
                 if not self._s.live_work.start_goal_effect(account_id, request.id, index, self._s.clock()):
                     decision = AccessDecision.CANCELLED
@@ -920,14 +949,22 @@ class ChangeWorkService:
                         else (),
                         materials=tuple(deepcopy(goal.get("materials", []))),
                         expected_effects=(effect_name,),
+                        prompie_service=deepcopy(basis["pins"].get("prompie_service")),
+                        prompie_membership=deepcopy(basis["pins"].get("prompie_membership")),
                         locator_bindings=tuple(tuple(pair) for pair in basis["pins"].get("locator_bindings", [])),
                     )
                     try:
                         attempt = self._s.external_commands.execute(command, reference)
                         effect = verify_effect(command, attempt)
+                        if membership and effect is EffectState.CONFIRMED:
+                            from app.services.prompie_membership import confirmed_membership
+                            try:
+                                membership_result=confirmed_membership(command,attempt)
+                            except (ValueError,TypeError,KeyError):
+                                effect=EffectState.UNKNOWN
                         proof_adapter = self._s.write_retry_proof
                         retry_executor = self._s.write_retry_executor
-                        if (proof_adapter is not None and retry_executor is not None and effect is EffectState.NOT_REACHED
+                        if (not membership and proof_adapter is not None and retry_executor is not None and effect is EffectState.NOT_REACHED
                                 and not basis["pins"].get("independent_update_basis")
                                 and not basis["pins"].get("kmong_delta_guard")
                                 and retry_candidate(command, attempt) and self._s.clock() < deadline):
@@ -1039,6 +1076,7 @@ class ChangeWorkService:
                     claim_version,
                     None,
                     execution_diagnostic,
+                    membership_result,
                 )
             except ServiceError as exc:
                 if claim is not None and effect is not EffectState.UNKNOWN:
@@ -1076,6 +1114,7 @@ class ChangeWorkService:
         claim_version: int | None,
         blocked_error: JsonObject | None = None,
         execution_diagnostic: JsonObject | None = None,
+        membership_result: JsonObject | None = None,
     ) -> None:
         purpose = Purpose(request.data["operation"])
         effect_name = f"EXTERNAL_{purpose.value}"
@@ -1120,7 +1159,11 @@ class ChangeWorkService:
             lesson = None
             if effect is EffectState.CONFIRMED:
                 effects = [effect_name]
-                if not apply:
+                if goal.get("prompie_membership") is not None:
+                    if membership_result is None:
+                        raise ServiceUnavailable()
+                    error=None
+                elif not apply:
                     applied = "failed"
                     error = {
                         "code": "APPLIED_UPDATE_FAILED",
@@ -1176,6 +1219,10 @@ class ChangeWorkService:
                 "applied_update": applied,
                 "effects": effects,
             }
+            if goal.get("prompie_membership") is not None:
+                wire["prompie_membership"]=goal["prompie_membership"]
+                if effect is EffectState.CONFIRMED:
+                    wire["prompie_membership_result"]=membership_result
             if result_url is not None:
                 wire["url"] = result_url
             if error:

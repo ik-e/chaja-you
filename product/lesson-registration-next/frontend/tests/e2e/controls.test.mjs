@@ -27,7 +27,7 @@ gallerySuite('I0 공통 화면: controls', (t, { page, open, count, focused }) =
     assert.equal(await page.run(() => document.activeElement.matches('.step-card')), true, '상태가 바뀌어도 초점을 잃지 않는다');
   });
   test('S49 단계 이름은 카드, 접은 표시, 모바일 목록에서 같다', async () => {
-    const NAMES = ['레슨 작성', '확인하고 승인', '플랫폼 로그인', '제출 결과']; const names = (s) => page.run((q) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility()).map((e) => e.textContent), s);
+    const NAMES = ['레슨 작성', '플랫폼 선택 및 로그인', '업무 확정 승인', '결과 확인']; const names = (s) => page.run((q) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility()).map((e) => e.textContent), s);
     await open(); assert.deepEqual(await names('.step-card__name'), NAMES); assert.deepEqual(await names('.mini-step__name'), []);
     await page.click('[aria-label="단계 카드 접기"]'); assert.deepEqual(await names('.mini-step__name'), NAMES); assert.deepEqual(await names('.step-card__name'), []); assert.equal(await focused(), '단계 카드 펼치기');
     await open(360, 740); assert.deepEqual(await names('.mini-step__name'), []); assert.match(await page.run(() => document.querySelector('.steps-mini__toggle').textContent), /1\/4\s*레슨 작성/);

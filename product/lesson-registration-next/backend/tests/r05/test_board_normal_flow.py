@@ -117,7 +117,7 @@ def offline_board_browser(pw):
             worker.join(timeout=2)
 
 
-def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay_editor=False, native_redirect=False, wrong_redirect=False, script_redirect=False, borrowed=False, monkeypatch=None, native_recovery=False):
+def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay_editor=False, native_redirect=False, wrong_redirect=False, script_redirect=False, borrowed=False, monkeypatch=None, native_recovery=False, alert_before_delayed_save=False, alert_after_response=False, alert_on_detail=False, wrong_owner=False):
     ref=json.loads((ROOT/f"{key}.json").read_text(encoding="utf8"))["reference"]
     target_url=_bind(route.detail,"314")
     edit_url=_bind(route.edit,"314")
@@ -154,10 +154,11 @@ def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay
             iframe=f'<div id="editor-slot"></div><script>setTimeout(()=>document.querySelector("#editor-slot").innerHTML={json.dumps(iframe)},400)</script>'
         if native_redirect:
             # Native dynamic form submission matches the observed live action.
+            finish="alert('실명 정보가 입력되지 않았습니다.');setTimeout(()=>f.submit(),150);return false" if alert_before_delayed_save else "return true"
             return f"""<form {form_attrs}><input name='{name}' value='{html.escape(state['title'],quote=True)}'>
             <textarea id='editor' name='body' hidden></textarea>{category_html}{iframe}
             <button id='{submit}' type='submit'>Save</button></form>{editor_api}
-            <script>function fwrite_submit(f){{f.action='{write_url}';f.querySelector('#editor').value=document.querySelector('iframe').contentDocument.body.innerHTML;return true}}</script>"""
+            <script>function fwrite_submit(f){{f.action='{write_url}';f.querySelector('#editor').value=document.querySelector('iframe').contentDocument.body.innerHTML;{finish}}}</script>"""
         submit_type="submit" if native_recovery and route is LE and not state["exists"] else "button"
         return f"""<form {form_attrs}><input name='{name}' value='{html.escape(state["title"],quote=True)}'>
         {"<textarea id='editor' hidden></textarea>" if route is PLAYA else ""}
@@ -179,9 +180,10 @@ def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay
             state["exists"]=True;state["writes"].append("save")
             if native_redirect:
                 dest=(target_url.replace("advertise","topicbox") if wrong_redirect else target_url)+"&first_view=yes"
-                if script_redirect:
+                if script_redirect or alert_after_response:
                     dest=dest+"&page=0&sca=&sfl=&stx=&sst=&sod=&spt=0&page=0&mode="
-                    r.fulfill(status=200,content_type="text/html; charset=utf-8",body=f"<script>location.replace('{dest}');</script>")
+                    alert="alert('실명 정보가 입력되지 않았습니다.');" if alert_after_response else ""
+                    r.fulfill(status=200,content_type="text/html; charset=utf-8",body=f"<script>{alert}location.replace('{dest}');</script>")
                 else:r.fulfill(status=303,headers={"Location":dest},body="")
             else:r.fulfill(status=save_status,body="ok")
             return
@@ -200,10 +202,13 @@ def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay
             if route is LE: delete=f'<a href="{delete_url}">Delete</a>'
             else:
                 delete="""<a href="javascript:del('delete.php?bo_table=advertise&amp;wr_id=314')">Delete</a><script>function del(url){if(confirm("Delete this post?"))fetch("/fixture-delete",{method:"POST"}).then(()=>location.href="LIST")}</script>""".replace("LIST",listing)
-            r.fulfill(status=200,content_type="text/html; charset=utf-8",body=f'<a href="{edit_url}">Edit</a>{delete}');return
+            owner_edit='' if wrong_owner else f'<a href="{edit_url}">Edit</a>'
+            notice="<script>alert('실명 정보가 입력되지 않았습니다.');</script>" if alert_on_detail else ''
+            r.fulfill(status=200,content_type="text/html; charset=utf-8",body=f'{notice}{owner_edit}{delete}');return
         if route is LE and url==delete_url:
             r.fulfill(status=200,content_type="text/html; charset=utf-8",body="""<button class="ab-btn" type="submit" onclick="fetch('/fixture-delete',{method:'POST'}).then(()=>location.href='LIST')">Delete</button>""".replace("LIST",listing));return
         if native_recovery and route is PLAYA and url=="https://hiphopplaya.com/g2/bbs/new.php?mb_id=fixture&mode=latest_new":
+            state["owner_read_after_delete"] = not state["exists"] and "delete" in state["writes"]
             rows='<div class="my_article_row"><div class="my_article_col1_row2"><a href="'+_bind(route.detail,"999")+'">Existing listing</a></div></div>'
             if state["exists"]:rows+='<div class="my_article_row"><div class="my_article_col1_row2"><a href="'+target_url+'">'+html.escape(state["title"])+'</a></div></div>'
             r.fulfill(status=200,content_type="text/html; charset=utf-8",body=rows+'<div class="list_admin_button"><span class="float_right hidden">\ucd1d '+str(1+int(state["exists"]))+'\uac1c\uc758 \uae00</span></div>');return
@@ -268,7 +273,14 @@ def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay
                 result=writer.execute(cmd,ref)
                 assert ctx.pages==[page]
                 return result
-            return execute_board_page(page,compile_board_plan(cmd,ref,route.origin),cmd,ref,settings)
+            # Each real board action uses its own dedicated page. The Playa
+            # gate deliberately stays attached and disarmed until page close.
+            action=ctx.new_page() if route is PLAYA else page
+            action.set_default_timeout(3000);action.set_default_navigation_timeout(3000)
+            try:
+                return execute_board_page(action,compile_board_plan(cmd,ref,route.origin),cmd,ref,settings)
+            finally:
+                if action is not page:action.close()
         create=command(pid,CreateTarget(pid,LID),Purpose.CREATE,ref,inputs(route,route.create,[(route.title,"Fixture title"),(route.body,"<p>Fixture <br>body</p>" if route is PLAYA else "Fixture body"),(route.category,value)]))
         result=execute(create)
         if native_recovery:
@@ -288,7 +300,7 @@ def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay
             assert result is not None and result.claim_record_id==key_ref.claim_id and result.effect is EffectState.CONFIRMED,result
             assert registry.execute_native(key_ref) is None and state["writes"]==["save"]
             writer.recovery_sessions=None;writer.recovery_scopes={}
-        if save_status!=200 or wrong_redirect:
+        if save_status!=200 or wrong_redirect or wrong_owner:
             assert result.effect is EffectState.UNKNOWN, result
             assert state["writes"]==["save"]
             return
@@ -307,7 +319,8 @@ def run_offline_flow(browser, route, key, pid, *, bridge, save_status=200, delay
         assert state["writes"]==["save","save","delete"]
         assert not state["unexpected"]
         if route is PLAYA:
-            assert listing in bridge.hits, "DELETE redirect must be served by the loopback fixture"
+            assert listing in bridge.hits or state.get("owner_read_after_delete"), (
+                "DELETE must be verified by exact redirect/readback or a fresh complete owned list")
     finally:ctx.close()
 
 
@@ -345,7 +358,12 @@ def test_owned_le_paginated_read_excludes_other_categories_and_boards():
         finally:ctx.close();browser.close()
 
 
-def test_playa_existing_draft_blocks_before_any_input_or_submit():
+@pytest.mark.parametrize(('draft_controls','counts'),[
+    ('<div>2026-12-25 11:25:03 에 저장된 글이 있습니다.</div><button aria-label="임시 저장된 글 삭제">Delete draft</button>',(1,1,1,1)),
+    ('<div style="display:none">2026-12-25 11:25:03 에 저장된 글이 있습니다.</div>',(1,0,0,0)),
+    ('<button aria-label="임시 저장된 글 삭제">Delete draft</button>',(0,1,0,1)),
+])
+def test_playa_existing_draft_blocks_before_any_input_or_submit(draft_controls,counts,caplog):
     ref=json.loads((ROOT/"hiphopplaya.json").read_text(encoding="utf8"))["reference"]
     cmd=command(5,CreateTarget(5,LID),Purpose.CREATE,ref,inputs(PLAYA,PLAYA.create,[
         (PLAYA.title,"New test title"), (PLAYA.body,"<p>New test body</p>"), (PLAYA.category,"홍보")
@@ -362,9 +380,7 @@ def test_playa_existing_draft_blocks_before_any_input_or_submit():
                 return
             r.fulfill(status=200, content_type="text/html; charset=utf-8",body="""
                 <input name="wr_subject" value="">
-                <div>2026-12-25 11:25:03 에 저장된 글이 있습니다.</div>
-                <button aria-label="임시 저장된 글 삭제">Delete draft</button>
-                <iframe id="editor_ifr" srcdoc="<body contenteditable=true>"></iframe>
+                """+draft_controls+"""<iframe id="editor_ifr" srcdoc="<body contenteditable=true>"></iframe>
                 <input type="radio" name="ca_name" value="홍보">
                 <button id="submit_button">글 등록</button>
                 <script>
@@ -383,6 +399,9 @@ def test_playa_existing_draft_blocks_before_any_input_or_submit():
             assert page.locator('[name="wr_subject"]').input_value()==""
             assert not page.locator('[name="ca_name"]').is_checked()
             assert writes==[]
+            diagnostic=next(r.getMessage() for r in caplog.records if 'playa_draft_precondition' in r.getMessage())
+            assert f'marker_count={counts[0]} delete_control_count={counts[1]} visible_marker_count={counts[2]} visible_delete_control_count={counts[3]}' in diagnostic
+            assert '2026-12-25' not in diagnostic and 'New test title' not in diagnostic
         finally:ctx.close();browser.close()
 
 def test_playa_own_list_count_exact_and_mixed_board():
@@ -441,7 +460,8 @@ def test_playa_editor_asset_allowlist_only_observed_read_resources():
     assert not _playa_editor_asset(req(u=url.replace("dev.mania.kr","dev.mania.kr.evil.example")))
 
 
-def test_playa_local_realname_rejection_is_not_reached_no_submit():
+@pytest.mark.parametrize('late_post',[False,True])
+def test_playa_realname_notice_without_receipt_is_unknown_and_late_write_blocked(late_post):
     ref=json.loads((ROOT/"hiphopplaya.json").read_text(encoding="utf8"))["reference"]
     cmd=command(5,CreateTarget(5,LID),Purpose.CREATE,ref,inputs(PLAYA,PLAYA.create,[
         (PLAYA.title,"New test title"),(PLAYA.body,"<p>New test body</p>"),(PLAYA.category,"\ud64d\ubcf4")
@@ -459,23 +479,35 @@ def test_playa_local_realname_rejection_is_not_reached_no_submit():
             if r.request.url != PLAYA.create:
                 r.abort()
                 return
+            late=";setTimeout(()=>fetch('/g2/bbs/write_update.php',{method:'POST'}).catch(()=>{}),900)" if late_post else ""
             r.fulfill(status=200,content_type="text/html; charset=utf-8",body="""
                 <form action="https://hiphopplaya.com/g2/bbs/write_update.php" method="post">
                 <input name="wr_subject" value="">
                 <iframe id="editor_ifr" srcdoc="<body contenteditable=true>"></iframe>
                 <input type="radio" name="ca_name" value="\ud64d\ubcf4">
-                <button type="button" onclick="alert('\uc2e4\uba85 \uc815\ubcf4\uac00 \uc785\ub825\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.')" id="submit_button">Save</button>
+                <button type="button" onclick="alert('\uc2e4\uba85 \uc815\ubcf4\uac00 \uc785\ub825\ub418\uc9c0 \uc54a\uc558\uc2b5\ub2c8\ub2e4.')"""+late+"""" id="submit_button">Save</button>
                 </form>
                 <script>window.tinymce={get(){return {getBody(){return document.querySelector('#editor_ifr').contentDocument.body},setContent(h){this.getBody().innerHTML=h},save(){}}}};</script>
             """)
         ctx.route("**/*",handle)
         try:
             page=ctx.new_page(); page.set_default_timeout(3000)
-            result=execute_board_page(page,compile_board_plan(cmd,ref,PLAYA.origin),cmd,ref,SimpleNamespace(navigation_timeout_ms=3000))
-            assert result.effect is EffectState.NOT_REACHED, result
-            assert result.reason_code=="precondition_failed"
+            result=execute_board_page(page,compile_board_plan(cmd,ref,PLAYA.origin),cmd,ref,SimpleNamespace(navigation_timeout_ms=350))
+            assert result.effect is EffectState.UNKNOWN, result
+            assert result.reason_code=="response_lost"
+            if late_post:page.wait_for_timeout(1100)
             assert not writes
         finally:ctx.close(); browser.close()
+
+
+@pytest.mark.parametrize('scenario', ['before_delayed_save','after_response','on_detail','wrong_owner','wrong_board'])
+def test_playa_realname_notice_requires_one_receipt_and_owned_readback(scenario):
+    """The native alert is informational; exact accepted effect/readback rules remain."""
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser, bridge):
+        run_offline_flow(browser,PLAYA,'hiphopplaya',5,bridge=bridge,native_redirect=True,
+            alert_before_delayed_save=scenario=='before_delayed_save',
+            alert_after_response=scenario in {'after_response','wrong_owner','wrong_board'},
+            alert_on_detail=scenario=='on_detail',wrong_owner=scenario=='wrong_owner',wrong_redirect=scenario=='wrong_board')
 
 
 def test_playa_edit_cosmetic_suffix_and_wrong_board_rejected():

@@ -136,6 +136,8 @@ class ExecuteBody(WorkerBody):
     expected_effects: list[str]
     reference: dict[str, Any]
     allow_recovery: bool = False  # private API gate; not a user-supplied public field
+    prompie_membership: dict[str, Any] | None = None
+    prompie_service: dict[str, Any] | None = None
     locator_bindings: list[tuple[str,str,str]] = Field(default_factory=list, max_length=16)
 
 
@@ -211,9 +213,17 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     recovery_scopes = load_reviewed_scopes(values.get("BROWSER_RECOVERY_SCOPES_JSON"))
     store = FileSystemProfileStore(Path(root))
     preview_enabled = values.get("CHAJAYOU_TEST_PREVIEW_ENABLED", "false").lower() == "true"
-    from app.services.reference.service import local_mule_validation_enabled
-    mule_read_workbench = local_mule_validation_enabled(values,tuple(
-        x.strip() for x in values.get("TRUSTED_ORIGINS","").split(",") if x.strip()))
+    from app.services.reference.service import local_mule_validation_enabled, local_platform_validation_enabled
+    origins=tuple(x.strip() for x in values.get("TRUSTED_ORIGINS","").split(",") if x.strip())
+    mule_read_workbench = local_mule_validation_enabled(values,origins)
+    # Private RPC defense in depth: this new candidate is local-only, independently
+    # pinned by both the API admission policy and the Worker deployment flags.
+    from app.services.operations.digest import canonical_digest
+    soomgo_quote_pin=None
+    if local_platform_validation_enabled(values,origins,"CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED"):
+        from app.adapters.browser.soomgo_quote import load_active_quote_reference
+        quote_reference=load_active_quote_reference()
+        soomgo_quote_pin=(quote_reference["version"],canonical_digest(quote_reference))
 
     previews = TestPreview()
     persistent = profile_opener(store, browser)
@@ -540,6 +550,25 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         enabled_for_platform = (
             write_enabled and urlsplit(profile.origin).hostname in write_hosts
         )
+        if profile.origin=="https://soomgo.com":
+            import re
+            from app.adapters.browser.soomgo_quote import quote_bookmark_id
+            from app.adapters.browser.soomgo_services import PUBLIC_PROFILE_PATTERN
+            url=body.target.get("url")
+            quote_id=quote_bookmark_id(url)
+            target_kind=body.target.get("kind")
+            quote_target=((body.purpose=="CREATE" and target_kind=="create" and url is None)
+                          or (body.purpose in {"UPDATE","DELETE"} and target_kind=="detail" and quote_id is not None))
+            profile_target=(body.purpose=="UPDATE" and target_kind=="detail" and isinstance(url,str)
+                            and re.fullmatch(PUBLIC_PROFILE_PATTERN,url) is not None)
+            candidate=(body.reference_version>=5 or (type(body.reference.get("version")) is int and body.reference["version"]>=5)
+                       or body.purpose=="CREATE" or quote_id is not None)
+            if candidate:
+                flag="CHAJAYOU_TEST_SOOMGO_QUOTE_WRITE_ENABLED" if quote_target else f"CHAJAYOU_TEST_SOOMGO_V{body.reference_version}_PROFILE_WRITE_ENABLED"
+                enabled_for_platform=(enabled_for_platform and (quote_target or profile_target)
+                    and soomgo_quote_pin is not None and body.reference_version==body.reference.get("version")
+                    and (body.reference_version,canonical_digest(body.reference))==soomgo_quote_pin
+                    and values.get(flag,"false").lower()=="true")
         from app.adapters.browser.file_transfer import fetch_material
 
         material_origin = values.get("BROWSER_MATERIAL_API_ORIGIN")
@@ -569,6 +598,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
                 inputs=body.inputs,
                 materials=body.materials,
                 expected_effects=tuple(body.expected_effects),
+                prompie_membership=body.prompie_membership,
+                prompie_service=body.prompie_service,
                 locator_bindings=tuple(body.locator_bindings),
             )
         except (KeyError, ValueError, TypeError):

@@ -146,7 +146,7 @@ def _prepare(page, profile, command, reference):
     from app.adapters.browser.prompie_lesson import (
         ADD,
         compile_prompie_plan,
-        resolve_single_service,
+        resolve_approved_service,
     )
 
     origin = profile.origin
@@ -157,7 +157,7 @@ def _prepare(page, profile, command, reference):
         _open_update_group(page, next(iter(groups)))
         return page.url
     if origin == "https://prompie.com":
-        code = resolve_single_service(page, reference)
+        code = resolve_approved_service(page, reference, command.prompie_service)
         compile_prompie_plan(command, reference, code)
         url = ADD.format(service_code=quote(code, safe=""))
     elif origin in ROUTES:

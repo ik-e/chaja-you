@@ -19,9 +19,9 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
    await open();await seen('.pick .listing');
    assert.deepEqual(await page.run(()=>[...document.querySelectorAll('.app-foot button')].filter(b=>b.checkVisibility()).map(b=>b.textContent)),['다시 조회']);assert.equal(await count('.app-main input[type=checkbox]'),0);
    assert.doesNotMatch(await text('.app-main'),/연결된 등록물 보기|가져올 수 있는 항목 모두 선택|미연결 \d|전체 \d|상세 확인|금액만 수정|레슨 등록|선택한 항목 불러오기/);
-   const buttons=await page.run(()=>[...document.querySelectorAll('.pick .listing')].map(card=>[...card.querySelectorAll('.listing__actions button')].map(b=>[b.textContent,b.disabled])));
+   const buttons=await page.run(()=>[...document.querySelectorAll('.pick .listing')].map(card=>[...card.querySelectorAll('.listing__actions button,.listing__actions > a')].map(b=>[b.textContent,Boolean(b.disabled)])));
    assert.deepEqual(buttons[0],[['불러오기',false],['수정',true],['외부 등록물 삭제',true]]);
-   assert.deepEqual(buttons[2],[['외부 변경 불러오기',false],['수정',false],['외부 등록물 삭제',false]]);
+   assert.deepEqual(buttons[2],[['레슨으로 이동',false],['수정',false],['외부 등록물 삭제',false]]);
    await click('불러오기','.pick .listing:nth-child(1)');await seen('dialog');assert.match(await text('dialog'),/영상 원본 파일은 불러올 수 없습니다/);await click('불러오기','dialog');await main(/새 레슨 편집본을 만들었습니다/);
    assert.deepEqual(sent('I01'),[{work_id:100,targets:[{platform_id:1,url:urlAt(1,11),lesson_id:null}]}]);sane();
  });
@@ -43,12 +43,14 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
  test('카드 삭제 준비 응답의 URL이 선택 대상과 다르면 승인 불가',async()=>{
    await open();t.server.state.works.prep.forced={1:{target_url:urlAt(1,999),executable:true}};await click('외부 등록물 삭제','.pick .listing:nth-child(3)');await main(/선택한 외부 등록물과 준비 결과의 대상이 다릅니다/);assert.equal(called('W01'),1);assert.equal(called('W03'),0);assert.ok((await at()).endsWith('#/work'));sane();
  });
- test('연결된 등록물 불러오기: 차이값만 편집본으로, 저장은 사용자',async()=>{
-   const a=structuredClone(FULL);const url=urlAt(1,1);
-   await open([lesson(1,{latest:a,applied:[applied(1,a)],observations:[{...observed(),platform_id:1,url}]})],{1:[{url,title:'외부 제목',observation:observed()}]});
-   t.server.state.works.platformFields[url]=[{field_id:'KMONG-P07-F01',state:'present',value:'외부 제목',observed_at:'2026-12-29T01:00:00Z'}];
-   await click('외부 변경 불러오기','.pick .listing');await seen('dialog');await click('불러오기','dialog');await main(/불러올 변경 내용/);assert.match(await text('.app-main'),/외부 제목/);assert.equal(called('I01'),0);assert.equal(called('L05'),0);assert.equal(await count('.app-main input[type=checkbox]'),0);
-   await click('편집본으로 불러오기');await until('lesson editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');assert.equal(called('L05'),0);sane();
+ test('연결된 등록물은 레슨 편집본으로 직접 이동하고 외부 조회·저장을 추가로 하지 않는다',async()=>{
+   const a=structuredClone(FULL),url=urlAt(1,1);
+   await open([lesson(1,{draft:a,applied:[applied(1,a)],observations:[{...observed(),platform_id:1,url}]})],{1:[{url,title:'외부 제목',observation:observed()}]});
+   const before=called('W02');assert.equal(await count('.pick .listing .listing__actions > a[href="#/lessons/'+uuid(1)+'"]'),1);
+   assert.doesNotMatch(await text('.app-main'),/외부 변경 불러오기/);
+   await page.run(()=>document.querySelector('.pick .listing .listing__actions > a').click());
+   await until('lesson editor',async()=>(await at()).endsWith(uuid(1)));await seen('.ed-section');
+   assert.equal(called('W02'),before);assert.equal(called('I01'),0);assert.equal(called('L04')+called('L05'),0);sane();
  });
  test('금액만 바뀌어도 일반 수정은 최신 관측값 기반 비교를 요청',async()=>{
    const url='https://kmong.com/gig/1003605', before=structuredClone(FULL), after=structuredClone(FULL);

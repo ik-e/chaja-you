@@ -11,6 +11,16 @@ appSuite('Expanded lesson form', (t,{page,start,seen,until,type,called,count,tex
  const openProfile=()=>page.run(()=>document.querySelectorAll('.ed-section')[2].open=true);
  const openKmong=()=>page.run(()=>[...document.querySelectorAll('.ed-subsection')].find(d=>d.querySelector('summary').textContent.includes('크몽 추가 조건')).open=true);
  const clean=()=>{assert.deepEqual(t.server.contractErrors,[]);assert.deepEqual(page.errors,[])};
+ test('플랫폼별 필수 및 조건부 안내는 신규 폼에서 보이며 저장 자체를 막지 않는다',async()=>{
+   await start('#/lessons/new',{lessons:1});await seen('.ed-section');
+   const hint=path=>text(field(path)+' .platform-requirement');
+   assert.match(await hint('lesson.subject'),/필수: 크몽 · 프람피/);
+   assert.equal(await hint('lesson.description'),'필수: 숨고(견적) · 크몽 / 조건부: 프람피 · 뮬 · 힙합플레이야 · 힙합LE');
+   await openKmong();assert.equal(await hint('packages.0.workDays'),'필수: 크몽');
+   assert.equal(await hint('packages.0.revisionCount'),'필수: 크몽');
+   assert.match(await text('[data-material-purpose="cover_image"] .platform-requirement'),/필수: 크몽/);
+   await type(input('lesson.title'),'안내 검증');await press('저장');await until('L01',async()=>called('L01')===1);clean();
+ });
  test('신규 레슨 UI에서 확장 typed 계약을 저장·재조회·다시 저장한다',async()=>{
    await start('#/lessons/new',{lessons:1});await seen('.ed-section');
    await type(input('lesson.title'),'테스트 레슨');await choose('lesson.subject','랩');await press('보컬',field('lesson.keywords'));

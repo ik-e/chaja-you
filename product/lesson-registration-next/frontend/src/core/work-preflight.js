@@ -22,7 +22,8 @@ export function checkExternalTarget(pick,lesson,results) {
   // A same-title or unidentified unlinked item may be a previously registered lesson.
   // Do not infer that absence of a DB link grants permission to duplicate it.
   const title=normalize(lesson.latest?.lesson?.title);
-  if(r.items.some(i=>i.error||i.conflict||i.missing||i.lesson_id===undefined||i.lesson_id===lesson.lesson_id||(!i.lesson_id&&(!normalize(i.title)||title&&normalize(i.title)===title))))
+  const candidates=r.items.filter(i=>i.target_kind!=='soomgo_public_profile');
+  if(candidates.some(i=>i.error||i.conflict||i.missing||i.lesson_id===undefined||i.lesson_id===lesson.lesson_id||(!i.lesson_id&&(!normalize(i.title)||title&&normalize(i.title)===title))))
     return blocked('연결되지 않은 등록물의 동일 여부를 확인해야 합니다. 플랫폼 목록에서 먼저 확인해 주세요.');
   return {key:keyOf(pick),operation:op,ok:true,message:`현재 등록물 목록 ${r.items.length}건 확인 · 신규 등록 예정`};
 }

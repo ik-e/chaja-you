@@ -36,7 +36,7 @@ def command(purpose,data=None):
     if purpose is Purpose.UPDATE:
         old=[DATA[k] for k in ("title","purpose","level","location","period","description")]+[DATA["type"]==v for v in ("private","small_group","big_group")]+[DATA["time"]+"분",DATA["amount"],DATA["step"],DATA["steptext"]]
         inputs=tuple({**row,"expected_previous":value} for row,value in zip(inputs,old,strict=True))
-    return WriteCommand(9,8,1,CreateTarget(3,LID) if purpose is Purpose.CREATE else LinkedDetail(3,LID,TARGET),purpose,REF["version"],inputs,expected_effects=(f"EXTERNAL_{purpose.value}",))
+    return WriteCommand(9,8,1,CreateTarget(3,LID) if purpose is Purpose.CREATE else LinkedDetail(3,LID,TARGET),purpose,REF["version"],inputs,expected_effects=(f"EXTERNAL_{purpose.value}",),prompie_service={"code":SERVICE,"label":"Rap"} if purpose is Purpose.CREATE else None)
 
 def test_prompie_plan_requires_scope_and_coupled_rows():
     cmd=command(Purpose.CREATE,DATA)
@@ -202,9 +202,14 @@ def test_prompie_owned_list_enumerates_service_codes_without_writes(delayed):
             r.fulfill(status=200, content_type='text/html; charset=utf-8', body=body)
         ctx.route('**/*', route)
         try:
-            status, items = read_prompie_own(ctx.new_page(), REF)
+            groups=[]
+            status, items = read_prompie_own(ctx.new_page(), REF, service_groups=groups)
             assert status is ObservationStatus.CONFIRMED
+            assert [g['code'] for g in groups] == ['rap', 'other']
+            assert [g['curriculum_urls'] for g in groups] == [[EDIT.format(lessonId='rap')], [EDIT.format(lessonId='other')]]
             assert [i['url'] for i in items] == [EDIT.format(lessonId='rap'), EDIT.format(lessonId='other')]
+            from app.adapters.browser.prompie_lesson import resolve_curriculum_service
+            assert resolve_curriculum_service(ctx.new_page(), REF, EDIT.format(lessonId='other')) == 'other'
             assert all(m == 'GET' for m in calls)
         finally: ctx.close(); browser.close()
 

@@ -51,12 +51,49 @@ function readPricePrepared(target, operation) {
   if(!ready&&!noChange&&!problems.length) problems.push({text:'금액만 수정할 범위 또는 현재 금액을 확인하지 못했습니다. 승인할 수 없습니다.',path:null});
   return {...target,state:ready?'ready':noChange?'no_change':problems.every((p)=>p.path)?'fix':'blocked',priceScope:true,problems,optional:[],manual:false,guidance:ready||noChange?[]:[scopeGuide],effects:ready?effects:[],changes:ready?[{label:'패키지 금액',before:amountText(change.before),after:amountText(change.after),known:true}]:[],values:!ready&&input?[['패키지 금액',amountText(input.value)]]:[]};
 }
-export function readPrepared(target, operation) {
+// W01 may omit lesson_path for multi-source transforms. Resolve known fields
+// to the existing canonical lesson controls, never to a second approval form.
+const correctionPath = (field, original, latest) => {
+  if (!latest) return original ?? null;
+  const packages=latest.lesson?.packages??[];
+  const paths={
+    'KMONG-P07-F02':'/latest/lesson/subject','KMONG-P07-F03':'/latest/lesson/subject','KMONG-P07-F04':'/latest/lesson/subject',
+    'KMONG-P08.2-F07':'/latest/lesson/platform_source/kmong/common_preparation',
+    'KMONG-P08.2-F03':'/latest/lesson','KMONG-P08.2-F04':'/latest/lesson',
+  };
+  if (paths[field]) return paths[field];
+  const options={
+    'KMONG-P08.3.1-F05':['platform_options/kmong/work_days',p=>Number.isInteger(p.platform_options?.kmong?.work_days)&&p.platform_options.kmong.work_days>=1&&p.platform_options.kmong.work_days<=90],
+    'KMONG-P08.3.1-F06':['platform_options/kmong/revision_count',p=>Number.isInteger(p.platform_options?.kmong?.revision_count)&&p.platform_options.kmong.revision_count>=0&&p.platform_options.kmong.revision_count<=15],
+    'KMONG-P08.5-F01':['participants/description',p=>Boolean(p.participants?.description?.trim())],
+    'KMONG-P08.2-F02':['participants/min',p=>Number.isInteger(p.participants?.min)],
+    'KMONG-P08.2-F06':['curriculum',p=>Boolean(p.curriculum?.items?.length)],
+    'KMONG-P08.5-F02':['curriculum',p=>Boolean(p.curriculum?.items?.length)],
+    'KMONG-P08.5-F03':['preparations',p=>Boolean(p.preparations?.length)],
+    'KMONG-P08.3.1-F10':['pricing/classroom_included',p=>typeof p.pricing?.classroom_included==='boolean'],
+    'PROMPIE-P18-F02':['participants/purposes',p=>Boolean(p.participants?.purposes?.length)],
+    'PROMPIE-P18-F03':['participants/levels',p=>Boolean(p.participants?.levels?.length)],
+    'PROMPIE-P18-F06':['participants/min',p=>Number.isInteger(p.participants?.min)],
+  };
+  const option=options[field];
+  if (option) {
+    const index=packages.findIndex(p=>!option[1](p));
+    return `/latest/lesson/packages/${Math.max(index,0)}/${option[0]}`;
+  }
+  const locationKeys={'KMONG-P08.2.1-F02':'negotiable','KMONG-P08.2.1-F03':'region','KMONG-P08.2.1-F04':'region','KMONG-P08.2.1-F05':'address'};
+  if(locationKeys[field]){
+    const i=packages.findIndex(p=>p.schedule?.some(s=>s.location?.mode==='IN_PERSON'));
+    const j=packages[Math.max(i,0)]?.schedule?.findIndex(s=>s.location?.mode==='IN_PERSON')??0;
+    return `/latest/lesson/packages/${Math.max(i,0)}/schedule/${Math.max(j,0)}/location/${locationKeys[field]}`;
+  }
+  return original??null;
+};
+export function readPrepared(target, operation, latest = null) {
   if (hasUpdateFields(target)) return readPricePrepared(target,operation);
   const required = target.missing.filter((m) => m.required);
-  const problems = [...required.map((m) => ({ text: `${m.label} 입력이 필요합니다.`, path: m.lesson_path ?? null })), ...target.errors.map((e) => {
+  const problems = [...required.map((m) => ({ text: `${m.label} 입력이 필요합니다.`, path: correctionPath(m.field_id,m.lesson_path,latest) })), ...target.errors.map((e) => {
     const label=(target.supplement_fields ?? []).find((f) => f.field_id === e.field_id)?.label;
-    return {text:label&&!e.message.startsWith(label+':')?`${label}: ${e.message}`:e.message,path:e.lesson_path??null};
+    return {text:label&&!e.message.startsWith(label+':')?`${label}: ${e.message}`:e.message,path:correctionPath(e.field_id,e.lesson_path,latest)};
   })];
   const noChange = operation === 'UPDATE' && target.update_status === 'no_change' && !target.executable && !problems.length && !target.changes.length && !target.effects.length;
   const ready = target.executable && problems.length === 0;

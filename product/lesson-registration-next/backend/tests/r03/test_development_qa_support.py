@@ -53,11 +53,11 @@ def test_qa_discovery_exposes_every_seed_but_never_overrides_execution_support()
     service = ReferenceService(h.db, VerifiedRevisionSupport(policy,h.db))
     rows = service.list_platforms()
     selected = {r["name"]:r for r in rows if r.get("qa_enabled")}
-    assert set(selected) == {s.name for s in seeds}
-    assert all(selected[s.name]["operations"]["IMPORT"] == "unsupported"
+    assert set(selected) == {s.name for s in seeds if s.key != "mule"}
+    assert all(next(r for r in rows if r["name"] == s.name)["operations"]["IMPORT"] == "unsupported"
                for s in seeds if s.key in {"hiphopplaya", "hiphople", "mule"})
     assert selected["숨고"]["operations"]["CREATE"] == "unsupported"
-    assert selected["뮬"]["operations"]["READ"] == "unverified"
+    assert next(r for r in rows if r["name"] == "뮬")["operations"]["READ"] == "unverified"
     assert all("qa_enabled" not in p for p in ReferenceService(h.db, NoEvidenceSupport()).list_platforms())
 
 def test_p01_qa_discovery_and_w01_missing_execution_gate():
@@ -71,7 +71,7 @@ def test_p01_qa_discovery_and_w01_missing_execution_gate():
     assert response.status_code == 200, response.text
     platforms = {p["name"]: p for p in response.json()["data"]}
     assert platforms["숨고"]["qa_enabled"] is True
-    assert platforms["뮬"]["qa_enabled"] is True
+    assert "qa_enabled" not in platforms["뮬"]
     lesson_id = seed_lesson(h, account, latest={"lesson":{"title":"QA lesson","description":"Lesson content"}})
     for name, expected in (("숨고", "SUPPORT_UNSUPPORTED"), ("뮬", "SUPPORT_UNVERIFIED")):
         res = prepare((client,csrf,account), "CREATE", (lesson_id, platforms[name]["platform_id"]))

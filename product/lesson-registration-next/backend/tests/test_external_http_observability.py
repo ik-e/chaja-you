@@ -253,3 +253,10 @@ def test_retry_after_only_normalizes_safe_numeric_or_date():
     assert safe_retry_after("Wed, 30 Dec 2026 00:02:00 GMT", datetime(2026,12,30,tzinfo=timezone.utc)) == 120
     assert safe_retry_after("private-token-123") is None
     assert safe_retry_after("99999999999") is None
+
+def test_soomgo_quote_route_diagnostics_mask_identity_and_query():
+    from app.observability.external_http_trace import safe_route
+    assert safe_route("https://api.soomgo.com/v2/quote/bookmarks","xhr")==("/v2/quote/bookmarks","api")
+    assert safe_route("https://api.soomgo.com/v2/quote/bookmarks/123456?secret=TOKEN","xhr")==("/v2/quote/bookmarks/:redacted","api")
+    assert safe_route("https://soomgo.com/mypage/quote-template","document")==("/mypage/quote-template","document")
+    assert safe_route("https://other.invalid/v2/quote/bookmarks/123456","xhr")==("/v2/:redacted/:redacted/:redacted","api")

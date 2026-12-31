@@ -365,7 +365,7 @@ def project_le_form(form: JsonObject) -> ImportProjection | None:
     return ImportProjection(content, tuple(limits), tuple(media))
 
 
-def project_prompie_form(form: JsonObject) -> ImportProjection | None:
+def project_prompie_form(form: JsonObject, *, service_identity=None) -> ImportProjection | None:
     """Map observed curriculum, not the shared service profile or payment account."""
     import re
     from app.adapters.browser.prompie_lesson import PROMPIE_IDS, PROMPIE_PREFIX
@@ -417,6 +417,16 @@ def project_prompie_form(form: JsonObject) -> ImportProjection | None:
     if facts["type"]!="private": limits.append("GROUP_SIZE_UNVERIFIED")
     content={"lesson":{"title":facts["title"],"description":facts["description"],"packages":[package],
                         "platform_source":{"prompie":form}}}
+    if service_identity is not None:
+        from app.adapters.browser.prompie_service_catalog import validated_service_identity, reverse_service_subject
+        try:
+            identity=validated_service_identity(service_identity)
+        except ValueError:
+            return None
+        content["lesson"]["platform_source"]["prompie_service"]=identity
+        subject=reverse_service_subject(identity["label"])
+        if subject:
+            content["lesson"]["subject"]=subject
     try:
         CONTRACT.validate_component("Content",content)
         assert_safe_payload(content)
@@ -536,6 +546,13 @@ class VerifiedDetailImportProjector:
         if snapshot.homepage_url == "https://soomgo.com":
             import re
             from app.adapters.browser.soomgo_services import PUBLIC_PROFILE_PATTERN, PUBLIC_PROFILE_REFERENCE
+            from app.adapters.browser.soomgo_quote import quote_bookmark_id, quote_reference_supported, project_quote_form
+            if quote_bookmark_id(target.url) is not None:
+                forms=[f for f in fields if f.field_id=="soomgo_quote_form"]
+                if (not quote_reference_supported(reference) or len(forms)!=1
+                        or forms[0].state is not FieldState.PRESENT or not forms[0].evidence_ref):
+                    return None
+                return project_quote_form(forms[0].value)
             forms=[f for f in fields if f.field_id=="soomgo_form"]
             if (snapshot.version < 3 or not any(p.get("page_url") == PUBLIC_PROFILE_REFERENCE for p in reference.get("pages", []))
                     or len(forms)!=1 or not re.fullmatch(PUBLIC_PROFILE_PATTERN,target.url)
@@ -547,7 +564,10 @@ class VerifiedDetailImportProjector:
             forms = [field for field in fields if field.field_id == "prompie_form"]
             if len(forms)!=1 or not ID_RE.fullmatch(target.url) or forms[0].state is not FieldState.PRESENT or not forms[0].evidence_ref:
                 return None
-            return project_prompie_form(forms[0].value)
+            identities = [field for field in fields if field.field_id == "prompie_service_identity"]
+            if identities and (len(identities)!=1 or identities[0].state is not FieldState.PRESENT or not identities[0].evidence_ref):
+                return None
+            return project_prompie_form(forms[0].value,service_identity=identities[0].value if identities else None)
         if snapshot.homepage_url == "https://hiphople.com":
             from app.adapters.browser.board import LE, _id
             le_forms = [field for field in fields if field.field_id == "le_form"]

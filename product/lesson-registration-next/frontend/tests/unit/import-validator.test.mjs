@@ -36,3 +36,16 @@ test('같은 등록물이나 같은 레슨을 두 번 고르면 모두 표시하
   assert.equal(checkPicks([pick(1), pick(1, uuid(2))]).targets, null); assert.equal(checkPicks([]).targets, null);
   assert.equal(needsConfirm([pick(1)]), false); assert.equal(needsConfirm([pick(1), pick(2, uuid(2))]), true); assert.ok(sampleLessons().length);
 });
+
+test("Prompie service hierarchy retains empty services without creating import targets",()=>{
+  const child=item(1);
+  const groups=[{code:"rap",label:"Rap",url:"https://prompie.com/partners/profile/me/service-intro/?service_code=rap",curriculum_urls:[child.url]},
+    {code:"vocal",label:"Vocal",url:"https://prompie.com/partners/profile/me/service-intro/?service_code=vocal",curriculum_urls:[]}];
+  const result=readView([{platform_id:3,read_status:"confirmed",items:[child],prompie_services:groups}],3);
+  assert.deepEqual(result.serviceGroups,groups);
+  assert.deepEqual(result.items,[child]);
+  const empty=readView([{platform_id:3,read_status:"confirmed",items:[],prompie_services:[groups[1]]}],3);
+  assert.equal(empty.items.length,0);assert.equal(empty.serviceGroups.length,1);
+  assert.equal(empty.failure,null);
+  assert.equal(readView([{platform_id:3,read_status:"partial",items:[child],prompie_services:groups}],3).serviceGroups.length,0);
+});

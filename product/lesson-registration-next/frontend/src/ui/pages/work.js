@@ -12,6 +12,7 @@ import { tabStore } from '../../core/prefs.js';
 import { watchWork } from '../../core/work-state.js';
 import { createLogin } from '../overlays/login.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
+import { openModal } from '../modal.js';
 import { el } from '../dom.js';
 import { CONSENT_USES } from '../overlays/account.js';
 import { askUnknown } from '../overlays/unknown.js';
@@ -20,10 +21,12 @@ import { listingLink } from '../platform/listings.js';
 import { createWorkStepCards } from '../step-cards.js';
 import { createFrame } from '../work/frame.js';
 import { reviewCard } from '../work/review.js';
+import { soomgoProfileCompanion } from '../work/soomgo-profile.js';
 import { createList } from './lessons.js';
 
 /** 다시 보내도 답이 바뀌지 않는 거절. 이때만 승인이 접수되지 않았다고 말할 수 있다. */
 const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
+const OBSERVATION_ERRORS = ['EXTERNAL_OBSERVATION_REQUIRED','EXTERNAL_OBSERVATION_UNCONFIRMED','EXTERNAL_OBSERVATION_TARGET_MISMATCH','EXTERNAL_OBSERVATION_INCOMPLETE','EXTERNAL_OBSERVATION_CONFLICT'];
 const SWITCH = { UPDATE: '수정으로 바꾸기', CREATE: '등록으로 바꾸기' };
 const CHECK = '대상, 내용, 실행 효과를 확인했습니다';
 
@@ -56,6 +59,14 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   const back = () => ('platform_id' in session.from ? linkButton('플랫폼으로 돌아가기', { grade: 'secondary', href: `#/platforms/${session.from.platform_id}` }) : linkButton('레슨 내용 고치기', { grade: 'secondary', href: chosen[0] ? `#/lessons/${session.from.lesson_id}` : '#/lessons' }));
   const manual = (lessonId, platformId) => openDraft({ linked: state.operation === 'UPDATE', name: nameOf(platformId), lesson: chosen.find((l) => l.lesson_id === lessonId), onPlatform: () => go(`#/platforms/${platformId}`) });
   const groupsOf=()=>operationGroups(state.picks,chosen);
+  function refreshReads(picks){
+    // A completed read and the per-lesson detail cache are separate reuse paths.
+    // Explicitly refresh both, but never forget an in-flight request.
+    if(desk.session?.readCheck&&!desk.session.readCheck.done)return false;
+    desk.change({readCheck:undefined});
+    for(const p of picks)desk.detailObservations.delete(`${p.lesson_id}:${p.platform_id}`);
+    return true;
+  }
   const usable=()=>{
     const first=state.operation==='APPLY'?groupsOf()[0]:state;
     const check=desk.session?.readCheck;
@@ -128,14 +139,15 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
         state.picks=state.picks.map(scopeFor); save();
       }
       const sent = { operation: state.operation, picks: state.picks, lessons: chosen };
-      const supplements = desk.pendingPreparation ?? [];
+      const supplements = (desk.pendingPreparation ?? []).filter(x=>x.omit_materials).map(x=>({...idsOf(x),omit_materials:true}));
       desk.pendingPreparation = null;
       const byTarget = new Map(supplements.map((t) => [keyOf(t), t]));
       const preparedTargets = sent.picks.map((t) => {
         const target = preparationTarget(t, byTarget.get(keyOf(t)));
         const exactLink = chosen.find((lesson) => lesson.lesson_id === t.lesson_id)?.applied?.find((applied) => applied.platform_id === t.platform_id);
         const detail = desk.detailObservations?.get(`${t.lesson_id}:${t.platform_id}`);
-        if (sent.operation === 'UPDATE' && ['크몽','숨고','프람피'].includes(nameOf(t.platform_id)) && detail?.url === exactLink?.url && Number.isSafeInteger(detail.work_id)) target.observation_work_id = detail.work_id;
+        if (sent.operation === 'UPDATE' && ['크몽','숨고','프람피','힙합플레이야'].includes(nameOf(t.platform_id)) && detail?.url === exactLink?.url && Number.isSafeInteger(detail.work_id)) target.observation_work_id = detail.work_id;
+        if (sent.operation === 'CREATE' && nameOf(t.platform_id) === '프람피' && Number.isSafeInteger(desk.session?.readCheck?.id)) target.observation_work_id = desk.session.readCheck.id;
         return target;
       });
       const r = await api.call('W01', { body: { operation: sent.operation, targets: preparedTargets } }); if (gone) return; busy = false; setButtonBusy(goButton, false);
@@ -228,13 +240,13 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
         const evidence=result.results.find(r=>r.platform_id===p.platform_id&&(r.lesson_id===p.lesson_id||r.lesson_id===undefined));recordAccess(p,evidence);
         if(ver.ok&&ver.operation==='UPDATE'){
           const platform=platforms.find(x=>x.platform_id===p.platform_id),item=ver.item;
-          desk.detailObservations.set(`${p.lesson_id}:${p.platform_id}`,{lesson_id:p.lesson_id,platform_id:p.platform_id,url:item.url,work_id:id,verifiedAt:Date.now(),priceEligible:canPriceOnly(platform,item.url,item.observation)&&(item.platform_fields??[]).some(f=>f.field_id===KMONG_PRICE_FIELD&&f.state==='present')});
+          desk.detailObservations.set(`${p.lesson_id}:${p.platform_id}`,{lesson_id:p.lesson_id,platform_id:p.platform_id,url:item.url,work_id:id,verifiedAt:at,priceEligible:canPriceOnly(platform,item.url,item.observation)&&(item.platform_fields??[]).some(f=>f.field_id===KMONG_PRICE_FIELD&&f.state==='present')});
         }
         return {...ver,platform_id:p.platform_id};
       });
       const failed=checked.filter(x=>!x.ok);
       statusArea.replaceChildren(el('section',{class:'ui-card'},el('h2',{},'로그인 및 등록물 확인 결과'),el('ul',{class:'ui-list'},checked.map(x=>el('li',{},`${nameOf(x.platform_id)} · ${x.message}`,!x.ok&&linkButton('플랫폼에서 확인',{grade:'link',href:`#/platforms/${x.platform_id}`})))),
-        failed.length>0&&el('p',{class:'ui-sub'},'확인하지 못한 곳은 제외하거나 직접 확인을 다시 요청해 주세요. 신규 등록으로 바꾸지 않았습니다.'),failed.length>0&&button('선택한 곳 다시 확인',{grade:'secondary',onClick:()=>{if(busy)return;desk.change({readCheck:undefined});prepare();}})));
+        failed.length>0&&el('p',{class:'ui-sub'},'확인하지 못한 곳은 제외하거나 직접 확인을 다시 요청해 주세요. 신규 등록으로 바꾸지 않았습니다.'),failed.length>0&&button('선택한 곳 다시 확인',{grade:'secondary',onClick:()=>{if(busy||!refreshReads(picks))return;prepare();}})));
       if(failed.length){frame.say('warn','선택한 플랫폼 중 등록 또는 수정 대상을 확정하지 못한 곳이 있습니다.');return false;}
       return true;
     }
@@ -253,11 +265,17 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
   // ---------- ② 확인하고 승인 ----------
   function reviewPage() {
     review = true; const frame = createFrame({ steps }); const { operation } = state; const title = operation==='DELETE' ? '삭제할 등록물 확인' : operation==='UPDATE' ? '수정 내용 확인' : '등록 내용 확인'; const removing = operation === 'DELETE'; let consented = settings.background_access; let consentUnknown = false;
-    const targets = desk.prep ? desk.prep.targets.map((t) => readPrepared(t, operation)) : []; const ready = targets.filter((t) => t.state === 'ready'); const on = new Set(ready.map(keyOf)); const picks = () => ready.filter((t) => on.has(keyOf(t)));
+    const targets = desk.prep ? desk.prep.targets.map((t) => readPrepared(t, operation, chosen.find(l=>l.lesson_id===t.lesson_id)?.latest ?? null)) : []; const serviceNeedsPreparation=targets.some(t=>t.prompie_service_required||t.prompie_cleanup_required); const ready = targets.filter((t) => t.state === 'ready'); const on = new Set(ready.map(keyOf)); const picks = () => ready.filter((t) => on.has(keyOf(t)));
     const many = new Set(state.picks.map((p) => p.lesson_id)).size > 1; const label = () => approveLabel(operation, picks().map((t) => nameOf(t.platform_id)));
     const toStep = (percent, note) => steps.update(stepStates({ stage: 'approve', view: 'approve', notes: { approve: note }, percents: { approve: percent } }));
-    const prevButton = button('‹ 이전 단계', { grade: 'secondary', onClick: () => {if(session.batch&&!session.batch.completed.length)desk.backToSelection();go('#/work');} }); const again = () => button('다시 준비', { grade: 'primary', onClick: () => { desk.auto = true; go('#/work', { replace: true }); } });
-    const checkBox = el('input', { type: 'checkbox', on: { change: () => { mainButton.disabled = !checkBox.checked || on.size === 0; frame.sync(); } } }); const keepBox = el('input', { type: 'checkbox' });
+    const prevButton = button('‹ 이전 단계', { grade: 'secondary', onClick: () => {if(session.batch&&!session.batch.completed.length)desk.backToSelection();go('#/work');} }); const again = () => button('다시 준비', { grade: 'primary', onClick: () => {
+      if(targets.some(t=>t.errors?.some(e=>OBSERVATION_ERRORS.includes(e.code)))){
+        if(!refreshReads(state.picks)){frame.say('warn','진행 중인 등록물 확인을 먼저 끝내 주세요.');return;}
+        const supplements=desk.prep?.supplements??[];desk.drop();desk.pendingPreparation=supplements;
+      }
+      desk.auto = true; go('#/work', { replace: true });
+    } });
+    const checkBox = el('input', { type: 'checkbox', on: { change: () => { mainButton.disabled = serviceNeedsPreparation || !checkBox.checked || on.size === 0; frame.sync(); } } }); const keepBox = el('input', { type: 'checkbox' });
     const fixAt = (t, more) => { desk.fix = { lesson_id: t.lesson_id, ...more }; go(`#/lessons/${t.lesson_id}`); };
     const checkPlatform = (t, code) => { const actions = []; if (code === 'EXTERNAL_SCOPE_UNRESOLVED') { const id = desk.lastWorkOf(t.lesson_id); const prior = id && desk.workOf(id); if (prior?.targets.some((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id)) actions.push(linkButton('이전에 접수한 업무 결과 확인', { grade: 'tertiary', href: `#/works/${id}` })); } const detailRequired = ['크몽','숨고','프람피'].includes(nameOf(t.platform_id)) && ['EXTERNAL_OBSERVATION_REQUIRED','EXTERNAL_OBSERVATION_UNCONFIRMED','EXTERNAL_OBSERVATION_TARGET_MISMATCH','EXTERNAL_OBSERVATION_INCOMPLETE','EXTERNAL_OBSERVATION_CONFLICT'].includes(code); const link=linkButton(detailRequired?'수정 준비 다시 확인':priceOnly(t)?'크몽 수정 준비 다시 확인':'플랫폼 등록물과 연결 확인',{grade:'tertiary',href:`#/platforms/${t.platform_id}`}); link.addEventListener('click',()=>{desk.look=t.platform_id;desk.detailLook=detailRequired||priceOnly(t)?{platform_id:t.platform_id,lesson_id:t.lesson_id}:null;});actions.push(link); return actions; };
     const noChanges = targets.length>0 && targets.every((t)=>t.state==='no_change');
@@ -266,50 +284,22 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
       : firstFix ? button('보완하기', { grade: 'primary', onClick: () => fixAt(firstFix, { path: firstFix.problems[0].path, label:firstFix.problems[0].text }) }) : firstManual ? button('직접 등록용 작성안 열기', { grade: 'primary', onClick: () => manual(firstManual.lesson_id, firstManual.platform_id) }) : noChanges ? button('다시 준비',{grade:'secondary',onClick:()=>{desk.auto=true;go('#/work',{replace:true});}}) : again();
     const removalTitle = (t) => { const a = chosen.find((l) => l.lesson_id === t.lesson_id)?.applied?.find((x) => x.url === t.target_url); return a?.content?.lesson?.title ?? lessonTitle(t.lesson_id); };
 
-    const corrections = new Map((desk.prep?.supplements ?? []).map((x) => [keyOf(x), { ...x, supplement: { ...x.supplement } }]));
+    // Approval is read-only for lesson values. Only explicit per-execution
+    // material exclusion remains a separate operation choice.
+    const corrections = new Map((desk.prep?.supplements ?? []).filter(x=>x.omit_materials).map(x=>[keyOf(x),{...idsOf(x),omit_materials:true}]));
     const editors = [];
-    function supplementForm(t) {
-      const mappedErrors=new Set((t.errors??[]).filter(e=>e.lesson_path).map(e=>e.field_id));
-      const unmapped=(t.supplement_fields??[]).filter(f=>!mappedErrors.has(f.field_id));
-      if (priceOnly(t) || (!unmapped.length && !t.material_exclusion_available)) return null;
-      const key = keyOf(t);
-      const value = corrections.get(key) ?? { ...idsOf(t), supplement: {} };
-      corrections.set(key, value);
-      const rows = unmapped.map((f) => {
-        const label = f.label;
-        const choices = f.constraints.find((c) => c.kind === 'value_choices')?.value?.values;
-        const repeated = f.repeated || f.value_type.endsWith('[]');
-        const type = f.value_type.replace(/\[\]$/, '');
-        const old = value.supplement[f.field_id];
-        let input;
-        if (!repeated && Array.isArray(choices)) {
-          input = el('select', { 'aria-label': label }, el('option', { value: '' }, '선택하세요'),
-            choices.map((c) => el('option', { value: c.value ?? c.label }, c.label ?? c.value)));
-        } else if (!repeated && type === 'boolean') {
-          input = el('select', { 'aria-label': label }, el('option', { value: '' }, '선택하세요'), el('option', { value: 'true' }, '예'), el('option', { value: 'false' }, '아니요'));
-        } else if (repeated || f.constraints.some((c) => c.kind === 'string_length' && c.value.min >= 50)) {
-          input = el('textarea', { 'aria-label': label, rows: repeated ? 2 : 3, placeholder: repeated ? (type === 'boolean' ? '패키지 순서대로 true 또는 false, 한 줄에 하나씩' : '한 줄에 하나씩 입력') : '플랫폼에 전달할 내용' });
-        } else {
-          input = el('input', { type: type === 'integer' ? 'number' : 'text', 'aria-label': label });
-        }
-        if (old !== undefined) input.value = Array.isArray(old) ? old.join('\n') : String(old);
-        const rules = f.constraints.map((c) => c.kind === 'string_length' ? [c.value.min != null ? `최소 ${c.value.min}자` : '', c.value.max != null ? `최대 ${c.value.max}자` : ''].filter(Boolean).join(', ') : c.kind === 'number_limits' ? `${c.value.min ?? ''}~${c.value.max ?? ''}` : c.kind === 'array_count' && c.value.max != null ? `최대 ${c.value.max}개` : '').filter(Boolean).join(' · ');
-        editors.push(() => {
-          const raw = input.value.trim();
-          if (!raw) { delete value.supplement[f.field_id]; return; }
-          function scalar(v) { if (type === 'integer') { const n = Number(v); if (!Number.isSafeInteger(n)) throw new Error(label + '에 정수를 입력해 주세요.'); return n; } if (type === 'boolean') { if (!['true', 'false'].includes(v)) throw new Error(label + '에 true 또는 false를 입력해 주세요.'); return v === 'true'; } return v; }
-          value.supplement[f.field_id] = repeated ? raw.split(/\r?\n/).map((v) => v.trim()).filter(Boolean).map(scalar) : scalar(raw);
-        });
-        return el('label', { class: 'ui-field' }, el('strong', {}, label), input, rules && el('span', { class: 'ui-sub' }, rules));
-      });
-      const omit = t.material_exclusion_available && el('input', { type: 'checkbox', 'aria-label': `${nameOf(t.platform_id)} 이번 등록에서만 자료 제외` });
-      if (omit) { omit.checked = Boolean(value.omit_materials); editors.push(() => { value.omit_materials = omit.checked; }); }
-      return el('section', { class: 'ui-card supplement-card' }, el('h3', {}, '이번 플랫폼 등록에 필요한 추가 정보'), el('p', { class: 'ui-sub' }, '원본 레슨은 바뀌지 않습니다. 보완 후 준비 결과를 다시 확인하고 승인하세요.'), rows, omit && el('label', { class: 'ui-check' }, omit, el('span', {}, '이번 등록에서만 사진·자료 제외 (원본 파일은 보존)')));
+    function materialChoice(t) {
+      if (priceOnly(t) || !t.material_exclusion_available) return null;
+      const key=keyOf(t), value=corrections.get(key)??{...idsOf(t),omit_materials:false};
+      corrections.set(key,value);
+      const omit=el('input',{type:'checkbox','aria-label':`${nameOf(t.platform_id)} 이번 등록에서만 자료 제외`});
+      omit.checked=value.omit_materials;editors.push(()=>{value.omit_materials=omit.checked;});
+      return el('section',{class:'ui-card'},el('h3',{},'자료 처리'),el('label',{class:'ui-check'},omit,el('span',{},'이번 등록에서만 사진·자료 제외 (원본 파일은 보존)')));
     }
     function prepareCorrections() {
-      try { editors.forEach((read) => read()); } catch (e) { frame.say('error', e.message); return; }
-      desk.pendingPreparation = [...corrections.values()].filter((v) => Object.keys(v.supplement).length || v.omit_materials);
-      desk.auto = true; go('#/work', { replace: true });
+      editors.forEach(read=>read());
+      desk.pendingPreparation=[...corrections.values()].filter(v=>v.omit_materials);
+      desk.auto=true;go('#/work',{replace:true});
     }
     const optionsFor = (lesson,p) => {
       if (/커리큘럼/.test(p.text) && /\/packages(?:\[\]|\/|$)/.test(p.path??'')) {
@@ -322,21 +312,121 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
       if(/상세 이미지/.test(p.text)) return [{label:'이미지 추가',field:'material:detail_image'}];
       return [{label:'보완하기'}];
     };
+    // The service is derived by the server from the saved lesson category. No second input form.
+    function serviceAction(t) {
+      const pending=t.prompie_cleanup_required;
+      const required=t.prompie_service_required??pending?.label;
+      if(operation!=='CREATE'||nameOf(t.platform_id)!=='프람피'||typeof required!=='string'||!t.errors.some(e=>['PROMPIE_SERVICE_REGISTRATION_REQUIRED','PROMPIE_SERVICE_CLEANUP_REQUIRED'].includes(e.code)))return null;
+      const key='cju.prompie-membership.'+t.platform_id;
+      const status=el('div',{role:'status',class:'ui-sub'});
+      const action=button(pending?'서비스 등록 계속':'서비스 등록 및 계속',{grade:'primary',onClick:prepareService});
+      async function prepareService(){
+        if(busy||gone)return;
+        if(tabStore.getItem(key)){frame.say('warn','이전에 요청한 서비스 업무를 먼저 확인해 주세요.',linkButton('업무 결과 확인',{href:`#/platforms/${t.platform_id}`}));return;}
+        if(pending){lock(true);await finishService(pending.source_work_id,pending.clone_urls);return;}
+        const observation=desk.session?.readCheck?.id;
+        if(!Number.isSafeInteger(observation)){frame.say('warn','플랫폼 로그인 및 조회부터 다시 확인해 주세요.');return;}
+        lock(true);
+        const fresh=await api.call('L03',{params:{lesson_id:t.lesson_id}});
+        if(gone)return;
+        if(!fresh.ok||fingerprint(fresh.data)!==fingerprint(chosen.find(l=>l.lesson_id===t.lesson_id))){lock(false);frame.say('warn','레슨 내용이 변경되었습니다. 다시 준비해 주세요.');return;}
+        const r=await api.call('W01',{body:{operation:'UPDATE',targets:[{lesson_id:null,platform_id:t.platform_id,observation_work_id:observation,prompie_membership:{action:'ADD',label:required}}]}});
+        if(gone)return;
+        lock(false);
+        const target=r.ok&&r.data.targets?.[0];
+        if(!target?.executable||target.prompie_membership?.label!==required||target.prompie_membership?.action!=='ADD'||target.platform_id!==t.platform_id||!Number.isSafeInteger(r.data.preparation_id)){status.textContent=r.message??'서비스를 준비하지 못했습니다. 다시 조회해 주세요.';return;}
+        openModal({title:'프람피 등록 승인',focusCancel:true,body:[el('p',{},'현재 레슨 카테고리: '+required),el('p',{},'선택한 서비스가 아직 없으므로 먼저 서비스를 등록합니다. 이 레슨의 등록에 필요한 준비를 자동으로 완료합니다. 기존 서비스에는 변경하지 않습니다.'),el('p',{},'서비스 확인 후 같은 레슨 내용으로 커리큘럼 등록 준비를 계속합니다.')],actions:[{label:'취소',grade:'secondary',cancel:true},{label:'서비스 등록 승인',grade:'primary',onClick:m=>submitService(r.data.preparation_id,m)}]});
+      }
+      async function submitService(preparationId,modal){
+        if(busy||gone)return;
+        lock(true);modal.setBusy(true,'서비스 등록 요청 중');
+        tabStore.remember(key,JSON.stringify({preparationId,id:null}));
+        const r=await api.call('W03',{body:{preparation_id:preparationId,targets:[{lesson_id:null,platform_id:t.platform_id}]}});
+        if(r.ok)tabStore.remember(key,JSON.stringify({preparationId,id:r.data.work_id}));
+        else if(r.effect==='none')tabStore.forget(key);
+        modal.setBusy(false);modal.close('done');if(gone)return;
+        if(!r.ok){lock(false);status.replaceChildren(r.effect==='unknown'?'접수 여부를 확인하지 못했습니다. 다시 요청하지 않았습니다.':r.message??'등록을 요청하지 못했습니다.',...(r.effect==='unknown'?[linkButton('업무 결과 확인',{href:`#/platforms/${t.platform_id}`})]:[]));return;}
+        const id=r.data.work_id;
+        const login=createLogin({note:'승인한 서비스 등록만 진행합니다.',onCheck:()=>job.check(),onCancel:()=>api.call('W03_CANCEL_TARGET_LOGIN',{params:{work_id:id,goal_index:0}})});
+        const recheck=button('결과 다시 확인',{grade:'secondary',onClick:()=>job.check()});
+        status.replaceChildren('서비스 등록 진행 중',recheck);
+        const job=watchWork({call:api.call,workId:id,onChange:({phase,interaction,work,paused})=>{
+          if(gone)return;
+          login.sync(phase==='login'?interaction:null,'프람피');
+          if(phase==='login'){status.replaceChildren('프람피 로그인이 필요합니다.',login.button('프람피'),recheck);return;}
+          if(phase==='ended'){
+            job.stop();login.close();stopCheck=null;tabStore.forget(key);lock(false);
+            const result=work.results.find(x=>x.platform_id===t.platform_id&&x.prompie_membership?.action==='ADD'&&x.prompie_membership.label===required);
+            if(result?.external_effect!=='confirmed'){action.disabled=true;status.replaceChildren('서비스 등록 결과를 확인하지 못했습니다. 자동 재시도하지 않습니다.',linkButton('플랫폼 결과 확인',{href:`#/platforms/${t.platform_id}`}));return;}
+            lock(true);void finishService(id,result.prompie_membership_result?.created_children);
+            return;
+          }
+          if(phase==='gone'){job.stop();login.close();stopCheck=null;lock(false);action.disabled=true;status.replaceChildren('서비스 업무 결과를 찾지 못했습니다.',linkButton('플랫폼 결과 확인',{href:`#/platforms/${t.platform_id}`}));return;}
+          status.replaceChildren(paused?'서비스 등록 결과 확인이 일시 중단되었습니다.':'서비스 등록 진행 중',recheck);
+        }});
+        stopCheck=()=>{job.stop();login.close();};
+      }
+      function waitServiceWork(id,read){
+        return new Promise(resolve=>{
+          const login=createLogin({note:'프람피 등록 준비를 진행합니다.',onCheck:()=>job.check(),onCancel:()=>read?api.call('W02_CANCEL',{params:{work_id:id}}):api.call('W03_CANCEL_TARGET_LOGIN',{params:{work_id:id,goal_index:0}})});
+          const check=button('결과 다시 확인',{grade:'secondary',onClick:()=>job.check()});
+          status.replaceChildren('서비스 등록 준비 중',check);
+          const job=watchWork({call:api.call,workId:id,onChange:({phase,interaction,work,paused})=>{
+            if(gone){job.stop();login.close();resolve(null);return;}
+            login.sync(phase==='login'?interaction:null,'프람피');
+            if(phase==='ended'||phase==='gone'){job.stop();login.close();stopCheck=null;resolve(phase==='ended'?work:null);return;}
+            status.replaceChildren(phase==='login'?'프람피 로그인이 필요합니다.':paused?'결과 확인을 일시 중단했습니다.':'서비스 등록 준비 중',...(phase==='login'?[login.button('프람피')]:[]),check);
+          }});
+          stopCheck=()=>{job.stop();login.close();resolve(null);};
+        });
+      }
+      async function finishService(source,clones){
+        const stop=()=>{if(gone)return;lock(false);action.disabled=true;status.replaceChildren('서비스 등록 준비 결과를 확인하지 못했습니다. 새 등록을 진행하지 않습니다.',linkButton('플랫폼 결과 확인',{href:`#/platforms/${t.platform_id}`}));};
+        if(!Number.isSafeInteger(source)||!Array.isArray(clones)||new Set(clones).size!==clones.length||clones.some(u=>typeof u!=='string')){stop();return;}
+        for(const clone_url of clones){
+          // The server validates the exact confirmed ADD record and fresh complete owned list;
+          // the client never infers a clone from its name or category alone.
+          const read=await api.call('W02',{body:{targets:[{platform_id:t.platform_id}],allow_login:true}});
+          if(gone)return;if(!read.ok){stop();return;}
+          const observed=await waitServiceWork(read.data.work_id,true);
+          if(gone)return;
+          const group=observed?.results?.find(r=>r.platform_id===t.platform_id&&r.read_status==='confirmed'&&!r.error)?.prompie_services?.find(g=>g.label===required);
+          if(!group||!group.curriculum_urls.includes(clone_url)){stop();return;}
+          const member={action:'CLEANUP',label:required,source_work_id:source,clone_url};
+          const prepared=await api.call('W01',{body:{operation:'UPDATE',targets:[{lesson_id:null,platform_id:t.platform_id,observation_work_id:read.data.work_id,prompie_membership:member}]}});
+          if(gone)return;
+          const exact=prepared.ok&&prepared.data.targets?.[0];
+          if(!exact?.executable||exact.platform_id!==t.platform_id||exact.prompie_membership?.action!=='CLEANUP'||exact.prompie_membership?.source_work_id!==source||exact.prompie_membership?.clone_url!==clone_url||exact.affected_curricula?.length!==1||exact.affected_curricula[0]!==clone_url||!Number.isSafeInteger(prepared.data.preparation_id)){stop();return;}
+          const preparationId=prepared.data.preparation_id;
+          tabStore.remember(key,JSON.stringify({preparationId,id:null}));
+          const write=await api.call('W03',{body:{preparation_id:preparationId,targets:[{lesson_id:null,platform_id:t.platform_id}]}});
+          if(write.ok)tabStore.remember(key,JSON.stringify({preparationId,id:write.data.work_id}));else if(write.effect==='none')tabStore.forget(key);
+          if(gone)return;if(!write.ok){stop();return;}
+          const ended=await waitServiceWork(write.data.work_id,false);if(gone)return;
+          if(ended)tabStore.forget(key);
+          const result=ended?.results?.find(r=>r.platform_id===t.platform_id&&r.prompie_membership?.action==='CLEANUP'&&r.prompie_membership.source_work_id===source&&r.prompie_membership.clone_url===clone_url);
+          if(result?.external_effect!=='confirmed'||result.prompie_membership_result?.removed_children?.length!==1||result.prompie_membership_result.removed_children[0]!==clone_url){stop();return;}
+        }
+        const supplements=desk.prep?.supplements??[];desk.drop();desk.change({readCheck:undefined});desk.pendingPreparation=supplements;
+        status.replaceChildren('서비스 등록 완료. 커리큘럼 등록 준비 중');desk.auto=true;go('#/work',{replace:true});
+      }
+      return el('div',{class:'ui-row'},el('span',{},'서비스: '+required),action,status);
+    }
     const cards = targets.map((t) => {
       const lesson = chosen.find((l) => l.lesson_id === t.lesson_id); const lessonFiles = t.manual && lesson && hasFiles(lesson);
       const extra = t.manual && lesson?.latest && el('div', { class: 'ui-row' }, lessonFiles && button('레슨에서 사진·자료 연결 확인', { grade: 'tertiary', onClick: () => fixAt(t, { files: true }) }), !(ready.length === 0 && t === firstManual && !firstFix) && button('직접 등록용 작성안', { grade: 'tertiary', onClick: () => manual(t.lesson_id, t.platform_id) }));
-      return reviewCard(t, { name: nameOf(t.platform_id), title: many ? lessonTitle(t.lesson_id) : null, operation, extra: [supplementForm(t), extra], fixOptions:p=>optionsFor(lesson,p),onFix: (path,label,field) => fixAt(t, { path,label,field }), onPick: (yes) => { if (yes) on.add(keyOf(t)); else on.delete(keyOf(t)); checkBox.checked = false; update(); }, onGuide: (code) => checkPlatform(t, code) });
+      return reviewCard(t, { name: nameOf(t.platform_id), title: many ? lessonTitle(t.lesson_id) : null, operation, extra: [materialChoice(t), serviceAction(t), extra], fixOptions:p=>optionsFor(lesson,p),onFix: (path,label,field) => fixAt(t, { path,label,field }), onPick: (yes) => { if (yes) on.add(keyOf(t)); else on.delete(keyOf(t)); checkBox.checked = false; update(); }, onGuide: (code) => checkPlatform(t, code) });
     });
     const consent = ready.length > 0 && !removing && !consented && el('section', { class: 'ui-card consent' }, el('div', { class: 'ui-row' }, el('h2', {}, '플랫폼 로그인 정보 보관'), el('span', { class: 'ui-badge ui-badge--outline' }, '선택')), el('p', {}, '보관하면 다음부터 로그인을 덜 하고, 등록물 상태를 매일 확인합니다. 동의하지 않아도 승인할 수 있습니다.'), el('label', { class: 'ui-check' }, keepBox, el('span', {}, '보관에 동의합니다')),
       el('details', { class: 'ui-details' }, el('summary', {}, '동의 내용 보기'), el('ul', { class: 'ui-list' }, CONSENT_USES.map((x) => el('li', {}, x))), el('p', {}, '암호화해 보관하고 비밀번호는 저장하지 않습니다. 계정 화면에서 언제든 끌 수 있습니다.')));
     const warning = ready.length > 0 && el('div', { class: 'ui-alert ui-alert--warn' }, el('span', {}, el('strong', {}, '승인하면 중간에 멈출 수 없습니다. '), removing ? '삭제한 등록물은 차자유에서 되돌릴 수 없습니다.' : '승인은 플랫폼의 심사 통과나 즉시 공개를 뜻하지 않습니다.'));
     const checkRow = ready.length > 0 && !removing && el('label', { class: 'ui-check work-check' }, checkBox, el('span', {}, CHECK));
     const batchPlan=session.batch?.plan?.length>1&&el('section',{class:'ui-card'},el('h2',{},'선택한 플랫폼'),
-      el('ul',{class:'ui-list'},session.batch.plan.map(g=>el('li',{},`${operationName(g.operation)} · ${g.picks.map(t=>nameOf(t.platform_id)).join(', ')}${g.operation===operation?' (이번 승인)':session.batch.completed.some(c=>c.operation===g.operation)?' (결과 확인 완료)':' (다음 준비)'}`))),
+      el('ul',{class:'ui-list'},session.batch.plan.map(g=>el('li',{},`${operationName(g.operation)} · ${(g.operation===operation?state.picks:g.picks).map(t=>nameOf(t.platform_id)).join(', ')}${g.operation===operation?' (이번 승인)':session.batch.completed.some(c=>c.operation===g.operation)?' (결과 확인 완료)':' (다음 준비)'}`))),
       el('p',{class:'ui-sub'},'업무 종류별로 준비하고 승인합니다. 앞선 업무가 끝나면 남은 플랫폼의 최신 상태를 다시 확인합니다.'));
     const kinds = [...new Set(state.picks.map((p) => p.lesson_id))]; const lead = `${kinds.length === 1 ? lessonTitle(kinds[0]) : `레슨 ${kinds.length}개`} → ${removing ? '외부 등록물 삭제' : `플랫폼 ${operationName(operation)}`}`;
 
-    function update() { if (ready.length > 0) { if (!removing) mainButton.textContent = label(); mainButton.disabled = on.size === 0 || !removing && !checkBox.checked; } toStep(targets.length > 0 ? Math.round((ready.length / targets.length) * 100) : 0, noChanges ? '변경 없음 · 외부 저장하지 않음' : `${targets.length}${many ? '건' : '곳'} 중 ${ready.length}${many ? '건' : '곳'} 승인 가능`); frame.sync(); }
+    function update() { if (ready.length > 0) { if (!removing) mainButton.textContent = label(); mainButton.disabled = serviceNeedsPreparation || on.size === 0 || !removing && !checkBox.checked; } toStep(targets.length > 0 ? Math.round((ready.length / targets.length) * 100) : 0, noChanges ? '변경 없음 · 외부 저장하지 않음' : `${targets.length}${many ? '건' : '곳'} 중 ${ready.length}${many ? '건' : '곳'} 승인 가능`); frame.sync(); }
     function lock(yes) { busy = yes; for (const n of frame.element.querySelectorAll('.app-main :is(input, button), .app-foot .ui-btn--tertiary')) n.disabled = yes; if (!yes) for (const [i, c] of cards.entries()) if (c.box) c.box.disabled = targets[i].state !== 'ready'; prevButton.disabled = yes; setButtonBusy(mainButton, yes); if (!yes) update(); }
 
     /** 보관 설정이 확인된 때만 true. 불명이면 다시 보내지 않고 지금 설정을 읽어 확인한다. */
@@ -378,8 +468,10 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
       } });
     }
 
+    const quoteTarget=operation==='CREATE'&&chosen.length===1&&ready.find(t=>platforms.some(p=>p.platform_id===t.platform_id&&(p.homepage_url==='https://soomgo.com'||p.name==='숨고'))&&t.inputs?.some(i=>i.field_id==='SOOMGO-QUOTE-TITLE'));
+    const companion=quoteTarget&&soomgoProfileCompanion({api,desk,source:chosen.find(l=>l.lesson_id===quoteTarget.lesson_id),platformId:quoteTarget.platform_id,readCheck:desk.session?.readCheck,lock,isGone:()=>gone,setStop:fn=>{stopCheck=fn;},isSelected:()=>on.has(keyOf(quoteTarget))&&!busy});
     if (unsure) showUnsure();
-    else { frame.draw({ script: 'approve', title, lead, guide: 'work-approve', start: [ready.length > 0 && el('span', { class: 'ui-sub foot-note' }, '승인한 뒤에는 중간에 멈출 수 없습니다')], end: [prevButton, editors.length > 0 && button('보완하고 다시 준비 검사', { grade: ready.length > 0 || firstFix || firstManual ? 'tertiary' : 'primary', onClick: prepareCorrections }), (ready.length > 0 || firstFix || firstManual || editors.length === 0) && mainButton], content: [batchPlan,el('div', { class: 'review-grid' }, cards.map((c) => c.element)), consent, warning, checkRow] }); update(); }
+    else { frame.draw({ script: 'approve', title, lead, guide: 'work-approve', start: [ready.length > 0 && el('span', { class: 'ui-sub foot-note' }, '승인한 뒤에는 중간에 멈출 수 없습니다')], end: [prevButton, editors.length > 0 && button('보완하고 다시 준비 검사', { grade: ready.length > 0 || firstFix || firstManual ? 'tertiary' : 'primary', onClick: prepareCorrections }), (ready.length > 0 || firstFix || firstManual || editors.length === 0) && mainButton], content: [batchPlan,el('div', { class: 'review-grid' }, cards.map((c) => c.element)), companion, consent, warning, checkRow] }); update(); }
     return page(frame, title);
   }
 }

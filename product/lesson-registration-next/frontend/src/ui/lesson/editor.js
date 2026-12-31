@@ -19,15 +19,15 @@ const CAREERS = ['공연', '수상', '학력', '수업', '자격', '기타'];
  * 네 구역의 입력. form과 links를 직접 고치고 바뀔 때마다 onChange를 부른다.
  * 줄을 더하거나 지울 때는 그 구역만 다시 그려 다른 구역의 접힘과 초점을 지킨다.
  */
-export function createEditor({ form, links, api, toast, onChange, onPreview, onUnlink }) {
+export function createEditor({ form, links, api, toast, onChange, onPreview, onUnlink, foldEmptyPackage = false }) {
   const fields = createFields({ onChange: changed });
   const materials = createMaterials({ links, form, api, onChange: changed, onPreview, onUnlink });
   const status = el('span', { class: 'ui-sub', role: 'status' });
   const parts = SECTIONS.map((name, i) => {
     const count = el('span', { class: 'ed-section__count' }); const body = el('div', { class: 'ed-section__body' });
-    return { count, body, element: el('details', { class: 'ed-section', open: i === 0 || (i === 1 && form.packages.length <= 1) }, el('summary', {}, el('h2', {}, `${i + 1}. ${name}`), count), body) };
+    return { count, body, element: el('details', { class: 'ed-section', open: i === 0 || (i === 1 && !foldEmptyPackage && form.packages.length <= 1) }, el('summary', {}, el('h2', {}, `${i + 1}. ${name}`), count), body) };
   });
-  const card = el('section', { class: 'ui-card write-card', 'aria-label': '저장 전 확인' }, el('div', { class: 'ui-row' }, el('h2', {}, '저장 전 확인'), status), el('p',{class:'ui-sub'}, '입력한 내용의 형식만 확인합니다. 플랫폼별 필수 항목은 준비 검사에서 확인합니다.'));
+  const card = el('section', { class: 'ui-card write-card', 'aria-label': '저장 전 확인' }, el('div', { class: 'ui-row' }, el('h2', {}, '저장 전 확인'), status), el('p',{class:'ui-sub'}, '입력란별 필수·조건부 표시는 플랫폼 레퍼런스와 신규 등록 변환 기준입니다. 모든 플랫폼의 항목을 채울 필요는 없습니다. 선택 대상·카테고리와 기존 등록값에 따라 실제 필수 여부는 준비 검사에서 확정합니다.'));
 
   const liveErrors=({errors,pending})=>new Map([...errors].filter(([k])=>!pending.has(k)));
   function changed() { if (form.publicLinks.some(l=>l.kind||l.url)) form.publicLinksPresent=true; fields.update(liveErrors(readForm(form,links)));count();onChange(); }
@@ -193,8 +193,8 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
         grid(2,fields.choice(f('classroomIncluded','강의실 제공 포함',{options:[[true,'포함'],[false,'별도']],empty:undefined})),fields.choice(f('materialsIncluded','재료 및 교재 비용',{options:[[true,'포함'],[false,'별도']],empty:undefined}))),
         el('p',{class:'ui-sub'},'선택하지 않으면 미입력으로 저장합니다. 선택한 값을 다시 누르면 선택을 해제할 수 있습니다.'),
         fields.text(f('note','금액에 포함된 서비스 및 조건',{lines:2,placeholder:'예: 재료비 별도',note:'기존 조건 설명은 유지됩니다. 크몽용 작업 기간 및 수정 횟수는 아래 추가 조건에서 선택하여 입력합니다.'})),
-      subsection(p,'kmong','크몽 추가 조건 (선택)', [
-        el('p',{class:'ui-sub'},'크몽 등록에 필요한 경우에만 입력합니다. 레슨 자체 저장의 필수 항목이 아닙니다.'),
+      subsection(p,'kmong','크몽 추가 조건', [
+        el('p',{class:'ui-sub'},'크몽 등록용 필수 값입니다. 다른 플랫폼만 이용하는 경우에는 비워 둘 수 있습니다.'),
         grid(2,fields.text(f('workDays','작업 기간',{tidy:'number',unit:'일',placeholder:'1~90'})),fields.text(f('revisionCount','수정 횟수',{tidy:'number',unit:'회',placeholder:'0~15'})))],false)]),
       subsection(p,'course','수업 구성', [
         grid(2,fields.text(f('count','총 횟수',{tidy:'number',unit:'회',disabled:p.undecided,placeholder:p.undecided?'미정':null,after:undecided})),fields.text(f('minutes','회당 시간',{tidy:'number',unit:'분'}))),

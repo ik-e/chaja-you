@@ -66,5 +66,10 @@ class ReadProfile:
         return urljoin(self.origin, path)
 
     def owns_url(self, url: str) -> bool:
+        if self.origin == "https://soomgo.com":
+            from app.adapters.browser.soomgo_quote import quote_bookmark_id
+            if quote_bookmark_id(url) is not None:
+                # Identity only. Soomgo quote reader/writer navigates native UI.
+                return True
         parts = urlsplit(url)
         return parts.scheme in ("http", "https") and parts.hostname == urlsplit(self.origin).hostname

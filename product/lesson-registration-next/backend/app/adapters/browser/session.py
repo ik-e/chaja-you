@@ -98,6 +98,16 @@ def _display_environment(settings: BrowserSettings):
     if settings.headless or os.name != "posix":
         raise RuntimeError("headed virtual display requires Linux")
     with tempfile.TemporaryDirectory(prefix="chaja-display-") as tmp:
+        # Chromium's GUI runtime requires writable per-process config/cache
+        # even when its persistent user profile lives on a separate volume.
+        # Keep these files inside the private display lifetime, not in HOME.
+        private_env = {}
+        for key, name in (("HOME", "home"), ("XDG_CONFIG_HOME", "config"),
+                          ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data"),
+                          ("XDG_STATE_HOME", "state")):
+            directory = Path(tmp) / name
+            directory.mkdir(mode=0o700)
+            private_env[key] = str(directory)
         authority = Path(tmp) / "Xauthority"
         def field(value: bytes) -> bytes:
             return struct.pack(">H", len(value)) + value
@@ -122,7 +132,7 @@ def _display_environment(settings: BrowserSettings):
             display = os.read(read_fd, 32).decode("ascii").strip()
             if not display.isdigit() or proc.poll() is not None:
                 raise RuntimeError("virtual display startup failed")
-            yield {"env": {**os.environ, "DISPLAY": ":" + display, "XAUTHORITY": str(authority)}}
+            yield {"env": {**os.environ, **private_env, "DISPLAY": ":" + display, "XAUTHORITY": str(authority)}}
         finally:
             os.close(read_fd)
             if write_fd >= 0:

@@ -45,7 +45,7 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
 
     def execute(command,ref):
         if command.purpose is Purpose.CREATE:
-            assert opened==[command.work_record_id] and not revoked
+            assert len(opened)==1 and command.prompie_service=={'code':'rap','label':'랩 레슨'}
         plan=compile_prompie_plan(command,ref,'rap')
         state['calls'].append(command.purpose.value)
         if command.purpose is Purpose.DELETE:
@@ -72,16 +72,18 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
     def observe(owner,target,scope,reference,work):
         assert owner==account
         if scope is ObservationScope.LIST:
-            return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,items=[{'url':u,'title':'Fixture','observation':{'registration_status':{'state':'present','value':'registered','observed_at':NOW.isoformat()},'exposure_status':{'state':'unsupported'},'review':{'state':'unsupported'},'student_requests':{'state':'unsupported'}}} for u in [IMPORT_URL]+([URL] if state['exists'] else [])])
+            children=[IMPORT_URL]+([URL] if state['exists'] else [])
+            groups=[{"code":"rap","label":"랩 레슨","url":"https://prompie.com/partners/profile/me/service-intro/?service_code=rap","curriculum_urls":children}]
+            return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=(ObservedField("prompie_service_groups",FieldState.PRESENT,groups,"browser:2:"+"c"*24),),items=[{'url':u,'title':'Fixture','observation':{'registration_status':{'state':'present','value':'registered','observed_at':NOW.isoformat()},'exposure_status':{'state':'unsupported'},'review':{'state':'unsupported'},'student_requests':{'state':'unsupported'}}} for u in [IMPORT_URL]+([URL] if state['exists'] else [])])
         facts={**state['facts']}
         return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=(ObservedField('prompie_form',FieldState.PRESENT,facts,'browser:2:'+'a'*24), ObservedField('registration_status',FieldState.PRESENT,'registered','browser:2:'+'b'*24), *(ObservedField(k,FieldState.UNSUPPORTED,None,None) for k in ('exposure_status','review','student_requests'))),items=({'url':target.url,'title':'Imported fixture'},))
     browser.execute=execute;browser.observe=observe
-    package=_normal_package();package['description']='\ucde8\ubbf8 \uc785\ubb38 \ud14c\uc2a4\ud2b8';latest={'lesson':{'title':'Fixture','description':package['description'],'packages':[package]}}
+    package=_normal_package();package['description']='\ucde8\ubbf8 \uc785\ubb38 \ud14c\uc2a4\ud2b8';latest={'lesson':{'title':'Fixture','subject':'랩','description':package['description'],'packages':[package]}}
     lid=seed_lesson(h,account,latest=latest)
     def run(op):
         observation_work_id=None
-        if op=="UPDATE":
-            read=accept(client,csrf,[{"platform_id":2,"lesson_id":str(lid)}])
+        if op in ("CREATE","UPDATE"):
+            read=accept(client,csrf,[{"platform_id":2,**({"lesson_id":str(lid)} if op=="UPDATE" else {})}])
             assert read.status_code==202,read.text
             observation_work_id=read.json()["data"]["work_id"]
         prep=prepare((client,csrf,account),op,(lid,2),observation_work_id=observation_work_id); assert prep.status_code==200,prep.text

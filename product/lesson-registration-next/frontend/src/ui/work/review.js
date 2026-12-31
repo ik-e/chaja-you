@@ -23,6 +23,7 @@ export function reviewCard(t, { name, title, operation, approved = false, onPick
   const changes = operation === 'UPDATE' && t.changes.length > 0;
   const element = el('article', { class: 'ui-card review-card' },
     el('div', { class: 'ui-row' }, el('label', { class: 'review-card__name' }, box, el('h2', {}, title ? `${name} · ${title}` : name)), el('span', { class: `ui-badge ui-badge--${badge[0]}` }, badge[1]), t.target_url && [el('span', { class: 'ui-push' }), listingLink(t.target_url)]),
+    t.prompie_service && el('p',{class:'ui-sub'},'서비스: '+t.prompie_service.label),
     t.priceScope && el('p',{class:'ui-sub'},'금액만 수정 · 패키지 금액 외 제목, 설명, 자료와 다른 가격 조건은 변경하지 않습니다.'),
     t.priceScope && ['blocked','fix'].includes(t.state) && t.values.length>0 && el('p',{class:'ui-sub'},'저장한 레슨의 수정 목표 금액: '+t.values[0][1]),
     !t.priceScope && t.state==='no_change' && el('div',{class:'ui-alert'},el('strong',{},'변경할 내용이 없습니다.'),el('p',{},'승인 또는 외부 저장을 실행하지 않습니다.')),

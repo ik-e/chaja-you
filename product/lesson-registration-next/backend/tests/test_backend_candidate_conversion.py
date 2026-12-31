@@ -279,7 +279,7 @@ def test_platform_required_categories_and_public_visibility_are_reference_bound(
     category = next(
         item for item in result.items if item["field_id"] == "HIPHOPPLAYA-P05-F01"
     )
-    assert category["value"] == "음악홍보"
+    assert category["value"] == "홍보"
     assert category["status"] == "READY"
 
     hiphople = _seed("hiphople")
@@ -976,7 +976,7 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == "css=select#category_2"
     )
     item["actions"][0]["constraints"][0]["value"]["values"].append({"label": "새 분류"})
 
@@ -1098,7 +1098,7 @@ def test_prompie_category_code_holds_when_pinned_reference_has_no_choices():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == "css=select#category_2"
     )
     item["actions"][0]["constraints"] = []
 
@@ -1368,7 +1368,7 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == "css=select#category_2"
     )
     item["locator"]["fixed"] = "css=#changed-category"
 

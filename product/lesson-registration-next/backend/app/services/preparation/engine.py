@@ -537,27 +537,32 @@ def _public_phone(values: list[Any]) -> str:
 
 
 def _hiphopplaya_category(values: list[Any]) -> str:
-    explicit={v for v in (values[0] if values and isinstance(values[0],list) else []) if isinstance(v,str) and v in {"음악홍보","구인","홍보"}}
+    # V3 choices distinguish the type of advertisement, not the musical topic.
+    # Preserve an exact explicit category (also used by bounded inverse mapping).
+    # R02's observed board notice permits lesson advertisements: a lesson is
+    # 홍보, not an inferred music release or job advertisement.
+    keywords=values[0] if values and isinstance(values[0],list) else []
+    explicit={v.strip() for v in keywords if isinstance(v,str) and v.strip() in {"음악홍보","구인","홍보"}}
     if len(explicit)==1:return next(iter(explicit))
     if len(explicit)>1:raise UnresolvedMapping("explicit category conflict")
-    return _unique_keyword_match(
-        values,
-        {
-            "음악홍보": (
-                "레슨",
-                "강의",
-                "피아노",
-                "기타",
-                "드럼",
-                "베이스",
-                "보컬",
-                "작곡",
-                "음악",
-            ),
-            "구인": ("강사 모집", "구인", "채용"),
-            "홍보": ("공연", "앨범", "행사"),
-        },
-    )
+    title=values[1] if len(values)>1 and isinstance(values[1],str) else ""
+    description=values[2] if len(values)>2 and isinstance(values[2],str) else ""
+    subject=values[3] if len(values)>3 and isinstance(values[3],str) else ""
+    packages=values[4] if len(values)>4 and isinstance(values[4],list) else []
+    subjects={"랩","보컬","피아노","기타","일렉기타","통기타","베이스","드럼","타악","바이올린","디제잉","그 외 악기","악기","미디","작곡","편곡","화성학","음악이론","음악","믹싱","마스터링","녹음","프로듀싱","노래","발성","연주","음원제작"}
+    tagged=any(isinstance(v,str) and v.strip() in subjects for v in [subject,*keywords])
+    titled=any(v in title for v in subjects-{"랩","악기"}) or bool(re.search(r"(?:^|\s)(?:랩|악기)(?:\s|레슨|수업|강의|클래스|과외|$)",title))
+    def lesson_marker(text):
+        return any(word in text for word in ("레슨","수업","강의","클래스","과외","수강생","수강 신청","음악 교육"))
+    # A competing intent in the actual title is ambiguous. Curriculum prose
+    # about album release, mixing, or promotion is not the advertisement type.
+    conflict=any(word in title for word in ("구인","구직","채용","강사 모집","직원 모집","음악홍보","음원 홍보","앨범 홍보","싱글 홍보","발매 홍보"))
+    def lesson_package(package):
+        pricing=package.get("pricing") if isinstance(package,dict) else None
+        return isinstance(pricing,dict) and type(pricing.get("minutes_per_class")) is int and pricing["minutes_per_class"]>0
+    if not conflict and (tagged or titled) and (lesson_marker(title) or lesson_marker(description) or any(lesson_package(p) for p in packages)):
+        return "홍보"
+    raise UnresolvedMapping("lesson advertisement intent unavailable or conflicting")
 
 
 def _hiphople_lesson_category(values: list[Any]) -> str:
@@ -667,19 +672,29 @@ def _unique_keyword_match(
 
 
 def _mule_category(values: list[Any]) -> str:
-    return _unique_keyword_match(
-        values,
-        {
-            "베이스레슨": ("베이스", "bass"),
-            "드럼레슨": ("드럼", "drum", "타악"),
-            "이론/작편곡": ("작곡", "편곡", "화성학", "음악이론", "작편곡"),
-            "보컬레슨": ("보컬", "노래", "발성", "vocal"),
-            "음향/믹싱/미디": ("음향", "믹싱", "미디", "레코딩", "daw"),
-            "건반/피아노": ("피아노", "건반", "keyboard"),
-            "기타레슨": ("기타", "일렉기타", "통기타", "guitar"),
-            "교환레슨": ("교환레슨", "레슨교환"),
-        },
+    aliases = {
+        "베이스레슨": ("베이스", "bass"),
+        "드럼레슨": ("드럼", "drum", "타악"),
+        "이론/작편곡": ("작곡", "편곡", "화성학", "음악이론", "작편곡"),
+        "보컬레슨": ("보컬", "노래", "발성", "vocal"),
+        "음향/믹싱/미디": ("음향", "믹싱", "미디", "레코딩", "daw"),
+        "건반/피아노": ("피아노", "건반", "keyboard"),
+        "기타레슨": ("기타", "일렉기타", "통기타", "guitar"),
+        "교환레슨": ("교환레슨", "레슨교환"),
+    }
+    # The native 'other' choice is observed, not an inferred fallback.
+    # Honor only an explicit exact choice and reject conflicting evidence.
+    explicit_other = any(
+        isinstance(candidate, str) and candidate.strip() == "그외"
+        for value in values
+        for candidate in (value if isinstance(value, list) else [value])
     )
+    if explicit_other:
+        text = _normalized_text(values)
+        if any(word.casefold() in text for words in aliases.values() for word in words):
+            raise UnresolvedMapping("explicit other category conflicts with another choice")
+        return "그외"
+    return _unique_keyword_match(values, aliases)
 
 
 def _prompie_category(values: list[Any]) -> str:
@@ -986,6 +1001,11 @@ def _hiphopplaya_body(values: list[Any]) -> str:
             if isinstance(rich,str) and safe_playa_html(rich):return rich
     from html import escape
     return "".join("<p>"+escape(section).replace("\n","<br>")+"</p>" for section in _board_lesson_sections(values))
+
+
+def _mule_body(values: list[Any]) -> str:
+    """Plain-text draft for the native contenteditable field, not a write plan."""
+    return "\n\n".join(_board_lesson_sections(values))
 
 
 def _hiphople_body(values: list[Any]) -> str:
@@ -1588,6 +1608,8 @@ DEFAULT_TRANSFORMS: dict[str, Callable[[list[Any]], Any]] = {
     "public_phone": _public_phone,
     "hiphopplaya_category": _hiphopplaya_category,
     "hiphopplaya_body": _hiphopplaya_body,
+    "mule_body": _mule_body,
+    "mule_homepage_url": _extract_public_link("homepage"),
     "hiphople_body": _hiphople_body,
     "prompie_single_duration": _prompie_single_duration,
     "prompie_single_price": _prompie_single_price,
@@ -2022,6 +2044,11 @@ class ConversionEngine:
             run_status, readiness = self._form_readiness(unresolved)
             return ConversionResult(run_status, readiness, items, unresolved, form.pins,
                                     resolved_target_url=request.target_url if request.purpose is Purpose.UPDATE else None)
+        if getattr(request.snapshot, "homepage_url", None) == "https://soomgo.com":
+            from app.adapters.browser.soomgo_quote import quote_reference_supported,quote_bookmark_id
+            if quote_reference_supported(request.snapshot.reference) and (request.purpose is Purpose.CREATE or quote_bookmark_id(request.target_url) is not None):
+                from app.services.lesson.soomgo_quote_conversion import prepare_quote_conversion
+                return prepare_quote_conversion(request)
         if getattr(request.snapshot, "homepage_url", None) == "https://soomgo.com" and request.purpose is Purpose.UPDATE:
             from app.adapters.browser.soomgo_services import UPDATE_FIELDS, PUBLIC_PROFILE_PATTERN
             import re
@@ -2131,12 +2158,25 @@ class ConversionEngine:
                 except ValueError:previous={}
             if not isinstance(previous,dict):previous={}
             items=[]; unresolved=list(form.unresolved)
+            playa_previous = None
+            if route.origin == "https://hiphopplaya.com":
+                from app.services.lesson.playa_observation import FIELDS, exact_board_values
+                playa_previous = exact_board_values(request.observed_fields)
+                comparable=[row for row in form.items if row.get("field_id") in FIELDS]
+                if (playa_previous is None or len(comparable)!=len(FIELDS)
+                        or {row.get("field_id") for row in comparable}!=FIELDS):
+                    unresolved.append({"target":"BOARD_OBSERVATION","field_name":"현재 외부 게시글",
+                                       "reason_code":"HOLD_RULE","owner":"R03","impact":"검증 가능한 최신 외부값 필요"})
+                    run_status, readiness = self._form_readiness(unresolved)
+                    return ConversionResult(run_status,readiness,[],unresolved,form.pins,resolved_target_url=request.target_url)
             for row in form.items:
                 field=row["field_id"]; binding=row.get("binding") or {}; selector=binding.get("locator")
                 value=row.get("value")
                 title_selector=request.snapshot.resolve_locator(route.create,route.title)
                 is_title=selector==title_selector
                 old=prior.get("title") if is_title else (previous.get(field,prior.get("description")) if selector==route.body else previous.get(field))
+                if playa_previous is not None:
+                    old = playa_previous.get(field)
                 if route.origin=="https://hiphopplaya.com" and selector==route.body:
                     from app.adapters.browser.board import _safe_playa_html
                     if not isinstance(old,str) or not _safe_playa_html(old):
@@ -2158,7 +2198,7 @@ class ConversionEngine:
                 new["binding"]={**binding,"page_url":route.edit,"locator":edit_selector}
                 new["applied_diff"]="CHANGED";new["applied_value"]=old
                 items.append(new)
-            if not items:
+            if not items and not (playa_previous is not None and not unresolved):
                 unresolved.append({"target":"BOARD_UPDATE","field_name":"변경 사항","reason_code":"HOLD_RULE","owner":"R03","impact":"검증 가능한 변경 없음"})
             run_status,readiness=self._form_readiness(unresolved)
             return ConversionResult(run_status,readiness,items,unresolved,form.pins,resolved_target_url=request.target_url)
@@ -2697,7 +2737,7 @@ class ConversionEngine:
                     {"pointer": f"/materials/{index}/url", "quote": url}
                     for index, url in eligible
                 ]
-            elif rule.transform in {"hiphople_body","hiphopplaya_body"}:
+            elif rule.transform in {"hiphople_body","hiphopplaya_body","mule_body"}:
                 from app.services.lesson.materials import youtube_reference,media_reference
                 from html import escape
                 value=self._code_value(rule, request.latest)

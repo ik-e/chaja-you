@@ -22,7 +22,7 @@ IMPORT_URL=_bind(PLAYA.detail,"315")
 IMAGE="https://hiphopplaya.com/file/2612/authorized-fixture.png"
 def form(title,description,html=None,images=None):
     return {"title":title,"description":description,"category":"홍보","body_html":html,
-            "image_urls":images or [],"link_urls":["https://example.com/lesson"]}
+            "image_urls":images or [],"link_urls":["https://example.com/lesson"], "format_partial":False}
 
 def test_playa_inverse_preserves_freeform_and_image_reference_without_inventing_price():
     candidate=project_playa_form(form("랩 레슨","월 4회 25만원",None,[IMAGE,"https://unrelated.example/image.png"]))
@@ -52,7 +52,7 @@ def test_playa_service_create_update_read_import_delete(materialize,unknown_upda
             return stable
         services.import_image=import_image
     services.write_admission=lambda uow,target,purpose: True
-    state={"exists":False,"title":None,"html":None,"category":None,"calls":[]}
+    state={"exists":False,"title":None,"html":None,"category":None,"calls":[],"partial":False}
     def execute(command,ref):
         assert command.target.platform_id==2
         compiled=compile_board_plan(command,ref,PLAYA.origin)
@@ -81,20 +81,28 @@ def test_playa_service_create_update_read_import_delete(materialize,unknown_upda
                 {"url":url,"title":"Fixture","observation":{"registration_status":{"state":"present","value":"등록됨","observed_at":NOW.isoformat()},"exposure_status":{"state":"unsupported"},"review":{"state":"unsupported"},"student_requests":{"state":"unsupported"}}} for url in urls])
         f=(form(state["title"],"수업 소개 수정",state["html"]) if getattr(target,"url",None)==URL
            else form("Imported lesson","Imported freeform price", "<p>Imported freeform price</p>",[IMAGE]))
+        if getattr(target,"url",None)==URL:
+            f["category"] = state["category"]
+            f["format_partial"] = state["partial"]
         return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,observed_at=NOW,fields=(
             ObservedField("title",FieldState.PRESENT,f["title"],"fixture-title"),
             ObservedField("description",FieldState.PRESENT,f["description"],"fixture-description"),
-            ObservedField("playa_form",FieldState.PRESENT,f,"fixture-form"),
+            ObservedField("playa_form",FieldState.PRESENT,f,"browser:2:0123456789abcdef01234567"),
             *(ObservedField(k,FieldState.UNSUPPORTED,None,"fixture:"+k) for k in ("registration_status","exposure_status","review","student_requests"))),
             items=({"url":target.url,"title":f["title"]},))
     browser.execute=execute;browser.observe=observe
     latest={"lesson":{"title":"랩 레슨","description":"수업 소개","keywords":["홍보"]}}
     lid=seed_lesson(harness,account,latest=latest)
+    def current_read():
+        linked=accept(client,csrf,[{"platform_id":2,"lesson_id":str(lid)}])
+        assert linked.status_code==202,linked.text
+        return linked.json()["data"]["work_id"]
     def run(operation):
-        prep=prepare((client,csrf,account),operation,(lid,2))
+        observation_work_id=current_read() if operation=="UPDATE" else None
+        prep=prepare((client,csrf,account),operation,(lid,2),observation_work_id=observation_work_id)
         assert prep.status_code==200,prep.text
         pd=prep.json()["data"]
-        assert pd["targets"][0]["executable"],pd
+        assert pd["targets"][0]["executable"],pd["targets"][0]["errors"]
         res=mutate(client,"POST","/executions",csrf,json={"preparation_id":pd["preparation_id"],"targets":[{"lesson_id":str(lid),"platform_id":2}]})
         assert res.status_code==202,res.text
         end=client.get(res.headers["location"])
@@ -113,6 +121,43 @@ def test_playa_service_create_update_read_import_delete(materialize,unknown_upda
     assert row.applied[0]["content"]["lesson"]["description"]==state["html"]
     updated={"lesson":{**latest["lesson"],"title":"랩 레슨 수정","description":"수업 소개 수정"}}
     harness.db.lessons.update(replace(row,latest=updated,version=row.version+1),row.version)
+    absent=prepare((client,csrf,account),"UPDATE",(lid,2)).json()["data"]
+    assert absent["targets"][0]["errors"][0]["code"]=="EXTERNAL_OBSERVATION_REQUIRED"
+    state["partial"] = True
+    incomplete=prepare((client,csrf,account),"UPDATE",(lid,2),observation_work_id=current_read()).json()["data"]
+    assert incomplete["targets"][0]["errors"][0]["code"]=="EXTERNAL_OBSERVATION_INCOMPLETE"
+    state["partial"] = False
+    # A category difference is not a supported edit (the observed edit form
+    # exposes only reading the category, title/body are the approved write scope).
+    state["category"] = "음악홍보"
+    mismatch=prepare((client,csrf,account),"UPDATE",(lid,2),observation_work_id=current_read()).json()["data"]
+    assert not mismatch["targets"][0]["executable"]
+    state["category"] = "홍보"
+    # A native post may already match the saved lesson even while the applied
+    # snapshot still contains both old values. Compare each native field, never
+    # infer either a write or an equality from the internal snapshot.
+    state["title"] = updated["lesson"]["title"]
+    state["html"] = "<p>수업 소개 수정</p>"
+    unchanged=prepare((client,csrf,account),"UPDATE",(lid,2),observation_work_id=current_read()).json()["data"]
+    assert "preparation_id" not in unchanged
+    no_change=unchanged["targets"][0]
+    assert no_change.get("update_status")=="no_change" and not no_change["executable"],json.dumps(no_change)
+    assert not no_change["errors"] and not no_change["changes"] and not no_change["effects"]
+    state["title"] = "externally edited"
+    title_only=prepare((client,csrf,account),"UPDATE",(lid,2),observation_work_id=current_read()).json()["data"]
+    assert title_only["targets"][0]["executable"]
+    assert [(c["field_id"],c["before"],c["after"]) for c in title_only["targets"][0]["changes"]]==[
+        ("HIPHOPPLAYA-P05-F02","externally edited",updated["lesson"]["title"])]
+    state["title"] = updated["lesson"]["title"]
+    state["html"] = "<p>outside edit</p>"
+    body_only=prepare((client,csrf,account),"UPDATE",(lid,2),observation_work_id=current_read()).json()["data"]
+    assert body_only["targets"][0]["executable"]
+    assert [(c["field_id"],c["before"],c["after"]) for c in body_only["targets"][0]["changes"]]==[
+        ("HIPHOPPLAYA-P05-F03","<p>outside edit</p>","<p>수업 소개 수정</p>")]
+    # Make the applied snapshot stale on purpose. Native write must use the
+    # independently re-read previous values, not those first registered.
+    state["title"] = "externally edited"
+    state["html"] = "<p>outside edit</p>"
     update_work=run("UPDATE")
     if unknown_update:
         old=client.get(update_work).json()

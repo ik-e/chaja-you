@@ -2,7 +2,7 @@
   "name": "프람피",
   "homepage_url": "https://prompie.com",
   "reference": {
-    "version": 3,
+    "version": 4,
     "pages": [
       {
         "page_url": "https://prompie.com/",
@@ -156,7 +156,7 @@
         "items": [
           {
             "locator": {
-              "fixed": "css=select.service-select"
+              "fixed": "css=select#category_2"
             },
             "actions": [
               {
@@ -194,18 +194,22 @@
           },
           {
             "locator": {
-              "fixed": "css=.current-service"
+              "fixed": "css=.current-service .category"
             },
             "actions": [
               {
                 "type": "READ",
                 "property": "count"
+              },
+              {
+                "type": "READ",
+                "property": "text"
               }
             ]
           },
           {
             "locator": {
-              "pattern": "css=input[type=\"checkbox\"][data-code=\"{service_code}\"]"
+              "pattern": "role=checkbox[name=\"{service_label}\"]"
             },
             "actions": [
               {
@@ -217,7 +221,7 @@
           },
           {
             "locator": {
-              "fixed": "text=저장하기"
+              "fixed": "role=button[name=\"저장하기\"]"
             },
             "actions": [
               {
@@ -225,7 +229,7 @@
                 "effect": {
                   "operation": "UPDATE",
                   "target": "제공 레슨 분야",
-                  "scope": "선택한 분야 전체 1~10개"
+                  "scope": "One explicitly approved membership delta; native save updates full service set; re-read child curriculum identities since add may create clones."
                 }
               }
             ]
@@ -241,7 +245,7 @@
         "items": [
           {
             "locator": {
-              "fixed": "css=textarea[name=\"text\"]"
+              "fixed": "css=#id_text"
             },
             "actions": [
               {
@@ -346,6 +350,15 @@
               {
                 "type": "READ",
                 "property": "exists"
+              },
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "data-code"
+              },
+              {
+                "type": "READ",
+                "property": "text"
               }
             ]
           },

@@ -37,6 +37,12 @@ def safe_route(url, resource):
     if len(parts.path) > len(raw_path):
         segments.append(":redacted")
     known = [s if s in SAFE_SEGMENTS else ":redacted" for s in segments[:12]]
+    # Exact, observed native quote routes only. Never reveal individual IDs,
+    # arbitrary host paths, queries or response content.
+    if parts.hostname=="api.soomgo.com" and segments[:3]==["v2","quote","bookmarks"]:
+        known[1:3]=["quote","bookmarks"]
+    if parts.hostname=="soomgo.com" and segments==["mypage","quote-template"]:
+        known=["mypage","quote-template"]
     if len(segments) > 12:
         known.append(":redacted")
     category = ("auth_candidate" if any(s in AUTH_SEGMENTS for s in segments)

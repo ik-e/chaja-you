@@ -5919,6 +5919,26 @@
                 ],
                 "additionalProperties": false,
                 "minProperties": 1
+              },
+              "prompie_service": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "code",
+                  "label"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [],
@@ -7767,7 +7787,10 @@
         "type": "object",
         "properties": {
           "lesson_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "platform_id": {
@@ -8616,6 +8639,13 @@
               "IMPORT"
             ],
             "additionalProperties": false
+          },
+          "prompie_service_labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
           }
         },
         "required": [
@@ -8687,7 +8717,10 @@
         "type": "object",
         "properties": {
           "lesson_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "platform_id": {
@@ -8928,6 +8961,66 @@
               "no_change",
               "blocked"
             ]
+          },
+          "prompie_service": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "label"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "prompie_service_required": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "prompie_membership": {
+            "$ref": "#/components/schemas/PrompieMembership"
+          },
+          "affected_curricula": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "prompie_cleanup_required": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "source_work_id",
+              "clone_urls"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "source_work_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "clone_urls": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
         },
         "required": [
@@ -8972,6 +9065,27 @@
                 "errors": {
                   "maxItems": 0
                 }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lesson_id": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "prompie_membership"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "prompie_membership"
+                ]
               }
             }
           }
@@ -9033,6 +9147,11 @@
       "ReadItem": {
         "type": "object",
         "properties": {
+          "target_kind": {
+            "type": "string",
+            "enum": ["soomgo_quote", "soomgo_public_profile"],
+            "description": "Typed Soomgo read target; quote URL is identity only, not a navigation link."
+          },
           "url": {
             "type": "string",
             "format": "uri",
@@ -9126,6 +9245,15 @@
               "unknown"
             ],
             "description": "Per-target W02 observation result. Only confirmed detail reads can be supplied to W01 UPDATE."
+          },
+          "prompie_services": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/PrompieServiceGroup"
+            },
+            "description": "Fresh owned service hierarchy; service URLs are not curriculum import or write targets."
           }
         },
         "required": [
@@ -9138,7 +9266,10 @@
         "type": "object",
         "properties": {
           "lesson_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "platform_id": {
@@ -9254,6 +9385,40 @@
                 "KMONG-P08.3.1-F04"
               ]
             }
+          },
+          "prompie_membership": {
+            "$ref": "#/components/schemas/PrompieMembership"
+          },
+          "prompie_membership_result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "groups",
+              "created_children",
+              "removed_children"
+            ],
+            "properties": {
+              "groups": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PrompieServiceGroup"
+                }
+              },
+              "created_children": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "removed_children": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
         },
         "required": [
@@ -9313,6 +9478,49 @@
               "required": [
                 "error"
               ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "lesson_id": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "prompie_membership"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "prompie_membership"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "prompie_membership"
+              ],
+              "properties": {
+                "external_effect": {
+                  "const": "confirmed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "prompie_membership_result"
+              ],
+              "properties": {
+                "applied_update": {
+                  "const": "not_required"
+                }
+              }
             }
           }
         ]
@@ -9414,7 +9622,10 @@
                   "type": "object",
                   "properties": {
                     "lesson_id": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "format": "uuid"
                     },
                     "platform_id": {
@@ -9554,7 +9765,10 @@
                   "type": "object",
                   "properties": {
                     "lesson_id": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "format": "uuid"
                     },
                     "platform_id": {
@@ -9938,7 +10152,10 @@
         "type": "object",
         "properties": {
           "lesson_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "platform_id": {
@@ -9997,25 +10214,87 @@
               ]
             }
           },
+          "soomgo_profile_source_lesson_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional owned common lesson source for separate linked Soomgo public profile UPDATE; never changes that source."
+          },
           "observation_work_id": {
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991,
             "description": "Completed owned W02 read used for exact target-bound external comparison by W01 UPDATE."
+          },
+          "prompie_membership": {
+            "$ref": "#/components/schemas/PrompieMembership"
           }
         },
         "required": [
           "lesson_id",
           "platform_id"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "lesson_id": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "prompie_membership"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "prompie_membership"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "prompie_membership"
+              ]
+            },
+            "then": {
+              "required": [
+                "observation_work_id"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "supplement"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "omit_materials"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "update_fields"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
       },
       "PlatformDetailField": {
         "type": "object",
         "properties": {
           "field_id": {
             "type": "string",
-            "pattern": "^(KMONG|PROMPIE|SOOMGO)-[A-Z0-9.-]+$"
+            "pattern": "^(KMONG|PROMPIE|SOOMGO|HIPHOPPLAYA)-[A-Z0-9.-]+$"
           },
           "state": {
             "type": "string",
@@ -10040,6 +10319,136 @@
           "observed_at"
         ],
         "additionalProperties": false
+      },
+      "PrompieServiceGroup": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://prompie[.]com/partners/profile/me/service-intro/\\?service_code="
+          },
+          "curriculum_urls": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://prompie[.]com/partners/profile/me/lesson/[A-Za-z0-9_-]+/$"
+            }
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "url",
+          "curriculum_urls"
+        ],
+        "additionalProperties": false
+      },
+      "PrompieMembership": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "label"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "ADD",
+              "REMOVE",
+              "INTRO",
+              "CLEANUP"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 50,
+            "maxLength": 10000
+          },
+          "source_work_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "clone_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "CLEANUP"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "source_work_id",
+                "clone_url"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "source_work_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "clone_url"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "INTRO"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "description"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          }
+        ]
       }
     }
   }

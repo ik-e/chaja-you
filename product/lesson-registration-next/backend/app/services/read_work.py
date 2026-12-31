@@ -316,7 +316,10 @@ class ReadWorkService:
         wire = {key: goal[key] for key in ("platform_id", "lesson_id") if key in goal}
         wire["read_status"] = observation.status.value
         wire["items"] = list(observation.items)
+        if observation.prompie_services is not None:
+            wire["prompie_services"] = list(observation.prompie_services)
         if not element_is_safe("ReadResult", wire):
+            wire.pop("prompie_services", None)
             observation = ReadObservation(ObservationStatus.UNKNOWN)
             wire["items"] = []
         error = observation.error

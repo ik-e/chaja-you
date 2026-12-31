@@ -271,6 +271,78 @@ def _intro_payload(payload, expected, baseline, original=None):
                        "nickName":expected["SOOMGO-P06.1-F01"],"intro":expected["SOOMGO-P06.1-F02"]}
 
 
+def _intro_group_shape_delta(baseline, payload):
+    """Bounded diagnostic metadata only, never values, nested keys or hashes.
+
+    The wire guard still compares complete raw native groups. The counters
+    identify candidate shape differences for a later observed native DTO;
+    they cannot establish equivalence and never authorize a request.
+    """
+    from collections import Counter
+
+    def kind(value):
+        return {dict: "object", list: "array", str: "string", int: "integer",
+                float: "number", bool: "boolean", type(None): "null"}.get(type(value), "other")
+
+    def compare(left, right):
+        stats = Counter()
+        budget = 128
+        def walk(a, b, depth=0):
+            nonlocal budget
+            if budget <= 0 or depth > 6:
+                stats["truncated"] += 1
+                return
+            budget -= 1
+            if type(a) is not type(b):
+                stats["type_mismatch"] += 1
+                return
+            if a == b:
+                stats["equal"] += 1
+                return
+            if isinstance(a, dict):
+                missing, added = a.keys() - b.keys(), b.keys() - a.keys()
+                stats["object_missing_keys"] += len(missing)
+                stats["object_added_keys"] += len(added)
+                stats["object_missing_null"] += sum(a[k] is None for k in missing)
+                stats["object_added_null"] += sum(b[k] is None for k in added)
+                for k in a.keys() & b.keys():
+                    if budget <= 0:
+                        stats["truncated"] += 1
+                        break
+                    walk(a[k], b[k], depth + 1)
+            elif isinstance(a, list):
+                stats["array_removed_items"] += max(0, len(a) - len(b))
+                stats["array_added_items"] += max(0, len(b) - len(a))
+                if len(a) == len(b) <= 32:
+                    unmatched = list(b)
+                    for element in a:
+                        pos = next((i for i, candidate in enumerate(unmatched)
+                                    if type(element) is type(candidate) and element == candidate), None)
+                        if pos is None:
+                            break
+                        unmatched.pop(pos)
+                    if not unmatched:
+                        stats["array_reordered"] += 1
+                        return
+                for x, y in zip(a, b):
+                    if budget <= 0:
+                        stats["truncated"] += 1
+                        break
+                    walk(x, y, depth + 1)
+            else:
+                stats["scalar_mismatch"] += 1
+        walk(left, right)
+        return {"baseline_type": kind(left), "payload_type": kind(right),
+                **{k: v for k, v in sorted(stats.items()) if v}}
+
+    left = baseline if isinstance(baseline, dict) else {}
+    right = payload if isinstance(payload, dict) else {}
+    return {group: (compare(left[group], right[group])
+                    if group in left and group in right
+                    else {"baseline_present": group in left, "payload_present": group in right})
+            for group in ("basic", "additional", "links")}
+
+
 SOOMGO_WRITE_ROUTES = {group:("PUT",PROFILE_PUT_URL,validator) for group,validator in
     (("intro",_intro_payload),("description",_description_payload),("faq",_faq_payload))}
 
@@ -441,6 +513,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                 keys = {"nickName", "intro", "basic", "additional", "links"}
                 base = baseline if isinstance(baseline, dict) else {}
                 body = payload if isinstance(payload, dict) else {}
+                logging.getLogger("uvicorn.error").info("Soomgo intro group shape delta=%s", _intro_group_shape_delta(base, body))
                 logging.getLogger("uvicorn.error").info(
                     "Soomgo intro guard rejected baseline_present=%s baseline_keys=%s "
                     "body_keys_match=%s unchanged_equal=%s approved_text_equal=%s "

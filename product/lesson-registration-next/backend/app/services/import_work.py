@@ -117,6 +117,11 @@ class ImportWork:
             expected = expected_projection.content if expected_projection else None
             if expected_projection is None or candidate != expected_projection:
                 return None, None
+        elif len(fields) == 1 and fields[0].field_id == "soomgo_quote_form":
+            from app.adapters.browser.soomgo_quote import project_quote_form
+            expected_projection=project_quote_form(fields[0].value)
+            expected=expected_projection.content if expected_projection else None
+            if expected_projection is None or candidate!=expected_projection:return None,None
         elif len(fields) == 1 and fields[0].field_id == "le_form":
             expected_projection = project_le_form(fields[0].value)
             expected = expected_projection.content if expected_projection else None

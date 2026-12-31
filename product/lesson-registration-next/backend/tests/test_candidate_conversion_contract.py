@@ -276,7 +276,7 @@ def test_platform_required_categories_and_public_visibility_are_reference_bound(
     category = next(
         item for item in result.items if item["field_id"] == "HIPHOPPLAYA-P05-F01"
     )
-    assert category["value"] == "음악홍보"
+    assert category["value"] == "홍보"
     assert category["status"] == "READY"
 
     hiphople = _seed("hiphople")
@@ -648,6 +648,10 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
         name: _seed(name)
         for name in ("kmong", "mule", "hiphopplaya", "soomgo", "prompie", "hiphople")
     }
+    # This archival 12/17 executor catalog binds the original Prompie V3
+    # controls; current V4 bindings are independently exercised by seed and
+    # conversion tests. Never require historical locators to match a newer UI.
+    platform_keys["prompie"] = _seed("prompie-v3")
     catalog_by_id = {
         row["field_id"]: row for row in catalog if row["platform"] in platform_keys
     }
@@ -732,7 +736,11 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
     soomgo_v3 = {"SOOMGO-P06.2-F01", "SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR","SOOMGO-PHOTO","SOOMGO-YOUTUBE",
                  *[f"SOOMGO-PREF-{i:02d}" for i in range(1, 17)],
                  *[f"SOOMGO-QNA-{i}" for i in range(1,6)]}
-    assert set(runtime) - soomgo_v3 == {
+    mule_observed = {f"MULE-P04-F{i:02d}" for i in (2, 3, 4, 6, 7, 9, 11)}
+    assert mule_observed <= set(runtime)
+    assert {runtime[k].executor for k in mule_observed if k.endswith(("04", "11"))} == {"CODE"}
+    assert all(runtime[k].executor == "USER" for k in mule_observed if not k.endswith(("04", "11")))
+    assert set(runtime) - soomgo_v3 - mule_observed == {
         "KMONG-P08.5-F05", "KMONG-P08.5-F06", "KMONG-P08.5-F07",
         "KMONG-P08.2-F04",
         "KMONG-P08.2-F05",
@@ -829,7 +837,7 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
             executor_by_id[field_id]["executor"]
         ]
         for field_id in runtime
-        if field_id not in soomgo_v3
+        if field_id not in soomgo_v3 and field_id not in mule_observed
         and field_id
         not in {
             # These fields use explicit attachment targets and labeled test facts.
@@ -1171,7 +1179,7 @@ def test_prompie_category_ai_uses_pinned_reference_choices_and_keyword_evidence(
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == "css=select#category_2"
     )
     item["actions"][0]["constraints"][0]["value"]["values"].append({"label": "새 분류"})
 
@@ -1293,7 +1301,7 @@ def test_prompie_category_code_holds_when_pinned_reference_has_no_choices():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == "css=select#category_2"
     )
     item["actions"][0]["constraints"] = []
 
@@ -1563,7 +1571,7 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
     item = next(
         item
         for item in page["items"]
-        if item["locator"]["fixed"] == "css=select.service-select"
+        if item["locator"]["fixed"] == "css=select#category_2"
     )
     item["locator"]["fixed"] = "css=#changed-category"
 
@@ -1601,3 +1609,33 @@ def test_prompie_category_ai_does_not_run_after_reference_binding_drift():
         for unresolved in result.unresolved
         if unresolved["target"] == "PROMPIE-P15-F01"
     ] == ["REFERENCE_BINDING_MISSING"]
+
+def test_mule_native_form_mapping_preserves_text_and_never_guesses_numeric_price():
+    seed = _seed("mule")
+    rules = next(r for r in candidate_rule_sets() if r.platform_key == seed["homepage_url"])
+    converted = ConversionEngine(StaticRules([rules])).convert(
+        _request(seed, latest={
+            "lesson": {
+                "title": "Guitar lesson",
+                "description": "One-to-one instruction",
+                "packages": [{
+                    "title": "Four lessons",
+                    "pricing": {"amount": 65000, "price_time_unit": "PER_CLASS",
+                                "minutes_per_class": 90, "class_count": 4},
+                }],
+            },
+            "profile": {"public_links": [{"kind": "HOMEPAGE", "url": "https://example.com/lessons"}]},
+        })
+    )
+    fields = {i["field_id"]: i for i in converted.items}
+    assert set(f"MULE-P04-F{i:02d}" for i in range(1, 12)) <= set(fields)
+    body = fields["MULE-P04-F11"]
+    assert body["status"] == "READY", body
+    assert "One-to-one instruction" in body["value"]
+    assert "65,000" in body["value"]
+    assert "90" in body["value"]
+    assert "\ud68c\ub2f9" in body["value"]
+    assert fields["MULE-P04-F04"]["value"] == "https://example.com/lessons"
+    assert fields["MULE-P04-F07"]["value"] is None
+    assert fields["MULE-P04-F07"]["status"] == "NOT_CONVERTED"
+    assert converted.readiness != "READY_FOR_APPROVAL"

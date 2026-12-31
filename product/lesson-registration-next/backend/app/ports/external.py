@@ -134,6 +134,8 @@ class WriteCommand:
     materials: Sequence[JsonObject] = ()              # pinned {file_id, sha256} identities
     expected_effects: Sequence[str] = field(default_factory=tuple)
     locator_bindings: tuple[tuple[str,str,str], ...] = ()  # verified runtime-only old→new Reference locations
+    prompie_service: JsonObject | None = None  # approved exact authenticated service identity
+    prompie_membership: JsonObject | None = None  # account-scoped separately approved service set change
 
 
 @runtime_checkable

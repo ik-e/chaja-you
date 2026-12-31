@@ -326,9 +326,13 @@ class BrowserWorkerClient:
             # No IPC request was made: no external effect could have occurred.
             return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
                                   reason_code="reference_version_mismatch", failure_stage=WriteFailureStage.BROWSER_CREATION)
+        if command.prompie_membership is not None:
+            body["prompie_membership"] = command.prompie_membership
+        if command.prompie_service is not None:
+            body["prompie_service"] = command.prompie_service
         if command.locator_bindings:
             body["locator_bindings"] = [list(pair) for pair in command.locator_bindings]
-        if self.recovery_admission_allowed is not None and self.recovery_admission_allowed(command) is True:
+        if command.prompie_membership is None and self.recovery_admission_allowed is not None and self.recovery_admission_allowed(command) is True:
             body["allow_recovery"] = True
         upload_requested = any(row.get("value_type") in {"file", "file[]"} for row in command.inputs)
         transfer = self.material_transfer if upload_requested else None

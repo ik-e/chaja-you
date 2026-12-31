@@ -472,7 +472,7 @@ def _read_fail(stage):
 
 
 
-def read_prompie_own(page, reference):
+def read_prompie_own(page, reference, *, service_by_url=None, service_groups=None):
     """Enumerate owned curriculum records, without changing the shared profile."""
     from datetime import datetime, timezone
     from app.ports.external import ObservationStatus
@@ -507,8 +507,18 @@ def read_prompie_own(page, reference):
             or len(q["service_code"]) != 1 or q["service_code"][0] not in codes):
         _read_fail("list_service_codes")
         return ObservationStatus.UNKNOWN, []
+    labels = {}
+    if service_groups is not None:
+        menu = page.locator(SERVICE_CODE).evaluate_all(
+            "nodes=>nodes.map(n=>({code:n.getAttribute('data-code'),label:n.innerText.trim()}))")
+        if (len(menu) != len(codes) or any(not row.get("label") or len(row["label"]) > 120
+                for row in menu) or len({row["label"] for row in menu}) != len(codes)
+                or {row.get("code") for row in menu} != set(codes)):
+            return ObservationStatus.UNKNOWN, []
+        labels = {row["code"]: row["label"] for row in menu}
     items = []
     seen = set()
+    verified_groups = []
     for code in codes:
         url = LIST.format(service_code=quote(code, safe=""))
         if page.url != url:
@@ -526,6 +536,18 @@ def read_prompie_own(page, reference):
             if set(current_codes) != set(codes) or len(current_codes) != len(codes):
                 raise WritePlanRejected("reference_locator_unresolved")
             links = _links(page)
+            if service_groups is not None:
+                current_menu = page.locator(SERVICE_CODE).evaluate_all(
+                    "nodes=>nodes.map(n=>({code:n.getAttribute('data-code'),label:n.innerText.trim()}))")
+                if {row["code"]:row["label"] for row in current_menu} != labels or len(current_menu) != len(labels):
+                    raise WritePlanRejected("reference_locator_unresolved")
+                group={"code":code,"label":labels[code],"url":url,"curriculum_urls":sorted(links)}
+                if reference["version"]>=4 and "css=#id_text" in pinned:
+                    intro=page.locator("textarea#id_text")
+                    if intro.count()==1 and intro.is_visible():
+                        value=intro.input_value()
+                        if len(value)<=10000:group["description"]=value
+                verified_groups.append(group)
             rows = page.locator(ROW).all()
             if len(rows) != len(links):
                 raise WritePlanRejected("reference_result_readback_missing")
@@ -535,6 +557,8 @@ def read_prompie_own(page, reference):
                 if link not in links or link in seen or not title:
                     raise WritePlanRejected("reference_result_readback_missing")
                 seen.add(link)
+                if service_by_url is not None:
+                    service_by_url[link] = code
                 at = datetime.now(timezone.utc).isoformat()
                 items.append({"url": link, "title": title, "observation": {
                     "registration_status": {"state": "present", "value": "\ub4f1\ub85d\ub428", "observed_at": at},
@@ -542,6 +566,8 @@ def read_prompie_own(page, reference):
         except (WritePlanRejected, PlaywrightError):
             _read_fail("list_category_structure")
             return ObservationStatus.PARTIAL if items else ObservationStatus.UNKNOWN, items
+    if service_groups is not None:
+        service_groups.extend(verified_groups)
     return ObservationStatus.CONFIRMED, items
 
 
@@ -551,15 +577,21 @@ PROMPIE_IDS = {"title":"F01", "purpose":"F02", "level":"F03", "location":"F04",
 PROMPIE_PREFIX = "PROMPIE-P18-"
 
 
-def read_prompie_form(page, reference, url):
+def read_prompie_form(page, reference, url, *, service_info=None):
     from app.ports.external import ObservationStatus
     if not ID_RE.fullmatch(url):
         return ObservationStatus.UNKNOWN, None
-    status, items = read_prompie_own(page, reference)
+    groups = [] if service_info is not None else None
+    status, items = read_prompie_own(page, reference, service_groups=groups)
     if status is not ObservationStatus.CONFIRMED:
         return status, None
     if not any(item["url"] == url for item in items):
         return ObservationStatus.NOT_FOUND, None
+    if service_info is not None:
+        own = [g for g in groups if url in g["curriculum_urls"]]
+        if len(own) != 1:
+            return ObservationStatus.UNKNOWN, None
+        service_info.update({k:own[0][k] for k in ("code","label")})
     response = page.goto(url, wait_until="domcontentloaded")
     if response is None or response.status != 200 or page.url != url:
         _read_fail("detail_navigation")
@@ -603,3 +635,35 @@ def resolve_single_service(page, reference):
     if len(codes) != 1:
         raise WritePlanRejected("reference_page_url_parameter_unresolved")
     return codes[0]
+
+
+def resolve_approved_service(page, reference, identity):
+    """Re-resolve the exact approved native service immediately before a write."""
+    from app.ports.external import ObservationStatus
+    from app.adapters.browser.prompie_service_catalog import validated_service_identity
+    try:
+        identity = validated_service_identity(identity)
+    except ValueError:
+        raise WritePlanRejected("reference_page_url_parameter_unresolved") from None
+    groups = []
+    status, _ = read_prompie_own(page, reference, service_groups=groups)
+    if status is not ObservationStatus.CONFIRMED or sum(
+        g["code"] == identity["code"] and g["label"] == identity["label"] for g in groups
+    ) != 1:
+        raise WritePlanRejected("reference_page_url_parameter_unresolved")
+    return identity["code"]
+
+
+def resolve_curriculum_service(page, reference, target_url):
+    """Resolve exact owned curriculum across every offered service.
+
+    A partial list is never proof of ownership or unique scope.
+    """
+    from app.ports.external import ObservationStatus
+    if not isinstance(target_url, str) or not ID_RE.fullmatch(target_url):
+        raise WritePlanRejected("reference_page_url_parameter_unresolved")
+    owned = {}
+    status, _ = read_prompie_own(page, reference, service_by_url=owned)
+    if status is not ObservationStatus.CONFIRMED or target_url not in owned:
+        raise WritePlanRejected("reference_page_url_parameter_unresolved")
+    return owned[target_url]

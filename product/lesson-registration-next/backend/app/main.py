@@ -491,7 +491,8 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     from app.services.reference.service import LocalPrompieValidationSupport, local_platform_validation_enabled
     if local_platform_validation_enabled(env, settings.trusted_origins, "CHAJAYOU_TEST_PROMPIE_WORKBENCH_ENABLED"):
         prompie_reference = json.loads((Path(__file__).parent / "adapters/platform_seed/references/prompie.json").read_text(encoding="utf8"))["reference"]
-        services.support_policy = LocalPrompieValidationSupport(services.support_policy, prompie_reference,
+        prompie_candidate = json.loads((Path(__file__).parent / "adapters/platform_seed/reference_candidates/prompie-v4.json").read_text(encoding="utf8"))["reference"]
+        services.support_policy = LocalPrompieValidationSupport(services.support_policy, prompie_reference, candidate_reference=prompie_candidate,
             allow_write=env.get("CHAJAYOU_TEST_PROMPIE_WRITE_ENABLED", "false").lower() == "true")
     from app.services.reference.service import LocalSoomgoValidationSupport
     if local_platform_validation_enabled(env, settings.trusted_origins, "CHAJAYOU_TEST_SOOMGO_WORKBENCH_ENABLED"):
@@ -499,6 +500,13 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         from app.adapters.browser.soomgo_services import SOOMGO_WRITE_ROUTES
         services.support_policy=LocalSoomgoValidationSupport(services.support_policy,soomgo_reference,
             allow_write=bool(SOOMGO_WRITE_ROUTES) and env.get("CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED", "false").lower() == "true")
+    from app.services.reference.service import LocalSoomgoQuoteValidationSupport
+    if local_platform_validation_enabled(env, settings.trusted_origins, "CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED"):
+        from app.adapters.browser.soomgo_quote import load_active_quote_reference
+        quote_reference=load_active_quote_reference()
+        services.support_policy=LocalSoomgoQuoteValidationSupport(services.support_policy,quote_reference,
+            allow_quote_write=env.get("CHAJAYOU_TEST_SOOMGO_QUOTE_WRITE_ENABLED","false").lower()=="true",
+            allow_profile_write=env.get(f"CHAJAYOU_TEST_SOOMGO_V{quote_reference['version']}_PROFILE_WRITE_ENABLED","false").lower()=="true")
     from app.services.reference.service import DevelopmentQASupport, development_qa_enabled
     if dev_qa_policy and development_qa_enabled(env, settings.trusted_origins):
         from app.adapters.platform_seed import load_seeds

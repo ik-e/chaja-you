@@ -86,6 +86,19 @@ def test_reverse_conversion(request: Request, lesson_id: UUID, platform_id: int,
 def w01_prepare(request: Request, ctx: AuthContext = Depends(csrf_guard),
                 body: W01Request = Depends(contract_body("W01", W01Request)),
                 svc: PreparationService = Depends(preparations)):
+    if any(t.prompie_membership is not None for t in body.targets):
+        from app.services.errors import Conflict
+        from app.services.prompie_membership import prepare_membership
+        if body.operation != "UPDATE" or len(body.targets)!=1 or any(t.soomgo_profile_source_lesson_id is not None for t in body.targets):
+            raise Conflict("Service membership requires a separate approval.")
+        t=body.targets[0]
+        if t.lesson_id is not None or t.prompie_membership is None or t.observation_work_id is None:
+            raise Conflict("Invalid service membership target.")
+        return success(prepare_membership(svc,ctx.account.id,request.state.request_id,
+            t.platform_id,t.observation_work_id,t.prompie_membership),"서비스 변경 준비 완료")
+    from app.services.errors import Conflict
+    if any(t.lesson_id is None for t in body.targets):
+        raise Conflict("Lesson identity required.")
     observations = {(t.lesson_id,t.platform_id):{**work_status(svc._s,ctx.account.id,t.observation_work_id),
                       "work_id":t.observation_work_id}
                    for t in body.targets if t.observation_work_id is not None}
@@ -95,5 +108,7 @@ def w01_prepare(request: Request, ctx: AuthContext = Depends(csrf_guard),
                                     for t in body.targets if t.supplement or t.omit_materials},
                        update_fields={(t.lesson_id,t.platform_id):t.update_fields
                                       for t in body.targets if t.update_fields is not None},
-                       observations=observations)
+                       observations=observations,
+                       profile_sources={(t.lesson_id,t.platform_id):t.soomgo_profile_source_lesson_id
+                                        for t in body.targets if t.soomgo_profile_source_lesson_id is not None})
     return success(data, "준비되었습니다.")

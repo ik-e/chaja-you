@@ -21,7 +21,16 @@ appSuite('I2 레슨: 사진과 자료', (t, { page, count, lowContrast, text, un
   const blankCurriculum = async (n=0) => { await page.run((n)=>{const field=document.querySelector('[data-field="packages.'+n+'.items"]');for(let e=field;e;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;field.querySelector('button').click();},n); };
   const addCurriculum = async (n=0) => { if(!await count('[data-field="packages.'+n+'.items.0.title"]'))await blankCurriculum(n); await type('[data-field="packages.'+n+'.items.0.title"] input','커리큘럼 항목'); };
   const open = async (more) => { await start(`#/lessons/${uuid(2)}`, { lessons: sampleLessons(), ...more }); await seen('.ed-section'); await openPanel(); };
-  const blocked = () => page.run(() => [...document.querySelectorAll('.app-foot .ui-btn')].slice(1).every((b) => b.disabled)); const row = () => t.server.state.lessons.find((l) => l.lesson_id === uuid(2)); const done = () => until('업로드 완료', async () => /업로드 완료/.test(await text('.file-list')));
+  const blocked = () => page.run(() => {
+    // External/internal deletion and other footer actions are not saves.
+    // Bind to the three controls sharing the editor's save-block reason;
+    // a positional slice also included the new hidden external-delete action.
+    const saves = [...document.querySelectorAll('.app-foot button[aria-describedby="save-why"]')];
+    if (saves.length !== 3) throw new Error('Expected draft, save and platform-selection controls');
+    const disabled = saves.map((b) => b.disabled);
+    if (disabled.some(Boolean) !== disabled.every(Boolean)) throw new Error('Save controls disagree about blocking');
+    return disabled.every(Boolean);
+  }); const row = () => t.server.state.lessons.find((l) => l.lesson_id === uuid(2)); const done = () => until('업로드 완료', async () => /업로드 완료/.test(await text('.file-list')));
 
   const clean = () => assert.deepEqual(t.server.contractErrors, []);
 
@@ -63,8 +72,8 @@ appSuite('I2 레슨: 사진과 자료', (t, { page, count, lowContrast, text, un
     await open(); t.server.state.storage = 'hold'; await choose('사진.png'); await until('막힘', blocked); await press('플랫폼', '.app-bar'); await seen('dialog'); assert.doesNotMatch(await text('dialog'), /임시저장하고/); await press('버리고 나가기', 'dialog'); await until('이동', async () => /아직 이 플랫폼을 조회하지|저장된 정보|직접 고치거나|조회를 지원하는지 확인 전/.test(await text('.app-main'))); await until('전송', async () => Boolean(t.server.state.release)); t.server.state.release(); await type('body', '').catch(() => {}); assert.deepEqual(page.errors.filter((e) => !/Failed to load/.test(e)), []);
   });
   const intro = () => panel('/lesson','intro_video'); const video = async (value) => { await openPanel('/lesson','intro_video'); return type(`${intro()} input[type=url]`, value); }; const names = () => page.run(() => [...document.querySelectorAll('.file-row strong')].filter((e) => e.checkVisibility()).map((e) => e.textContent));
-  test('유튜브 주소는 바깥 자료로 저장하고, 자동 등록이 막힌다고 넣기 전부터 알린다', async () => {
-    await open(); await openPanel('/lesson','intro_video'); assert.match(await text(`${intro()} [id$="-note"]`), /준비 검사에서 확인합니다/); await video('https://youtu.be/abcdefghijk?si=x'); assert.equal(await blocked(), true); assert.match(await text('#save-why'), /유튜브 주소를 추가하거나 지우면/);
+  test('유튜브 주소는 바깥 자료로 저장하고, 플랫폼별 등록 가능 여부는 준비 검사에서 확인한다', async () => {
+    await open(); await openPanel('/lesson','intro_video'); assert.match(await text(`${intro()} [id$="-note"]`), /주소만 저장하며 플랫폼별 등록 가능 여부.*준비 검사에서 확인합니다/); await video('https://youtu.be/abcdefghijk?si=x'); assert.equal(await blocked(), true); assert.match(await text('#save-why'), /유튜브 주소를 추가하거나 지우면/);
     await press('영상 추가'); assert.equal(await blocked(), false); assert.deepEqual(await names(), ['유튜브 영상 abcdefghijk']); assert.match(await text('.file-row'), /저장 전/); assert.doesNotMatch(await text('.file-row'), /업로드/); assert.equal(await count('.file-row'),1); assert.equal(await page.run(() => document.activeElement.matches('[data-material-purpose="intro_video"] input[type=url]')), true);
     await press('저장'); await until('저장', async () => row().materials.length === 1); assert.deepEqual(row().materials, [{ url: 'https://www.youtube.com/watch?v=abcdefghijk', targets: ['/latest/lesson'], purpose:'intro_video' }]); await until('저장됨', async () => /저장됨/.test(await text('.file-row'))); assert.equal(called('F01'), 0);
     await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); await openPanel(); assert.deepEqual(await names(), ['유튜브 영상 abcdefghijk']); assert.equal(await count('.file-row img'), 0);

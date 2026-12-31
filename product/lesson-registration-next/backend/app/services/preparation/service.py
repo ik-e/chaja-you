@@ -72,6 +72,8 @@ _EFFECTS = {
     Purpose.DELETE: "EXTERNAL_DELETE",
 }
 _MESSAGES = {
+    "PROMPIE_SERVICE_MAPPING_REQUIRED": "프람피에서 지원하는 레슨 주제를 선택해 주세요.",
+    "PROMPIE_SERVICE_REGISTRATION_REQUIRED": "선택한 서비스가 프람피에 등록되어 있지 않습니다. 서비스 등록 후 다시 조회해 주세요.",
     "EXTERNAL_OBSERVATION_REQUIRED": "연결된 외부 등록물을 로그인 후 다시 조회해 주세요.",
     "EXTERNAL_OBSERVATION_UNCONFIRMED": "현재 외부 등록물의 조회 결과를 확정하지 못했습니다. 다시 조회해 주세요.",
     "EXTERNAL_OBSERVATION_INCOMPLETE": "외부 입력값을 확인하지 못했습니다. 등록물을 다시 조회해 주세요.",
@@ -266,11 +268,16 @@ class PreparationService:
         supplements=None,
         update_fields=None,
         observations=None,
+        profile_sources=None,
     ) -> Json:
         purpose = Purpose(operation)
         supplements = supplements or {}
         update_fields = update_fields or {}
         observations = observations or {}
+        profile_sources = profile_sources or {}
+        if profile_sources and (purpose is not Purpose.UPDATE or len(targets)!=1 or set(profile_sources)!=set(targets)
+                or supplements or update_fields):
+            raise Conflict("Soomgo public profile update requires separate preparation.")
         from app.services.kmong_reconcile import SUPPORTED_UPDATE_FIELDS
         if (set(update_fields)-set(targets) or (update_fields and purpose is not Purpose.UPDATE)
                 or any(fields!=SUPPORTED_UPDATE_FIELDS for fields in update_fields.values())
@@ -287,7 +294,8 @@ class PreparationService:
             self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors,
                               *supplements.get((lesson_id, platform_id), ({}, False)),
                               update_fields=update_fields.get((lesson_id,platform_id)),
-                              external_observation=observations.get((lesson_id,platform_id)))
+                              external_observation=observations.get((lesson_id,platform_id)),
+                              profile_source=profile_sources.get((lesson_id,platform_id)))
             for lesson_id, platform_id in targets
         ]
         executable = [i for i, o in enumerate(outcomes) if o.public["executable"]]
@@ -318,6 +326,10 @@ class PreparationService:
                     )
                 ):
                     raise Conflict("레슨 자료가 변경되었습니다. 다시 준비해 주세요.")
+                if basis_target.get("pins", {}).get("soomgo_profile_source") is not None:
+                    from app.services.lesson.soomgo_profile_source import match_source
+                    if not match_source(uow,account_id,basis_target["pins"]["soomgo_profile_source"]):
+                        raise Conflict("Source lesson changed; prepare again.")
                 for material in basis_target.get("material_files", []):
                     if cleanup_fenced(uow, account_id, UUID(material["file_id"])):
                         raise Conflict(
@@ -335,6 +347,7 @@ class PreparationService:
                             {"lesson_id": str(l), "platform_id": p,
                              **({"supplement": supplements[(l,p)][0], "omit_materials": supplements[(l,p)][1]} if (l,p) in supplements else {}),
                              **({"update_fields": update_fields[(l,p)]} if (l,p) in update_fields else {}),
+                             **({"soomgo_profile_source_lesson_id": str(profile_sources[(l,p)])} if (l,p) in profile_sources else {}),
                              **({"observation_work_id": observations[(l,p)]["work_id"]}
                                 if type(observations.get((l,p), {}).get("work_id")) is int else {})} for l, p in targets
                         ],
@@ -382,6 +395,7 @@ class PreparationService:
         omit_materials=False,
         update_fields=None,
         external_observation=None,
+        profile_source=None,
     ) -> _Outcome:
         base = {"lesson_id": str(lesson_id), "platform_id": platform_id}
         if update_fields is not None:
@@ -434,6 +448,11 @@ class PreparationService:
             applied, target_url = links[0], links[0]["url"]
             if not is_safe_business_url(target_url):
                 return blocked("UNSAFE_TARGET_URL")
+        if snapshot.homepage_url=="https://soomgo.com":
+            resolved=CreateTarget(snapshot.platform_id,lesson_id) if purpose is Purpose.CREATE else LinkedDetail(snapshot.platform_id,lesson_id,target_url)
+            try:latest_snapshot,support=self._reference.snapshot(platform_id,purpose,resolved)
+            except (ReferenceMissing,NotFound):return blocked("REFERENCE_UNAVAILABLE",target_url)
+            if (latest_snapshot.row_id,latest_snapshot.digest)!=(snapshot.row_id,snapshot.digest):return blocked("REFERENCE_UNAVAILABLE",target_url)
         if support.availability != "supported":
             code = (
                 "SUPPORT_UNSUPPORTED"
@@ -503,6 +522,24 @@ class PreparationService:
                 ) else {}
                 return blocked("EXTERNAL_SCOPE_UNRESOLVED", target_url, **extra)
 
+        if (purpose is Purpose.UPDATE and snapshot.homepage_url == "https://hiphopplaya.com"
+                and isinstance(self._converter, ConversionEngine)):
+            from app.services.lesson.playa_observation import exact_board_values, reference_pin_matches
+            from app.services.preparation.observed_update import exact_observed_values, ObservationInvalid
+            try:
+                observed_fields, observed_at = exact_observed_values(
+                    external_observation, platform_id, lesson_id, target_url, self._s.clock())
+                observed_fields = exact_board_values(observed_fields)
+                if observed_fields is None:
+                    raise ObservationInvalid("EXTERNAL_OBSERVATION_INCOMPLETE")
+                if not run_read(self._s.uow_factory, lambda uow: reference_pin_matches(
+                        uow, external_observation.get("work_id"), account_id, platform_id,
+                        lesson_id, target_url, snapshot)):
+                    raise ObservationInvalid("EXTERNAL_OBSERVATION_UNCONFIRMED")
+                times = {observed_at}
+            except ObservationInvalid as exc:
+                return blocked(str(exc), target_url)
+
         pins = {
             "operation": purpose.value,
             "lesson_id": str(lesson_id),
@@ -521,8 +558,58 @@ class PreparationService:
             if recovery_basis is not None:
                 pins["independent_delete_basis"]=recovery_basis
             return self._delete(base, lesson, target_url, pins, blocked)
-        if lesson.latest is None:
+        conversion_latest=lesson.latest
+        if profile_source is not None:
+            from app.adapters.browser.soomgo_services import PUBLIC_PROFILE_PATTERN
+            from app.adapters.browser.soomgo_quote import quote_reference_supported
+            from app.services.lesson.soomgo_profile_source import source_projection, source_pin
+            from app.services.lesson.playa_observation import reference_pin_matches
+            if (snapshot.homepage_url!="https://soomgo.com" or not quote_reference_supported(snapshot.reference)
+                    or purpose is not Purpose.UPDATE or not target_url or not re.fullmatch(PUBLIC_PROFILE_PATTERN,target_url)
+                    or profile_source==lesson_id or not isinstance(observed_fields,dict)
+                    or not run_read(self._s.uow_factory,lambda uow:reference_pin_matches(uow,external_observation.get("work_id"),account_id,platform_id,lesson_id,target_url,snapshot))):
+                return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
+            source=run_read(self._s.uow_factory,lambda uow:uow.lessons.get(profile_source,account_id))
+            if source is None or source.retired_at is not None or not source.latest:
+                return blocked("CONV_NO_LATEST",target_url)
+            conversion_latest=source_projection(source.latest)
+            pins["soomgo_profile_source"]=source_pin(source)
+        if conversion_latest is None:
             return blocked("CONV_NO_LATEST", target_url, lesson_path="/latest")
+        required_service = None
+        pending_cleanup = None
+        if purpose is Purpose.CREATE and snapshot.homepage_url == "https://prompie.com":
+            from app.adapters.browser.prompie_service_catalog import music_service_label, select_curriculum_service, verify_service_groups
+            if not isinstance(external_observation, dict):
+                return blocked("EXTERNAL_OBSERVATION_REQUIRED")
+            work_id = external_observation.get("work_id")
+            request = run_read(self._s.uow_factory, lambda uow: uow.operations.get(work_id)) if type(work_id) is int else None
+            if (request is None or request.account_id != account_id
+                    or not timedelta(0) <= self._s.clock() - request.created_at <= timedelta(minutes=5)
+                    or external_observation.get("operation") != "READ" or external_observation.get("status") != "ended"):
+                return blocked("EXTERNAL_OBSERVATION_UNCONFIRMED")
+            rows = [r for r in external_observation.get("results", []) if isinstance(r, dict)
+                    and r.get("platform_id") == platform_id and r.get("lesson_id") is None]
+            if len(rows) != 1 or rows[0].get("read_status") != "confirmed" or rows[0].get("error"):
+                return blocked("EXTERNAL_OBSERVATION_UNCONFIRMED")
+            try:
+                groups = verify_service_groups(rows[0].get("prompie_services"),
+                                               {i["url"] for i in rows[0]["items"]})
+            except (KeyError, TypeError, ValueError):
+                return blocked("EXTERNAL_OBSERVATION_INCOMPLETE")
+            try:
+                pins["prompie_service"] = select_curriculum_service(lesson.latest, groups)
+            except ValueError as exc:
+                if str(exc) != "PROMPIE_SERVICE_REGISTRATION_REQUIRED":
+                    return blocked(str(exc), lesson_path="/latest/lesson/subject")
+                if snapshot.version != 4:
+                    return blocked("WRITE_PLAN_UNAVAILABLE")
+                required_service = music_service_label(lesson.latest.get("lesson", {}).get("subject"))
+            if required_service is None:
+                base["prompie_service"] = pins["prompie_service"]
+                if snapshot.version == 4:
+                    from app.services.prompie_membership import pending_cleanup_for_service
+                    pending_cleanup = run_read(self._s.uow_factory, lambda uow: pending_cleanup_for_service(uow,account_id,platform_id,pins["prompie_service"],groups))
         pins["latest_digest"] = _digest(lesson.latest)
         pins["materials_digest"] = _digest(lesson.materials)
         from app.services.lesson.materials import latest_materials
@@ -571,7 +658,7 @@ class PreparationService:
                     account_id=account_id,
                     lesson_id=lesson_id,
                     purpose=purpose,
-                    latest=lesson.latest,
+                    latest=conversion_latest,
                     materials=materials,
                     snapshot=snapshot,
                     support=support,
@@ -697,6 +784,13 @@ class PreparationService:
             if preflight_error := self._kmong_execution_preflight(result, snapshot, account_id, lesson_id):
                 result = replace(result, error=preflight_error)
         from app.adapters.browser.board import ROUTES, compile_board_plan
+        if (snapshot.homepage_url == "https://hiphopplaya.com" and purpose is Purpose.UPDATE
+                and isinstance(observed_fields, dict) and result.readiness == "READY_FOR_APPROVAL"
+                and not result.error and not result.items and not result.unresolved):
+            # Complete fresh native comparison, not an internal applied snapshot.
+            public = {**base,"target_url":target_url,"executable":False,"update_status":"no_change",
+                      "inputs":[],"changes":[],"missing":[],"errors":[],"effects":[]}
+            return self._finish(public,{**base,"executable":False,"update_status":"no_change"},blocked,target_url)
         if snapshot.homepage_url in ROUTES and result.readiness=="READY_FOR_APPROVAL" and not result.error:
             inputs=tuple({**row, **({"expected_previous":row["applied_value"]} if "applied_value" in row else {})}
                          for row in result.items if row.get("value") is not None and row.get("status") in _INPUT_STATUSES)
@@ -714,7 +808,7 @@ class PreparationService:
             try: compile_prompie_plan(cmd,snapshot.reference,"validation")
             except WritePlanRejected:
                 result=replace(result,error=_error("WRITE_PLAN_UNAVAILABLE"))
-        if snapshot.homepage_url == "https://soomgo.com" and result.readiness == "READY_FOR_APPROVAL" and not result.error:
+        if snapshot.homepage_url == "https://soomgo.com" and result.readiness == "READY_FOR_APPROVAL" and not result.error and not any(str(r.get("field_id","")).startswith("SOOMGO-QUOTE-") for r in result.items):
             from app.adapters.browser.soomgo_services import compile_soomgo_update, SOOMGO_WRITE_ROUTES
             inputs = tuple({**r, "expected_previous": r["applied_value"]} for r in result.items)
             cmd = WriteCommand(0, 0, account_id, LinkedDetail(snapshot.platform_id, lesson_id, target_url),
@@ -748,13 +842,30 @@ class PreparationService:
             # W01 must compile the exact same projection and check material authority used at W03.
             from app.services.write_projection import approved_text_plan, reference_text_mappings
             from app.services.lesson.materials import approved_material_routes_match
-            if (approved_text_plan(outcome.basis, reference_text_mappings(snapshot, snapshot.platform_id)) is None
+            approved_plan=approved_text_plan(outcome.basis, reference_text_mappings(snapshot, snapshot.platform_id))
+            if snapshot.homepage_url=="https://soomgo.com" and approved_plan is not None and any(str(i.get("field_id","")).startswith("SOOMGO-QUOTE-") for i in approved_plan.inputs):
+                from app.adapters.browser.soomgo_quote import compile_quote_plan
+                target=CreateTarget(snapshot.platform_id,lesson_id) if purpose is Purpose.CREATE else LinkedDetail(snapshot.platform_id,lesson_id,target_url)
+                cmd=WriteCommand(0,0,account_id,target,purpose,snapshot.version,inputs=approved_plan.inputs,
+                    expected_effects=("EXTERNAL_"+purpose.value,),locator_bindings=snapshot.locator_bindings)
+                try:compile_quote_plan(cmd,snapshot.reference)
+                except WritePlanRejected:approved_plan=None
+            if (approved_plan is None
                     or not approved_material_routes_match(lesson.materials or [], outcome.basis,
                                                           purpose.value, snapshot.homepage_url)):
                 public = {**outcome.public, "executable": False, "effects": [],
                           "errors": [*outcome.public["errors"], _error("WRITE_PLAN_UNAVAILABLE")]}
                 basis = {**base, "executable": False, "missing": public["missing"], "errors": public["errors"]}
                 return self._finish(public, basis, blocked, target_url)
+        if pending_cleanup is not None and outcome.public.get("executable"):
+            public={**outcome.public,"executable":False,"effects":[],"prompie_cleanup_required":pending_cleanup,
+                    "errors":[_error("PROMPIE_SERVICE_CLEANUP_REQUIRED",message="서비스 등록 준비를 이어서 완료해야 합니다.")]}
+            return self._finish(public,{**base,"executable":False,"errors":public["errors"]},blocked,target_url)
+        if required_service is not None and outcome.public.get("executable"):
+            public = {**outcome.public, "executable": False, "effects": [],
+                      "prompie_service_required": required_service,
+                      "errors": [_error("PROMPIE_SERVICE_REGISTRATION_REQUIRED", message="레슨 카테고리에 맞는 서비스를 먼저 등록해야 합니다.")]}
+            return self._finish(public, {**base, "executable": False, "errors": public["errors"]}, blocked, target_url)
         if purpose is Purpose.UPDATE and isinstance(observed_fields, dict) and outcome.public.get("executable"):
             outcome.public["update_status"] = "ready"
         return self._finish(outcome.public, outcome.basis, blocked, target_url)
@@ -951,7 +1062,7 @@ class PreparationService:
             {
                 "label": i.get("field_name", i["field_id"]),
                 **{k: i.get(k) for k in _PLAN_KEYS},
-                **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and str(i.get("field_id", "")).startswith("PROMPIE-P18-") and "applied_value" in i else {}),
+                **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and str(i.get("field_id", "")).startswith(("PROMPIE-P18-","SOOMGO-QUOTE-")) and "applied_value" in i else {}),
                 **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and (i.get("field_id")=="KMONG-P07-F01" or str(i.get("field_id","")).startswith(("HIPHOPLE-","HIPHOPPLAYA-","SOOMGO-"))) and i.get("applied_diff")=="CHANGED" and isinstance(i.get("applied_value"),str) else {}),
             }
             for i in executable_items

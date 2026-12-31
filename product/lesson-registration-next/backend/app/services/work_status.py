@@ -49,6 +49,8 @@ def _goal_result(operation: str, goal: JsonObject, entry: JsonObject) -> bool:
         return (entry["url"] == goal["url"] and
                 (entry["lesson_id"] is not None if entry["result"] == "confirmed" and goal["lesson_id"] is None
                  else entry["lesson_id"] == goal["lesson_id"]))
+    if entry.get("prompie_membership") != goal.get("prompie_membership"):
+        return False
     if entry.get("lesson_id") != goal.get("lesson_id"):
         return False
     if operation == "READ":

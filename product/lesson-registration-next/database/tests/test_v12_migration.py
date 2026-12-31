@@ -46,7 +46,7 @@ def _conninfo(dbname: str) -> str:
 
 def _psql(conninfo: str, script: str, *flags: str) -> subprocess.CompletedProcess:
     return subprocess.run([*PSQL, "-X", "-q", "-v", "ON_ERROR_STOP=1", *flags, "-d", conninfo],
-                          input=script, capture_output=True, text=True)
+                          input=script, capture_output=True, text=True, encoding="utf-8")
 
 
 class PgDatabase:

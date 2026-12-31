@@ -1,3 +1,4 @@
+import { requirementText } from '../../core/lesson-requirements.js';
 import { materialUrl } from '../../core/api-client.js';
 import { placeName } from '../../core/draft-recovery.js';
 import { moveOffRow } from '../../core/lesson-schema.js';
@@ -47,7 +48,7 @@ export function createMaterials({ links, form, api, onChange, onUnlink }) {
     p.error = el('span', { class: 'ui-field__error', id: `${id}-error`, role: 'alert' });
     p.video = videoLink && el('input', { class: 'ui-input', id, type: 'url', placeholder: 'https://youtu.be/영상번호', autocomplete: 'off', 'aria-describedby': `${id}-note ${id}-error`, on: { input: () => { p.error.textContent = ''; p.video.removeAttribute('aria-invalid'); onChange(); }, keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addVideo(p); } } } });
     const videoField = videoLink && el('div', { class: 'ui-field' }, el('label', { class: 'ui-field__label', for: id }, '유튜브 영상 주소'), el('div', { class: 'ui-field__line' }, p.video, button('영상 추가', { grade: 'tertiary', onClick: () => addVideo(p) })), el('span', { class: 'ui-field__note', id: `${id}-note` }, '주소만 저장하며 플랫폼별 등록 가능 여부와 실제 전송 위치는 준비 검사에서 확인합니다.'), p.error);
-    const detail = el('div', { class: 'ed-material' }, el('h4', {}, p.label, ' ', p.count), drop, p.rows, videoField, videoLink && p.urls);
+    const detail = el('div', { class: 'ed-material' }, el('h4', {}, p.label, ' ', p.count), target==='/lesson'&&requirementText('material:'+purpose)&&el('span',{class:'ui-field__note platform-requirement'},requirementText('material:'+purpose)), drop, p.rows, videoField, videoLink && p.urls);
     p.element = el('div', { class: 'ed-block', 'data-material-target': target, 'data-material-purpose': purpose }, detail); panels.set(key, p); drawPanel(p); return p.element;
   }
   function addVideo(p) {

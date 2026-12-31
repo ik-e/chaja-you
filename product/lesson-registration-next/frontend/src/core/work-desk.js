@@ -52,7 +52,20 @@ export function createDesk(store, onWorks = () => {}) {
       begin({from:{lesson_id:id},lessons:[id],operation,...(operation?{fixedOperation:true}:{})});
     },
     fromPlatform({ operation, platform_id, lesson_id, lesson_ids, update_fields, target_url }) { if (session?.submit) return; const lessons = [...new Set(lesson_ids ?? (lesson_id ? [lesson_id] : []))]; const picks=lessons.map((id)=>pickOf({lesson_id:id,platform_id,...(update_fields!==undefined ? {update_fields} : {})})); if (picks.some(priceOnly) && operation!=='UPDATE') throw new TypeError('수정 범위는 수정 업무에만 적용됩니다.'); begin({ from:{platform_id,...(typeof target_url==='string'?{target_url}:{})},operation,lessons,picks,fixedOperation:true }); },
-    retry({ from, operation, targets, explicit = false }) { begin({ from, operation, fixedOperation:true, lessons:[...new Set(targets.map((t)=>t.lesson_id))], picks:explicit ? [] : targets.map(pickOf), ...(explicit?{reviewScope:true}:{}) }); this.auto = !explicit; },
+    retry({ workId, from, operation, targets, explicit = false }) {
+      if(session?.submit)return false;
+      for(const t of targets)this.detailObservations.delete(`${t.lesson_id}:${t.platform_id}`);
+      const picks=explicit?[]:targets.map(pickOf);
+      // Retrying only failed goals is a new preparation. Retain the unfinished
+      // groups and historical results of this exact mixed batch, never reuse
+      // its earlier approval or read evidence.
+      if(isId(workId)&&session?.work===workId&&session.operation===operation&&session.batch?.plan.length>1){
+        const completed=[...session.batch.completed,{id:workId,operation}];
+        const batch={...session.batch,completed};
+        begin({from:session.from,operation,fixedOperation:true,lessons:session.lessons,picks,batch,...(explicit?{reviewScope:true}:{})});
+      }else begin({from,operation,fixedOperation:true,lessons:[...new Set(targets.map(t=>t.lesson_id))],picks,...(explicit?{reviewScope:true}:{})});
+      this.auto=!explicit;return true;
+    },
     change(next) { session = { ...session, ...next }; save(); },
     /** Migrates the old auto-created price scope only before approval.
      * An accepted or uncertain submission is immutable; it is not widened. */
@@ -101,7 +114,7 @@ export function createDesk(store, onWorks = () => {}) {
       const { operation, from, submit } = session; const keys = new Set(submit.targets.map(keyOf));
       if (prep?.id === submit.preparation_id) approved.set(id, { operation, requestId, targets: prep.targets.filter((t) => keys.has(keyOf(t))) });
       const recordedTargets=submit.targets.map((t)=>pickOf(session.picks.find((p)=>keyOf(p)===keyOf(t)) ?? t));
-      const record = { id, operation, targets: recordedTargets, from }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
+      const record = { id, operation, targets: recordedTargets, from, ...(session.soomgoCompanion&&operation==='CREATE'?{soomgoCompanion:session.soomgoCompanion}:{}) }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
     },
     approved: (id) => approved.get(id) ?? null,
     workOf: (id) => records.get(id) ?? null,

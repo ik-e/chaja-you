@@ -55,7 +55,7 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
   const changed = () => { if (editor) refresh(); };
   function open(view) {
     editor?.materials.dispose(); start = view === EMPTY ? EMPTY : tidy(view); form = view === EMPTY ? blankForm() : toForm(view.content); links = structuredClone(view.links); editor = null;
-    editor = createEditor({ form, links, api, toast, onChange: changed, onPreview: side.preview, onUnlink: () => side.clear() }); side.clear(); body.replaceChildren(...editor.elements); refresh();
+    editor = createEditor({ form, links, api, toast, onChange: changed, onPreview: side.preview, onUnlink: () => side.clear(), foldEmptyPackage: view === EMPTY && Boolean(base?.draft && !base?.latest) }); side.clear(); body.replaceChildren(...editor.elements); refresh();
   }
   function applyExternal(packet) {
     if (!base || base.lesson_id !== packet.lesson_id || !editor) return false;

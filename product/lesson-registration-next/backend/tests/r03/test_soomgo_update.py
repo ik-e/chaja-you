@@ -215,3 +215,192 @@ def test_soomgo_native_writer_recovery_of_changed_save_control(monkeypatch):
             assert result is not None and result.effect is EffectState.CONFIRMED,result
             assert registry.execute_native(key) is None and state=={'description':NEW,'writes':1}
         finally:context.close();browser.close()
+
+def test_v6_native_profile_description_exact_edit_and_restore():
+    """The verified profile write scope is one existing profile, never a quote."""
+    from pathlib import Path
+    import html
+    from playwright.sync_api import sync_playwright
+    from app.adapters.browser.soomgo_services import PROFILE_PUT_URL, GROUP_OPEN, GROUP_SAVE
+
+    reference = json.loads((Path(__file__).parents[2] /
+        "app/adapters/platform_seed/reference_candidates/soomgo-v6.json").read_text(encoding="utf-8"))["reference"]
+    original = "  " + FORM[DESC] + "\n "
+    updated = NEW
+    state = {"description": original, "writes": [], "quote": {"title": "Existing quote", "amount": 250000}}
+    endpoint = PROFILE_PUT_URL.format(user_id="123")
+    label = GROUP_OPEN["description"].split("=", 1)[1]
+    placeholder = UPDATE_FIELDS[DESC][2].split("=", 1)[1]
+    save_label = GROUP_SAVE["description"].split('name="', 1)[1].split('"', 1)[0]
+    cors = {"Access-Control-Allow-Origin": "https://soomgo.com",
+            "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type"}
+
+    def fixture(route):
+        req = route.request
+        if req.method == "GET" and req.url == "https://soomgo.com/profile":
+            body = f"""<a href="{URL}">\ubbf8\ub9ac\ubcf4\uae30</a><button onclick="document.querySelector('section').hidden=false">{label}</button>
+            <section hidden><textarea placeholder="{placeholder}">{html.escape(state['description'])}</textarea>
+              <button onclick="fetch('{endpoint}',{{method:'PUT',headers:{{'Content-Type':'application/json'}},
+                body:JSON.stringify({{serviceDescription:document.querySelector('textarea').value}})}})">{save_label}</button></section>"""
+            route.fulfill(status=200, content_type="text/html; charset=utf-8", body=body)
+        elif req.method == "GET" and req.url == URL:
+            route.fulfill(status=200, content_type="text/html; charset=utf-8", body=(
+                '<div class="profile-info"><h1 class="profile-name">Teacher</h1><p>Music lessons</p></div>'
+                '<div id="about"><div class="profile-service-desc"><span class="description">' +
+                html.escape(state["description"]) +
+                '</span></div><div class="profile-service-list"><button>Rap</button></div></div>'))
+        elif req.url == endpoint and req.method == "OPTIONS":
+            route.fulfill(status=204, headers=cors)
+        elif req.url == endpoint and req.method == "PUT":
+            body = req.post_data_json
+            assert set(body) == {"serviceDescription"}
+            state["writes"].append(body)
+            state["description"] = body["serviceDescription"]
+            route.fulfill(status=200, headers=cors, json={})
+        else:
+            route.abort()
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        context = browser.new_context(service_workers="block")
+        context.route("**/*", fixture)
+        page = context.new_page()
+        try:
+            change = replace(command(old=original.strip(), new=updated), reference_version=6)
+            result = execute_soomgo_update(page, change, reference)
+            assert result.effect is EffectState.CONFIRMED, result
+            assert state["description"] == "  " + updated + "\n "
+            # Restore is separately authorized, with independent current-value
+            # precondition and new claim, rather than a replay of the first.
+            restore = replace(command(old=updated, new=original.strip()), reference_version=6,
+                              claim_record_id=102, work_record_id=103)
+            result = execute_soomgo_update(page, restore, reference)
+            assert result.effect is EffectState.CONFIRMED, result
+            assert state["description"] == original
+            assert state["writes"] == [
+                {"serviceDescription": "  " + updated + "\n "},
+                {"serviceDescription": original},
+            ]
+            assert state["quote"] == {"title": "Existing quote", "amount": 250000}
+        finally:
+            context.close()
+            browser.close()
+
+def test_v6_native_profile_summary_only_preserves_full_group_and_restores():
+    """Same intro modal sends all native settings, but only summary may change."""
+    from pathlib import Path
+    from copy import deepcopy
+    import html
+    from playwright.sync_api import sync_playwright
+    from app.adapters.browser.soomgo_services import PROFILE_PUT_URL, GROUP_OPEN
+
+    reference = json.loads((Path(__file__).parents[2] /
+        "app/adapters/platform_seed/reference_candidates/soomgo-v6.json").read_text(encoding="utf-8"))["reference"]
+    original_summary = "Music recording,album production and personal lessons"
+    modified_summary = original_summary.replace("recording,album", "recording, album")
+    link_hosts = ("mywebsite.com", "facebook.com", "x.com", "instagram.com", "blog.naver.com", "story.kakao.com")
+    links = [{"kind": "HOMEPAGE", "url": "https://teacher.example.com"}]
+    baseline = {"nickName": "Teacher", "intro": original_summary,
+                "basic": {"distance": 10, "startTime": "10:00", "endTime": "20:00"},
+                "additional": {"employeeCount": 1}, "links": links}
+    state = {"profile": deepcopy(baseline), "writes": [], "quote": {"title": "Existing quote", "amount": 250000}}
+    endpoint = PROFILE_PUT_URL.format(user_id="123")
+    open_label = GROUP_OPEN["intro"].split("=", 1)[1]
+    cors = {"Access-Control-Allow-Origin": "https://soomgo.com",
+            "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
+            "Access-Control-Allow-Headers": "Content-Type"}
+
+    def fixture(route):
+        req = route.request
+        if req.method == "GET" and req.url == "https://soomgo.com/profile":
+            native = state["profile"]
+            inputs = "".join(f'<input placeholder="{host}" value="{html.escape(links[0]["url"] if idx == 0 else "")}">' for idx, host in enumerate(link_hosts))
+            body = f"""<a href="{URL}">\ubbf8\ub9ac\ubcf4\uae30</a><button id="open" disabled>{open_label}</button>
+            <section role="dialog" hidden><input name="nickName" value="{html.escape(native['nickName'])}">
+            <textarea name="introduce">{html.escape(native['intro'])}</textarea>{inputs}
+            <input name="startTime" value="{native['basic']['startTime']}"><input name="endTime" value="{native['basic']['endTime']}">
+            <input name="employeeCount" value="{native['additional']['employeeCount']}">
+            <button id="save">\uc800\uc7a5</button></section>
+            <script>
+            let base; fetch('{endpoint}').then(r=>r.json()).then(x=>{{base=x.response;document.querySelector('#open').disabled=false;}});
+            document.querySelector('#open').onclick=()=>document.querySelector('section').hidden=false;
+            document.querySelector('#save').onclick=()=>fetch('{endpoint}',{{method:'PUT',headers:{{'Content-Type':'application/json'}},
+              body:JSON.stringify({{nickName:document.querySelector('[name=nickName]').value,intro:document.querySelector('[name=introduce]').value,
+                basic:{{...base.basic,startTime:document.querySelector('[name=startTime]').value,endTime:document.querySelector('[name=endTime]').value}},
+                additional:{{...base.additional,employeeCount:Number(document.querySelector('[name=employeeCount]').value)}},links:base.links}})}});
+            </script>"""
+            route.fulfill(status=200, content_type="text/html; charset=utf-8", body=body)
+        elif req.method == "GET" and req.url == URL:
+            native = state["profile"]
+            route.fulfill(status=200, content_type="text/html; charset=utf-8", body=(
+                '<div class="profile-info"><h1 class="profile-name">' + html.escape(native["nickName"]) +
+                '</h1><p>' + html.escape(native["intro"]) + '</p></div>'
+                '<div id="about"><div class="profile-service-desc"><span class="description">Unchanged service description</span></div>'
+                '<div class="profile-service-list"><button>Rap</button></div></div>'))
+        elif req.url == endpoint and req.method == "OPTIONS":
+            route.fulfill(status=204, headers=cors)
+        elif req.url == endpoint and req.method == "GET":
+            route.fulfill(status=200, headers=cors, json={"response": deepcopy(state["profile"])})
+        elif req.url == endpoint and req.method == "PUT":
+            body = req.post_data_json
+            assert {k:v for k,v in body.items() if k != "intro"} == {k:v for k,v in baseline.items() if k != "intro"}
+            state["writes"].append(deepcopy(body))
+            state["profile"] = deepcopy(body)
+            route.fulfill(status=200, headers=cors, json={})
+        else:
+            route.abort()
+
+    def approved(old, new, claim, work):
+        _, page_url, locator, _, _ = UPDATE_FIELDS[INTRO]
+        row = {"field_id": INTRO, "status":"READY", "value_type":"string", "value":new, "expected_previous":old,
+               "binding":{"page_url":page_url,"locator":locator,"locator_kind":"fixed"}}
+        return replace(command(), claim_record_id=claim, work_record_id=work, reference_version=6, inputs=(row,))
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        context = browser.new_context(service_workers="block")
+        context.route("**/*", fixture)
+        page = context.new_page()
+        try:
+            result = execute_soomgo_update(page, approved(original_summary, modified_summary, 101, 100), reference)
+            assert result.effect is EffectState.CONFIRMED, result
+            assert state["profile"] == {**baseline, "intro": modified_summary}
+            result = execute_soomgo_update(page, approved(modified_summary, original_summary, 102, 103), reference)
+            assert result.effect is EffectState.CONFIRMED, result
+            assert state["profile"] == baseline
+            assert state["writes"] == [{**baseline, "intro": modified_summary}, baseline]
+            assert state["quote"] == {"title": "Existing quote", "amount": 250000}
+        finally:
+            context.close()
+            browser.close()
+
+def test_intro_mismatching_native_group_diagnostics_do_not_grant_equivalence():
+    from app.adapters.browser.soomgo_services import _intro_group_shape_delta, _intro_payload
+    baseline = {
+        "nickName": "Teacher", "intro": "Original summary",
+        "basic": {"private_dynamic_key": None, "count": 1},
+        "additional": {"employees": 2},
+        "links": [{"url": "https://example.test/private-a"}, {"url": "https://example.test/private-b"}],
+    }
+    payload = {
+        **baseline, "intro": "Changed summary",
+        "basic": {"count": "1", "private_extra": False},
+        "additional": {"employees": 3},
+        "links": list(reversed(baseline["links"])),
+    }
+    expected = {"SOOMGO-P06.1-F01": "Teacher", INTRO: "Changed summary"}
+    original = {"SOOMGO-P06.1-F01": "Teacher", INTRO: "Original summary"}
+    assert not _intro_payload(payload, expected, baseline, original)
+    shape = _intro_group_shape_delta(baseline, payload)
+    assert shape["basic"] == {"baseline_type":"object","payload_type":"object",
+        "object_missing_keys":1,"object_missing_null":1,"object_added_keys":1,"type_mismatch":1}
+    assert shape["additional"]["scalar_mismatch"] == 1
+    assert shape["links"]["array_reordered"] == 1
+    logged = repr(shape)
+    for forbidden in ("private_dynamic_key","private_extra","employees","https://","Teacher","Original summary","Changed summary"):
+        assert forbidden not in logged
+    # Even a shape-only permutation of links is not accepted as equivalent.
+    assert not _intro_payload({**baseline,"intro":"Changed summary","links":payload["links"]},
+                              expected, baseline, original)
+    assert _intro_payload({**baseline,"intro":"Changed summary"}, expected, baseline, original)

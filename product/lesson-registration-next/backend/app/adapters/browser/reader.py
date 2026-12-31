@@ -405,21 +405,36 @@ class PlaywrightReadAdapter:
             if (isinstance(target,PlatformList) and scope is ObservationScope.LIST and
                     profile.origin=="https://soomgo.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
                 from app.adapters.browser.soomgo_services import open_own_soomgo_profile, read_soomgo_public_form
+                from app.adapters.browser.soomgo_quote import quote_reference_supported, read_quote_owner_list, quote_detail_url
                 url=open_own_soomgo_profile(page,reference)
-                if url is None:
-                    return result(ObservationStatus.UNKNOWN,reason="structure_changed")
-                form=read_soomgo_public_form(page,reference,url)
+                form=read_soomgo_public_form(page,reference,url) if url else None
+                at=_now()
+                items=[{"url":url,"title":form["SOOMGO-P06.1-F01"],
+                    "observation":{"registration_status":{"state":"present","value":"registered","observed_at":at.isoformat()},
+                        "exposure_status":{"state":"unsupported"},"review":{"state":"unsupported"},"student_requests":{"state":"unsupported"}}}] if form else []
+                if quote_reference_supported(reference):
+                    try:
+                        quotes=read_quote_owner_list(page,reference)
+                        at=_now()
+                        items.extend({"url":quote_detail_url(identity),"title":row["title"],
+                            "observation":{"registration_status":{"state":"present","value":"quote_template_exists","observed_at":at.isoformat()},
+                             "exposure_status":{"state":"not_applicable"},"review":{"state":"not_applicable"},"student_requests":{"state":"not_applicable"}}}
+                            for identity,row in quotes.items())
+                    except (PlaywrightError,ValueError,TypeError):
+                        return result(ObservationStatus.PARTIAL if items else ObservationStatus.UNKNOWN,reason="structure_changed",items=items)
+                    return result(ObservationStatus.CONFIRMED if form else ObservationStatus.PARTIAL,at,items=items)
                 if not form:
                     return result(ObservationStatus.UNKNOWN,reason="structure_changed")
-                at=_now()
-                return result(ObservationStatus.CONFIRMED,at,items=[{"url":url,"title":form["SOOMGO-P06.1-F01"],
-                    "observation":{"registration_status":{"state":"present","value":"registered","observed_at":at.isoformat()},
-                        "exposure_status":{"state":"unsupported"},"review":{"state":"unsupported"},"student_requests":{"state":"unsupported"}}}])
+                return result(ObservationStatus.CONFIRMED,at,items=items)
             if (isinstance(target, PlatformList) and scope is ObservationScope.LIST
                     and profile.origin == "https://prompie.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
                 from app.adapters.browser.prompie_lesson import read_prompie_own
-                status, items = read_prompie_own(page, reference)
-                return result(status, items=items, reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
+                groups = []
+                status, items = read_prompie_own(page, reference, service_groups=groups)
+                fields = ((ObservedField("prompie_service_groups", FieldState.PRESENT, groups),)
+                          if status is ObservationStatus.CONFIRMED else ())
+                return result(status, items=items, fields=fields,
+                              reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
             if (isinstance(target,PlatformList) and scope is ObservationScope.LIST
                     and profile.origin=="https://hiphople.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
                 from app.adapters.browser.board_read import read_le_own
@@ -450,6 +465,23 @@ class PlaywrightReadAdapter:
             if isinstance(target, (LinkedDetail, ExternalDetail)) and scope is ObservationScope.DETAIL:
                 if profile.origin == "https://soomgo.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
                     from app.adapters.browser.soomgo_services import read_own_soomgo_profile_form
+                    from app.adapters.browser.soomgo_quote import quote_bookmark_id, read_owned_quote, quote_reference_supported, quote_observed_form
+                    if quote_bookmark_id(target.url) is not None:
+                        if not quote_reference_supported(reference):
+                            return result(ObservationStatus.UNKNOWN,reason="read_support_unverified")
+                        try:
+                            facts=read_owned_quote(page,reference,target.url)
+                        except (PlaywrightError,ValueError,TypeError):
+                            return result(ObservationStatus.UNKNOWN,reason="structure_changed")
+                        at=_now()
+                        if facts is None:
+                            return result(ObservationStatus.NOT_FOUND,at)
+                        form=quote_observed_form(facts)
+                        fields=(ObservedField("soomgo_quote_form",FieldState.PRESENT,form,
+                            _evidence_ref(profile.platform_id,target.url,"soomgo_quote_form",form,at)),
+                            ObservedField("registration_status",FieldState.PRESENT,"quote_template_exists"),
+                            *(ObservedField(k,FieldState.NOT_APPLICABLE) for k in ("exposure_status","review","student_requests")))
+                        return result(ObservationStatus.CONFIRMED,at,items=[{"url":target.url,"title":facts.title}],fields=fields)
                     form=read_own_soomgo_profile_form(page,reference,target.url)
                     if not form:
                         return result(ObservationStatus.UNKNOWN, reason="structure_changed")
@@ -465,13 +497,16 @@ class PlaywrightReadAdapter:
                     return result(ObservationStatus.CONFIRMED,at,items=[{"url":target.url,"title":form["SOOMGO-P06.1-F01"]}],fields=fields)
                 if profile.origin == "https://prompie.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
                     from app.adapters.browser.prompie_lesson import read_prompie_form
-                    status, form = read_prompie_form(page, reference, target.url)
+                    service_info = {}
+                    status, form = read_prompie_form(page, reference, target.url, service_info=service_info)
                     at = _now()
                     if status is not ObservationStatus.CONFIRMED or form is None:
                         return result(status, at)
                     title = form["PROMPIE-P18-F01"]
                     fields = (ObservedField("prompie_form", FieldState.PRESENT, form,
                                 _evidence_ref(profile.platform_id,target.url,"prompie_form",form,at)),
+                              ObservedField("prompie_service_identity", FieldState.PRESENT, service_info,
+                                _evidence_ref(profile.platform_id,target.url,"prompie_service_identity",service_info,at)),
                               ObservedField("registration_status", FieldState.PRESENT, "\ub4f1\ub85d\ub428", _evidence_ref(profile.platform_id,target.url,"registration_status","\ub4f1\ub85d\ub428",at)),
                               *(ObservedField(k,FieldState.UNSUPPORTED,None,None) for k in ("exposure_status","review","student_requests")))
                     return result(status, at, items=[{"url":target.url,"title":title}], fields=fields)
@@ -539,26 +574,40 @@ class PlaywrightReadAdapter:
                     fields = (*fields, ObservedField("le_form", FieldState.PRESENT, facts,
                                 _evidence_ref(profile.platform_id, target.url, "le_form", facts, observed_at)))
                 if profile.origin=="https://hiphopplaya.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
-                    from app.adapters.browser.board import PLAYA,_id
+                    from app.adapters.browser.playa_detail import owned_playa_detail_reason, public_playa_category, public_playa_body_markup
                     from app.services.lesson.playa_html import sanitize_playa_markup,playa_image_reference
+                    # Public advert content alone is not ownership. Wait until
+                    # the detail UI loads, then inspect the existing native owner
+                    # edit link without clicking or visiting the edit form.
+                    page.wait_for_load_state("load",timeout=8_000)
+                    reason=owned_playa_detail_reason(page,reference,target.url)
+                    if reason:
+                        return result(ObservationStatus.UNKNOWN,observed_at,reason=reason)
                     cat=next((f.value for f in fields if f.field_id=="category" and f.state is FieldState.PRESENT),None)
+                    cat=public_playa_category(page,cat)
                     body=page.locator("#resContents")
-                    if _id(PLAYA.detail,target.url) is not None and _id(PLAYA.detail,page.url)==_id(PLAYA.detail,target.url) and title and cat and body.count()==1:
-                        # The platform expands image/preview markup after DOMContentLoaded.
-                        # Do not mistake the early text-only DOM for the final observed body.
-                        page.wait_for_load_state("load",timeout=8_000)
+                    title_node=page.locator("#writeSubject")
+                    # Generic list titles collapse display whitespace. The
+                    # comparison witness keeps the native title's actual text.
+                    native_title=(title_node.text_content() or "").strip() if title_node.count()==1 and title_node.is_visible() else None
+                    body_count=body.count()
+                    if native_title and cat and body_count==1:
                         facts=body.evaluate("""n=>({description:n.innerText.trim(),body_html:n.innerHTML.trim(),
                           image_urls:[...n.querySelectorAll('img')].map(i=>i.src),
                           link_urls:[...n.querySelectorAll('a[href]')].map(a=>a.href)})""")
-                        safe=sanitize_playa_markup(facts["body_html"])
+                        safe=sanitize_playa_markup(public_playa_body_markup(facts["body_html"]))
                         facts["body_html"]=safe.html if safe else None
                         facts["format_partial"]=safe is None or safe.omitted
                         from app.services.operations.safety import is_safe_business_url
                         facts["image_urls"]=list(dict.fromkeys(v for v in facts["image_urls"] if playa_image_reference(v)))
                         facts["link_urls"]=[v for v in facts["link_urls"] if is_safe_business_url(v)]
-                        facts.update(title=title,category=cat)
+                        facts.update(title=native_title,category=cat)
+                        logging.getLogger(__name__).info("playa_detail_projection title_present=true category_present=true body_count=1 format_partial=%s image_count=%d comparable=%s",
+                            facts["format_partial"],len(facts["image_urls"]),bool(safe and not safe.omitted and not safe.images and safe.html.startswith("<")))
                         fields=(*fields,ObservedField("playa_form",FieldState.PRESENT,facts,
                                     _evidence_ref(profile.platform_id,target.url,"playa_form",facts,observed_at)))
+                    else:
+                        logging.getLogger(__name__).info("playa_detail_projection title_present=%s category_present=%s body_count=%d",bool(native_title),bool(cat),body_count)
                 if profile.origin == "https://kmong.com" and isinstance(reference, dict) and reference.get("version", 0) >= 8:
                     from app.adapters.browser.kmong_public import read_kmong_public_form
                     description_selector = profile.detail_fields.get("description")

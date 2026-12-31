@@ -18,7 +18,9 @@ export function readView(results, platformId) {
     }
   }
   const errors = own.map((r) => r.error).filter((e) => e && e.code !== NOT_FOUND);
-  return { items, failure: items.length === 0 ? errors[0] ?? null : null, partial: items.length > 0 && (errors.length > 0 || conflict) };
+  const grouped = own.filter(r=>r.lesson_id===undefined && r.read_status==='confirmed' && Array.isArray(r.prompie_services));
+  const serviceGroups = grouped.length===1 ? grouped[0].prompie_services : [];
+  return { items, serviceGroups, failure: items.length === 0 && !serviceGroups.length ? errors[0] ?? null : null, partial: (items.length > 0 || serviceGroups.length > 0) && (errors.length > 0 || conflict) };
 }
 
 const AVAILABILITY = { unsupported: '이 플랫폼은 가져오기를 지원하지 않습니다', unverified: '가져오기를 지원하는지 확인 전입니다' };
