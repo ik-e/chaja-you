@@ -140,3 +140,33 @@ def test_reader_only_projects_owned_playa_detail(links,expected_status):
                 TITLE:"Fixture title",CATEGORY:"\ud64d\ubcf4",
                 BODY:"<p>Freeform price 250,000 won; no structured pricing field.</p>"}
         assert hits == [("GET",URL)]
+
+@pytest.mark.parametrize('status,redirect,login,expected,reason',[
+    (404,False,False,ObservationStatus.NOT_FOUND,'exact_http_not_found'),
+    (410,False,False,ObservationStatus.NOT_FOUND,'exact_http_not_found'),
+    (404,False,True,ObservationStatus.AUTH_REQUIRED,None),
+    (403,False,False,ObservationStatus.UNKNOWN,'http_403'),
+    (429,False,False,ObservationStatus.UNKNOWN,'http_429'),
+    (404,True,False,ObservationStatus.UNKNOWN,'detail_redirect_unconfirmed'),
+])
+def test_native_exact_absence_status_not_access_or_redirect(status,redirect,login,expected,reason):
+    target=LinkedDetail(PID,LID,URL)
+    other=PLAYA.origin+'/g2/bbs/board.php?bo_table=advertise'
+    with sync_playwright() as pw, offline_board_browser(pw) as (browser,bridge):
+        ctx=browser.new_context(ignore_https_errors=True,service_workers='block')
+        hits=[]
+        def handle(route):
+            req=route.request
+            if req.url==URL and redirect:
+                route.fulfill(status=302,headers={'location':other});return
+            if req.url not in (URL,other):route.abort();return
+            marker='fa-power-off' if login else 'fa-user'
+            route.fulfill(status=status,content_type='text/html; charset=utf-8',body=f'<div id="top_login"><i class="{marker}">Account</i></div>')
+        ctx.route('**/*',handle)
+        try:
+            reader=PlaywrightReadAdapter({PID:PROFILE},None,BrowserSettings(settle_timeout_ms=100))
+            page=ctx.new_page();page.on('request',lambda req:hits.append((req.method,req.url)))
+            evidence=reader._observe_page(page,7,target,ObservationScope.DETAIL,PROFILE,REF)
+            assert evidence.status is expected and evidence.reason_code==reason
+            assert hits==([('GET',URL),('GET',other)] if redirect else [('GET',URL)])
+        finally:ctx.close()

@@ -234,7 +234,20 @@ export async function workPage({ api, desk, toast, review, settings, lessons, fa
       // W04 is evidence for that exact read, not a client-side account status label.
       const fresh=await Promise.all(chosen.map(l=>api.call('L03',{params:{lesson_id:l.lesson_id}})));
       if(gone)return false;
-      if(fresh.some((r,i)=>!r.ok||fingerprint(r.data)!==fingerprint(chosen[i]))){frame.say('warn','레슨 저장값이나 연결이 바뀌었습니다. 다시 플랫폼 선택부터 확인해 주세요.');return false;}
+      if(fresh.some((r,i)=>!r.ok||fingerprint(r.data)!==fingerprint(chosen[i]))){
+        const deleted=picks.find(p=>{
+          const old=chosen.find(l=>l.lesson_id===p.lesson_id),next=fresh.find(r=>r.ok&&r.data.lesson_id===p.lesson_id)?.data;
+          const link=old?.applied?.find(a=>a.platform_id===p.platform_id);
+          return link&&next&&!(next.applied??[]).some(a=>a.platform_id===p.platform_id)&&result.results.some(r=>r.platform_id===p.platform_id&&r.lesson_id===p.lesson_id&&r.read_status==='not_found'&&r.error?.code==='TARGET_NOT_FOUND'&&r.items?.some(i=>i.url===link.url&&i.lesson_id===p.lesson_id));
+        });
+        if(deleted){
+          // A new CREATE is a different intention. Drop the old UPDATE choice
+          // and return to the source; never silently turn it into a registration.
+          desk.drop();refreshReads(picks);desk.change({from:{lesson_id:deleted.lesson_id},operation:null,lessons:[deleted.lesson_id],picks:[],fixedOperation:false,batch:undefined,readCheck:undefined});desk.auto=false;
+          busy=false;gone=true;toast.show('외부 등록물이 삭제되어 연결을 정리했습니다. 레슨 내용은 유지되며, 새 등록은 다시 선택해 주세요.','warn');go(`#/lessons/${deleted.lesson_id}`);return false;
+        }
+        frame.say('warn','레슨 저장값이나 연결이 바뀌었습니다. 다시 플랫폼 선택부터 확인해 주세요.');return false;
+      }
       const checked=picks.map(p=>{
         const lesson=chosen.find(x=>x.lesson_id===p.lesson_id), ver=checkExternalTarget(p,lesson,result.results);
         const evidence=result.results.find(r=>r.platform_id===p.platform_id&&(r.lesson_id===p.lesson_id||r.lesson_id===undefined));recordAccess(p,evidence);

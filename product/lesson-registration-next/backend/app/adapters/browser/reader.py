@@ -422,7 +422,7 @@ class PlaywrightReadAdapter:
                             for identity,row in quotes.items())
                     except (PlaywrightError,ValueError,TypeError):
                         return result(ObservationStatus.PARTIAL if items else ObservationStatus.UNKNOWN,reason="structure_changed",items=items)
-                    return result(ObservationStatus.CONFIRMED if form else ObservationStatus.PARTIAL,at,items=items)
+                    return result(ObservationStatus.CONFIRMED if form else ObservationStatus.PARTIAL,at,items=items,reason="owner_list_complete" if form else None)
                 if not form:
                     return result(ObservationStatus.UNKNOWN,reason="structure_changed")
                 return result(ObservationStatus.CONFIRMED,at,items=items)
@@ -434,19 +434,20 @@ class PlaywrightReadAdapter:
                 fields = ((ObservedField("prompie_service_groups", FieldState.PRESENT, groups),)
                           if status is ObservationStatus.CONFIRMED else ())
                 return result(status, items=items, fields=fields,
-                              reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
+                              reason="owner_list_complete" if status is ObservationStatus.CONFIRMED else "structure_changed" if status is ObservationStatus.UNKNOWN else None)
             if (isinstance(target,PlatformList) and scope is ObservationScope.LIST
                     and profile.origin=="https://hiphople.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
                 from app.adapters.browser.board_read import read_le_own
                 status,items=read_le_own(page,reference)
-                return result(status,items=items,reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
+                return result(status,items=items,reason="owner_list_complete" if status is ObservationStatus.CONFIRMED else "structure_changed" if status is ObservationStatus.UNKNOWN else None)
             if (isinstance(target,PlatformList) and scope is ObservationScope.LIST
                     and profile.origin=="https://hiphopplaya.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3):
                 from app.adapters.browser.board_read import read_playa_own
                 status,items=read_playa_own(page,reference)
-                return result(status,items=items,reason="structure_changed" if status is ObservationStatus.UNKNOWN else None)
+                return result(status,items=items,reason="owner_list_complete" if status is ObservationStatus.CONFIRMED else "structure_changed" if status is ObservationStatus.UNKNOWN else None)
             if isinstance(target, PlatformList) and scope is ObservationScope.LIST and profile.list_path is not None:
-                self._goto(page, profile.url(profile.list_path))
+                list_url=profile.url(profile.list_path)
+                list_status=self._goto(page,list_url)
 
                 def complete() -> bool:
                     return self._list_total(page, profile) == len(page.query_selector_all(profile.list_item_selector))
@@ -455,13 +456,17 @@ class PlaywrightReadAdapter:
                 observed_at = _now()
                 if self._needs_login(page, profile):
                     return result(ObservationStatus.AUTH_REQUIRED, observed_at)
+                if list_status!=200 or page.url!=list_url:
+                    return result(ObservationStatus.UNKNOWN,observed_at,reason="http_403" if list_status==403 else "http_429" if list_status==429 else "structure_changed")
                 items = self._list_items(page, profile, observed_at)
                 if profile.list_total_selector is not None and self._list_total(page, profile) != len(items):
                     # not all of them are on this page, or not all could be read: never "the user has only these"
                     if not items:
                         return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
                     return result(ObservationStatus.PARTIAL, observed_at, items=items)
-                return result(ObservationStatus.CONFIRMED, observed_at, items=items)
+                marker=page.query_selector(profile.logged_in_selector) if profile.logged_in_selector else None
+                complete_owner=(profile.list_total_selector is not None and marker is not None and self._visible_signal(marker))
+                return result(ObservationStatus.CONFIRMED, observed_at, items=items,reason="owner_list_complete" if complete_owner else None)
             if isinstance(target, (LinkedDetail, ExternalDetail)) and scope is ObservationScope.DETAIL:
                 if profile.origin == "https://soomgo.com" and isinstance(reference, dict) and type(reference.get("version")) is int and reference["version"] >= 3:
                     from app.adapters.browser.soomgo_services import read_own_soomgo_profile_form
@@ -475,7 +480,7 @@ class PlaywrightReadAdapter:
                             return result(ObservationStatus.UNKNOWN,reason="structure_changed")
                         at=_now()
                         if facts is None:
-                            return result(ObservationStatus.NOT_FOUND,at)
+                            return result(ObservationStatus.NOT_FOUND,at,reason="owner_inventory_exact_absence")
                         form=quote_observed_form(facts)
                         fields=(ObservedField("soomgo_quote_form",FieldState.PRESENT,form,
                             _evidence_ref(profile.platform_id,target.url,"soomgo_quote_form",form,at)),
@@ -501,7 +506,7 @@ class PlaywrightReadAdapter:
                     status, form = read_prompie_form(page, reference, target.url, service_info=service_info)
                     at = _now()
                     if status is not ObservationStatus.CONFIRMED or form is None:
-                        return result(status, at)
+                        return result(status, at,reason="owner_inventory_exact_absence" if status is ObservationStatus.NOT_FOUND else None)
                     title = form["PROMPIE-P18-F01"]
                     fields = (ObservedField("prompie_form", FieldState.PRESENT, form,
                                 _evidence_ref(profile.platform_id,target.url,"prompie_form",form,at)),
@@ -529,19 +534,24 @@ class PlaywrightReadAdapter:
                     self._settle(page, profile.login_form_selector, title_at, until=gone)
                 observed_at = _now()
                 if status in {404, 410}:
-                    return result(ObservationStatus.NOT_FOUND, observed_at)
+                    if self._needs_login(page, profile):
+                        return result(ObservationStatus.AUTH_REQUIRED,observed_at)
+                    if page.url!=target.url:
+                        return result(ObservationStatus.UNKNOWN,observed_at,reason="detail_redirect_unconfirmed")
+                    return result(ObservationStatus.NOT_FOUND, observed_at,reason="exact_http_not_found")
                 if status in {403, 429}:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_429" if status == 429 else "http_403")
                 if status is not None and status >= 400:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
-                if gone():                          # before the login check: some sites offer a login on every page
-                    return result(ObservationStatus.NOT_FOUND, observed_at)
                 if self._needs_login(page, profile):
                     return result(ObservationStatus.AUTH_REQUIRED, observed_at)
+                if gone():
+                    # A redirect to the board/list is not an exact missing-ID witness.
+                    return result(ObservationStatus.UNKNOWN,observed_at,reason="detail_redirect_unconfirmed")
                 if status is not None and status < 400 and title_at is not None and page.query_selector(title_at) is None:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")
                 if not self._owned_by_viewer(page, profile, account_id):
-                    return result(ObservationStatus.NOT_FOUND, observed_at)
+                    return result(ObservationStatus.UNKNOWN, observed_at,reason="ownership_unconfirmed")
                 if status is None:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="http_error")
                 title = _text(page, profile.detail_fields["title"]) if "title" in profile.detail_fields else None
@@ -558,7 +568,7 @@ class PlaywrightReadAdapter:
                         return result(ObservationStatus.UNKNOWN, observed_at, reason="ownership_unconfirmed")
                     category = next((f.value for f in fields if f.field_id == "category" and f.state is FieldState.PRESENT), None)
                     if category != "\ub808\uc2a8":
-                        return result(ObservationStatus.NOT_FOUND, observed_at)
+                        return result(ObservationStatus.UNKNOWN, observed_at,reason="structure_changed")
                     body = page.locator("#flagArticle .rhymix_content")
                     if body.count() != 1 or not title:
                         return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")

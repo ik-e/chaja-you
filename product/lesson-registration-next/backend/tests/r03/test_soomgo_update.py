@@ -144,8 +144,8 @@ def test_pinned_real_wire_payloads_preserve_complete_native_group():
     description=SOOMGO_WRITE_ROUTES["description"][2]
     assert description({"serviceDescription":NEW},expected,None)
     assert not description({"serviceDescription":NEW,"basic":{}},expected,None)
-    original={"nickName":"Teacher","intro":"Old","basic":{"distance":10},"additional":{},"links":[],"qna":[{"id":i,"answer":"old","question":f"q{i}"} for i in range(1,6)]}
-    intro=SOOMGO_WRITE_ROUTES["intro"][2]; native={k:original[k] for k in ("nickName","intro","basic","additional","links")};native["intro"]=expected[INTRO]
+    original={"nickName":"Teacher","intro":"Old","basic":{"distance":10,"callStartTm":10,"callEndTm":20},"additional":{"staffs":1},"links":[],"qna":[{"id":i,"answer":"old","question":f"q{i}"} for i in range(1,6)]}
+    intro=SOOMGO_WRITE_ROUTES["intro"][2]; native={k:original[k] for k in ("nickName","intro","basic","additional","links")};native["intro"]=expected[INTRO]; native["basic"]={"callStartTm":10,"callEndTm":20}
     assert intro(native,expected,original)
     assert not intro({**native,"basic":{"distance":20}},expected,original)
     assert not intro(native,expected,None)
@@ -287,8 +287,11 @@ def test_v6_native_profile_description_exact_edit_and_restore():
             context.close()
             browser.close()
 
-def test_v6_native_profile_summary_only_preserves_full_group_and_restores():
+@pytest.mark.parametrize("tamper_postread",[None,"private","editor","public"])
+def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper_postread,caplog):
     """Same intro modal sends all native settings, but only summary may change."""
+    import logging
+    caplog.set_level(logging.INFO,logger="uvicorn.error")
     from pathlib import Path
     from copy import deepcopy
     import html
@@ -300,10 +303,10 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores():
     original_summary = "Music recording,album production and personal lessons"
     modified_summary = original_summary.replace("recording,album", "recording, album")
     link_hosts = ("mywebsite.com", "facebook.com", "x.com", "instagram.com", "blog.naver.com", "story.kakao.com")
-    links = [{"kind": "HOMEPAGE", "url": "https://teacher.example.com"}]
+    links = [{"type": "HOMEPAGE", "url": "https://teacher.example.com"},{"type":"FACEBOOK","url":""}]
     baseline = {"nickName": "Teacher", "intro": original_summary,
-                "basic": {"distance": 10, "startTime": "10:00", "endTime": "20:00"},
-                "additional": {"employeeCount": 1}, "links": links}
+                "basic": {"distance": 10, "callStartTm": 10, "callEndTm": 20},
+                "additional": {"staffs": 1,"unrelated":True}, "links": links, "serviceDescription":"Unchanged service description", "providerId":456,"role":"provider"}
     state = {"profile": deepcopy(baseline), "writes": [], "quote": {"title": "Existing quote", "amount": 250000}}
     endpoint = PROFILE_PUT_URL.format(user_id="123")
     open_label = GROUP_OPEN["intro"].split("=", 1)[1]
@@ -315,27 +318,28 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores():
         req = route.request
         if req.method == "GET" and req.url == "https://soomgo.com/profile":
             native = state["profile"]
-            inputs = "".join(f'<input placeholder="{host}" value="{html.escape(links[0]["url"] if idx == 0 else "")}">' for idx, host in enumerate(link_hosts))
+            shown_link = "https://unexpected.example/private-editor" if tamper_postread=="editor" and state["writes"] else links[0]["url"]
+            inputs = "".join(f'<input placeholder="{host}" value="{html.escape(shown_link if idx == 0 else "")}">' for idx, host in enumerate(link_hosts))
             body = f"""<a href="{URL}">\ubbf8\ub9ac\ubcf4\uae30</a><button id="open" disabled>{open_label}</button>
             <section role="dialog" hidden><input name="nickName" value="{html.escape(native['nickName'])}">
             <textarea name="introduce">{html.escape(native['intro'])}</textarea>{inputs}
-            <input name="startTime" value="{native['basic']['startTime']}"><input name="endTime" value="{native['basic']['endTime']}">
-            <input name="employeeCount" value="{native['additional']['employeeCount']}">
+            <input name="startTime" value="{native['basic']['callStartTm']}"><input name="endTime" value="{native['basic']['callEndTm']}">
+            <input name="employeeCount" value="{native['additional']['staffs']}">
             <button id="save">\uc800\uc7a5</button></section>
             <script>
             let base; fetch('{endpoint}').then(r=>r.json()).then(x=>{{base=x.response;document.querySelector('#open').disabled=false;}});
             document.querySelector('#open').onclick=()=>document.querySelector('section').hidden=false;
             document.querySelector('#save').onclick=()=>fetch('{endpoint}',{{method:'PUT',headers:{{'Content-Type':'application/json'}},
               body:JSON.stringify({{nickName:document.querySelector('[name=nickName]').value,intro:document.querySelector('[name=introduce]').value,
-                basic:{{...base.basic,startTime:document.querySelector('[name=startTime]').value,endTime:document.querySelector('[name=endTime]').value}},
-                additional:{{...base.additional,employeeCount:Number(document.querySelector('[name=employeeCount]').value)}},links:base.links}})}});
+                basic:{{callStartTm:Number(document.querySelector('[name=startTime]').value),callEndTm:Number(document.querySelector('[name=endTime]').value)}},
+                additional:{{staffs:Number(document.querySelector('[name=employeeCount]').value)}},links:base.links.filter(x=>!!x.url)}})}});
             </script>"""
             route.fulfill(status=200, content_type="text/html; charset=utf-8", body=body)
         elif req.method == "GET" and req.url == URL:
             native = state["profile"]
             route.fulfill(status=200, content_type="text/html; charset=utf-8", body=(
                 '<div class="profile-info"><h1 class="profile-name">' + html.escape(native["nickName"]) +
-                '</h1><p>' + html.escape(native["intro"]) + '</p></div>'
+                '</h1><p>' + html.escape("Unexpected public summary" if tamper_postread=="public" and state["writes"] else native["intro"]) + '</p></div>'
                 '<div id="about"><div class="profile-service-desc"><span class="description">Unchanged service description</span></div>'
                 '<div class="profile-service-list"><button>Rap</button></div></div>'))
         elif req.url == endpoint and req.method == "OPTIONS":
@@ -344,9 +348,14 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores():
             route.fulfill(status=200, headers=cors, json={"response": deepcopy(state["profile"])})
         elif req.url == endpoint and req.method == "PUT":
             body = req.post_data_json
-            assert {k:v for k,v in body.items() if k != "intro"} == {k:v for k,v in baseline.items() if k != "intro"}
+            expected_body = {"nickName":baseline["nickName"],"basic":{"callStartTm":10,"callEndTm":20},
+                             "additional":{"staffs":1},"links":[links[0]]}
+            assert {k:v for k,v in body.items() if k!="intro"} == expected_body
             state["writes"].append(deepcopy(body))
-            state["profile"] = deepcopy(body)
+            state["profile"] = {**state["profile"],"nickName":body["nickName"],"intro":body["intro"],
+                                "basic":{**state["profile"]["basic"],**body["basic"]},
+                                "additional":{**state["profile"]["additional"],**body["additional"]},"links":state["profile"]["links"]}
+            if tamper_postread=="private": state["profile"]["basic"]["distance"]=20
             route.fulfill(status=200, headers=cors, json={})
         else:
             route.abort()
@@ -364,12 +373,28 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores():
         page = context.new_page()
         try:
             result = execute_soomgo_update(page, approved(original_summary, modified_summary, 101, 100), reference)
+            if tamper_postread:
+                assert result.effect is EffectState.UNKNOWN and result.reason_code=="save_unconfirmed",result
+                assert len(state["writes"])==1
+                held=[r.message for r in caplog.records if "soomgo_profile_write" in r.message and "result=held" in r.message]
+                assert len(held)==1 and f"phase=postread_{tamper_postread}" in held[0],held
+                assert all(secret not in held[0] for secret in (original_summary,modified_summary,"Unexpected public summary",
+                                                                "unexpected.example","private-editor","https://teacher.example.com"))
+                if tamper_postread=="private":
+                    assert "'basic': {'expected': 'object', 'actual': 'object', 'equal': False}" in held[0]
+                    assert "'scalar_mismatch': 1" in held[0]
+                elif tamper_postread=="editor":
+                    assert "'unmodified_link_0': {'expected': 'string', 'actual': 'string', 'equal': False}" in held[0]
+                else:
+                    assert "'SOOMGO-P06.1-F02': {'expected': 'string', 'actual': 'string', 'equal': False}" in held[0]
+                return
             assert result.effect is EffectState.CONFIRMED, result
             assert state["profile"] == {**baseline, "intro": modified_summary}
             result = execute_soomgo_update(page, approved(modified_summary, original_summary, 102, 103), reference)
             assert result.effect is EffectState.CONFIRMED, result
             assert state["profile"] == baseline
-            assert state["writes"] == [{**baseline, "intro": modified_summary}, baseline]
+            wire={"nickName":baseline["nickName"],"basic":{"callStartTm":10,"callEndTm":20}, "additional":{"staffs":1},"links":[links[0]]}
+            assert state["writes"] == [{**wire,"intro":modified_summary},{**wire,"intro":original_summary}]
             assert state["quote"] == {"title": "Existing quote", "amount": 250000}
         finally:
             context.close()
@@ -403,4 +428,75 @@ def test_intro_mismatching_native_group_diagnostics_do_not_grant_equivalence():
     # Even a shape-only permutation of links is not accepted as equivalent.
     assert not _intro_payload({**baseline,"intro":"Changed summary","links":payload["links"]},
                               expected, baseline, original)
-    assert _intro_payload({**baseline,"intro":"Changed summary"}, expected, baseline, original)
+    assert not _intro_payload({**baseline,"intro":"Changed summary"}, expected, baseline, original)
+
+@pytest.mark.parametrize("path,before,after", [
+    ("basic", {"open":True}, {"open":1}),
+    ("basic", {"open":1}, {"open":True}),
+    ("basic", {"limit":1}, {"limit":1.0}),
+    ("additional", {"employees":[{"verified":False}]}, {"employees":[{"verified":0}]}),
+    ("additional", {"staffs":1}, {"staffs":1.0}),
+])
+def test_intro_wire_guard_rejects_nested_json_type_drift(path, before, after):
+    from app.adapters.browser.soomgo_services import _intro_payload, _intro_group_shape_delta, _intro_readback_preserved, _intro_native_projection
+
+    baseline={"nickName":"Teacher","intro":"Original","basic":{"callStartTm":10,"callEndTm":20},"additional":{"staffs":1},"links":[]}
+    if path=="links":
+        before=[{**r,"url":"https://example.test"} for r in before]; after=[{**r,"url":"https://example.test"} for r in after]
+        baseline[path]=before
+    else:
+        baseline[path].update(before); after={**baseline[path],**after}
+    expected={"SOOMGO-P06.1-F01":"Teacher",INTRO:"Changed"}
+    original={"SOOMGO-P06.1-F01":"Teacher",INTRO:"Original"}
+    correct={**baseline,"intro":"Changed"}
+    changed={**correct,path:after}
+    # Python ordinary equality considers these unlike JSON types equal.
+    assert changed == correct
+    wire={**_intro_native_projection(baseline),"nickName":"Teacher","intro":"Changed"}
+    assert _intro_payload(wire, expected, baseline, original)
+    assert not _intro_readback_preserved(baseline,changed,expected)
+    assert _intro_group_shape_delta(baseline, changed)[path]["type_mismatch"] == 1
+
+
+def test_faq_wire_guard_rejects_same_value_different_id_type():
+    from app.adapters.browser.soomgo_services import _faq_payload
+    baseline={"qna":[{"id":i,"answer":"Old","question":f"Question {i}"} for i in range(1,6)]}
+    expected={f"SOOMGO-QNA-{i}":f"New {i}" for i in range(1,6)}
+    original={f"SOOMGO-QNA-{i}":"Old" for i in range(1,6)}
+    correct={"qna":[{**row,"answer":expected[f"SOOMGO-QNA-{row['id']}"]} for row in baseline["qna"]]}
+    changed={"qna":[{**row,"id":True if row["id"]==1 else row["id"]} for row in correct["qna"]]}
+    assert changed == correct
+    assert _faq_payload(correct, expected, baseline, original)
+    assert not _faq_payload(changed, expected, baseline, original)
+
+def test_actual_intro_dto_projects_only_source_fields_and_empty_url_filter():
+    from app.adapters.browser.soomgo_services import _intro_payload, _intro_readback_preserved
+    baseline={"nickName":"Teacher","intro":"Original","basic":{"callStartTm":10,"callEndTm":20,"distance":5},
+              "additional":{"staffs":1,"unrelated":False},
+              "links":[{"type":"HOME","url":"https://example.test"},{"type":"FB","url":""},{"type":"BLOG","url":"https://example.test/blog"}],
+              "providerId":456,"role":"provider","services":[{"name":"Rap"}]}
+    expected={"SOOMGO-P06.1-F01":"Teacher",INTRO:"Changed"}
+    original={"SOOMGO-P06.1-F01":"Teacher",INTRO:"Original"}
+    projected={"nickName":"Teacher","intro":"Changed","basic":{"callStartTm":10,"callEndTm":20},
+               "additional":{"staffs":1},"links":[baseline["links"][0],baseline["links"][2]]}
+    assert _intro_payload(projected,expected,baseline,original)
+    assert not _intro_payload({**projected,"basic":{**projected["basic"],"distance":5}},expected,baseline,original)
+    assert not _intro_payload({**projected,"basic":{**projected["basic"],"callStartTm":True}},expected,baseline,original)
+    assert not _intro_payload({**projected,"additional":{"staffs":1.0}},expected,baseline,original)
+    assert not _intro_payload({**projected,"links":list(reversed(projected["links"]))},expected,baseline,original)
+    assert not _intro_payload({**projected,"links":[{**projected["links"][0],"url":"https://other.test"},projected["links"][1]]},expected,baseline,original)
+    # Missing/null fields, malformed URLs/record shape cannot be guessed.
+    for broken in ({**baseline,"additional":{"staffs":None}},
+                   {**baseline,"additional":{}},
+                   {**baseline,"basic":{"callStartTm":"10","callEndTm":20}},
+                   {**baseline,"links":[{"type":"HOME"}]},
+                   {**baseline,"links":[{"type":"HOME","url":" ","extra":1}]}):
+        assert not _intro_payload(projected,expected,broken,original)
+    current={**baseline,"intro":"Changed","links":projected["links"]}
+    assert _intro_readback_preserved(baseline,current,expected)
+    for broken in ({**current,"basic":{**current["basic"],"distance":10}},
+                   {**current,"additional":{**current["additional"],"unrelated":0}},
+                   {**current,"providerId":457},
+                   {**current,"services":[]},
+                   {**current,"links":list(reversed(current["links"]))}):
+        assert not _intro_readback_preserved(baseline,broken,expected)

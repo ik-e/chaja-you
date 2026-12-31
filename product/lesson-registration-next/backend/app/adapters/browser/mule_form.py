@@ -1,6 +1,6 @@
 """Read-only Mule native form candidate. No navigation, mutation or effect path.
 
-The observed V2 inputs are a preparation contract, not permission to submit.
+The observed V2/V4 inputs are a preparation contract, not permission to submit.
 Only the six scalars with observed controls are read/prepared here. Exact
 address search, contacts, attachments, SoundCloud and terms are not handled.
 """
@@ -14,6 +14,18 @@ from app.adapters.browser.write_plan import WritePlanRejected
 from app.ports.external import ObservationEvidence, ObservationScope, ObservationStatus, WriteCommand
 from app.ports.types import CreateTarget, LinkedDetail, PlatformList, Purpose
 from app.services.operations.safety import is_safe_business_url
+from app.services.operations.digest import canonical_digest
+
+
+# Pin of the non-seeded, denied-automation V4 observation candidate. This is
+# only for isolated form comparison; the runtime V2 READ pin remains separate.
+V4_OBSERVATION_PIN = "2f4704f8a87bbbc1ec5fc1c53e1675a559f329a50cf4448f77239794bd8cfaa1"
+
+
+def pinned_v4_observation(reference):
+    return (isinstance(reference, dict) and reference.get("version")==4
+            and reference.get("session_policy",{}).get("automation_permission")=="denied"
+            and canonical_digest(reference)==V4_OBSERVATION_PIN)
 
 
 CREATE_PAGE = ORIGIN + "/bbs/info/lesson?v=w"
@@ -55,7 +67,7 @@ class MuleFormCandidate:
 
 
 def _form_actions(reference):
-    if not pinned_reference(reference):
+    if not (pinned_reference(reference) or pinned_v4_observation(reference)):
         raise WritePlanRejected("reference_version_mismatch")
     pages = [p for p in reference["pages"] if p["page_url"] == CREATE_PAGE]
     if len(pages) != 1:

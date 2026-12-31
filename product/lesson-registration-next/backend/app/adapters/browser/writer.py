@@ -1853,11 +1853,8 @@ class ReferenceBrowserWriter:
         # effect descriptions must never reach the generic writer or recovery
         # staging, even if a stale/misconfigured purpose flag admitted W03.
         if profile.origin == "https://www.mule.co.kr":
-            return AttemptEvidence(
-                EffectState.NOT_REACHED, command.claim_record_id,
-                reason_code="purpose_not_writable",
-                failure_stage=WriteFailureStage.BROWSER_CREATION,
-            )
+            from app.adapters.browser.mule_native_contract import reject_unadmitted_mule
+            return reject_unadmitted_mule(command, reference)
         if self.live is not None:
             invoked = False
             def execute_in_context(page):

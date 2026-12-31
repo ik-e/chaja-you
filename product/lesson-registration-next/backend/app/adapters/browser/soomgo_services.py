@@ -235,8 +235,28 @@ GROUP_SAVE = {"intro": 'css=[role="dialog"]:has(input[name="nickName"]) button:t
 PROFILE_PUT_URL = "https://api.soomgo.com/v2/user/{user_id}/profile?role=provider"
 
 
+def _json_exact_equal(left, right):
+    """Compare native JSON without Python's bool/int or int/float coercion.
+
+    Unchanged nested business fields must keep both values and JSON types.
+    Object key order is immaterial; arrays retain the exact order and length.
+    """
+    if type(left) is not type(right):
+        return False
+    if type(left) is dict:
+        return (all(type(key) is str for key in left) and all(type(key) is str for key in right)
+                and left.keys() == right.keys()
+                and all(_json_exact_equal(left[key], right[key]) for key in left))
+    if type(left) is list:
+        return len(left) == len(right) and all(_json_exact_equal(a, b) for a, b in zip(left, right))
+    if type(left) is float:
+        from math import isfinite
+        return isfinite(left) and isfinite(right) and left == right
+    return type(left) in (str, int, bool, type(None)) and left == right
+
+
 def _description_payload(payload, expected, baseline=None, original=None):
-    return payload == {"serviceDescription": expected["SOOMGO-P06.2-F01"]}
+    return _json_exact_equal(payload, {"serviceDescription": expected["SOOMGO-P06.2-F01"]})
 
 
 def _faq_payload(payload, expected, baseline, original=None):
@@ -252,23 +272,113 @@ def _faq_payload(payload, expected, baseline, original=None):
     if original is not None and any(row["answer"] != original.get(f"SOOMGO-QNA-{row['id']}") for row in qna):
         return False
     target = [{**row,"answer":expected[f"SOOMGO-QNA-{row['id']}"]} for row in qna]
-    return payload == {"qna":target}
+    return _json_exact_equal(payload, {"qna":target})
+
+
+def _intro_native_projection(baseline):
+    """Observed native intro DTO, not a general partial-profile adapter.
+
+    Static native source client-bundle.DU2wLQgO.js line 9 sends only
+    basic.callStartTm/callEndTm and additional.staffs, plus URL-bearing
+    links. client-bundle.kD2F0ZBy.js line 31 initializes form from own
+    profile. Do not synthesize missing/untyped values or interpret unknown
+    fields as safe. Keep the full GET groups separately for postread.
+    """
+    if not isinstance(baseline, dict):
+        return None
+    basic, additional, links = (baseline.get(k) for k in ("basic", "additional", "links"))
+    if not isinstance(basic, dict) or not isinstance(additional, dict) or not isinstance(links, list):
+        return None
+    times = ("callStartTm", "callEndTm")
+    if any(type(basic.get(k)) is not int for k in times):
+        return None
+    # Source initializes absent/null staffs to -1; absent/null is not proof
+    # that the persisted value may be changed. Only a typed observed value.
+    if type(additional.get("staffs")) is not int:
+        return None
+    selected = []
+    for link in links:
+        if (not isinstance(link, dict) or set(link) != {"type","url"}
+                or type(link.get("type")) is not str or not link["type"].strip()
+                or type(link.get("url")) is not str):
+            return None
+        if link["url"]:
+            if not link["url"].strip():
+                return None
+            selected.append(link)
+    return {"basic": {k: basic[k] for k in times},
+            "additional": {"staffs": additional["staffs"]}, "links": selected}
 
 
 def _intro_payload(payload, expected, baseline, original=None):
     if not isinstance(baseline,dict) or not isinstance(payload,dict):
         return False
-    # The observed native intro modal sends basic/additional/links as well.
-    # Preserve the entire observed value, never accept guessed defaults.
     keys = {"nickName","intro","basic","additional","links"}
     if set(payload) != keys or not keys <= baseline.keys():
         return False
-    if not isinstance(baseline["basic"],dict) or not isinstance(baseline["additional"],dict) or not isinstance(baseline["links"],list):
+    if (not isinstance(baseline.get("nickName"),str) or not isinstance(baseline.get("intro"),str)
+            or original is not None and (baseline["nickName"] != original.get("SOOMGO-P06.1-F01")
+                                         or baseline["intro"] != original.get("SOOMGO-P06.1-F02"))):
         return False
-    if original is not None and (baseline["nickName"] != original.get("SOOMGO-P06.1-F01") or baseline["intro"] != original.get("SOOMGO-P06.1-F02")):
+    projected = _intro_native_projection(baseline)
+    if projected is None:
         return False
-    return payload == {**{k:baseline[k] for k in ("basic","additional","links")},
-                       "nickName":expected["SOOMGO-P06.1-F01"],"intro":expected["SOOMGO-P06.1-F02"]}
+    return _json_exact_equal(payload, {**projected,
+                       "nickName":expected["SOOMGO-P06.1-F01"],"intro":expected["SOOMGO-P06.1-F02"]})
+
+
+_INTRO_SNAPSHOT_KEYS = (
+    "nickName","intro","basic","additional","links","career","education","licenses",
+    "mainService","mediaUrls","profileImgUrl","qna","serviceDescription","services",
+    "providerId","role",
+)
+
+
+def _readback_relation(expected, actual, known_keys):
+    """Static allowlisted names, presence/type/equality only; never values."""
+    left=expected if isinstance(expected,dict) else {}
+    right=actual if isinstance(actual,dict) else {}
+    known=frozenset(known_keys)
+    def kind(value):
+        return {dict:"object",list:"array",str:"string",int:"integer",float:"number",
+                bool:"boolean",type(None):"null"}.get(type(value),"other")
+    return {
+        "fields":{k:{"expected":kind(left[k]) if k in left else "missing",
+                     "actual":kind(right[k]) if k in right else "missing",
+                     "equal":k in left and k in right and _json_exact_equal(left[k],right[k])}
+                  for k in sorted(known) if k in left or k in right},
+        "expected_unknown_key_count":len(left.keys()-known),
+        "actual_unknown_key_count":len(right.keys()-known),
+    }
+
+
+def _intro_readback_relation(before, after, expected):
+    old_native,new_native=_intro_native_projection(before),_intro_native_projection(after)
+    if old_native is None or new_native is None:
+        return {"before_projection_valid":old_native is not None,"after_projection_valid":new_native is not None}
+    target={**before,"nickName":expected["SOOMGO-P06.1-F01"],
+            "intro":expected["SOOMGO-P06.1-F02"],"links":old_native["links"]}
+    current={**after,"links":new_native["links"]}
+    result=_readback_relation(target,current,_INTRO_SNAPSHOT_KEYS)
+    result["native_group_shape"]=_intro_group_shape_delta(target,current)
+    result["projected_basic"]=_readback_relation(old_native["basic"],new_native["basic"],
+                                                ("callStartTm","callEndTm"))
+    result["projected_additional"]=_readback_relation(old_native["additional"],new_native["additional"],("staffs",))
+    return result
+
+
+def _intro_readback_preserved(before, after, expected):
+    """Exact fresh full native groups, not just the projected PUT fields."""
+    old_native, new_native = _intro_native_projection(before), _intro_native_projection(after)
+    if old_native is None or new_native is None:
+        return False
+    # Empty URL placeholders are not registered links. Source filters them
+    # out; compare the exact typed nonempty list in native order. Every full
+    # basic/additional key and other captured business field must still match.
+    target = {**before, "nickName":expected["SOOMGO-P06.1-F01"],
+              "intro":expected["SOOMGO-P06.1-F02"], "links":old_native["links"]}
+    current = {**after, "links":new_native["links"]}
+    return _json_exact_equal(target, current)
 
 
 def _intro_group_shape_delta(baseline, payload):
@@ -296,7 +406,7 @@ def _intro_group_shape_delta(baseline, payload):
             if type(a) is not type(b):
                 stats["type_mismatch"] += 1
                 return
-            if a == b:
+            if _json_exact_equal(a, b):
                 stats["equal"] += 1
                 return
             if isinstance(a, dict):
@@ -317,7 +427,7 @@ def _intro_group_shape_delta(baseline, payload):
                     unmatched = list(b)
                     for element in a:
                         pos = next((i for i, candidate in enumerate(unmatched)
-                                    if type(element) is type(candidate) and element == candidate), None)
+                                    if _json_exact_equal(element, candidate)), None)
                         if pos is None:
                             break
                         unmatched.pop(pos)
@@ -437,6 +547,75 @@ def _open_update_group(page, group, resolved=None):
     return {k: _one_visible(page, selector) for k, selector in selectors.items()}
 
 
+def _open_intro_with_snapshot(page, endpoint, resolved):
+    """Bind private profile GET to the freshly committed native editor document."""
+    navigation_started = False
+    committed = False
+    fresh_requests = set()
+    responses = []
+
+    def request_started(request):
+        nonlocal navigation_started, committed
+        try:
+            if request.frame != page.main_frame:
+                return
+            if request.is_navigation_request():
+                navigation_started = request.url == PROFILE_EDIT
+                committed = False
+                fresh_requests.clear()
+            elif committed and request.method == "GET" and request.url == endpoint:
+                fresh_requests.add(request)
+        except PlaywrightError:
+            return
+
+    def frame_committed(frame):
+        nonlocal committed
+        if frame == page.main_frame and navigation_started and frame.url == PROFILE_EDIT:
+            committed = True
+
+    def matches(response):
+        return (response.url == endpoint and response.request.method == "GET"
+                and response.request in fresh_requests)
+
+    def capture(response):
+        if matches(response):
+            responses.append(response)
+
+    page.on("request",request_started)
+    page.on("framenavigated",frame_committed)
+    page.on("response",capture)
+    try:
+        with page.expect_response(matches, timeout=15000) as observed:
+            nodes = _open_update_group(page, "intro", resolved)
+        first = observed.value
+        if first not in responses:
+            responses.append(first)
+        snapshots = []
+        for response in responses:
+            if response.status != 200:
+                raise ValueError("native intro baseline unavailable")
+            body = response.json()
+            candidate = body.get("response") if isinstance(body,dict) else None
+            if (not isinstance(candidate,dict)
+                    or "code" in body and (type(body["code"]) is not int or body["code"] != 0)
+                    or _intro_native_projection(candidate) is None
+                    or type(candidate.get("providerId")) is not int
+                    or type(candidate.get("role")) is not str or not candidate["role"].strip()):
+                raise ValueError("native intro baseline shape unavailable")
+            # Transient full native business groups. The profile GET can
+            # contain other unrelated runtime/user metadata; do not collect
+            # it. Public form readback independently checks its visible facts.
+            snapshots.append({k:candidate[k] for k in
+                _INTRO_SNAPSHOT_KEYS if k in candidate})
+        if not snapshots or any(not _json_exact_equal(s,snapshots[0]) for s in snapshots):
+            raise ValueError("native intro baseline ambiguous")
+        return nodes, snapshots[0]
+    finally:
+        page.remove_listener("request",request_started)
+        page.remove_listener("framenavigated",frame_committed)
+        page.remove_listener("response",capture)
+
+
 def execute_soomgo_update(page, command, reference, *, routes=None, probe=False, resolve_save=None):
     """Native UI only. Block every mutation except one pinned request per group.
 
@@ -458,6 +637,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
     blocked = False
     seen = []
     baseline = None
+    intro_active = False
     stage = WriteFailureStage.PAGE_ACCESS
     allowed = {"soomgo.com", "www.soomgo.com", "api.soomgo.com", "assets.soomgo.com", "img.soomgo.com"}
     user_id = re.search(r"/users/([0-9]+)", url).group(1)
@@ -520,7 +700,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                     "baseline_text_equal=%s",
                     isinstance(baseline, dict), sorted(keys & base.keys()),
                     set(body) == keys,
-                    {k: k in base and k in body and base[k] == body[k]
+                    {k: k in base and k in body and _json_exact_equal(base[k], body[k])
                      for k in ("basic", "additional", "links")},
                     {"nickName": body.get("nickName") == expected_values.get("SOOMGO-P06.1-F01"),
                      "intro": body.get("intro") == expected_values.get("SOOMGO-P06.1-F02")},
@@ -534,7 +714,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
         nonlocal response_status, baseline
         # Capture the real same-target read solely in transient memory. Do not
         # serialize raw response data, headers, or auth information.
-        if (res.request.method == "GET" and res.url == PROFILE_PUT_URL.format(user_id=user_id)
+        if (not intro_active and res.request.method == "GET" and res.url == PROFILE_PUT_URL.format(user_id=user_id)
                 and res.status == 200):
             try:
                 body=res.json()
@@ -568,7 +748,12 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
         stage = WriteFailureStage.INPUT
         for group, changes in groups.items():
             baseline = None
-            nodes = _open_update_group(page, group, resolved)
+            intro_active = group == "intro"
+            if intro_active:
+                nodes, baseline = _open_intro_with_snapshot(page, PROFILE_PUT_URL.format(user_id=user_id), resolved)
+                intro_before = baseline
+            else:
+                nodes = _open_update_group(page, group, resolved)
             original = {k: n.input_value() for k, n in nodes.items()}
             expected_values = dict(original)
             for change in changes:
@@ -611,14 +796,34 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                 continue
             if sent != before_sent + 1 or blocked or response_status is None or not 200 <= response_status < 300:
                 return failure("response_lost" if sent else "structure_changed")
-            after = _open_update_group(page, group, resolved)
-            if {k: n.input_value() for k,n in after.items()} != expected_values:
+            if intro_active:
+                after, fresh_after = _open_intro_with_snapshot(page, PROFILE_PUT_URL.format(user_id=user_id), resolved)
+                if not _intro_readback_preserved(intro_before, fresh_after, expected_values):
+                    logging.getLogger("uvicorn.error").info(
+                        "soomgo_profile_write phase=postread_private result=held relation=%s",
+                        _intro_readback_relation(intro_before,fresh_after,expected_values))
+                    return failure("save_unconfirmed")
+                logging.getLogger("uvicorn.error").info("soomgo_profile_write phase=postread_private result=confirmed")
+            else:
+                after = _open_update_group(page, group, resolved)
+            actual_values={k:n.input_value() for k,n in after.items()}
+            if actual_values != expected_values:
+                logging.getLogger("uvicorn.error").info(
+                    "soomgo_profile_write phase=postread_editor result=held relation=%s",
+                    _readback_relation(expected_values,actual_values,
+                                       set(UPDATE_FIELDS)|{f"unmodified_link_{i}" for i in range(6)}))
                 return failure("save_unconfirmed")
+            logging.getLogger("uvicorn.error").info("soomgo_profile_write phase=postread_editor result=confirmed")
         if probe:
             return failure("reference_plan_rejected")
         verified = read_own_soomgo_profile_form(page, reference, url)
         if verified != desired:
+            logging.getLogger("uvicorn.error").info(
+                "soomgo_profile_write phase=postread_public result=held relation=%s",
+                _readback_relation(desired,verified,
+                    set(UPDATE_FIELDS)|{"SOOMGO-EDUCATION-SCHOOL","SOOMGO-EDUCATION-MAJOR","SOOMGO-OFFERED-SERVICES"}))
             return failure("save_unconfirmed")
+        logging.getLogger("uvicorn.error").info("soomgo_profile_write phase=postread_public result=confirmed")
         fields = tuple(ObservedField(c["field"], FieldState.PRESENT, verified[c["field"]], "soomgo:own-public-profile")
                        for changes in groups.values() for c in changes)
         return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, url, ("EXTERNAL_UPDATE",), fields)

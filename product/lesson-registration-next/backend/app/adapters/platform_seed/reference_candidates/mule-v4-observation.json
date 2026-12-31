@@ -114,7 +114,7 @@
             "actions": [
               {
                 "type": "INPUT",
-                "value_type": "string",
+                "value_type": null,
                 "constraints": [
                   {
                     "kind": "value_choices",
@@ -166,7 +166,17 @@
               {
                 "type": "INPUT",
                 "value_type": "string",
-                "constraints": null
+                "constraints": [
+                  {
+                    "kind": "string_forbidden",
+                    "value": {
+                      "match": "prefix",
+                      "values": [
+                        "0504"
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -178,7 +188,26 @@
               {
                 "type": "INPUT",
                 "value_type": "file",
-                "constraints": null
+                "constraints": [
+                  {
+                    "kind": "file_formats",
+                    "value": [
+                      "image/png",
+                      "image/jpeg",
+                      "image/webp",
+                      "image/bmp",
+                      "image/tiff",
+                      "image/heic"
+                    ]
+                  },
+                  {
+                    "kind": "file_size",
+                    "value": {
+                      "each_max": 30,
+                      "unit": "MB"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -194,6 +223,61 @@
                   {
                     "kind": "value_required",
                     "value": true
+                  },
+                  {
+                    "kind": "string_length",
+                    "value": {
+                      "max": 500
+                    }
+                  },
+                  {
+                    "kind": "string_forbidden",
+                    "value": {
+                      "match": "contains",
+                      "values": [
+                        "#",
+                        ";",
+                        "<",
+                        ">",
+                        "@",
+                        "{",
+                        "}",
+                        "~",
+                        "※",
+                        "₩",
+                        "▒",
+                        "▓",
+                        "■",
+                        "□",
+                        "▦",
+                        "▩",
+                        "▰",
+                        "▶",
+                        "◀",
+                        "◆",
+                        "◈",
+                        "●",
+                        "◐",
+                        "◙",
+                        "◢",
+                        "◣",
+                        "◼",
+                        "★",
+                        "☆",
+                        "☎",
+                        "☻",
+                        "☾",
+                        "♡",
+                        "♥",
+                        "♦",
+                        "♬",
+                        "⚈",
+                        "✪",
+                        "⦿",
+                        "【",
+                        "】"
+                      ]
+                    }
                   }
                 ]
               }
@@ -201,7 +285,28 @@
           },
           {
             "locator": {
-              "fixed": "label=지역"
+              "fixed": "css=#search-map-text"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": null
+              }
+            ],
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=#search-map-text",
+                  "property": "visible"
+                },
+                "expected": true
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "xpath=//select[option[normalize-space(.)=\"무관\"]]"
             },
             "actions": [
               {
@@ -272,7 +377,18 @@
           },
           {
             "locator": {
-              "fixed": "label=홈페이지"
+              "fixed": "placeholder=등록시 지도에 표시됩니다."
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "value"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "placeholder=http://를 포함한 전체 경로를 입력하세요."
             },
             "actions": [
               {
@@ -284,7 +400,7 @@
           },
           {
             "locator": {
-              "fixed": "label=팩스"
+              "fixed": "placeholder=예) 021231234"
             },
             "actions": [
               {
@@ -296,19 +412,28 @@
           },
           {
             "locator": {
-              "fixed": "label=수강료"
+              "fixed": "css=input[type=\"number\"][min=\"0\"][step=\"1000\"]"
             },
             "actions": [
               {
                 "type": "INPUT",
                 "value_type": "integer",
-                "constraints": null
+                "constraints": [
+                  {
+                    "kind": "number_limits",
+                    "value": {
+                      "min": 0,
+                      "step": 1000,
+                      "unit": "KRW"
+                    }
+                  }
+                ]
               }
             ]
           },
           {
             "locator": {
-              "fixed": "label=사운드클라우드"
+              "fixed": "placeholder=https://soundcloud.com/xxx/xyz 형태의 전체 경로를 입력하세요."
             },
             "actions": [
               {
@@ -326,7 +451,23 @@
               {
                 "type": "INPUT",
                 "value_type": "string",
-                "constraints": null
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=div.check-box"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
               }
             ]
           },
@@ -336,7 +477,27 @@
             },
             "actions": [
               {
-                "type": "CLICK"
+                "type": "CLICK",
+                "to": "https://www.mule.co.kr/premium/lesson/{postId}"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.juso-btn a:text-is(\"주소검색\")"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "changes": [
+                  {
+                    "target": {
+                      "locator": "css=#search-map-text",
+                      "property": "visible"
+                    },
+                    "expected": true
+                  }
+                ]
               }
             ]
           }
@@ -407,6 +568,39 @@
                 "property": "text"
               }
             ]
+          },
+          {
+            "locator": {
+              "fixed": "text=수정"
+            },
+            "actions": [
+              {
+                "type": "CLICK",
+                "to": "https://www.mule.co.kr/bbs/info/lesson?idx={postId}&v=w"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "text=삭제"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "dialog=confirm"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "exists"
+              }
+            ]
           }
         ]
       },
@@ -415,7 +609,203 @@
         "access": [
           "LOGIN"
         ],
-        "items": []
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) .my-title"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+                  "property": "visible"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "READ",
+                "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table tr:has(td + td)"
+            },
+            "requires": [
+              {
+                "target": {
+                  "locator": "css=.mymule-box:has(.my-title:text-matches(\"^나의 글\")) table.small-table",
+                  "property": "visible"
+                },
+                "expected": true
+              }
+            ],
+            "actions": [
+              {
+                "type": "READ",
+                "property": "count"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "page_url": "https://www.mule.co.kr/bbs/info/lesson?idx={postId}&v=w",
+        "items": [
+          {
+            "locator": {
+              "fixed": "css=#input-category"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": null,
+                "constraints": [
+                  {
+                    "kind": "value_choices",
+                    "value": {
+                      "values": [
+                        {
+                          "label": "기타레슨"
+                        },
+                        {
+                          "label": "베이스레슨"
+                        },
+                        {
+                          "label": "드럼레슨"
+                        },
+                        {
+                          "label": "이론/작편곡"
+                        },
+                        {
+                          "label": "보컬레슨"
+                        },
+                        {
+                          "label": "음향/믹싱/미디"
+                        },
+                        {
+                          "label": "건반/피아노"
+                        },
+                        {
+                          "label": "교환레슨"
+                        },
+                        {
+                          "label": "그외"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#input-title"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  },
+                  {
+                    "kind": "string_length",
+                    "value": {
+                      "max": 500
+                    }
+                  },
+                  {
+                    "kind": "string_forbidden",
+                    "value": {
+                      "match": "contains",
+                      "values": [
+                        "#",
+                        ";",
+                        "<",
+                        ">",
+                        "@",
+                        "{",
+                        "}",
+                        "~",
+                        "※",
+                        "₩",
+                        "▒",
+                        "▓",
+                        "■",
+                        "□",
+                        "▦",
+                        "▩",
+                        "▰",
+                        "▶",
+                        "◀",
+                        "◆",
+                        "◈",
+                        "●",
+                        "◐",
+                        "◙",
+                        "◢",
+                        "◣",
+                        "◼",
+                        "★",
+                        "☆",
+                        "☎",
+                        "☻",
+                        "☾",
+                        "♡",
+                        "♥",
+                        "♦",
+                        "♬",
+                        "⚈",
+                        "✪",
+                        "⦿",
+                        "【",
+                        "】"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=[contenteditable=\"true\"][role=\"textbox\"]"
+            },
+            "actions": [
+              {
+                "type": "INPUT",
+                "value_type": "string",
+                "constraints": [
+                  {
+                    "kind": "value_required",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "locator": {
+              "fixed": "css=#bt-save"
+            },
+            "actions": [
+              {
+                "type": "CLICK"
+              }
+            ]
+          }
+        ]
       }
     ],
     "session_policy": {

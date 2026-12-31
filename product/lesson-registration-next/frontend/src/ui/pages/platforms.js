@@ -151,11 +151,12 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   const updateSupported = platform.operations.UPDATE==='supported' || (platform.qa_enabled && platform.operations.UPDATE!=='unsupported');
   const deleteSupported = platform.operations.DELETE==='supported' || (platform.qa_enabled && platform.operations.DELETE!=='unsupported');
   const beginUpdate = (event,row) => {if(exactDetail(row)) look(event.currentTarget,row.lessonId,'UPDATE');};
+  const recheckMissing = (event,row) => {if(exactDetail(row)) look(event.currentTarget,row.lessonId,null);};
   const beginDelete = (row) => startWork({operation:'DELETE',platform_id:id,lesson_id:row.lessonId,target_url:row.url});
   function drawCards() {
     const mine = listingsOf(id);
     cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })),
-      ...mine.map(x=>listingCard(x,{platformName:name,showActions:true,onUpdate:authConfirmed(id)&&updateSupported&&exactDetail(x)?(event)=>beginUpdate(event,x):null,onDelete:authConfirmed(id)&&deleteSupported&&exactDetail(x)?()=>beginDelete(x):null}))].filter(Boolean));
+      ...mine.map(x=>listingCard(x,{platformName:name,showActions:true,onUpdate:authConfirmed(id)&&updateSupported&&exactDetail(x)?(event)=>beginUpdate(event,x):null,onDelete:authConfirmed(id)&&deleteSupported&&exactDetail(x)?()=>beginDelete(x):null,onRecheck:authConfirmed(id)&&x.observation?.registration_status?.state==='absent'&&exactDetail(x)?event=>recheckMissing(event,x):null}))].filter(Boolean));
     drawList();
   }
   /** 업무가 끝나면 서버에 기록된 상태로 카드를 바꾼다. 읽지 못하면 보던 값을 그대로 둔다. */
@@ -302,6 +303,18 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const confirmed = Boolean(item && !result.error && result.read_status === 'confirmed');
     onDetailObserved?.({lesson_id:lessonId,platform_id:id,url:expectedUrl,work_id:confirmed?lookup.id:null,priceEligible:confirmed && !item?.conflict && !item?.missing && canPriceOnly(platform,expectedUrl,item?.observation) && (item?.platform_fields??[]).some(field=>field.field_id===KMONG_PRICE_FIELD&&field.state==='present')});
     forgetLookup(store,id);
+    if(missing){
+      const latest=await api.call('L03',{params:{lesson_id:lessonId}});
+      if(gone)return;
+      const links=latest.ok?latest.data.applied?.filter(a=>a.platform_id===id)??[]:null;
+      await refresh();if(gone)return;
+      if(links&&links.length===0&&(latest.data.latest||latest.data.draft)){
+        draw({text:'외부 등록물이 삭제되어 연결을 정리했습니다.',content:[alertBox('차자유 레슨 내용은 그대로 보관했습니다. 다시 등록하려면 레슨에서 플랫폼을 선택하고 승인해 주세요.',null,'success')],buttons:[linkButton('레슨으로 이동',{grade:'primary',href:`#/lessons/${lessonId}`}),lookButton('다시 조회','secondary')]});
+      }else{
+        draw({text:'선택한 등록물을 찾지 못했습니다.',content:[alertBox('기존 레슨과 연결 정보는 유지됩니다. 연결을 정리하지 못했으므로 자동 등록하지 않습니다.',null,'warn')],buttons:[linkButton('레슨으로 이동',{grade:'secondary',href:`#/lessons/${lessonId}`}),readActionButton('다시 조회','primary',lessonId)]});
+      }
+      drawCards();drawList();return;
+    }
     if(confirmed && lookup.intent!=='UPDATE'){showSaved();await refresh();return;}
     if (confirmed && row && !gone) {
       const latest=await api.call('L03',{params:{lesson_id:lessonId}});
@@ -396,7 +409,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (failure) { clearAccessFailure(); showFailure('등록물을 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', failure.message); refresh(); return; }
     const mine = new Map(listingsOf(id).map((x) => [x.url, x]));
     const omitted = omittedListings(listingsOf(id), items);
-    const omittedCards = omitted.length ? [el('h2', {}, '이번 목록에서 확인하지 못한 연결된 등록물'), el('p', {class:'ui-sub'}, '목록에 나오지 않은 것만으로 외부 등록물의 삭제를 판단하지 않습니다. 이전 확인 시각과 연결은 유지됩니다.'), ...omitted.map((x) => listingCard(x, {platformName:name, issue:'이전 확인 내용입니다. '+(lastChecked([x]) ? '마지막 확인 '+clock(lastChecked([x])) : '확인 기록 없음'), showActions:true,onUpdate:authConfirmed(id)&&updateSupported&&exactDetail(x)?(event)=>beginUpdate(event,x):null,onDelete:authConfirmed(id)&&deleteSupported&&exactDetail(x)?()=>beginDelete(x):null}))] : [];
+    const omittedCards = omitted.length ? [el('h2', {}, '이번 목록에서 확인하지 못한 연결된 등록물'), el('p', {class:'ui-sub'}, '목록에 나오지 않은 것만으로 외부 등록물의 삭제를 판단하지 않습니다. 이전 확인 시각과 연결은 유지됩니다.'), ...omitted.map((x) => listingCard(x, {platformName:name, issue:'이전 확인 내용입니다. '+(lastChecked([x]) ? '마지막 확인 '+clock(lastChecked([x])) : '확인 기록 없음'), showActions:true,onRecheck:authConfirmed(id)&&exactDetail(x)?event=>recheckMissing(event,x):null}))] : [];
     looked = { count: items.filter((i) => !i.missing).length, partial: partial || omitted.length > 0, omitted: omitted.length, at: lastChecked(items) ?? new Date().toISOString() };
     rememberHistory(id, {status:looked.partial ? 'partial' : 'success',at:looked.at,last:looked}); const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
     const unreadNotice=data.unread.size>0&&alertBox(`레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 일부 등록물의 작업이 제한됩니다.`,null,'warn');

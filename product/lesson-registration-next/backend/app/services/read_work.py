@@ -230,6 +230,17 @@ class ReadWorkService:
             try:
                 for index, goal in enumerate(goals):
                     self._run_goal(request, index, goal, locks, deadline)
+                if self._action=="W02":
+                    from app.services.lesson.outside_absence import reconcile_outside_absence
+                    # All explicit sibling reads must finish before local
+                    # reconciliation; a later list goal may contradict absence.
+                    def candidates(uow):
+                        return [(t.data.get("target"),e.id) for t in work_rows(uow,request,OperationType.TASK,"EXTERNAL_GOAL")
+                                for e in work_rows(uow,t,OperationType.END)
+                                if e.data.get("result",{}).get("outside_absence") is not None]
+                    for target_goal,end_id in run_read(self._factory,candidates):
+                        try:reconcile_outside_absence(self._s,request,target_goal,end_id)
+                        except ServiceError:logger.warning("External absence reconciliation pending (work %d)",request.id)
                 self._finish(request, locks)
             except WorkAlreadyStarted:
                 return
@@ -241,6 +252,8 @@ class ReadWorkService:
 
     def _run_goal(self, request: OperationRow, index: int, goal: JsonObject, locks: list[Lock], deadline: datetime) -> None:
         target = _exact_target(goal)
+        from app.services.lesson.outside_absence import ABSENCE_REASONS, absence_proof, current_applied
+        from app.services.operations.digest import canonical_digest
 
         def context(uow: UnitOfWork):
             account = IdentityService._active(uow, request.account_id)
@@ -256,13 +269,15 @@ class ReadWorkService:
                            and policy.get("automation_permission") == "allowed"
                            and isinstance(policy.get("evidence"), list) and bool(policy["evidence"])
                            and all(isinstance(ref, str) and ref.strip() for ref in policy["evidence"]))
-            return _links(lessons, anchors, goal["platform_id"]), allowed
+            current=current_applied(uow,request.account_id,goal) if isinstance(target,LinkedDetail) else None
+            digest=canonical_digest(current[2]) if current is not None else None
+            return _links(lessons, anchors, goal["platform_id"]), allowed, digest
 
         snapshot = None
         blocked_reason = None
         if self._enabled and target is not None:
             try:
-                links, background_allowed = run_read(self._factory, context)
+                links, background_allowed, applied_digest = run_read(self._factory, context)
                 if self._action == "S06" and (self._s.external_profiles is None
                                                 or self._s.external_profiles.exists(
                                                     request.account_id, goal["platform_id"]) is not True):
@@ -282,6 +297,8 @@ class ReadWorkService:
         task_data = {"goal_index": index, "operation": "READ", "target": goal}
         if snapshot is not None:
             task_data.update(reference_row_id=snapshot.row_id, reference_version=snapshot.version)
+            if applied_digest is not None and self._action=="W02":
+                task_data.update(outside_applied_digest=applied_digest,reference_digest=snapshot.digest)
 
         def existing(uow: UnitOfWork) -> OperationRow | None:
             matching = [row for row in work_rows(uow, request, OperationType.TASK, "EXTERNAL_GOAL")
@@ -313,6 +330,22 @@ class ReadWorkService:
             observation = observe_read(self._s, request.account_id, request.id, target, snapshot, links, deadline,
                                       existing_profile_only=self._action == "S06",
                                       **({"allow_login": False} if request.data.get("allow_login", True) is False else {}))
+        outside=None
+        if (self._action=="W02" and isinstance(target,LinkedDetail) and snapshot is not None
+                and observation.status is ObservationStatus.NOT_FOUND and observation.reason_code in ABSENCE_REASONS):
+            # Only a positive exact-ID absence triggers a second read, not a
+            # missing list row, login failure, redirect, or ownership mismatch.
+            try:
+                list_target=PlatformList(goal["platform_id"])
+                inventory_snapshot,support=ReferenceService(self._factory,self._s.support_policy).snapshot(goal["platform_id"],Purpose.READ,list_target)
+                if (support.availability=="supported" and applied_digest is not None
+                        and (inventory_snapshot.row_id,inventory_snapshot.version,inventory_snapshot.digest)==(snapshot.row_id,snapshot.version,snapshot.digest)):
+                    inventory=observe_read(self._s,request.account_id,request.id,list_target,inventory_snapshot,links,deadline,allow_login=False)
+                    outside=absence_proof(observation,inventory,target,self._s.clock())
+            except (AccountRetired,ReferenceMissing):
+                pass
+            if outside is None:
+                observation=ReadObservation(ObservationStatus.UNKNOWN,reason_code="absence_unconfirmed")
         wire = {key: goal[key] for key in ("platform_id", "lesson_id") if key in goal}
         wire["read_status"] = observation.status.value
         wire["items"] = list(observation.items)
@@ -333,6 +366,8 @@ class ReadWorkService:
             ObservationStatus.PARTIAL: Outcome.UNKNOWN, ObservationStatus.UNKNOWN: Outcome.UNKNOWN,
         }[observation.status]
         data = {"goal_index": index, "read_status": observation.status.value, "result": wire}
+        if outside is not None and observation.status is ObservationStatus.NOT_FOUND:
+            data["outside_absence"]=outside
         if self._action == "W02" and observation.kmong_update_observation is not None:
             data["kmong_update_observation"] = observation.kmong_update_observation
         if self._action == "W02" and observation.kmong_update_diagnostic is not None:

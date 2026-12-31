@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from app.adapters.browser.soomgo_quote import load_active_quote_reference
 from app.adapters.browser.soomgo_services import (
     PUBLIC_PROFILE_PATTERN, PROFILE_EDIT, PROFILE_PUT_URL, GROUP_OPEN, GROUP_SAVE,
-    UPDATE_FIELDS, _one_visible, _intro_group_shape_delta,
+    UPDATE_FIELDS, _one_visible, _intro_group_shape_delta, _json_exact_equal,
 )
 from app.services.operations.digest import canonical_digest
 
@@ -46,7 +46,7 @@ def _safe_group_relation(baseline, proposed):
         "proposed_known_types": {k: kind(right[k]) if k in right else "missing" for k in GROUPS},
         "baseline_other_key_count": len(left.keys() - set(GROUPS)),
         "proposed_other_key_count": len(right.keys() - set(GROUPS)),
-        "group_equal": {k: k in left and k in right and type(left[k]) is type(right[k]) and left[k] == right[k]
+        "group_equal": {k: k in left and k in right and _json_exact_equal(left[k], right[k])
                         for k in GROUPS},
         "group_shape": _intro_group_shape_delta(left, right),
     }

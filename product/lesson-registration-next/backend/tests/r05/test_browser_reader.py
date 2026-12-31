@@ -176,22 +176,25 @@ def test_detail_fields_with_evidence_pass_r03(adapter, site):
     assert read.status is ObservationStatus.CONFIRMED and read.items[0]["observation"]["exposure_status"]["value"] == "visible"
 
 
-def test_detail_of_someone_else_or_missing_is_not_found(adapter, site):
+def test_detail_of_someone_else_does_not_prove_absence(adapter, site):
     foreign = ExternalDetail(PID, f"{site.origin}/items/3")      # bob's listing seen by alice
-    assert adapter.observe(ALICE, foreign, ObservationScope.DETAIL, {}).status is ObservationStatus.NOT_FOUND
+    foreign_result=adapter.observe(ALICE, foreign, ObservationScope.DETAIL, {})
+    assert foreign_result.status is ObservationStatus.UNKNOWN
+    assert foreign_result.reason_code=="ownership_unconfirmed" and not foreign_result.items
     missing = ExternalDetail(PID, f"{site.origin}/items/999")
-    assert adapter.observe(ALICE, missing, ObservationScope.DETAIL, {}).status is ObservationStatus.NOT_FOUND
+    absent_result=adapter.observe(ALICE, missing, ObservationScope.DETAIL, {})
+    assert absent_result.status is ObservationStatus.NOT_FOUND and absent_result.reason_code=="exact_http_not_found"
 
 
 @pytest.mark.parametrize(
     ("path", "expected"),
     [
-        ("/status/410", ObservationStatus.NOT_FOUND),
+        ("/status/410", ObservationStatus.AUTH_REQUIRED),
         ("/status/403", ObservationStatus.UNKNOWN),
         ("/status/429", ObservationStatus.UNKNOWN),
     ],
 )
-def test_detail_http_status_precedes_login_form_classification(adapter, site, path, expected):
+def test_detail_http_status_with_login_form_never_proves_absence(adapter, site, path, expected):
     evidence = adapter.observe(
         ALICE,
         ExternalDetail(PID, f"{site.origin}{path}"),

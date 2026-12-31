@@ -135,6 +135,7 @@ class ReadObservation:
     kmong_update_observation: JsonObject | None = None
     kmong_update_diagnostic: JsonObject | None = None
     prompie_services: tuple[JsonObject, ...] | None = None
+    observed_at: datetime | None = None
 
     @property
     def error(self) -> JsonObject | None:
@@ -159,9 +160,13 @@ class ReadObservation:
             message = "외부 플랫폼이 요청을 제한했습니다. 추가 요청 없이 상태를 확인해 주세요."
         elif self.reason_code == "http_403":
             message = "외부 플랫폼이 접근을 거부했습니다. 로그인 오류로 처리하지 않았습니다."
+        elif self.reason_code in {"absence_unconfirmed","detail_redirect_unconfirmed","ownership_unconfirmed"}:
+            message = "등록물의 삭제 여부를 확인하지 못했습니다. 레슨과 기존 연결을 유지합니다."
         result = {"code": code, "message": message}
         if self.reason_code is not None:
-            result["reason_code"] = self.reason_code
+            # Keep the existing public ReadError enum; internal classifications
+            # above are more precise but do not add an API contract variant.
+            result["reason_code"] = "structure_changed" if self.reason_code in {"absence_unconfirmed","detail_redirect_unconfirmed","ownership_unconfirmed"} else self.reason_code
         return result
 
 
@@ -297,8 +302,8 @@ def verify_read(target: Target, scope: ObservationScope, evidence: ObservationEv
                     raise ValueError("invalid service group schema")
             except (ValueError, TypeError):
                 return ReadObservation(ObservationStatus.PARTIAL, tuple(items))
-    return ReadObservation(status, tuple(items), kmong_update_observation=witness,
-                           kmong_update_diagnostic=diagnostic, prompie_services=groups)
+    return ReadObservation(status, tuple(items), reason_code=evidence.reason_code, kmong_update_observation=witness,
+                           kmong_update_diagnostic=diagnostic, prompie_services=groups, observed_at=evidence.observed_at)
 
 
 def _platform_detail_fields(evidence: ObservationEvidence) -> list[JsonObject]:

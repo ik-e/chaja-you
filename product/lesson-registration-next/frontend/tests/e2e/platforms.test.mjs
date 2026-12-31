@@ -45,6 +45,18 @@ appSuite('I3 플랫폼: 등록물과 인증 확인', (t, {page,count,text,until,
    const omitted=await page.run(()=>[...document.querySelectorAll('.platform-stage > .listing')].filter(e=>e.checkVisibility()).map(e=>e.innerText).join(' '));
    assert.match(omitted,/이전 확인 내용/);assert.doesNotMatch(omitted,/외부 등록물 없음/);assert.match(await text('.panel--left'),/일부 등록물 미확인/);clean();
  });
+ test('외부 삭제 목록 누락은 연결을 유지하고 명시적 대상 재조회만 정리한다',async()=>{
+   const target=urlAt(1,1), source=short('source stays'), draft=short('draft stays');
+   await fresh({lessons:[lesson(1,{latest:source,draft,applied:[applied(1,short('applied'))]})],configure:w=>{w.missing.add(target);w.reconciledAbsence.add(target);}});
+   await main(/이번 목록에서 확인하지 못한 연결된 등록물/);
+   assert.deepEqual(sent('W02'),[lookup(1)]);assert.equal(t.server.state.lessons[0].applied.length,1);
+   await press('다시 조회','.platform-stage > .listing');
+   await main(/외부 등록물이 삭제되어 연결을 정리했습니다/);
+   assert.equal(sent('W02').length,2);assert.deepEqual(sent('W02')[1].targets,[{platform_id:1,lesson_id:uuid(1)}]);
+   assert.equal(t.server.state.lessons[0].applied,null);
+   assert.deepEqual(t.server.state.lessons[0].latest,source);assert.deepEqual(t.server.state.lessons[0].draft,draft);
+   assert.equal(called('W03'),0);clean();
+ });
  test('한 레슨에 같은 플랫폼 연결 두 건이면 수정/삭제 불가, 전체 목록은 조회 가능',async()=>{
    await fresh({lessons:[lesson(1,{latest:short('a'),applied:[applied(1,short('a')),applied(1,short('b'),2)]})]});
    assert.deepEqual(sent('W02'),[lookup(1)]);

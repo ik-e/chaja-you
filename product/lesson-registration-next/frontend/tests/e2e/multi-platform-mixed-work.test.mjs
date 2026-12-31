@@ -6,6 +6,18 @@ import { uuid,short } from '../support/sample-lessons.mjs';
 const target=platform_id=>({lesson_id:uuid(1),platform_id});
 
 workSuite('mixed platform apply through actual frontend (offline API)',(t,{page,open,row,works,pick,prepare,approve,main,heading,press,called,sent,primary,text,clean,until})=>{
+  test('verified external removal returns to source and requires fresh registration choice',async()=>{
+    await open(1);
+    const latest=structuredClone(row(1).latest),url=row(1).applied[0].url;
+    works().missing.add(url);works().reconciledAbsence.add(url);
+    await pick('크몽');await press('1곳 준비 검사','.app-foot');
+    await until('return to lesson editor',async()=>await page.run(()=>!!document.querySelector('.ed-section')));
+    assert.equal(called('W01'),0);assert.equal(called('W03'),0);
+    assert.deepEqual(row(1).latest,latest);assert.equal(row(1).applied,null);
+    await press('플랫폼 선택','.app-foot');await heading(/플랫폼 선택/);
+    await pick('크몽');await press('1곳 준비 검사','.app-foot');await heading(/등록 내용 확인/);
+    assert.deepEqual(sent('W01'),[{operation:'CREATE',targets:[target(1)]}]);assert.equal(called('W03'),0);clean();
+  });
   test('mixed selection separately approves CREATE/UPDATE and preserves UNKNOWN sibling',async()=>{
     const lessons=workLessons();
     lessons[0].draft=short('independent unsaved draft');

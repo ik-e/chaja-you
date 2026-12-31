@@ -343,3 +343,27 @@ def test_soomgo_snapshot_checks_native_group_and_exact_profile(monkeypatch, mode
     result = capture_soomgo_update_scope(page, profile, cmd, {"version": 4})
     assert (result is not None) == valid
     assert listeners == {}
+
+@pytest.mark.parametrize("staffs,valid", [(1, True), (True, False), (None,False)])
+def test_soomgo_recovery_uses_fresh_typed_native_intro_baseline(monkeypatch, staffs, valid):
+    from types import SimpleNamespace
+    from app.adapters.browser import soomgo_services as native
+    from app.adapters.browser.recovery_proof import capture_soomgo_update_scope
+    from app.ports.types import LinkedDetail
+    target = "https://soomgo.com/profile/users/123"
+    cmd = WriteCommand(1, 2, 3, LinkedDetail(7, UUID("11111111-1111-4111-8111-111111111111"), target),
+                       Purpose.UPDATE, 6)
+    page = SimpleNamespace()
+    profile = SimpleNamespace(origin="https://soomgo.com", platform_id=7)
+    monkeypatch.setattr(native, "compile_soomgo_update", lambda *_: {
+        "intro": [{"field":"SOOMGO-P06.1-F02","before":"old","after":"new"}]})
+    monkeypatch.setattr(native, "open_own_soomgo_profile", lambda *_: target)
+    full = {"nickName":"Teacher","intro":"old","basic":{"callStartTm":10,"callEndTm":20,"unrelated":True},
+            "additional":{"staffs":staffs,"unrelated":False},"links":[{"type":"HOME","url":""}],
+            "providerId":456,"role":"provider","services":[{"name":"Rap"}]}
+    def fresh(_page,endpoint,resolved):
+        assert endpoint==native.PROFILE_PUT_URL.format(user_id=123)
+        return {"SOOMGO-P06.1-F02":SimpleNamespace(input_value=lambda:"old")},full
+    monkeypatch.setattr(native,"_open_intro_with_snapshot",fresh)
+    result=capture_soomgo_update_scope(page,profile,cmd,{"version":6})
+    assert (result is not None) == valid

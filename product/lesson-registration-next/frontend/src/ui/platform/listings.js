@@ -73,7 +73,7 @@ export function listingFields(platformName, url, observation) {
   return [['심사 상태','review',o.review],['수강 요청','student_requests',o.student_requests]].filter(([, ,f]) => f && f.state === 'present');
 }
 /** 저장된 목록과 조회 결과가 공유하는 카드. 연결된 레슨만 수정/삭제할 수 있다. */
-export function listingCard(x, { platformName, onImport, onUpdate, onDelete, showActions = false, issue = null, note = null, locked = false, canNavigate = true } = {}) {
+export function listingCard(x, { platformName, onImport, onUpdate, onDelete, onRecheck, showActions = false, issue = null, note = null, locked = false, canNavigate = true } = {}) {
   const o = x.observation; const failure = o && failureText(o);
   const missing = x.missing || o?.registration_status?.state === 'absent'; const unsafe = missing || x.conflict || locked;
   const value = (name, f) => [fieldText(name, f), f.changed && el('b', { class: 'ui-badge ui-badge--accent' }, '직전 확인과 달라짐'), f.observed_at && el('span', { class: 'ui-sub' }, clock(f.observed_at))];
@@ -92,8 +92,8 @@ export function listingCard(x, { platformName, onImport, onUpdate, onDelete, sho
           actions:[{label:'취소',grade:'secondary',cancel:true},{label:'불러오기',grade:'primary',onClick:m=>m.close('done')}],
           onClose:result=>{delete by.dataset.importNotice;if(result==='done'&&by.isConnected&&!by.disabled)onImport({currentTarget:by});}});
       }}),
-      el('div',{class:'listing__actions-right'},button('수정',{grade:'tertiary',disabled:unsafe || !x.hasLatest || !onUpdate,onClick:onUpdate}),
-        button('외부 등록물 삭제',{grade:'danger-entry',disabled:unsafe || !onDelete || isSoomgoProfile(x.url),onClick:isSoomgoProfile(x.url)?null:onDelete}))),
+      el('div',{class:'listing__actions-right'},onRecheck?button('다시 조회',{grade:'tertiary',disabled:locked||x.conflict||!x.lessonId,onClick:onRecheck}):button('수정',{grade:'tertiary',disabled:unsafe || !x.hasLatest || !onUpdate,onClick:onUpdate}),
+        button('외부 등록물 삭제',{grade:'danger-entry',disabled:unsafe || Boolean(onRecheck) || !onDelete || isSoomgoProfile(x.url),onClick:isSoomgoProfile(x.url)?null:onDelete}))),
     showActions && missing && el('p',{class:'ui-sub'},'외부 등록물이 없어 수정·삭제할 수 없습니다.'),
     showActions && x.lessonId && !x.hasLatest && el('p',{class:'ui-sub'},'수정하려면 레슨을 먼저 저장해 주세요.'));
 }

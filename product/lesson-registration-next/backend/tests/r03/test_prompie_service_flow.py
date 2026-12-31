@@ -82,12 +82,18 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
     lid=seed_lesson(h,account,latest=latest)
     def run(op):
         observation_work_id=None
+        internal_before=h.db.lessons.get(lid,account)
         if op in ("CREATE","UPDATE"):
             read=accept(client,csrf,[{"platform_id":2,**({"lesson_id":str(lid)} if op=="UPDATE" else {})}])
             assert read.status_code==202,read.text
             observation_work_id=read.json()["data"]["work_id"]
         prep=prepare((client,csrf,account),op,(lid,2),observation_work_id=observation_work_id); assert prep.status_code==200,prep.text
         pd=prep.json()['data'];assert pd['targets'][0]['executable'],json.dumps(pd,ensure_ascii=True)
+        if op=='UPDATE':
+            changes={c['field_id']:c for c in pd['targets'][0]['changes']}
+            assert changes[PROMPIE_PREFIX+'F01']['before']=='Externally changed title'
+            assert changes[PROMPIE_PREFIX+'F01']['after']=='Changed title'
+            assert h.db.lessons.get(lid,account)==internal_before
         res=mutate(client,'POST','/executions',csrf,json={'preparation_id':pd['preparation_id'],'targets':[{'lesson_id':str(lid),'platform_id':2}]})
         assert res.status_code==202,res.text
         result=client.get(res.headers['location']).json()['data']['results'][0]
@@ -100,6 +106,7 @@ def test_prompie_service_normal_forms_crud_and_import(unknown_update, monkeypatc
     assert revoked==[(account,opened[0])]
     row=h.db.lessons.get(lid,account)
     h.db.lessons.update(replace(row,latest={'lesson':{**latest['lesson'],'packages':[{**package,'title':'Changed title'}]}},version=row.version+1),row.version)
+    state['facts'][PROMPIE_PREFIX+'F01']='Externally changed title'
     update_work=run('UPDATE')
     if unknown_update:
         old=client.get(update_work).json()

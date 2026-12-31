@@ -374,6 +374,9 @@ def capture_soomgo_update_scope(page, profile, command: WriteCommand, reference)
 
     from app.adapters.browser.soomgo_services import (
         PROFILE_PUT_URL,
+        _json_exact_equal,
+        _intro_native_projection,
+        _open_intro_with_snapshot,
         _open_update_group,
         compile_soomgo_update,
         open_own_soomgo_profile,
@@ -406,6 +409,28 @@ def capture_soomgo_update_scope(page, profile, command: WriteCommand, reference)
     exact = PROFILE_PUT_URL.format(user_id=user_id.group(1))
     snapshots = []
 
+    # Native intro uses the same fresh-generation typed projection and
+    # retains all observed editable fields, never just the outgoing DTO.
+    # Native recovery only stages one save group at a time.
+    if "intro" in groups:
+        if set(groups) != {"intro"}:
+            return None
+        try:
+            if open_own_soomgo_profile(page, reference) != command.target.url:
+                return None
+            controls, native = _open_intro_with_snapshot(page, exact, {})
+            if (not controls or _intro_native_projection(native) is None
+                    or type(native.get("providerId")) is not int
+                    or type(native.get("role")) is not str or not native["role"].strip()):
+                return None
+            fields = {key: node.input_value() for key, node in sorted(controls.items())}
+            if any(fields.get(c["field"]) != c["before"] for c in groups["intro"]):
+                return None
+            scope = f"soomgo:update:{command.account_id}:{command.target.platform_id}:{user_id.group(1)}"
+            return CompleteSnapshot(scope, {"native_baseline": native, "form_groups": {"intro": fields}}, True)
+        except Exception:
+            return None
+
     def capture(res):
         if res.url != exact or res.request.method != "GET" or res.status != 200:
             return
@@ -427,7 +452,7 @@ def capture_soomgo_update_scope(page, profile, command: WriteCommand, reference)
             if not controls:
                 return None
             fields[group] = {key: node.input_value() for key, node in sorted(controls.items())}
-        if not snapshots or any(s != snapshots[0] for s in snapshots):
+        if not snapshots or any(not _json_exact_equal(s, snapshots[0]) for s in snapshots):
             return None
         for group, changes in groups.items():
             if any(fields[group].get(c["field"]) != c["before"] for c in changes):

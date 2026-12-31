@@ -8,7 +8,7 @@ const TEXT = { OBSERVATION_UNKNOWN: '외부 조회 결과를 확인할 수 없�
 const error = (code) => (typeof code === 'object' ? structuredClone(code) : { code, message: TEXT[code] });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sorted = (targets) => [...targets].sort((a, b) => (`${a.platform_id} ${a.url}` < `${b.platform_id} ${b.url}` ? -1 : 1));
-export const freshWorks = () => ({ rows: new Map(), next: 100, hold: null, readErrors: {}, missing: new Set(), importErrors: new Set(), listings: {}, platformFields: {}, loginAt: null, outcomes: {}, prep: { missing: {}, errors: {}, values: null, files: {} }, preparations: new Map() });
+export const freshWorks = () => ({ rows: new Map(), next: 100, hold: null, readErrors: {}, missing: new Set(), reconciledAbsence:new Set(), importErrors: new Set(), listings: {}, platformFields: {}, loginAt: null, outcomes: {}, prep: { missing: {}, errors: {}, values: null, files: {} }, preparations: new Map() });
 const LATE = { EXTERNAL_AUTH_REQUIRED: '외부 플랫폼 로그인이 완료되지 않았습니다.', EXTERNAL_EFFECT_FAILED: '외부 작업 효과를 확인하지 못했습니다.', EXTERNAL_EFFECT_UNKNOWN: '외부 작업 효과를 확인하지 못했습니다.', APPLIED_UPDATE_FAILED: '외부 효과는 확인했지만 서비스 저장본에 반영하지 못했습니다.', APPLIED_VALUE_MISMATCH: '외부 효과는 확인했지만 적용된 값이 승인한 값과 다릅니다.', APPLIED_VALUE_UNCONFIRMED: '외부 효과는 확인했지만 승인한 값의 적용 여부를 확인하지 못했습니다.' };
 /** 서버가 만들 수 있는 결과 조합 */
 const OUTCOMES = { done: ['confirmed', 'confirmed'], unrecorded: ['confirmed', 'failed', 'APPLIED_UPDATE_FAILED'], mismatch: ['confirmed', 'failed', 'APPLIED_VALUE_MISMATCH'], unsure: ['confirmed', 'unknown', 'APPLIED_VALUE_UNCONFIRMED'], unknown: ['unknown', 'not_required', 'EXTERNAL_EFFECT_UNKNOWN'], late: ['not_reached', 'not_required', 'EXTERNAL_AUTH_REQUIRED'], failed: ['failed', 'not_required', 'EXTERNAL_EFFECT_FAILED'] };
@@ -39,7 +39,16 @@ export function workHandlers(state, MockError) {
       return { platform_id, read_status: items.some(isPartial) ? 'partial' : 'confirmed', items, ...(items.some(isPartial) ? { error: error('OBSERVATION_PARTIAL') } : {}) };
     }
     if (!url) return { platform_id, lesson_id, read_status: 'blocked', items: [], error: error('OBSERVATION_BLOCKED') };
-    if (state.works.missing.has(url)) return { platform_id, lesson_id, read_status: 'not_found', items: [{ url, title: null, lesson_id, observation: Object.fromEntries(FIELDS.map((f) => [f, { state: 'not_applicable', observed_at: now }])) }], error: error('TARGET_NOT_FOUND') };
+    if (state.works.missing.has(url)) {
+      // Explicit test fixture of the backend's independent verified absence;
+      // a missing list alone never applies this simulated local reconciliation.
+      const l=state.lessons.find(row=>row.lesson_id===lesson_id);
+      if(!code&&state.works.reconciledAbsence.has(url)&&l&&(l.latest||l.draft)){
+        l.applied=(l.applied??[]).filter(a=>a.platform_id!==platform_id||a.url!==url);
+        if(!l.applied.length)l.applied=null;
+      }
+      return { platform_id, lesson_id, read_status: 'not_found', items: [{ url, title: null, lesson_id, observation: Object.fromEntries(FIELDS.map((f) => [f, { state: 'not_applicable', observed_at: now }])) }], error: error('TARGET_NOT_FOUND') };
+    }
     const found = all.find((x) => x.url === url);
     if (code || !found) { const why = code ?? 'OBSERVATION_UNKNOWN'; record(platform_id, { url, lesson_id }, why); return { platform_id, lesson_id, read_status: readStatus(why), items: [], error: error(why) }; }
     const item = { ...itemOf(platform_id, found), lesson_id, ...(state.works.platformFields[url] ? { platform_fields: structuredClone(state.works.platformFields[url]) } : {}) }; record(platform_id, item); return { platform_id, lesson_id, read_status: 'confirmed', items: [item] };
