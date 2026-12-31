@@ -154,10 +154,16 @@ def test_p01_returns_all_six_postgres_seeded_platforms_with_board_import_exclude
     assert len({row["platform_id"] for row in rows}) == 6
     assert all(set(row["operations"]) == {"CREATE", "READ", "UPDATE", "DELETE", "IMPORT"} for row in rows)
     from app.adapters.platform_seed import load_seeds
-    board_names = {seed.name for seed in load_seeds() if seed.key in {"hiphopplaya", "hiphople", "mule"}}
+    seeds = {seed.key: seed.name for seed in load_seeds()}
+    board_names = {seeds[key] for key in ("hiphopplaya", "mule")}
     for row in rows:
-        assert all(value == ("unsupported" if purpose == "IMPORT" and row["name"] in board_names else "unverified")
-                   for purpose, value in row["operations"].items())
+        expected = {
+            purpose: ("unsupported" if row["name"] == seeds["hiphople"]
+                      or (purpose == "IMPORT" and row["name"] in board_names)
+                      else "unverified")
+            for purpose in ("CREATE", "READ", "UPDATE", "DELETE", "IMPORT")
+        }
+        assert row["operations"] == expected, row["name"]
 
 
 def test_runtime_wires_s3_only_with_a_configured_budget(pg_conninfo, monkeypatch):
