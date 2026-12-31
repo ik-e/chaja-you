@@ -287,8 +287,9 @@ def test_v6_native_profile_description_exact_edit_and_restore():
             context.close()
             browser.close()
 
-@pytest.mark.parametrize("tamper_postread",[None,"private","editor","public"])
-def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper_postread,caplog):
+@pytest.mark.parametrize("tamper_postread",[None,"private","editor","public",
+    "private_exception","editor_exception","public_exception"])
+def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper_postread,caplog,monkeypatch):
     """Same intro modal sends all native settings, but only summary may change."""
     import logging
     caplog.set_level(logging.INFO,logger="uvicorn.error")
@@ -309,6 +310,27 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper
                 "additional": {"staffs": 1,"unrelated":True}, "links": links, "serviceDescription":"Unchanged service description", "providerId":456,"role":"provider"}
     state = {"profile": deepcopy(baseline), "writes": [], "quote": {"title": "Existing quote", "amount": 250000}}
     endpoint = PROFILE_PUT_URL.format(user_id="123")
+    from app.adapters.browser import soomgo_services as adapter
+    if tamper_postread in ("private_exception", "editor_exception"):
+        real_open=adapter._open_intro_with_snapshot
+        class FailingRead:
+            def input_value(self):
+                raise ValueError("synthetic sensitive editor read error")
+        def fail_after_save(*args, **kwargs):
+            if state["writes"] and tamper_postread=="private_exception":
+                raise ValueError("synthetic sensitive private read error")
+            nodes,snapshot=real_open(*args, **kwargs)
+            if state["writes"] and tamper_postread=="editor_exception":
+                nodes={**nodes, INTRO:FailingRead()}
+            return nodes,snapshot
+        monkeypatch.setattr(adapter,"_open_intro_with_snapshot",fail_after_save)
+    if tamper_postread=="public_exception":
+        real_public=adapter.read_own_soomgo_profile_form
+        def fail_public_after_save(*args, **kwargs):
+            if state["writes"]:
+                raise ValueError("synthetic sensitive public read error")
+            return real_public(*args, **kwargs)
+        monkeypatch.setattr(adapter,"read_own_soomgo_profile_form",fail_public_after_save)
     open_label = GROUP_OPEN["intro"].split("=", 1)[1]
     cors = {"Access-Control-Allow-Origin": "https://soomgo.com",
             "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
@@ -377,7 +399,11 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper
                 assert result.effect is EffectState.UNKNOWN and result.reason_code=="save_unconfirmed",result
                 assert len(state["writes"])==1
                 held=[r.message for r in caplog.records if "soomgo_profile_write" in r.message and "result=held" in r.message]
-                assert len(held)==1 and f"phase=postread_{tamper_postread}" in held[0],held
+                phase=tamper_postread.removesuffix("_exception")
+                assert len(held)==1 and f"phase=postread_{phase}" in held[0],held
+                if tamper_postread.endswith("_exception"):
+                    assert "error_type=ValueError" in held[0] and "synthetic sensitive" not in held[0]
+                    return
                 assert all(secret not in held[0] for secret in (original_summary,modified_summary,"Unexpected public summary",
                                                                 "unexpected.example","private-editor","https://teacher.example.com"))
                 if tamper_postread=="private":

@@ -639,6 +639,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
     baseline = None
     intro_active = False
     stage = WriteFailureStage.PAGE_ACCESS
+    postread_phase = None
     allowed = {"soomgo.com", "www.soomgo.com", "api.soomgo.com", "assets.soomgo.com", "img.soomgo.com"}
     user_id = re.search(r"/users/([0-9]+)", url).group(1)
     def guard(route):
@@ -747,6 +748,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                 desired[change["field"]] = change["after"]
         stage = WriteFailureStage.INPUT
         for group, changes in groups.items():
+            postread_phase = None
             baseline = None
             intro_active = group == "intro"
             if intro_active:
@@ -797,6 +799,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
             if sent != before_sent + 1 or blocked or response_status is None or not 200 <= response_status < 300:
                 return failure("response_lost" if sent else "structure_changed")
             if intro_active:
+                postread_phase = "postread_private"
                 after, fresh_after = _open_intro_with_snapshot(page, PROFILE_PUT_URL.format(user_id=user_id), resolved)
                 if not _intro_readback_preserved(intro_before, fresh_after, expected_values):
                     logging.getLogger("uvicorn.error").info(
@@ -805,7 +808,9 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                     return failure("save_unconfirmed")
                 logging.getLogger("uvicorn.error").info("soomgo_profile_write phase=postread_private result=confirmed")
             else:
+                postread_phase = "postread_editor"
                 after = _open_update_group(page, group, resolved)
+            postread_phase = "postread_editor"
             actual_values={k:n.input_value() for k,n in after.items()}
             if actual_values != expected_values:
                 logging.getLogger("uvicorn.error").info(
@@ -816,6 +821,7 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
             logging.getLogger("uvicorn.error").info("soomgo_profile_write phase=postread_editor result=confirmed")
         if probe:
             return failure("reference_plan_rejected")
+        postread_phase = "postread_public"
         verified = read_own_soomgo_profile_form(page, reference, url)
         if verified != desired:
             logging.getLogger("uvicorn.error").info(
@@ -828,6 +834,13 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                        for changes in groups.values() for c in changes)
         return AttemptEvidence(EffectState.CONFIRMED, command.claim_record_id, url, ("EXTERNAL_UPDATE",), fields)
     except (PlaywrightError, ValueError, RuntimeError, OSError) as exc:
+        if postread_phase is not None and sent:
+            # The save response was already validated. A failed independent
+            # observation is not a lost response and must never imply retry.
+            logging.getLogger("uvicorn.error").info(
+                "soomgo_profile_write phase=%s result=held error_type=%s",
+                postread_phase, type(exc).__name__)
+            return failure("save_unconfirmed")
         logging.getLogger("uvicorn.error").info(
             "Soomgo update stopped stage=%s error_type=%s write_sent=%s",
             stage.value, type(exc).__name__, bool(sent),
