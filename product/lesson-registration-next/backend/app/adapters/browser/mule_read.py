@@ -30,12 +30,24 @@ def _pin():
     from app.adapters.platform_seed import load_seeds
     return canonical_digest(next(seed.reference for seed in load_seeds() if seed.key == "mule"))
 
-def pinned_reference(reference):
-    if not isinstance(reference, dict) or reference.get("version") != 2 or canonical_digest(reference) != _pin():
-        return False
+def _has_own_list_actions(reference):
     selectors = {i.get("locator",{}).get("fixed") for page in reference.get("pages",[])
                  if page.get("page_url")==OWN for i in page.get("items",[])}
     return all("css="+SECTION+" "+s in selectors for s in (ACTION,TITLE,ROW))
+
+
+def pinned_reference(reference):
+    """Existing admitted V2 local workbench reference; do not widen the live gate."""
+    return (isinstance(reference, dict) and reference.get("version") == 2
+            and canonical_digest(reference) == _pin() and _has_own_list_actions(reference))
+
+
+def own_read_reference_compatible(reference):
+    """Owner-only read contract compatibility; not platform/access admission."""
+    from app.adapters.browser.mule_form import pinned_v8_observation
+    return pinned_reference(reference) or (pinned_v8_observation(reference)
+                                           and _has_own_list_actions(reference))
+
 
 @dataclass
 class MuleOwnReadGate:
@@ -211,7 +223,7 @@ def _action(page,section,gate,label,*,initial,previous_rows,settle_ms):
         gate.disarm()
 
 def read_mule_own(page,profile,reference,gate,*,settle_ms=8_000,max_expansions=MAX_EXPANSIONS):
-    if (not pinned_reference(reference) or profile.origin!=ORIGIN
+    if (not own_read_reference_compatible(reference) or profile.origin!=ORIGIN
             or profile.logged_in_selector!=LOGIN_MARKER or profile.login_form_selector!=LOGIN_FORM):
         return _incomplete([],"structure_changed")
     response=page.goto(OWN,wait_until="domcontentloaded")

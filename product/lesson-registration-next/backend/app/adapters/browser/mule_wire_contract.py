@@ -15,6 +15,7 @@ from app.services.operations.digest import canonical_digest
 
 WIRE_PIN = "ba101a9f4e0fa9eafb6adb8d7e262d68d7c45397ed9f9319e4636397d19f6380"
 V7_WIRE_PIN = "394a231d4ef951f5edd7273d92dcd6a90a89357161fb0b389a841a334aac8713"
+V8_WIRE_PIN = "ee6b3ff39ad718a9cf15bb87d329b413569a40e51479b22d513db53b7c8abf41"
 
 
 def load_mule_wire_contract(reference):
@@ -24,7 +25,7 @@ def load_mule_wire_contract(reference):
     path = Path(__file__).parents[1] / f"platform_seed/reference_candidates/mule-v{version}-observation.json"
     candidate = json.loads(path.read_text(encoding="utf8"))
     wire = json.loads(path.with_name(f"mule-v{version}-wire-evidence.json").read_text(encoding="utf8"))
-    if candidate["reference"] != reference or canonical_digest(wire) != (WIRE_PIN if version == 6 else V7_WIRE_PIN):
+    if candidate["reference"] != reference or canonical_digest(wire) != {6: WIRE_PIN, 7: V7_WIRE_PIN, 8: V8_WIRE_PIN}[version]:
         raise ValueError("Mule wire contract pin mismatch")
     return wire
 
@@ -92,7 +93,7 @@ def review_mule_wire(reference, plan, *, method, url, request_json, status, resp
     if not isinstance(plan,MuleNativePlan) or plan.reference_pin!=canonical_digest(reference):
         return held("plan_pin_mismatch")
     if plan.purpose is Purpose.CREATE:
-        return held("create_live_wire_unobserved" if reference["version"] == 7 else "create_wire_unobserved")
+        return held("create_live_wire_unobserved" if reference["version"] >= 7 else "create_wire_unobserved")
     if plan.purpose not in (Purpose.UPDATE,Purpose.DELETE) or not exact_lesson_url(plan.target_url):
         return held("target_unverified")
     idx = int(post_identity(plan.target_url)[1])

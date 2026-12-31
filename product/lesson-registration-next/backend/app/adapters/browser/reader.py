@@ -369,10 +369,11 @@ class PlaywrightReadAdapter:
 
         try:
             if profile.origin=="https://www.mule.co.kr":
-                from app.adapters.browser.mule_read import read_mule_own,exact_lesson_url
+                from app.adapters.browser.mule_read import read_mule_own,exact_lesson_url,pinned_reference
                 # Fail closed even if this adapter is called directly without a
                 # locally admitted D1 gate. Never infer ownership from public detail.
-                if mule_gate is None or not self.mule_read_workbench or self.settings.upstream_proxy:
+                if (mule_gate is None or not self.mule_read_workbench or self.settings.upstream_proxy
+                        or not pinned_reference(reference)):
                     return result(ObservationStatus.UNKNOWN,reason="read_support_unverified")
                 if not ((isinstance(target,PlatformList) and scope is ObservationScope.LIST)
                         or (isinstance(target,(LinkedDetail,ExternalDetail)) and scope is ObservationScope.DETAIL

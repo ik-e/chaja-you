@@ -1849,12 +1849,11 @@ class ReferenceBrowserWriter:
                 reason_code="platform_not_supported",
                 failure_stage=WriteFailureStage.BROWSER_CREATION,
             )
-        # Mule has no reviewed native write executor. Its V2 historical
-        # effect descriptions must never reach the generic writer or recovery
-        # staging, even if a stale/misconfigured purpose flag admitted W03.
+        # Mule has a distinct owner-scoped native UI candidate. Its currently
+        # unadmitted reference must never enter generic write/recovery staging.
         if profile.origin == "https://www.mule.co.kr":
-            from app.adapters.browser.mule_native_contract import reject_unadmitted_mule
-            return reject_unadmitted_mule(command, reference)
+            from app.adapters.browser.mule_ui_executor import execute_mule_owned_ui
+            return execute_mule_owned_ui(command, reference)
         if self.live is not None:
             invoked = False
             def execute_in_context(page):
