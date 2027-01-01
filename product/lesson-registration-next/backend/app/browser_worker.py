@@ -231,6 +231,9 @@ def _soomgo_dev_candidate_enabled(values, origins) -> bool:
 
 
 def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
+    from app.observability.access_audit import install_protocol_redaction
+
+    install_protocol_redaction()
     values = os.environ if env is None else env
     token = values.get("BROWSER_WORKER_TOKEN", "")
     root = values.get("BROWSER_PROFILE_ROOT", "")

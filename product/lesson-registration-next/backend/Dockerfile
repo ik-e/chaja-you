@@ -6,4 +6,4 @@ RUN uv sync --locked --no-dev --extra browser
 COPY certs/rds-global-bundle.pem /etc/ssl/certs/rds-global-bundle.pem
 RUN chmod 0444 /etc/ssl/certs/rds-global-bundle.pem
 COPY app ./app
-CMD ["uv","run","--locked","--no-dev","uvicorn","app.main:app","--host","0.0.0.0","--port","8000"]
+CMD ["uv","run","--locked","--no-dev","uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--no-access-log","--no-proxy-headers"]

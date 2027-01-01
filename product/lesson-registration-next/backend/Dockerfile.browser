@@ -12,4 +12,4 @@ RUN useradd --create-home --uid 10001 browser && mkdir -p /var/lib/chajayou/brow
     && chown -R browser:browser /var/lib/chajayou
 USER browser
 ENV BROWSER_PROFILE_ROOT=/var/lib/chajayou/browser-profiles
-CMD ["uv","run","--locked","--no-dev","uvicorn","app.browser_worker:create_browser_worker_app","--factory","--host","0.0.0.0","--port","8100"]
+CMD ["uv","run","--locked","--no-dev","uvicorn","app.browser_worker:create_browser_worker_app","--factory","--host","0.0.0.0","--port","8100","--no-access-log","--no-proxy-headers"]

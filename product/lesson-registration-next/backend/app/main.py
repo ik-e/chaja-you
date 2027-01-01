@@ -16,6 +16,7 @@ from app.api import identity, lessons, platforms, preparations, works
 from app.api.envelope import success
 from app.api.errors import install_error_handlers, internal_error_response
 from app.config import Settings, load_settings
+from app.observability.access_audit import WebSocketAccessMiddleware, install_protocol_redaction, record_access
 from app.observability.metrics import HTTP_METRICS
 from app.observability.service_metrics import METRICS
 from app.services.container import Services
@@ -32,6 +33,7 @@ def create_app(
     settings: Settings | None = None, services: Services | None = None
 ) -> FastAPI:
     settings = settings or load_settings()
+    install_protocol_redaction()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -63,6 +65,7 @@ def create_app(
     if services is not None:
         services.materials_base_url = settings.materials_base_url
     install_error_handlers(app)
+    app.add_middleware(WebSocketAccessMiddleware)
 
     @app.middleware("http")
     async def request_id(request: Request, call_next):
@@ -76,7 +79,9 @@ def create_app(
         except Exception:
             HTTP_METRICS.failure()  # telemetry must never change a business response
         try:
-            response = await call_next(request)
+            release_id = getattr(request.app.state, 'release_id', None)
+            response = (await _release_fence(request, call_next, release_id)
+                        if release_id else await call_next(request))
             status_code = response.status_code
         except (
             Exception
@@ -91,6 +96,10 @@ def create_app(
                     status_code,
                     monotonic() - started,
                 )
+            except Exception:
+                HTTP_METRICS.failure()
+            try:
+                record_access(request, rid, status_code, monotonic() - started)
             except Exception:
                 HTTP_METRICS.failure()
             request_trace_id.reset(scope)
@@ -582,41 +591,45 @@ def _install_release_fence(app: FastAPI, release_id: str | None) -> FastAPI:
     if not release_id:
         return app
     import re
-    from fastapi.responses import JSONResponse
 
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", release_id):
         raise ValueError("APP_RELEASE_ID is invalid")
 
-    @app.middleware("http")
-    async def release_fence(request: Request, call_next):
-        path = request.url.path
-        # GIS posts to the same-origin login endpoint without a fetch header;
-        # the Browser Worker fetches materials with its independent bearer + ticket.
-        # A native img/video GET cannot add the SPA's release header. F02 still
-        # authenticates the session, checks lesson ownership, and issues only a
-        # short-lived read URL. F01 and every mutation keep the release fence.
-        native_material_read = request.method == "GET" and re.fullmatch(
-            r"/materials/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", path
-        ) is not None
-        # A native iframe/window GET has no SPA header. Viewer authentication,
-        # ownership and one-time WebSocket permit remain enforced by its routes.
-        native_viewer_read = request.method == "GET" and re.fullmatch(
-            r"/viewer/[A-Za-z0-9_-]{43}", path
-        ) is not None
-        exempt = (path in {"/health", "/ready", "/auth/google", "/_internal/metrics"}
-                  or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read)
-        if not exempt and request.headers.get("x-client-release") != release_id:
-            response = JSONResponse(
-                {"code": "RELEASE_MISMATCH", "message": "클라이언트를 다시 불러와 주세요.", "data": None},
-                status_code=409,
-                headers={"Cache-Control": "no-store"},
-            )
-        else:
-            response = await call_next(request)
-        response.headers["X-Deployment-Release"] = release_id
-        return response
-
+    app.state.release_id = release_id
     return app
+
+
+async def _release_fence(request: Request, call_next, release_id: str):
+    import re
+    from fastapi.responses import JSONResponse
+
+    path = request.url.path
+    # GIS posts to the same-origin login endpoint without a fetch header;
+    # the Browser Worker fetches materials with its independent bearer + ticket.
+    # A native img/video GET cannot add the SPA's release header. F02 still
+    # authenticates the session, checks lesson ownership, and issues only a
+    # short-lived read URL. F01 and every mutation keep the release fence.
+    native_material_read = request.method == "GET" and re.fullmatch(
+        r"/materials/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", path
+    ) is not None
+    # A native iframe/window GET has no SPA header. Viewer authentication,
+    # ownership and one-time WebSocket permit remain enforced by its routes.
+    native_viewer_read = request.method == "GET" and re.fullmatch(
+        r"/viewer/[A-Za-z0-9_-]{43}", path
+    ) is not None
+    exempt = (path in {"/health", "/ready", "/auth/google", "/_internal/metrics"}
+              or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read)
+    if not exempt and request.headers.get("x-client-release") != release_id:
+        request.state.audit_denial_reason = "release_mismatch"
+        response = JSONResponse(
+            {"code": "RELEASE_MISMATCH", "message": "클라이언트를 다시 불러와 주세요.", "data": None},
+            status_code=409,
+            headers={"Cache-Control": "no-store"},
+        )
+    else:
+        response = await call_next(request)
+    response.headers["X-Deployment-Release"] = release_id
+    return response
 
 
 def compose_import_projector(services: Services) -> None:

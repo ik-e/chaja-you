@@ -60,11 +60,13 @@ def install_error_handlers(app: FastAPI) -> None:
         return _default(401)
 
     @app.exception_handler(AccountRetired)
-    async def _retired(_: Request, __: AccountRetired) -> JSONResponse:
+    async def _retired(request: Request, __: AccountRetired) -> JSONResponse:
+        request.state.audit_denial_reason = "account_retired"
         return _respond(403, "ACCOUNT_RETIRED", "폐기된 계정입니다.")
 
     @app.exception_handler(CsrfInvalid)
-    async def _csrf(_: Request, __: CsrfInvalid) -> JSONResponse:
+    async def _csrf(request: Request, __: CsrfInvalid) -> JSONResponse:
+        request.state.audit_denial_reason = "csrf_invalid"
         return _respond(403, "CSRF_INVALID", "요청을 확인할 수 없습니다. 페이지를 새로고침해 주세요.")
 
     @app.exception_handler(NotFound)

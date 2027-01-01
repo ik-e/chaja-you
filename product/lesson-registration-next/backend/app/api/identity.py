@@ -34,7 +34,9 @@ def identity(request: Request) -> IdentityService:
 
 
 def current_auth(request: Request, svc: IdentityService = Depends(identity)) -> AuthContext:
-    return svc.authenticate(request.cookies.get(SESSION_COOKIE))
+    ctx = svc.authenticate(request.cookies.get(SESSION_COOKIE))
+    request.state.audit_account_id = ctx.account.id
+    return ctx
 
 
 def _trusted_origin(request: Request) -> bool:
@@ -65,7 +67,12 @@ def _clear_cookies(response: Response, request: Request) -> None:
     _set_cookie(response, request, CSRF_COOKIE, "", 0, False)
 
 
-def _login_error(code: LoginError) -> RedirectResponse:
+def _login_error(request: Request, code: LoginError) -> RedirectResponse:
+    request.state.audit_denial_reason = {
+        LoginError.BAD_REQUEST: "login_bad_request",
+        LoginError.LOGIN_CSRF_INVALID: "login_csrf_invalid",
+        LoginError.UNAVAILABLE: "login_unavailable",
+    }.get(code, "login_rejected")
     return RedirectResponse(f"/login?error={code.value}", status_code=303, headers={"Cache-Control": "no-store"})
 
 
@@ -93,18 +100,19 @@ def _parse_login_form(request: Request, raw: bytes) -> dict[str, str] | None:
 async def a01_login(request: Request):
     form = _parse_login_form(request, await request.body())
     if form is None:
-        return _login_error(LoginError.BAD_REQUEST)
+        return _login_error(request, LoginError.BAD_REQUEST)
     cookie = request.cookies.get("g_csrf_token")
     if not cookie or not hmac.compare_digest(cookie.encode("utf-8"), form["g_csrf_token"].encode("utf-8")):
-        return _login_error(LoginError.LOGIN_CSRF_INVALID)
+        return _login_error(request, LoginError.LOGIN_CSRF_INVALID)
     try:
         svc = identity(request)
         account_id = svc.login(request.state.request_id, form["credential"])
         token, csrf = svc.codec.issue(account_id, request.app.state.services.clock())
     except LoginRejected as exc:
-        return _login_error(exc.code)
+        return _login_error(request, exc.code)
     except ServiceUnavailable:
-        return _login_error(LoginError.UNAVAILABLE)
+        return _login_error(request, LoginError.UNAVAILABLE)
+    request.state.audit_account_id = account_id
     response = RedirectResponse("/", status_code=303, headers={"Cache-Control": "no-store"})
     _issue_cookies(response, request, token, csrf)
     return response
@@ -143,6 +151,7 @@ def a04_logout(request: Request, svc: IdentityService = Depends(identity)):
     if claims is not None:
         if not csrf_matches(claims, request.cookies.get(CSRF_COOKIE), request.headers.get(CSRF_HEADER)):
             raise CsrfInvalid()
+        request.state.audit_account_id = claims.account_id
         svc.record_logout(claims.account_id, request.state.request_id)
     response = JSONResponse(success(None, "로그아웃되었습니다."))
     _clear_cookies(response, request)

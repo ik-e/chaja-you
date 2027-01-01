@@ -200,6 +200,7 @@ def worker_viewer_routes(client, authenticate: Callable[[str | None], int | None
         account_id = await run_in_threadpool(authenticate, request.cookies.get(SESSION_COOKIE))
         if account_id is None:
             return _missing()
+        request.state.audit_account_id = account_id
         content = await run_in_threadpool(client.viewer_page, request.path_params["session_id"], account_id)
         return _missing() if content is None else Response(content, media_type="text/html", headers={
             "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff"})
@@ -207,6 +208,8 @@ def worker_viewer_routes(client, authenticate: Callable[[str | None], int | None
     async def stream(socket: WebSocket) -> None:
         offered = socket.scope.get("subprotocols") or []
         account_id = await run_in_threadpool(authenticate, socket.cookies.get(SESSION_COOKIE))
+        if account_id is not None:
+            socket.state.audit_account_id = account_id
         if account_id is None or socket.headers.get("origin") not in trusted_origins or len(offered) != 2 or offered[0] != PROTOCOL:
             await socket.close(1008)
             return

@@ -1,17 +1,103 @@
 {
 	admin 127.0.0.1:2019
+	# Proxy errors otherwise emit the original full request, including the
+	# custom origin credential. The sanitized access event retains status.
+	log default {
+		exclude http.log.error
+		format filter {
+			wrap json
+			fields {
+				request delete
+				resp_headers delete
+			}
+		}
+	}
 }
 
 {$ORIGIN_HOST} {
+	# The access encoder must remove whole request and response objects, not
+	# try to enumerate sensitive headers or query parameters.
+	log {
+		output file {$ACCESS_AUDIT_FILE:/var/log/chaja-audit/access.jsonl} {
+			mode 0600
+			roll_size 10MiB
+			roll_keep 7
+			roll_keep_for 168h
+		}
+		format filter {
+			wrap json
+			fields {
+				request delete
+				resp_headers delete
+				user_id delete
+			}
+		}
+	}
+	map {http.request.method} {audit_method} {
+		GET GET
+		HEAD HEAD
+		POST POST
+		PUT PUT
+		PATCH PATCH
+		DELETE DELETE
+		OPTIONS OPTIONS
+		default OTHER
+	}
+	map {http.request.uri.path} {audit_route} {
+		~^/auth(?:/|$) auth
+		~^/account(?:/|$) account
+		~^/lessons(?:/|$) lessons
+		~^/platforms(?:/|$) platforms
+		~^/preparations(?:/|$) preparations
+		~^/external-targets(?:/|$) external_targets
+		~^/executions(?:/|$) executions
+		~^/works(?:/|$) works
+		~^/imports(?:/|$) imports
+		~^/materials(?:/|$) materials
+		~^/viewer(?:/|$) viewer
+		~^/(?:health|ready)$ health
+		~^/_internal(?:/|$) internal
+		default unmatched
+	}
+	# CloudFront appends the TCP viewer address last. The gate below checks
+	# the existing origin secret before recording that final entry.
+	# The EC2 SG restricts HTTPS peers to CloudFront's origin-facing list.
+	map {http.request.header.X-Forwarded-For} {audit_viewer_ip} {
+		~(?:^|,)[[:space:]]*([0-9A-Fa-f:.]{2,45})[[:space:]]*$ ${1}
+		default unavailable
+	}
+	# Accept only the opaque CloudFront request ID alphabet and bounded length.
+	map {http.request.header.X-Amz-Cf-Id} {audit_edge_id} {
+		~^([A-Za-z0-9_+/=-]{16,128})$ ${1}
+		default unavailable
+	}
 	@private path /_internal/metrics
 	@trusted header X-Chaja-Origin-Secret {$ORIGIN_SECRET}
 	route {
-		respond @private 404
+		log_append layer origin
+		log_append method {audit_method}
+		log_append route_category {audit_route}
+		log_append peer_ip {http.request.remote.host}
+		log_append origin_request_id {http.request.uuid}
+		handle @private {
+			log_append source_ip {http.request.remote.host}
+			log_append source_kind transport_peer
+			log_append denial_reason private_route
+			respond 404
+		}
 		handle @trusted {
+			log_append source_ip {audit_viewer_ip}
+			log_append source_kind cloudfront_viewer
+			log_append edge_request_id {audit_edge_id}
+			log_append api_request_id {http.response.header.X-Request-ID}
+			log_append decision forwarded_to_api
 			reverse_proxy 127.0.0.1:8000 {
 				header_up -X-Chaja-Origin-Secret
 			}
 		}
+		log_append source_ip {http.request.remote.host}
+		log_append source_kind transport_peer
+		log_append denial_reason origin_secret_missing_or_invalid
 		respond 403
 	}
 }
