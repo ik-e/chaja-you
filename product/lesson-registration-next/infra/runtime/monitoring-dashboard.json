@@ -1,6 +1,19 @@
 {
   "panels": [
     {
+      "id": 100,
+      "type": "row",
+      "title": "Availability and UX",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
       "type": "timeseries",
       "fieldConfig": {
         "defaults": {
@@ -18,22 +31,31 @@
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "up{job=\"backend\"}",
+          "expr": "up{job=~\"backend|node-resources|prometheus\"}",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "chaja_container_running{service=~\"api|browser-worker|egress-proxy\"}",
+          "refId": "B"
         }
       ],
-      "id": 1,
-      "title": "Backend scrape availability",
-      "gridPos": {
-        "y": 0.0,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
+      "id": 61,
+      "title": "Critical containers and scrape health",
+      "description": "Local health and private worker snapshot only. Missing/unavailable coverage is not zero workload.",
       "options": {
         "legend": {
           "showLegend": true
         }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 12,
+        "h": 8
       }
     },
     {
@@ -54,29 +76,30 @@
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "sum(rate(http_requests_total[5m]))",
+          "expr": "sum by(route,method)(rate(http_requests_total{route!~\"/health.*|/ready.*|/metrics|/_internal/.*\"}[5m]))",
           "refId": "A"
         }
       ],
       "id": 2,
-      "title": "API requests / second",
-      "gridPos": {
-        "y": 0.0,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
+      "title": "Product API requests / second",
+      "description": "Completed backend route requests; excludes public health/internal probes; polling and user actions are not unique users.",
       "options": {
         "legend": {
           "showLegend": true
         }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 12,
+        "h": 8
       }
     },
     {
       "type": "timeseries",
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "percent"
         },
         "overrides": []
       },
@@ -90,24 +113,24 @@
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "(sum(rate(http_requests_total{status_class=\"5xx\"}[5m])) or 0 * sum(rate(http_requests_total[5m]))) and on() (up{job=\"backend\"} == 1)",
+          "expr": "(100 * (sum(increase(http_requests_total{status_class=\"5xx\",route!~\"/health.*|/ready.*|/_internal/.*\"}[5m])) or 0 * sum(increase(http_requests_total{route!~\"/health.*|/ready.*|/_internal/.*\"}[5m]))) / sum(increase(http_requests_total{route!~\"/health.*|/ready.*|/_internal/.*\"}[5m]))) and on() sum(increase(http_requests_total{route!~\"/health.*|/ready.*|/_internal/.*\"}[5m])) >= 20",
           "refId": "A"
         }
       ],
       "id": 3,
-      "title": "API errors / second",
-      "gridPos": {
-        "y": 8.0,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
+      "title": "Product API HTTP 5xx ratio (%)",
+      "description": "Requires at least 20 observed requests. 5xx transport/service failure, not external write result; no activity is not a successful zero.",
       "options": {
         "legend": {
           "showLegend": true
         }
       },
-      "description": "Zero is shown only with known backend request series and a healthy scrape; missing telemetry remains absent."
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      }
     },
     {
       "type": "timeseries",
@@ -127,22 +150,68 @@
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket[5m])))",
+          "expr": "histogram_quantile(0.95,sum by(route,method,le)(rate(http_request_duration_seconds_bucket{route=~\"/account(/settings)?|/lessons(/[{]lesson_id[}](/draft|/latest)?)?\"}[5m]))) and on(route,method) sum by(route,method)(increase(http_request_duration_seconds_count{route=~\"/account(/settings)?|/lessons(/[{]lesson_id[}](/draft|/latest)?)?\"}[5m])) >= 20",
           "refId": "A"
         }
       ],
       "id": 4,
-      "title": "API p95 response time (HTTP only)",
-      "gridPos": {
-        "y": 8.0,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
+      "title": "Short CRUD p95 by route (minimum 20 requests)",
+      "description": "V07 initial 2s threshold; excludes material transfers, conversion/lookup and asynchronous external execution. No percentile below 20 samples; scrape-window estimates not exact.",
       "options": {
         "legend": {
           "showLegend": true
         }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "sum by(route,method,status_class)(increase(http_requests_total{status_class=~\"4xx|5xx\"}[5m]))",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "refId": "B",
+          "expr": "sum by(route,status_code)(increase(http_security_responses_total[5m]))"
+        }
+      ],
+      "id": 24,
+      "title": "HTTP error classes and authentication/rate responses",
+      "description": "4xx includes session/validation/authorization failures; cannot infer attacks or user identity. Detailed bounded access logs separate. Never expose IP/account as metric labels. Separate 401/403/429 observed responses; subset of 4xx, do not add series.",
+      "options": {
+        "legend": {
+          "showLegend": true
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 8
       }
     },
     {
@@ -170,9 +239,9 @@
       "id": 5,
       "title": "In-flight HTTP requests",
       "gridPos": {
-        "y": 16.0,
+        "x": 12,
+        "y": 17,
         "w": 12,
-        "x": 0,
         "h": 8
       },
       "options": {
@@ -199,22 +268,23 @@
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "increase(telemetry_failures_total[5m])",
+          "expr": "sum by(route,method,status_class)(increase(http_requests_total{route=~\"/preparations|/external-targets/observe|/executions|/imports|/works/.*\"}[5m]))",
           "refId": "A"
         }
       ],
-      "id": 6,
-      "title": "Telemetry recording errors",
-      "gridPos": {
-        "y": 16.0,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
+      "id": 25,
+      "title": "Workflow entry and status requests / 5m",
+      "description": "W01/W02/W03/I01/W04 HTTP entries/polls; 202 is accepted, not complete; W04 is a poll, not a new goal.",
       "options": {
         "legend": {
           "showLegend": true
         }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
       }
     },
     {
@@ -225,10 +295,10 @@
         "overrides": []
       },
       "gridPos": {
-        "y": 24.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
       },
       "title": "Host CPU busy %",
       "options": {
@@ -254,40 +324,41 @@
       "type": "timeseries"
     },
     {
+      "type": "timeseries",
       "fieldConfig": {
         "defaults": {
-          "unit": "percent"
+          "unit": "none"
         },
         "overrides": []
       },
-      "gridPos": {
-        "y": 24.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chaja-dev-prom"
       },
-      "title": "Host memory used %",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "expr": "chaja_host_memory_bytes{kind=\"available\"} / 1073741824",
+          "refId": "A"
+        }
+      ],
+      "id": 64,
+      "title": "Available host memory (GiB)",
+      "description": "V07 reserve candidate 1 GiB and measured peak per browser determine capacity; no automatic scaling.",
       "options": {
         "legend": {
           "showLegend": true
         }
       },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "100 * (1 - chaja_host_memory_bytes{kind=\"available\"} / ignoring(kind) chaja_host_memory_bytes{kind=\"total\"})"
-        }
-      ],
-      "id": 8,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      }
     },
     {
       "fieldConfig": {
@@ -297,10 +368,10 @@
         "overrides": []
       },
       "gridPos": {
-        "y": 32.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 8
       },
       "title": "Root filesystem used %",
       "options": {
@@ -328,1452 +399,13 @@
     {
       "fieldConfig": {
         "defaults": {
-          "unit": "Bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 32.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
-      },
-      "title": "Host network throughput",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "rate(chaja_host_network_bytes_total[2m])"
-        }
-      ],
-      "id": 10,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 40.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
-      },
-      "title": "Host disk I/O throughput",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "rate(chaja_host_disk_io_bytes_total[2m])"
-        }
-      ],
-      "id": 11,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "cores"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 40.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
-      },
-      "title": "Container CPU cores used",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "rate(chaja_container_cpu_seconds_total[2m])"
-        }
-      ],
-      "id": 12,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 48.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
-      },
-      "title": "Container memory utilization %",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "100 * chaja_container_memory_bytes / chaja_container_memory_limit_bytes"
-        }
-      ],
-      "id": 13,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 48.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
-      },
-      "title": "Container block I/O throughput",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "rate(chaja_container_disk_io_bytes_total[2m])"
-        }
-      ],
-      "id": 14,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 56.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
-      },
-      "title": "Container network throughput (isolated namespaces only)",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "rate(chaja_container_network_bytes_total[2m])"
-        }
-      ],
-      "id": 15,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 56.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
-      },
-      "title": "Resource collection coverage",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "chaja_resource_collection_success"
-        }
-      ],
-      "id": 16,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 64.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
-      },
-      "title": "Resource sample age (seconds)",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "time() - chaja_resource_collection_timestamp_seconds"
-        }
-      ],
-      "id": 17,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 64.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
-      },
-      "title": "Operations aggregate coverage",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "chaja_ops_report_up"
-        }
-      ],
-      "id": 18,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 72.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
-      },
-      "title": "Operations accepted goals",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "chaja_ops_cohort_accepted_goals"
-        }
-      ],
-      "id": 19,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 72.0,
-        "h": 8,
-        "x": 12,
-        "w": 12
-      },
-      "title": "Operations cohort outcomes",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "chaja_ops_cohort_goal_outcomes"
-        }
-      ],
-      "id": 20,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "y": 80.0,
-        "h": 8,
-        "x": 0,
-        "w": 12
-      },
-      "title": "External effects observed",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "uid": "chaja-dev-prom",
-            "type": "prometheus"
-          },
-          "expr": "chaja_ops_cohort_effects"
-        }
-      ],
-      "id": 21,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "type": "text",
-      "title": "Managed database and additional telemetry coverage",
-      "options": {
-        "mode": "markdown",
-        "content": "RDS and EC2 CPU credits remain available in AWS CloudWatch; no runtime CloudWatch read role is granted. Operations is a 24h/7d rolling cohort, never a counter; unsupported ratios/unknown usage are omitted. Service metrics appear after backend deployment. No hard DB pool or browser global capacity currently exists; configured=0 is not capacity=0. AI pricing unconfigured, cost omitted."
-      },
-      "gridPos": {
-        "y": 88.0,
-        "h": 6,
-        "x": 0,
-        "w": 24
-      },
-      "id": 22
-    },
-    {
-      "type": "timeseries",
-      "id": 23,
-      "title": "API response percentiles",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.5,sum by(le)(rate(http_request_duration_seconds_bucket[5m])))",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket[5m])))",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.99,sum by(le)(rate(http_request_duration_seconds_bucket[5m])))",
-          "refId": "C"
-        }
-      ],
-      "gridPos": {
-        "y": 94,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 24,
-      "title": "HTTP status classes / second",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by(status_class)(rate(http_requests_total[5m]))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 94,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 25,
-      "title": "Domain calls by module / second",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by(module,operation,outcome)(rate(domain_calls_total[5m]))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 102,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 26,
-      "title": "Domain p95 duration",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.95,sum by(module,operation,le)(rate(domain_duration_seconds_bucket[5m])))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 102,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 27,
-      "title": "DB direct handles (not pool utilization)",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "db_pool_active",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 110,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 28,
-      "title": "DB query p95 duration",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.95,sum by(operation_class,le)(rate(db_query_duration_seconds_bucket[5m])))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 110,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 29,
-      "title": "DB errors / 5 minutes",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by(operation_class)(increase(db_errors_total[5m]))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 118,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 30,
-      "title": "Work pending, running, login waiting",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "work_pending",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "work_running",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "work_waiting_login",
-          "refId": "C"
-        }
-      ],
-      "gridPos": {
-        "y": 118,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 31,
-      "title": "Dispatch wait p95",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.95,sum by(le)(rate(work_wait_seconds_bucket[5m])))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 126,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 32,
-      "title": "Browser live owner sessions",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "browser_active",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "browser_capacity",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "browser_capacity_configured",
-          "refId": "C"
-        }
-      ],
-      "gridPos": {
-        "y": 126,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 33,
-      "title": "Browser commands by outcome / minute",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by(outcome)(increase(browser_commands_total[1m]))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 134,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 34,
-      "title": "Browser command p95",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.95,sum by(le)(rate(browser_command_duration_seconds_bucket[5m])))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 134,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 35,
-      "title": "AI calls by model and outcome / 5 min",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by(model_profile,outcome)(increase(ai_calls_total[5m]))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 142,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 36,
-      "title": "AI p95 runtime",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "histogram_quantile(0.95,sum by(le)(rate(ai_duration_seconds_bucket[5m])))",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 142,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 37,
-      "title": "AI slot usage and capacity",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "ai_inflight",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "ai_capacity",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "ai_retained_reservations",
-          "refId": "C"
-        }
-      ],
-      "gridPos": {
-        "y": 150,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 38,
-      "title": "AI token reservations",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "ai_reserved_tokens",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "ai_reservation_capacity_tokens",
-          "refId": "B"
-        }
-      ],
-      "gridPos": {
-        "y": 150,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 39,
-      "title": "AI measured input and output tokens / 5m",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "increase(ai_tokens_total[5m])",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 158,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 40,
-      "title": "AI provider usage and cost coverage",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "increase(ai_usage_reports_total[5m])",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "increase(ai_cost_reports_total[5m])",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "ai_cost_pricing_configured",
-          "refId": "C"
-        }
-      ],
-      "gridPos": {
-        "y": 158,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 41,
-      "title": "Operations 24h workflow counts",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_accounts{window=\"24h\"}",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_created_lessons{window=\"24h\"}",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_accepted_work{window=\"24h\"}",
-          "refId": "C"
-        }
-      ],
-      "gridPos": {
-        "y": 166,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 42,
-      "title": "Operations work outcomes by cohort",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_work_outcomes{window=\"24h\"}",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 166,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 43,
-      "title": "Operations duration p50/p95 (including wait)",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_duration_seconds{window=\"24h\"}",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 174,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 44,
-      "title": "Operations safety/reference task outcomes",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_system_tasks{window=\"24h\"}",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 174,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 45,
-      "title": "Operations retry goals",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "chaja_ops_cohort_second_attempt_goals{window=\"24h\"}",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 182,
-        "w": 12,
-        "x": 0,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "id": 46,
-      "title": "Operations report age",
-      "description": "",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "time() - chaja_ops_report_timestamp_seconds",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "y": 182,
-        "w": 12,
-        "x": 12,
-        "h": 8
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      }
-    },
-    {
-      "fieldConfig": {
-        "defaults": {
           "unit": "percent"
         },
         "overrides": []
       },
       "gridPos": {
         "x": 0,
-        "y": 190,
+        "y": 41,
         "w": 12,
         "h": 8
       },
@@ -1801,373 +433,1707 @@
       "type": "timeseries"
     },
     {
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 190,
-        "w": 12,
-        "h": 8
-      },
-      "title": "Container PID limit refusals / 5m",
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "targets": [
+      "id": 101,
+      "type": "row",
+      "title": "Durable work outcomes",
+      "collapsed": true,
+      "panels": [
         {
-          "refId": "A",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 50,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Operations aggregate coverage",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "chaja_ops_report_up"
+            }
+          ],
+          "id": 18,
           "datasource": {
             "uid": "chaja-dev-prom",
             "type": "prometheus"
           },
-          "expr": "increase(chaja_container_pids_limit_hits_total[5m])"
+          "type": "timeseries"
+        },
+        {
+          "type": "timeseries",
+          "id": 46,
+          "title": "Operations report age",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "time() - chaja_ops_report_timestamp_seconds",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 50,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 41,
+          "title": "Operations 24h workflow counts",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_accounts{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_created_lessons{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_accepted_work{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "C"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 58,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 58,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Operations accepted goals",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "(chaja_ops_cohort_accepted_goals{window=\"24h\"} and on(instance,job) (chaja_ops_report_up == 1)) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)"
+            }
+          ],
+          "id": 19,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries",
+          "description": "24h accepted REQUEST cohort, one target = one goal; gauge not counter. Includes unknown/unresolved/integrity error; missing report not zero. Platform IDs are bounded reference IDs."
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 66,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Operations cohort outcomes",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "(chaja_ops_cohort_goal_outcomes{window=\"24h\"} and on(instance,job) (chaja_ops_report_up == 1)) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)"
+            }
+          ],
+          "id": 20,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries",
+          "description": "24h accepted REQUEST cohort, one target = one goal; gauge not counter. Includes unknown/unresolved/integrity error; missing report not zero. Platform IDs are bounded reference IDs."
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 66,
+            "w": 12,
+            "h": 8
+          },
+          "title": "External effects observed",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "(chaja_ops_cohort_effects{window=\"24h\"} and on(instance,job) (chaja_ops_report_up == 1)) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)"
+            }
+          ],
+          "id": 21,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries",
+          "description": "24h accepted REQUEST cohort, one target = one goal; gauge not counter. Includes unknown/unresolved/integrity error; missing report not zero. Platform IDs are bounded reference IDs."
+        },
+        {
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(100 * sum by(operation,platform)(chaja_ops_cohort_effects{window=\"24h\",effect=\"confirmed\"}) / sum by(operation,platform)(chaja_ops_cohort_accepted_goals{window=\"24h\"}) and on(operation,platform) sum by(operation,platform)(chaja_ops_cohort_accepted_goals{window=\"24h\"}) > 0) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            }
+          ],
+          "id": 58,
+          "title": "Goal confirmation share (accepted denominator)",
+          "description": "Confirmed external effect among accepted goals for 24h. Read not_found can be a valid observation but is not confirmed; do not interpret as overall service success. UNKNOWN, unresolved and not_reached remain denominator.",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 74,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 42,
+          "title": "Operations work outcomes by cohort",
+          "description": "Work outcomes for accepted 24h cohorts; UNKNOWN and UNRESOLVED are separate, not ordinary failures.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_work_outcomes{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 74,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 43,
+          "title": "Operations duration p50/p95 (including wait)",
+          "description": "Durable timestamp-based percentiles for ended works only, including wait/login; measured count displayed separately. Not an external execution-only SLO.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_duration_seconds{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_duration_measured{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "B",
+              "hide": true
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 82,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_duration_measured{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            }
+          ],
+          "id": 62,
+          "title": "Work duration observations, ended count",
+          "description": "Number of ended accepted work observations supporting the 24h duration percentiles, not accepted goals.",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 82,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 44,
+          "title": "Operations safety/reference task outcomes",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_system_tasks{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 90,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 45,
+          "title": "Operations retry goals",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "(chaja_ops_cohort_second_attempt_goals{window=\"24h\"}) and on() (chaja_ops_report_up == 1 and time() - chaja_ops_report_timestamp_seconds <= 720)",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 90,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 30,
+          "title": "Work pending, running, login waiting",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "work_pending",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "work_running",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "work_waiting_login",
+              "refId": "C"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 98,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 31,
+          "title": "Dispatch wait p95",
+          "description": "Process-local API background task wait only, not durable job age; capped bucket estimate. No p95 with fewer than 20 observations.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "histogram_quantile(0.95,sum by(le)(rate(work_wait_seconds_bucket[5m]))) and on() sum(increase(work_wait_seconds_count[5m])) >= 20",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 98,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 32,
+          "title": "Browser live owner sessions",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "browser_active",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "browser_capacity",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "browser_capacity_configured",
+              "refId": "C"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 106,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 34,
+          "title": "Browser command p95",
+          "description": "API-to-worker command duration; not origin HTTP or workflow latency. Requires 20 calls.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "histogram_quantile(0.95,sum by(le)(rate(browser_command_duration_seconds_bucket[5m]))) and on() sum(increase(browser_command_duration_seconds_count[5m])) >= 20",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 106,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
         }
       ],
-      "id": 48,
-      "datasource": {
-        "uid": "chaja-dev-prom",
-        "type": "prometheus"
-      },
-      "type": "timeseries"
-    },
-    {
-      "type": "timeseries",
-      "title": "External browser request attempts / 5m",
-      "description": "Browser HTTP attempt events, including requests blocked before sending; not wire-level counts. Separate source series; recovery route.fetch can also emit browser events, so do not sum sources as unique network hits.",
       "gridPos": {
         "x": 0,
-        "y": 198,
-        "w": 12,
-        "h": 8
-      },
-      "id": 49,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
+        "y": 49,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 102,
+      "type": "row",
+      "title": "External platform diagnosis (observed events, not origin hits)",
+      "collapsed": true,
+      "panels": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "title": "External HTTP telemetry coverage",
+          "description": "1 = current worker snapshot is available and valid; 0 = missing or invalid. Missing historical data is not zero.",
+          "gridPos": {
+            "x": 0,
+            "y": 51,
+            "w": 12,
+            "h": 8
+          },
+          "id": 53,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "sum by (platform, resource, source) (increase(browser_external_http_requests_total[5m]))"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "External platform HTTP responses / 5m",
-      "description": "Observed HTTP responses from primary platform hosts; includes redirects; response is not proof of login or external effect.",
-      "gridPos": {
-        "x": 12,
-        "y": 198,
-        "w": 12,
-        "h": 8
-      },
-      "id": 50,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "browser_external_http_observation_up"
+            }
+          ]
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "title": "External browser request attempts / 5m",
+          "description": "Browser HTTP attempt events, including requests blocked before sending; not wire-level counts. Separate source series; recovery route.fetch can also emit browser events, so do not sum sources as unique network hits.",
+          "gridPos": {
+            "x": 12,
+            "y": 51,
+            "w": 12,
+            "h": 8
+          },
+          "id": 49,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "sum by (platform, status_code, source) (increase(browser_external_http_responses_total{destination=\"primary\"}[5m]))"
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by (platform, resource, source) (increase(browser_external_http_requests_total[5m]))"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "External platform HTTP responses / 5m",
+          "description": "Observed HTTP responses from primary platform hosts; includes redirects; response is not proof of login or external effect.",
+          "gridPos": {
+            "x": 0,
+            "y": 59,
+            "w": 12,
+            "h": 8
+          },
+          "id": 50,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by (platform, status_code, source) (increase(browser_external_http_responses_total{destination=\"primary\"}[5m]))"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "External platform 403 and 429 / 5m",
+          "description": "Access denial and request limits. Primary and dependency destinations remain separate.",
+          "gridPos": {
+            "x": 12,
+            "y": 59,
+            "w": 12,
+            "h": 8
+          },
+          "id": 51,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by (platform, destination, status_code, source) (increase(browser_external_http_responses_total{status_code=~\"403|429\"}[5m]))"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "External browser request failures / 5m",
+          "description": "Explicit blocked-by-client failures versus other failures; a failure does not prove transmission.",
+          "gridPos": {
+            "x": 0,
+            "y": 67,
+            "w": 12,
+            "h": 8
+          },
+          "id": 52,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by (platform, reason, source) (increase(browser_external_http_request_failures_total[5m]))"
+            }
+          ]
+        },
+        {
+          "type": "timeseries",
+          "title": "External HTTP telemetry errors / 5m",
+          "description": "Exceptions in passive collection, not application or external platform failures.",
+          "gridPos": {
+            "x": 12,
+            "y": 67,
+            "w": 12,
+            "h": 8
+          },
+          "id": 54,
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(browser_external_http_observation_errors_total[5m])"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "type": "timeseries",
+          "title": "External HTTP attempts by method / 5m",
+          "description": "Browser request attempts grouped by GET/POST/etc; login-only dependency is explicit.",
+          "gridPos": {
+            "x": 0,
+            "y": 75,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by (platform, method, destination) (increase(browser_external_http_methods_total{source=\"browser\"}[5m]))"
+            }
+          ]
+        },
+        {
+          "id": 56,
+          "type": "timeseries",
+          "title": "External guard decisions (authentication candidates)",
+          "description": "Hints from masked static path vocabulary, not evidence of a genuine token refresh; read-only and interactive guards are distinct.",
+          "gridPos": {
+            "x": 12,
+            "y": 75,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by (platform, destination, method, guard, reason, route_class) (increase(browser_external_http_guard_decisions_total[5m]))"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "B",
+              "expr": "sum by (platform, guard, reason) (increase(browser_external_http_guard_decisions_total{route_class=\"auth_candidate\"}[5m]))",
+              "hide": true
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "type": "timeseries",
+          "title": "HTTP trace events dropped / 5m",
+          "description": "Trace quota or active correlation capacity exhausted; absence of logged events does not prove absence of requests.",
+          "gridPos": {
+            "x": 0,
+            "y": 83,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(browser_external_http_trace_dropped_total[5m])"
+            }
+          ]
         }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "External platform 403 and 429 / 5m",
-      "description": "Access denial and request limits. Primary and dependency destinations remain separate.",
+      ],
       "gridPos": {
         "x": 0,
-        "y": 206,
-        "w": 12,
-        "h": 8
-      },
-      "id": 51,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
+        "y": 50,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "AI cost guard and recovery",
+      "collapsed": true,
+      "panels": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "id": 35,
+          "title": "AI calls by model and outcome / 5 min",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "sum by (platform, destination, status_code, source) (increase(browser_external_http_responses_total{status_code=~\"403|429\"}[5m]))"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "External browser request failures / 5m",
-      "description": "Explicit blocked-by-client failures versus other failures; a failure does not prove transmission.",
-      "gridPos": {
-        "x": 12,
-        "y": 206,
-        "w": 12,
-        "h": 8
-      },
-      "id": 52,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by(model_profile,outcome)(increase(ai_calls_total[5m]))",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 52,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "sum by (platform, reason, source) (increase(browser_external_http_request_failures_total[5m]))"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by(model_profile,outcome)(increase(ai_provider_calls_total[5m]))",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by(model_profile,direction,coverage)(increase(ai_usage_reports_total[5m]))",
+              "refId": "B"
+            }
+          ],
+          "id": 59,
+          "title": "AI actual provider dispatch and usage coverage",
+          "description": "Attempted provider dispatch excludes denied calls. Reports counted by token direction; known and unknown separated. No monetary estimate.",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 52,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 39,
+          "title": "AI measured input and output tokens / 5m",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(ai_tokens_total[5m])",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 60,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 37,
+          "title": "AI slot usage and capacity",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "ai_inflight",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "ai_capacity",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "ai_retained_reservations",
+              "refId": "C"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 60,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 38,
+          "title": "AI token reservations",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "ai_reserved_tokens",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "ai_reservation_capacity_tokens",
+              "refId": "B"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 68,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "id": 40,
+          "title": "AI provider usage and cost coverage",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(ai_usage_reports_total[5m])",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(ai_cost_reports_total[5m])",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "ai_cost_pricing_configured",
+              "refId": "C"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 68,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by(event)(increase(structure_recovery_events_total[5m]))",
+              "refId": "A"
+            }
+          ],
+          "id": 60,
+          "title": "Recovery leader, reuse and follower decisions / 5m",
+          "description": "Events at shared native recovery coordination only. Leader verified means committed independent effect confirmation; follower verified/reuse own binding is not successful external write. Multiple stages per invocation; do not total as unique jobs.",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 76,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(ai_reconciled_reports_total[5m])",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(ai_reconciled_tokens_total[5m])",
+              "refId": "B"
+            }
+          ],
+          "id": 63,
+          "title": "AI reconciled usage (separate from initial)",
+          "description": "Known total reconciled after an initially retained unknown reservation. Not additive to initial input/output count.",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 76,
+            "w": 12,
+            "h": 8
+          }
         }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "External HTTP telemetry coverage",
-      "description": "1 = current worker snapshot is available and valid; 0 = missing or invalid. Missing historical data is not zero.",
+      ],
       "gridPos": {
         "x": 0,
-        "y": 214,
-        "w": 12,
-        "h": 8
-      },
-      "id": 53,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
+        "y": 51,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 104,
+      "type": "row",
+      "title": "Resource capacity and coverage",
+      "collapsed": true,
+      "panels": [
         {
-          "refId": "A",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cores"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 53,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Container CPU cores used",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "rate(chaja_container_cpu_seconds_total[2m])"
+            }
+          ],
+          "id": 12,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries"
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 53,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Container memory utilization %",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "100 * chaja_container_memory_bytes / chaja_container_memory_limit_bytes"
+            }
+          ],
+          "id": 13,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries"
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 61,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Container PID limit refusals / 5m",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "increase(chaja_container_pids_limit_hits_total[5m])"
+            }
+          ],
+          "id": 48,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries"
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 61,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Host network throughput",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "rate(chaja_host_network_bytes_total[2m])"
+            }
+          ],
+          "id": 10,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries"
+        },
+        {
+          "type": "timeseries",
+          "id": 27,
+          "title": "DB direct handles (not pool utilization)",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "browser_external_http_observation_up"
-        }
-      ]
-    },
-    {
-      "type": "timeseries",
-      "title": "External HTTP telemetry errors / 5m",
-      "description": "Exceptions in passive collection, not application or external platform failures.",
-      "gridPos": {
-        "x": 12,
-        "y": 214,
-        "w": 12,
-        "h": 8
-      },
-      "id": 54,
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "db_pool_active",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 69,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "id": 29,
+          "title": "DB errors / 5 minutes",
+          "description": "",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
           "datasource": {
             "type": "prometheus",
             "uid": "chaja-dev-prom"
           },
-          "expr": "increase(browser_external_http_observation_errors_total[5m])"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "sum by(operation_class)(increase(db_errors_total[5m]))",
+              "refId": "A"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 69,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 77,
+            "w": 12,
+            "h": 8
+          },
+          "title": "Resource collection coverage",
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "uid": "chaja-dev-prom",
+                "type": "prometheus"
+              },
+              "expr": "chaja_resource_collection_success"
+            }
+          ],
+          "id": 16,
+          "datasource": {
+            "uid": "chaja-dev-prom",
+            "type": "prometheus"
+          },
+          "type": "timeseries"
+        },
+        {
+          "type": "timeseries",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "expr": "increase(telemetry_failures_total[5m])",
+              "refId": "A"
+            }
+          ],
+          "id": 6,
+          "title": "Telemetry recording errors",
+          "gridPos": {
+            "x": 12,
+            "y": 77,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "legend": {
+              "showLegend": true
+            }
+          }
+        },
+        {
+          "type": "text",
+          "title": "Managed database and additional telemetry coverage",
+          "options": {
+            "mode": "markdown",
+            "content": "**Coverage gaps:** RDS server CPU, memory, connections, lock wait, storage and I/O; EC2 credit balance; independent public edge/HTTPS heartbeat and notification delivery; frontend/static traffic and browser click timings; actual invoice/cost rates; general access log coverage. Backend DB is direct handles, not pool utilization. Use existing AWS native read-only service metrics when authorized; no new paid exporter or probe is provisioned here."
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 85,
+            "w": 12,
+            "h": 8
+          },
+          "id": 22
         }
-      ]
-    },
-    {
-      "id": 55,
-      "type": "timeseries",
-      "title": "External HTTP attempts by method / 5m",
-      "description": "Browser request attempts grouped by GET/POST/etc; login-only dependency is explicit.",
+      ],
       "gridPos": {
         "x": 0,
-        "y": 222,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by (platform, method, destination) (increase(browser_external_http_methods_total{source=\"browser\"}[5m]))"
-        }
-      ]
-    },
-    {
-      "id": 56,
-      "type": "timeseries",
-      "title": "Authentication-candidate guard decisions / 5m",
-      "description": "Hints from masked static path vocabulary, not evidence of a genuine token refresh; read-only and interactive guards are distinct.",
-      "gridPos": {
-        "x": 12,
-        "y": 222,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "sum by (platform, destination, method, guard, reason) (increase(browser_external_http_guard_decisions_total{route_class=\"auth_candidate\"}[5m]))"
-        }
-      ]
-    },
-    {
-      "id": 57,
-      "type": "timeseries",
-      "title": "HTTP trace events dropped / 5m",
-      "description": "Trace quota or active correlation capacity exhausted; absence of logged events does not prove absence of requests.",
-      "gridPos": {
-        "x": 0,
-        "y": 230,
-        "w": 12,
-        "h": 8
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "showLegend": true
-        }
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "chaja-dev-prom"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "chaja-dev-prom"
-          },
-          "expr": "increase(browser_external_http_trace_dropped_total[5m])"
-        }
-      ]
+        "y": 52,
+        "w": 24,
+        "h": 1
+      }
     }
   ],
   "time": {
@@ -2175,9 +2141,9 @@
     "from": "now-1h"
   },
   "editable": false,
-  "title": "Chaja Dev Runtime",
+  "title": "Allio Dev Runtime – operational evidence",
   "uid": "chaja-dev-runtime",
   "refresh": "30s",
-  "version": 2,
+  "version": 3,
   "schemaVersion": 41
 }

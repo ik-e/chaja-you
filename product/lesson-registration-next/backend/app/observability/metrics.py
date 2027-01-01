@@ -3,7 +3,7 @@ from collections import defaultdict
 from threading import Lock
 from time import monotonic
 
-_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0)
+_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 2.5, 5.0, 10.0, 30.0, 60.0, 120.0, 300.0)
 _INF = "+Inf"
 
 
@@ -13,6 +13,7 @@ class HttpMetrics:
         self._requests: dict[tuple[str, str, str], int] = defaultdict(int)
         self._durations: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0] * (len(_BUCKETS) + 1))
         self._duration_sum: dict[tuple[str, str], float] = defaultdict(float)
+        self._security_responses = defaultdict(int)
         self._inflight = 0
         self._telemetry_failures = 0
 
@@ -33,6 +34,8 @@ class HttpMetrics:
             with self._lock:
                 self._inflight = max(0, self._inflight - 1)
                 self._requests[(route, method, status_class)] += 1
+                if status in {401, 403, 429}:
+                    self._security_responses[(route, str(status))] += 1
                 key = (route, method)
                 for index, bucket in enumerate(_BUCKETS):
                     if duration <= bucket:
@@ -52,6 +55,7 @@ class HttpMetrics:
     def exposition(self) -> str:
         with self._lock:
             requests = dict(self._requests)
+            security = dict(self._security_responses)
             durations = {key: list(value) for key, value in self._durations.items()}
             sums = dict(self._duration_sum)
             inflight = self._inflight
@@ -62,6 +66,10 @@ class HttpMetrics:
         ]
         for (route, method, status), value in sorted(requests.items()):
             lines.append(f'http_requests_total{{route="{_escape(route)}",method="{method}",status_class="{status}"}} {value}')
+        lines += ["# HELP http_security_responses_total HTTP 401/403/429 responses (not security incidents).",
+                  "# TYPE http_security_responses_total counter"]
+        for (route, code), value in sorted(security.items()):
+            lines.append(f'http_security_responses_total{{route="{_escape(route)}",status_code="{code}"}} {value}')
         lines += ["# HELP http_request_duration_seconds HTTP request duration in seconds.",
                   "# TYPE http_request_duration_seconds histogram"]
         for (route, method), values in sorted(durations.items()):

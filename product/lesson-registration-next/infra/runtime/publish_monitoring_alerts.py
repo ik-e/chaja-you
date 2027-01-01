@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import shutil
@@ -18,12 +19,16 @@ NAMES = {
     "BackendMetricsUnavailable", "APIErrorRatioHigh", "TelemetryFailure",
     "ResourceCollectorUnavailable", "ResourceCollectionFailed",
     "RootDiskCapacityWarning", "RootDiskCapacityCritical",
+    "APIShortCRUDLatencyHigh", "HostMemoryLow", "OperationsReportUnavailable",
+    "AITokenReservationNearCapacity", "ContainerPIDCapacityHigh", "ContainerPIDLimitRefused",
+    "BrowserObservationUnavailable", "BrowserCapacityReached",
 }
 MAX_BODY = 32768
 DEDUP_SECONDS = 1200
 WINDOW_SECONDS = 600
 MAX_PER_WINDOW = 6
 MAX_ATTEMPTS = 3
+LOGGER = logging.getLogger(__name__)
 
 def normalize(payload):
     if not isinstance(payload,dict):
@@ -64,15 +69,22 @@ def publish(message):
 
 def handle(db,payload,now=None,send=publish):
     key,message=normalize(payload)
+    name = payload["groupLabels"]["alertname"]
+    phase = payload["status"]
+    def report(result):
+        LOGGER.info("alert_delivery name=%s phase=%s result=%s", name, phase, result)
     now=int(time.time() if now is None else now)
     with closing(sqlite3.connect(db)) as c, c:
         c.execute("CREATE TABLE IF NOT EXISTS attempts (event TEXT, at INTEGER, success INTEGER)")
         c.execute("DELETE FROM attempts WHERE at < ?",(now-86400,))
         if c.execute("SELECT 1 FROM attempts WHERE event=? AND success=1 AND at>=?",(key,now-DEDUP_SECONDS)).fetchone():
+            report("deduplicated")
             return 200
         if c.execute("SELECT count(*) FROM attempts WHERE event=? AND at>=?",(key,now-WINDOW_SECONDS)).fetchone()[0]>=MAX_ATTEMPTS:
+            report("rate_limited")
             return 429
         if c.execute("SELECT count(*) FROM attempts WHERE at>=?",(now-WINDOW_SECONDS,)).fetchone()[0]>=MAX_PER_WINDOW:
+            report("rate_limited")
             return 429
         row=c.execute("INSERT INTO attempts VALUES (?, ?, 0)",(key,now)).lastrowid
     try:
@@ -80,9 +92,11 @@ def handle(db,payload,now=None,send=publish):
     except (OSError,subprocess.SubprocessError):
         ok=False
     if not ok:
+        report("publish_unconfirmed")
         return 503
     with closing(sqlite3.connect(db)) as c, c:
         c.execute("UPDATE attempts SET success=1 WHERE rowid=?",(row,))
+    report("sns_accepted")
     return 200
 
 class Handler(BaseHTTPRequestHandler):
@@ -110,11 +124,14 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(length))
             self.reply(handle(self.server.db,data))
         except (ValueError,UnicodeError,TypeError):
+            LOGGER.warning("alert_delivery result=invalid_payload")
             self.reply(400)
         except sqlite3.Error:
+            LOGGER.error("alert_delivery result=state_unavailable")
             self.reply(503)
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     token=(Path(os.environ["CREDENTIALS_DIRECTORY"])/"webhook").read_text().strip()
     if not 32<=len(token)<=128:
         raise RuntimeError("invalid webhook token")

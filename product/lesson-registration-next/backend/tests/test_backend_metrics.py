@@ -55,3 +55,16 @@ def test_metrics_recording_failure_does_not_change_business_response(monkeypatch
     after = int(next(line.split()[-1] for line in HTTP_METRICS.exposition().splitlines()
                      if line.startswith("telemetry_failures_total ")))
     assert after == before + 1
+
+
+def test_security_count_is_bounded_and_latency_buckets_include_slo():
+    metrics = HttpMetrics()
+    for status in (401, 403, 429, 404, 500):
+        metrics.start()
+        metrics.finish("/account", "GET", status, 2.1)
+    text = metrics.exposition()
+    for status in (401, 403, 429):
+        assert f'http_security_responses_total{{route="/account",status_code="{status}"}} 1' in text
+    assert 'status_code="404"' not in text and 'status_code="500"' not in text
+    assert 'http_request_duration_seconds_bucket{route="/account",method="GET",le="2"} 0' in text
+    assert 'http_request_duration_seconds_bucket{route="/account",method="GET",le="2.5"} 5' in text

@@ -2,14 +2,14 @@ groups:
   - name: chaja-dev
     rules:
       - alert: BackendMetricsUnavailable
-        expr: up{job="backend"} == 0
+        expr: up{job="backend"} == 0 or absent(up{job="backend"})
         for: 1m
         labels:
           severity: warning
         annotations:
           summary: Backend telemetry unavailable
       - alert: APIErrorRatioHigh
-        expr: (sum(increase(http_requests_total{status_class="5xx"}[5m])) / sum(increase(http_requests_total[5m]))) > 0.05 and sum(increase(http_requests_total[5m])) >= 20
+        expr: (sum(increase(http_requests_total{status_class="5xx",route!~"/health|/ready|/_internal/.*"}[5m])) / sum(increase(http_requests_total{route!~"/health|/ready|/_internal/.*"}[5m]))) > 0.05 and sum(increase(http_requests_total{route!~"/health|/ready|/_internal/.*"}[5m])) >= 20
         for: 5m
         labels:
           severity: warning
@@ -51,7 +51,7 @@ groups:
           summary: Root filesystem utilization above 90 percent
 
       - alert: APIShortCRUDLatencyHigh
-        expr: histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket{route=~"/(account|lessons)(/.*)?"}[5m]))) > 2 and sum(increase(http_request_duration_seconds_count{route=~"/(account|lessons)(/.*)?"}[5m])) >= 20
+        expr: histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket{route=~"/account(/settings)?|/lessons(/[{]lesson_id[}](/draft|/latest)?)?"}[5m]))) > 2 and sum(increase(http_request_duration_seconds_count{route=~"/account(/settings)?|/lessons(/[{]lesson_id[}](/draft|/latest)?)?"}[5m])) >= 20
         for: 5m
         labels:
           severity: warning
@@ -92,3 +92,18 @@ groups:
           severity: critical
         annotations:
           summary: Container PID quota refused a process or thread creation
+
+      - alert: BrowserObservationUnavailable
+        expr: (browser_external_http_observation_up == 0 or absent(browser_external_http_observation_up)) and on() (up{job="backend"} == 1)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Isolated browser HTTP aggregate unavailable
+      - alert: BrowserCapacityReached
+        expr: browser_active >= browser_capacity and browser_capacity > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Configured browser owner session capacity reached

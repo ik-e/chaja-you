@@ -9,6 +9,7 @@ from dataclasses import replace
 from uuid import uuid4
 
 from app.ai.work_recovery import execute_recovery_attempt
+from app.observability.service_metrics import METRICS
 from app.ports.external import AttemptEvidence, EffectState, WriteFailureStage
 from app.ports.types import OperationType
 from app.services.identity.ai_consent import transfer_allowed
@@ -54,10 +55,16 @@ def _singleflight_native(factory, key, command, broker, lead, hold, execute):
         return AttemptEvidence(EffectState.UNKNOWN, command.claim_record_id,
             reason_code="response_lost", failure_stage=WriteFailureStage.UNKNOWN)
 
+    def signal(event):
+        METRICS.count("structure_recovery_events_total", (("event", event),))
+
     try:
         admission = structure_recovery.admit(factory, key)
     except Exception:
+        signal("admission_error")
         return hold()
+    signal({"leader": "leader", "pending": "follower_wait", "verified": "verified_reuse",
+            "hold": "admission_hold"}.get(admission.status, "admission_error"))
     if admission.status == "pending":
         # Bounded read-only wait. Preserve a margin for independent own-worker
         # readback. Never elect a replacement after timeout or owner failure.
@@ -65,11 +72,14 @@ def _singleflight_native(factory, key, command, broker, lead, hold, execute):
         if hasattr(broker, "deadline") and hasattr(broker, "clock"):
             remaining = min(remaining, max(0.0, (broker.deadline - broker.clock()).total_seconds() - 1))
         admission = structure_recovery.wait_for_resolution(factory, key, broker.is_active, seconds=remaining)
+        signal("follower_verified" if admission.status == "verified" else "follower_hold")
     if admission.status == "hold":
         return hold()
     if admission.status == "verified":
         if _bind_verified_native(broker):
+            signal("reuse_own_binding_verified")
             return execute()
+        signal("reuse_own_binding_unknown" if broker.unknown else "reuse_own_binding_hold")
         return unknown() if broker.unknown else hold()
     try:
         evidence = lead()
@@ -77,11 +87,14 @@ def _singleflight_native(factory, key, command, broker, lead, hold, execute):
     except Exception:
         evidence, effect = unknown(), EffectState.UNKNOWN
     try:
-        structure_recovery.finish(factory, key, admission.task_id,
+        committed = structure_recovery.finish(factory, key, admission.task_id,
             verified=effect is EffectState.CONFIRMED, unknown=effect is EffectState.UNKNOWN)
+        signal(("leader_verified" if effect is EffectState.CONFIRMED else
+                "leader_unknown" if effect is EffectState.UNKNOWN else "leader_unconfirmed")
+               if committed else "leader_record_unclosed")
     except Exception:
         # Unclosed admitted record blocks repeat generation; do not retry commit.
-        pass
+        signal("leader_record_unclosed")
     return evidence
 
 

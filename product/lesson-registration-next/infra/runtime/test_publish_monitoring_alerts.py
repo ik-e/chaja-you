@@ -90,3 +90,31 @@ class TestPublisher(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+def test_publisher_allowlist_matches_rules_and_all_expected_phases():
+    import re
+    text = (Path(__file__).parent / "monitoring-alerts.yml").read_text(encoding="utf8")
+    rule_names = set(re.findall(r"^\s*- alert: (\w+)\s*$", text, re.M))
+    assert rule_names == a.NAMES
+    for name in rule_names:
+        for phase in ("firing", "resolved"):
+            p = payload(phase)
+            p["groupLabels"]["alertname"] = name
+            _, msg = a.normalize(p)
+            assert name in msg and phase in msg
+
+
+def test_failed_sns_and_dedupe_have_safe_distinct_log_records(tmp_path, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO)
+    db = tmp_path / "attempt.sqlite3"
+    assert a.handle(db, payload(), now=10000, send=lambda _: False) == 503
+    assert a.handle(db, payload(), now=10001, send=lambda _: True) == 200
+    assert a.handle(db, payload(), now=10002, send=lambda _: False) == 200
+    for result in ("publish_unconfirmed", "sns_accepted", "deduplicated"):
+        assert f"result={result}" in caplog.text
+    assert "private information" not in caplog.text
+    assert "0123456789abcdef" not in caplog.text
+    assert "internal.local" not in caplog.text
