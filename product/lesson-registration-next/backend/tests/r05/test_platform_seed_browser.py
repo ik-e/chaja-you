@@ -36,7 +36,7 @@ GUEST_PAGES = {
     "prompie": {"/partners/profile/me/lesson-price/": (302, "/accounts/login/?next=/partners/profile/me/lesson-price/"),
                 "/accounts/login/": (200, '<input id="id_login" name="login">')},
     "mule": {"/bbs/info/lesson": (200, '<div class="profile-box l-login">로그인</div><p>공개 목록</p>')},
-    "hiphopplaya": {"/g2/bbs/board.php": (200, '<div id="top_login"><i class="fa fa-power-off">로그인</i></div>')},
+    "hiphopplaya": {"/": (200, '<div id="top_login"><i class="fa fa-power-off">로그인</i></div>')},
     "hiphople": {"/market/category/27718911": (200, '<a class="app-header__signup">가입</a><form class="app-login"></form>')},
 }
 
@@ -54,7 +54,7 @@ MEMBER_PAGES = {
     "soomgo": {"/profile/services": (200, later("document.body.innerHTML = '<button>서비스 추가</button>'"))},
     "prompie": {"/partners/profile/me/lesson-price/": (200, '<a class="curriculum-add">+</a>')},
     "mule": {"/bbs/info/lesson": (200, "<p>공개 목록</p>")},
-    "hiphopplaya": {"/g2/bbs/board.php": (200, '<div id="top_login"><i class="fa fa-user"></i></div>')},
+    "hiphopplaya": {"/": (200, '<div id="top_login"><i class="fa fa-user">member</i></div>')},
     # the login form stays on the page after logging in, as on the real site
     "hiphople": {"/market/category/27718911": (200, '<a href="/index.php?mid=market&act=dispMemberLogout"></a><form class="app-login"></form>')},
 }
@@ -76,6 +76,7 @@ class Stand:
     """One platform's stand-in; `state` changes what a listing address answers."""
     def __init__(self, key):
         self.key, self.state, stand = key, "there", self
+        self.visits = []
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
@@ -83,6 +84,7 @@ class Stand:
 
             def do_GET(self):
                 path, member = urlsplit(self.path).path, "sid=member" in self.headers.get("Cookie", "")
+                stand.visits.append(path)
                 detail = DETAIL.get(key)
                 if detail and self.path == detail[0]:
                     gone = GONE[key]
@@ -146,6 +148,8 @@ def test_login_state_is_recognised_on_every_platform(browser, key):
         return
     assert member.login_required is Tri.NO
     assert member.account_matches is Tri.YES               # the login was confirmed in this account's isolated profile
+    if key == "hiphopplaya":
+        assert [p for p in stand.visits if p != "/favicon.ico"] == ["/", "/"]
 
 
 @pytest.mark.parametrize("key", sorted(DETAIL))
@@ -207,6 +211,13 @@ def test_a_list_field_outside_the_row_is_refused():
     roles["list"]["title"] = roles["list"]["total"]
     with pytest.raises(ReferenceMismatch):
         read_profile(PID, seed.homepage_url, seed.reference, roles)
+
+
+def test_playa_access_and_login_viewer_start_at_reference_home():
+    seed = SEEDS["hiphopplaya"]
+    profile = read_profile(PID, seed.homepage_url, seed.reference, ROLES[seed.homepage_url])
+    assert profile.url(profile.account_path) == profile.login_start == seed.homepage_url + "/"
+    assert profile.gone_url == seed.homepage_url + "/g2/bbs/board.php?bo_table=advertise"
 
 
 def test_login_is_never_checked_on_the_address_mule_treats_as_an_attack():

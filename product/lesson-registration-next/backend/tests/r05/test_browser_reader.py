@@ -363,13 +363,15 @@ def test_network_lock_blocks_other_hosts_at_browser_level(site, profile):
     del site.unsafe_hits[-arrived:]
 
 
-def test_access_http_denial_is_not_login_or_structure_change(adapter, profile):
+@pytest.mark.parametrize("http_status", [403, 429])
+def test_access_http_denial_is_not_login_or_structure_change(adapter, profile, http_status):
     from unittest.mock import Mock
     read = PlaywrightReadAdapter({PID: profile}, adapter.opener, adapter.settings)
-    read._goto = Mock(return_value=403)
+    read._goto = Mock(return_value=http_status)
     read._settle = Mock(side_effect=AssertionError('denied page must not wait for login DOM'))
     result = read._read_access(Mock(), profile, ALICE)
     assert result.login_reachable is Tri.NO
     assert result.login_required is Tri.UNKNOWN
-    assert result.reason_code == 'http_403'
+    assert result.reason_code == f"http_{http_status}"
+    read._goto.assert_called_once()
     read._settle.assert_not_called()
