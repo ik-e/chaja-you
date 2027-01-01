@@ -126,7 +126,7 @@ class BrowserWorkerClient:
     @staticmethod
     def _viewer_metrics(value):
         return {key: number for key, number in value.items()
-                if key in {"browser_active", "browser_capacity", "browser_capacity_configured"} and type(number) is int and number >= 0}
+                if key in {"browser_active", "browser_capacity", "browser_capacity_configured", "browser_waiting", "browser_admission_deferred", "browser_peak_active"} and type(number) is int and number >= 0}
 
     def metric_snapshot(self):
         return self._viewer_metrics(self._call("/internal/v1/health", method="GET", timeout=2).get("metrics", {}))

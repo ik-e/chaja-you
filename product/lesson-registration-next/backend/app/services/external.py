@@ -38,9 +38,12 @@ class AccessDecision(Enum):
     DENIED = "denied"
     UNKNOWN = "unknown"
     CANCELLED = "cancelled"
+    DEFERRED = "deferred"
 
 
 def access_decision(facts: AccessObservation) -> AccessDecision:
+    if facts.reason_code == "browser_capacity_deferred":
+        return AccessDecision.DEFERRED
     if facts.observed_at.utcoffset() is None:
         return AccessDecision.UNKNOWN
     if facts.login_required is Tri.YES:
@@ -144,6 +147,8 @@ class ReadObservation:
         code, message = _ERRORS[self.status]
         if self.reason_code == "login_cancelled":
             code, message = "EXTERNAL_AUTH_REQUIRED", "사용자가 로그인을 취소했습니다. 다시 조회하려면 로그인해 주세요."
+        elif self.reason_code == "browser_capacity_deferred":
+            message = "브라우저 처리 대기 시간이 초과되어 아직 외부 작업을 시작하지 않았습니다. 잠시 후 다시 시도해 주세요."
         elif self.reason_code == "profile_busy":
             message = "다른 외부 플랫폼 조회 또는 로그인·대행 작업에서 브라우저를 사용하고 있습니다. 진행 중인 업무를 마친 뒤 다시 조회해 주세요."
         elif self.reason_code == "read_support_unverified":
@@ -166,7 +171,7 @@ class ReadObservation:
         if self.reason_code is not None:
             # Keep the existing public ReadError enum; internal classifications
             # above are more precise but do not add an API contract variant.
-            result["reason_code"] = "structure_changed" if self.reason_code in {"absence_unconfirmed","detail_redirect_unconfirmed","ownership_unconfirmed"} else self.reason_code
+            result["reason_code"] = "structure_changed" if self.reason_code in {"absence_unconfirmed","detail_redirect_unconfirmed","ownership_unconfirmed"} else ("profile_busy" if self.reason_code == "browser_capacity_deferred" else self.reason_code)
         return result
 
 
@@ -458,8 +463,8 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
                 facts = access_reader(account_id, target, Purpose.READ, work_id)
                 if facts.reason_code != "profile_busy":
                     break
-        if facts.reason_code == "profile_busy":
-            return ReadObservation(ObservationStatus.BLOCKED, reason_code="profile_busy")
+        if facts.reason_code in {"profile_busy", "browser_capacity_deferred"}:
+            return ReadObservation(ObservationStatus.BLOCKED, reason_code=facts.reason_code)
         decision = access_decision(facts)
         if decision is AccessDecision.INTERACTION_REQUIRED:
             if existing_profile_only:
@@ -478,6 +483,7 @@ def observe_read(services: Services, account_id: int, work_id: int, target: Plat
             return ReadObservation({
                 AccessDecision.INTERACTION_REQUIRED: ObservationStatus.AUTH_REQUIRED,
                 AccessDecision.DENIED: ObservationStatus.BLOCKED,
+                AccessDecision.DEFERRED: ObservationStatus.BLOCKED,
                 AccessDecision.UNKNOWN: ObservationStatus.UNKNOWN,
             }[decision], reason_code=facts.reason_code)
         scope = ObservationScope.LIST if isinstance(target, PlatformList) else ObservationScope.DETAIL

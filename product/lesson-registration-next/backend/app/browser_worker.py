@@ -260,6 +260,14 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         quote_reference=load_active_quote_reference()
         soomgo_quote_pin=(quote_reference["version"],canonical_digest(quote_reference))
 
+    from app.adapters.browser.admission import BrowserAdmission, AdmissionDeferred
+    capacity_raw = values.get("BROWSER_WORKER_MAX_CONTEXTS", "2")
+    idle_raw = values.get("BROWSER_RETAIN_IDLE_SECONDS", "0")
+    if not capacity_raw.isdigit() or not 1 <= int(capacity_raw) <= 2:
+        raise ValueError("candidate browser capacity must be 1 or 2")
+    if not idle_raw.isdigit() or not 0 <= int(idle_raw) <= 120:
+        raise ValueError("candidate warm retention must be 0 to 120 seconds")
+    admission = BrowserAdmission(int(capacity_raw), wait_seconds=15, max_waiters=8)
     previews = TestPreview()
     persistent = profile_opener(store, browser)
     temporary = ephemeral_opener(browser)
@@ -299,6 +307,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         return context
 
     open_context.open_existing = open_existing
+    open_context.admission = admission
     network_hosts = frozenset({host for origin, role in roles.items()
         for host in (urlsplit(origin).hostname, *role.get("extra_hosts", ()), *role.get("login_hosts", ())) if host}) | {_PLAYA_EDITOR_HOST}
     viewer = PlaywrightRemoteViewer(
@@ -308,10 +317,10 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
             base_url=values.get(
                 "BROWSER_VIEWER_INTERNAL_BASE", "https://browser-worker.invalid"
             ),
-            max_sessions=None,  # one process per account; no adopted global hard cap
+            max_sessions=int(capacity_raw),
             account_scoped=True,
             account_network_hosts=network_hosts,
-            retained_idle_s=float("inf"), retained_max_s=float("inf"),
+            retained_idle_s=float(idle_raw), retained_max_s=1800.0, expire_work_closes=True,
             allow_any_login_host=values.get("BROWSER_LOGIN_ALLOW_ANY_HOSTS", "false").lower() == "true",
             # Same existing editor asset host as the normal board executor. It
             # is not an interactive login host; only the scoped action guard may use it.
@@ -319,6 +328,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         ),
         browser,
     )
+
+    admission.on_pressure = viewer.evict_parked
 
     def authorize(header: str | None) -> None:
         supplied = "" if header is None else header.removeprefix("Bearer ")
@@ -345,6 +356,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.viewer = viewer
+    app.state.browser_admission = admission
     app.state.external_http_metrics = network_metrics
     recovery_sessions = RecoverySessions(viewer, lambda: datetime.now(UTC))
     app.state.recovery_sessions = recovery_sessions
@@ -382,7 +394,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         result = {"ready": True, "read_only": not write_enabled,
                   "render_mode": "headless" if effective_browser.headless else "headed"}
         try:
-            result["metrics"] = viewer.metric_snapshot()
+            result["metrics"] = admission.snapshot()
         except Exception:
             # Monitoring cannot change readiness.
             pass
@@ -415,14 +427,26 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         body = body.model_copy(update={"work_record_id": work_id})
         modes[(body.account_id, work_id)] = True
         profiles[body.platform_id] = profile
-        if not viewer.ensure_access(body.account_id, body.platform_id, work_id, keep_profile=True, existing_only=True):
+        try:
+            if not viewer.ensure_access(body.account_id, body.platform_id, work_id, keep_profile=True, existing_only=True):
+                modes.pop((body.account_id, work_id), None)
+                return None
+        except ViewerUnavailable:
             modes.pop((body.account_id, work_id), None)
-            return None
+            raise
         return body
 
     def finish_diagnostic(body):
         viewer.finish_work(body.account_id, body.work_record_id, True)
         modes.pop((body.account_id, body.work_record_id), None)
+
+    def admission_reason(exc):
+        return str(exc) if str(exc) in {"browser_capacity_deferred", "profile_busy"} else "profile_busy"
+
+    def deferred_access(reason):
+        return {"login_required": "unknown", "login_reachable": "unknown",
+                "account_matches": "unknown", "permission": "unknown",
+                "observed_at": datetime.now(UTC).isoformat(), "reason_code": reason}
 
     @app.post("/internal/v1/access")
     def access(body: ObserveBody, authorization: str | None = Header(default=None)):
@@ -441,13 +465,18 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
             if body.existing_only and not store.exists(body.account_id, 0):
                 return {"login_required": "unknown", "login_reachable": "unknown", "account_matches": "unknown",
                         "permission": "unknown", "observed_at": datetime.now(UTC).isoformat(), "reason_code": "profile_missing"}
-            if not viewer.ensure_access(body.account_id, body.platform_id, body.work_record_id,
-                                        keep_profile=body.keep_profile, existing_only=body.existing_only):
-                return {"login_required": "unknown", "login_reachable": "unknown", "account_matches": "unknown",
-                        "permission": "unknown", "observed_at": datetime.now(UTC).isoformat(), "reason_code": "profile_busy"}
+            try:
+                if not viewer.ensure_access(body.account_id, body.platform_id, body.work_record_id,
+                                            keep_profile=body.keep_profile, existing_only=body.existing_only):
+                    return deferred_access("profile_busy")
+            except ViewerUnavailable as exc:
+                return deferred_access(admission_reason(exc))
         else:
             modes.pop((body.account_id, None), None)
-            diagnostic = start_diagnostic(body, profile)
+            try:
+                diagnostic = start_diagnostic(body, profile)
+            except ViewerUnavailable as exc:
+                return deferred_access(admission_reason(exc))
             if diagnostic is None:
                 return {"login_required": "unknown", "login_reachable": "unknown", "account_matches": "unknown",
                         "permission": "unknown", "observed_at": datetime.now(UTC).isoformat(), "reason_code": "profile_busy"}
@@ -500,7 +529,12 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
                     "observed_at": datetime.now(UTC).isoformat(), "reason_code": "consent_required"}
         if body.work_record_id is None:
             modes.pop((body.account_id, None), None)
-            diagnostic = start_diagnostic(body, profile)
+            try:
+                diagnostic = start_diagnostic(body, profile)
+            except ViewerUnavailable as exc:
+                return {"target": _target_json(_target(body.target)), "scope": body.scope, "status": "blocked",
+                        "items": [], "fields": [], "observed_at": datetime.now(UTC).isoformat(),
+                        "reason_code": admission_reason(exc)}
             if diagnostic is None:
                 return {"target": _target_json(_target(body.target)), "scope": body.scope, "status": "unknown",
                         "items": [], "fields": [], "observed_at": datetime.now(UTC).isoformat(), "reason_code": "profile_busy"}
@@ -542,6 +576,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
             if retention_allowed(body) and body.work_record_id is not None and body.work_record_id > 0:
                 parked = False
                 parked = viewer.park(body.account_id, body.platform_id, body.work_record_id)
+                if not parked:
+                    viewer.finish_work(body.account_id, body.work_record_id, False)
                 logging.getLogger("uvicorn.error").info(
                     "browser read platform=%s work=%s status=%s reason=%s context_parked=%s",
                     body.platform_id, body.work_record_id, evidence.status.value, evidence.reason_code, parked,
@@ -670,6 +706,8 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
                 # viewer and the next claim must revalidate access. UNKNOWN
                 # remains UNKNOWN and the write-scope gate still forbids replay.
                 parked = viewer.park(body.account_id, body.platform_id, body.work_record_id)
+                if not parked:
+                    viewer.finish_work(body.account_id, body.work_record_id, False)
                 logging.getLogger("uvicorn.error").info(
                     "browser write platform=%s work=%s effect=%s reason=%s context_parked=%s",
                     body.platform_id, body.work_record_id, attempt.effect.value, attempt.reason_code, parked,
@@ -758,6 +796,11 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
             modes.pop((body.account_id, body.work_record_id), None)
         return {"revoked": True}
 
+    @app.exception_handler(AdmissionDeferred)
+    async def admission_deferred(_request, _exc):
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=503, content={"detail": "browser_capacity_deferred"})
+
     @app.post("/internal/v1/reference/inspect")
     def reference_inspect(body:ReferenceInspectBody,authorization:str|None=Header(default=None)):
         authorize(authorization)
@@ -794,7 +837,7 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         # Never open a retained user profile. Isolated browser process has a
         # network host lock, in addition to the observer's explicit request guard.
         host=urlsplit(seed.homepage_url).hostname
-        with sync_playwright() as pw:
+        with admission.slot(), sync_playwright() as pw:
             instance=pw.chromium.launch(channel=browser.channel,executable_path=browser.executable_path,headless=True,
                 args=[*CHROME_ARGS,*network_lock_args(frozenset({host}),browser.upstream_proxy)])
             try: return asdict(inspect_reference(instance,base,urls,approved_asset_urls=assets,network_metrics=network_metrics))

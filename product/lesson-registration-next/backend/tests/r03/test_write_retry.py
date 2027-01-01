@@ -137,3 +137,26 @@ def test_recovery_of_second_attempt_keeps_first_end_immutable_and_never_replays(
     assert wire["external_effect"]=="unknown"
     ChangeWorkService(later,True).run(account,work_id)
     assert len(sent)==2
+
+
+def test_browser_capacity_deferred_never_admits_write_claim_or_replay():
+    from app.ports.external import AccessObservation, Tri
+    from tests.r03.support import NOW
+    harness, client, csrf, account, browser, _, body = write_fixture("CREATE")
+    browser.observe_access = lambda *args: AccessObservation(
+        Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, Tri.UNKNOWN, NOW, "browser_capacity_deferred")
+    sent = []
+    browser.execute = lambda *args: sent.append(args) or pytest.fail("no external write allowed")
+    response = mutate(client, "POST", "/executions", csrf, json=body)
+    assert response.status_code == 202, response.text
+    final=client.get(response.headers["location"])
+    assert final.status_code == 200, final.text
+    conforms("W04", final)
+    wire,=final.json()["data"]["results"]
+    assert wire["external_effect"] == "not_reached", wire
+    assert "아직 외부 작업을 시작하지 않았습니다" in str(wire)
+    work_id=int(response.headers["location"].rsplit("/",1)[1])
+    assert not harness.db.operations.find_by_first_ref(work_id,OperationType.TASK,"CREATE_EXTERNAL")
+    assert not sent
+    assert client.get(response.headers["location"]).json()==final.json()
+    assert not sent

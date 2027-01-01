@@ -119,6 +119,7 @@ class ViewerSettings:
     account_scoped: bool = False
     account_network_hosts: frozenset[str] = frozenset()  # PAC union of known platform hosts; active route still scoped
     work_timeout_s: float = 1800.0
+    expire_work_closes: bool = False
 
     def __post_init__(self) -> None:
         parts = urlsplit(self.base_url)
@@ -183,6 +184,7 @@ class LoginSession:
         self._deadline = time.monotonic() + (expires_at - datetime.now(UTC)).total_seconds()
         self._retention_deadline = time.monotonic() + settings.retained_max_s
         self._automation_only = automation_start
+        self._parked = False
         self.keep_profile = keep_profile
         self._existing_only = existing_only
         self._hosts = self._login_hosts(profile)
@@ -219,6 +221,8 @@ class LoginSession:
             self._ready.result(self._settings.start_timeout_s)
         except Exception as exc:
             self.stop(wait=False)
+            if isinstance(exc, ViewerUnavailable) and str(exc) in {"browser_capacity_deferred", "profile_busy"}:
+                raise
             raise ViewerUnavailable(type(exc).__name__) from None
         if not self.alive:                                  # revoked meanwhile: no grant for a closed screen
             raise ViewerUnavailable("ended")
@@ -343,6 +347,8 @@ class LoginSession:
 
     def park(self) -> bool:
         """Detach all work pages; a consented account browser does not belong to one platform."""
+        if self._settings.retained_idle_s <= 0:
+            return False
         seen = self._last_seen
         if not self.browser_alive or (not self.alive and not (self._settings.account_scoped and self.keep_profile)):
             return False
@@ -379,6 +385,7 @@ class LoginSession:
         if self._settings.account_scoped:
             self._hosts = frozenset()
             self._last_seen = None
+        self._parked = True
         self._deadline = min(self._retention_deadline, time.monotonic() + self._settings.retained_idle_s)
         return self.alive
 
@@ -386,6 +393,7 @@ class LoginSession:
         if not self.alive or not self._automation_only:
             return False
         self.work_id = work_id
+        self._parked = False
         if profile is not None:
             self.profile = profile
             self._hosts = self._login_hosts(profile)
@@ -440,7 +448,9 @@ class LoginSession:
             if self._settings.account_scoped:
                 network_hosts |= self._settings.account_network_hosts
             with browser_context(self._opener, self.account_id, self.profile.anchor, self.work_id, self._browser,
-                                 network_hosts, existing_only=self._existing_only) as context:
+                                 network_hosts, existing_only=self._existing_only, cancelled=self._stop) as context:
+                if self._stop.is_set():
+                    raise ViewerUnavailable("ended")
                 _install_host_guard(context, lambda: self._hosts)
                 context.on("page", self._adopt)
                 if self._settings.account_scoped and context.pages:
@@ -457,6 +467,8 @@ class LoginSession:
                 expired = False
                 while not self._stop.is_set():
                     if time.monotonic() >= self._deadline:
+                        if self._parked or self._settings.expire_work_closes:
+                            break
                         if not (self._settings.account_scoped and self.keep_profile and
                                 self.has_confirmed_auth and time.monotonic() < self._retention_deadline):
                             break
@@ -469,7 +481,9 @@ class LoginSession:
         except Exception as exc:              # type only: messages may contain page content
             logger.warning("login viewer ended (%s)", type(exc).__name__)
             if not self._ready.done():
-                self._ready.set_exception(ViewerUnavailable(type(exc).__name__))
+                from app.adapters.browser.admission import AdmissionDeferred
+                reason = str(exc) if isinstance(exc, AdmissionDeferred) else type(exc).__name__
+                self._ready.set_exception(ViewerUnavailable(reason))
         finally:
             self._input_open.clear()
             self._stop.set()
@@ -825,9 +839,20 @@ class PlaywrightRemoteViewer:
         try:
             session.start()
             return True
-        except Exception:
+        except Exception as exc:
             session.close_soon()
+            if isinstance(exc, ViewerUnavailable) and str(exc) in {"browser_capacity_deferred", "profile_busy"}:
+                raise
             return False
+
+    def evict_parked(self) -> None:
+        # No active work or recovery page is eligible. Keep the closing
+        # session in the registry until its thread/process is actually gone.
+        with self._guard:
+            self._retained = {k:s for k,s in self._retained.items() if not s.finished}
+            if self._retained:
+                oldest = min(self._retained.values(), key=lambda s: s._deadline)
+                oldest.stop(wait=False)
 
     def finish_work(self, account_id: int, work_id: int, keep_profile: bool) -> None:
         with self._guard:

@@ -1074,7 +1074,8 @@ class ChangeWorkService:
                     confirmation,
                     plan,
                     claim_version,
-                    None,
+                    {"code": "EXTERNAL_EFFECT_NOT_REACHED", "message": "브라우저 처리 대기 시간이 초과되어 아직 외부 작업을 시작하지 않았습니다. 잠시 후 다시 시도해 주세요."}
+                    if decision is AccessDecision.DEFERRED else None,
                     execution_diagnostic,
                     membership_result,
                 )

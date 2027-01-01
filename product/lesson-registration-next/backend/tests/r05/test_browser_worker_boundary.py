@@ -18,7 +18,7 @@ def test_worker_requires_private_token_and_keeps_profiles_account_scoped(tmp_pat
         ready = client.get(
             "/internal/v1/health", headers={"Authorization": f"Bearer {token}"}
         )
-        assert ready.json() == {"ready": True, "read_only": True, "render_mode": "headless", "metrics": {"browser_active": 0, "browser_capacity": None, "browser_capacity_configured": 0}}
+        assert ready.json() == {"ready": True, "read_only": True, "render_mode": "headless", "metrics": {"browser_active": 0, "browser_capacity": 2, "browser_capacity_configured": 1, "browser_waiting": 0, "browser_admission_deferred": 0, "browser_peak_active": 0}}
         for account_id in (10, 11):
             response = client.post(
                 "/internal/v1/profile/exists",

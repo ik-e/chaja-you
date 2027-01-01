@@ -352,8 +352,12 @@ def browser_context(
     allowed_hosts: frozenset[str],
     *,
     existing_only: bool = False,
+    cancelled=None,
 ) -> Iterator[BrowserContext]:
-    with sync_playwright() as pw:
+    from contextlib import nullcontext
+    admission = getattr(opener, "admission", None)
+    slot = admission.slot((account_id, 0), cancelled=cancelled) if admission is not None else nullcontext()
+    with slot, sync_playwright() as pw:
         if existing_only:
             open_existing = getattr(opener, "open_existing", None)
             if not callable(open_existing):

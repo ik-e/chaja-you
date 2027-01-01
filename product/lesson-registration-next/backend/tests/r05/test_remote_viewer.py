@@ -804,3 +804,51 @@ def test_account_scoped_unconfirmed_browser_reclaimed_on_finish_or_expiry(tmp_pa
             assert not rig.viewer._retained
         finally:
             rig.viewer.revoke(ANA)
+
+@pytest.mark.parametrize("session_only", [False, True])
+def test_candidate_closes_consent_browser_after_work_and_rechecks_profile(tmp_path, session_only):
+    """Actual local Chromium login, one slot until process fully released."""
+    from app.adapters.browser.admission import BrowserAdmission
+    with LoginSite(session_only=session_only) as site:
+        rig = Rig(site, tmp_path, retained_idle_s=0, retained_max_s=60, expire_work_closes=True)
+        gate = BrowserAdmission(2)
+        rig.viewer._opener.admission = gate
+        grant, session = rig.open()
+        try:
+            assert gate.snapshot()["browser_active"] == 1
+            screen = Screen(session)
+            assert wait(lambda: screen.frames)
+            screen.log_in()
+            assert wait(lambda: rig.access().login_required is Tri.NO)
+            rig.viewer.finish_work(ANA, WORK, True)
+            assert session.finished
+            assert gate.snapshot()["browser_active"] == 0
+            assert rig.store.exists(ANA, PID)
+            assert rig.viewer.find(ANA, grant.viewer_url.rsplit("/", 1)[1]) is None
+            fact = rig.access(work=WORK+1)
+            assert fact.login_required is (Tri.YES if session_only else Tri.NO)
+            assert gate.snapshot()["browser_active"] == 0
+        finally:
+            rig.viewer.revoke(ANA)
+
+
+def test_candidate_optional_warm_idle_evicted_on_real_browser_pressure(tmp_path):
+    from app.adapters.browser.admission import BrowserAdmission
+    with LoginSite(session_only=True) as site:
+        rig=Rig(site,tmp_path,retained_idle_s=30,retained_max_s=60)
+        gate=BrowserAdmission(1,wait_seconds=5)
+        gate.on_pressure=rig.viewer.evict_parked
+        rig.viewer._opener.admission=gate
+        _,session=rig.open()
+        try:
+            screen=Screen(session);screen.log_in()
+            assert wait(lambda:rig.access().login_required is Tri.NO)
+            assert rig.viewer.park(ANA,PID,WORK)
+            assert gate.snapshot()["browser_active"] == 1
+            with gate.slot(None):
+                assert session.finished or not session.browser_alive
+                assert gate.snapshot()["browser_active"] == 1
+            assert gate.snapshot()["browser_active"] == 0
+            assert not rig.viewer.claim_retained(ANA,PID,WORK+1)
+        finally:
+            rig.viewer.revoke(ANA)
