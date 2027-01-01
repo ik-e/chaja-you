@@ -7,6 +7,7 @@ Conversions run before the transaction; REQUEST and RESPONSE(basis) commit toget
 preparation_id = RESPONSE record id, issued only when at least one target is executable.
 """
 
+from copy import deepcopy
 import logging
 import base64
 import hashlib
@@ -287,15 +288,25 @@ class PreparationService:
             raise Conflict("중복되거나 잘못된 준비 대상입니다.")
         if supplements and purpose is Purpose.DELETE:
             raise Conflict("삭제 업무에는 변환 보완값을 사용할 수 없습니다.")
-        anchors = {
-            row.id: g.anchor_id for g in self._reference.groups() for row in g.rows
-        }
+        # Request-scoped immutable input snapshots; final locked W01 and W03
+        # pin checks remain authoritative. No cross-request cache.
+        groups = self._reference.groups()
+        groups_by_anchor = {g.anchor_id: g for g in groups}
+        anchors = {row.id: g.anchor_id for g in groups for row in g.rows}
+        lessons = {}
+        for lesson_id, _ in targets:
+            if lesson_id not in lessons:
+                lessons[lesson_id] = run_read(
+                    self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id)
+                )
         outcomes = [
             self._prepare_one(account_id, purpose, lesson_id, platform_id, anchors,
                               *supplements.get((lesson_id, platform_id), ({}, False)),
                               update_fields=update_fields.get((lesson_id,platform_id)),
                               external_observation=observations.get((lesson_id,platform_id)),
-                              profile_source=profile_sources.get((lesson_id,platform_id)))
+                              profile_source=profile_sources.get((lesson_id,platform_id)),
+                              lesson_snapshot=deepcopy(lessons[lesson_id]),
+                              reference_group=deepcopy(groups_by_anchor.get(platform_id)))
             for lesson_id, platform_id in targets
         ]
         executable = [i for i, o in enumerate(outcomes) if o.public["executable"]]
@@ -396,6 +407,9 @@ class PreparationService:
         update_fields=None,
         external_observation=None,
         profile_source=None,
+        *,
+        lesson_snapshot,
+        reference_group,
     ) -> _Outcome:
         base = {"lesson_id": str(lesson_id), "platform_id": platform_id}
         if update_fields is not None:
@@ -419,13 +433,13 @@ class PreparationService:
                 public, {**base, "executable": False, "errors": public["errors"]}
             )
 
-        lesson = run_read(
-            self._s.uow_factory, lambda uow: uow.lessons.get(lesson_id, account_id)
-        )
+        lesson = lesson_snapshot
         if lesson is None or lesson.retired_at is not None:
             return blocked("LESSON_NOT_FOUND")
         try:
-            snapshot, support = self._reference.snapshot(platform_id, purpose)
+            if reference_group is None:
+                raise NotFound()
+            snapshot, support = self._reference.snapshot_from_group(reference_group, purpose)
         except NotFound:
             return blocked("PLATFORM_NOT_FOUND")
         except ReferenceMissing:

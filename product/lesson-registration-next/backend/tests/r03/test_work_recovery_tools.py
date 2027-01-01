@@ -545,3 +545,80 @@ def test_duplicate_binding_proposal_with_new_call_id_reuses_admitted_binding():
     )
     assert rejected["execution_status"] == "not_reached" and len(b.bindings) == 1
     assert not h.calls
+
+
+@pytest.mark.parametrize(
+    'case, max_calls, max_turns, expected_observes, disposition',
+    [('fresh', 8, 4, 2, 'candidate_complete'),
+     ('again_rejected', 8, 4, 2, 'hold'),
+     ('tools_exhausted', 3, 4, 1, 'hold'),
+     ('turns_exhausted', 8, 3, 1, 'hold'),
+     ('consent_revoked', 8, 4, 1, 'hold')],
+)
+def test_candidate_controlled_refresh_after_binding_rejection(case, max_calls, max_turns,
+                                                      expected_observes, disposition):
+    """Actual AIRuntime/ToolBroker entry points, deterministic provider, no writes."""
+    active = {'allowed': True}
+
+    class RefreshHost(Host):
+        def execute(self, call):
+            assert call.tool_name == 'observe' and call.scope_ref == 'form'
+            self.calls.append(call)
+            n = len(self.calls)
+            return HostResult('completed', 'not_reached', (f'ev{n}',), (
+                ObservedElement(f'el{n}', f'ev{n}', 'edit', 'textbox', 'Title', 'input', True, True),
+            ))
+
+        def validate_binding(self, semantic, element):
+            assert semantic == 'title'
+            if case == 'consent_revoked':
+                active['allowed'] = False
+            return element.element_ref == 'el2' and case == 'fresh'
+
+    h, b = setup(RefreshHost(), max_calls=max_calls)
+    b.candidate_only = True
+    b.active = lambda: active['allowed']
+    requests = []
+
+    class Provider:
+        def generate(self, request):
+            requests.append(request)
+            turn = len(requests)
+            if turn == 1:
+                decision = {'tool_call': {'tool_call_id': '1', 'tool_name': 'observe',
+                                         'arguments': {'page_ref': 'edit', 'scope_ref': 'form'}}}
+            elif turn in (2, 3):
+                n = turn - 1
+                if n == 2:
+                    history = request.input['prior_tool_calls']
+                    feedback = request.input['tool_results']
+                    assert len(history) == len(feedback) == 3
+                    assert history[-1]['tool_call_id'].startswith('code-refresh:')
+                    assert history[-1]['tool_call_id'] == feedback[-1]['tool_call_id']
+                    assert history[-1]['arguments'] == {'page_ref': 'edit', 'scope_ref': 'form'}
+                    assert feedback[1]['bounded_projection']['reason_code'] == 'binding_unverified'
+                    assert [e['element_ref'] for e in request.input['observation']] == ['el2']
+                decision = {'tool_call': {'tool_call_id': str(turn), 'tool_name': 'propose_runtime_binding',
+                                         'arguments': {'semantic_ref': 'title', 'observed_element_ref': f'el{n}',
+                                                       'evidence_refs': [f'ev{n}']}}}
+            else:
+                assert request.input['tool_results'][-1]['bounded_projection']['runtime_binding_ref']
+                decision = {'final_disposition': {'disposition': 'candidate_complete',
+                                                  'evidence_refs': ['ev2'], 'unresolved': []}}
+            return ModelResult(ModelStatus.OK, {'decision': decision}, 1, 1)
+
+    runtime = AIRuntime(Provider(), {'w03-recovery-v1': recovery_profile(30000, 2000)},
+                        lambda: NOW, transfer_authorized=lambda _: True)
+    result = run_recovery(runtime, b, {
+        'work_ref': 'work1', 'goal_ref': 'goal1', 'operation': 'UPDATE', 'target_ref': 'target1',
+        'error': {'reason_code': 'structure_changed', 'phase': 'input_element_check', 'effect_state': 'not_reached'},
+        'reference': {'row_ref': 'ref1', 'version': 1, 'digest': 'a' * 64},
+    }, 1, max_turns)
+    assert result['disposition'] == disposition
+    assert len(h.calls) == expected_observes
+    assert b.calls <= max_calls and len(requests) <= max_turns
+    assert not b.unknown and not b.partial_effect
+    if case == 'fresh':
+        assert len(b.bindings) == 1 and next(iter(b.bindings.values()))[1].element_ref == 'el2'
+    else:
+        assert not b.bindings and not b.observations

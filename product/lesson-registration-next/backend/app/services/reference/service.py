@@ -551,4 +551,9 @@ class ReferenceService:
     def snapshot(self, platform_id: int, purpose: Purpose, target: Target | None = None
                  ) -> tuple[ReferenceSnapshot, SupportFacts]:
         group = self._group(platform_id)
+        return self.snapshot_from_group(group, purpose, target)
+
+    def snapshot_from_group(self, group: PlatformGroup, purpose: Purpose,
+                            target: Target | None = None) -> tuple[ReferenceSnapshot, SupportFacts]:
+        """Resolve an already-read request-local group without rereading all references."""
         return self._resolved_snapshot(group), self._facts(group, purpose, target)

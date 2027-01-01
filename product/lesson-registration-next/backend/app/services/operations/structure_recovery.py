@@ -99,6 +99,7 @@ def wait_for_resolution(factory, key, active, *, seconds=5.0):
     """Short read-only wait; cap fan-out waiting and never elect a new owner."""
     _key(key)
     until = monotonic() + min(5.0, max(0.0, seconds))
+    interval = .2
     while active() and monotonic() < until:
         try:
             existing = run_read(factory, lambda uow: _existing(uow, key))
@@ -108,5 +109,9 @@ def wait_for_resolution(factory, key, active, *, seconds=5.0):
             return Admission("hold")
         if existing.status == "verified":
             return existing
-        sleep(min(.2, max(0.0, until - monotonic())))
+        remaining = max(0.0, until - monotonic())
+        # Short failed/verified markers retain a fast first observation.
+        # Pending fan-out is bounded; reserve a final observation near deadline.
+        sleep(remaining if remaining <= .05 else min(interval, remaining - .05))
+        interval = min(.5, interval * 1.5)
     return Admission("hold")

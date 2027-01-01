@@ -673,3 +673,30 @@ def test_kmong_title_update_pins_old_title_but_category_change_is_blocked():
     result=prepare(user,"UPDATE",(lid,1)).json()["data"];assert not result["targets"][0]["executable"],result
     assert any(row["code"]=="EXTERNAL_OBSERVATION_REQUIRED" for row in result["targets"][0]["errors"])
     latest["lesson"]["keywords"][0]="다른 분류 레슨";row=h.db.lessons.get(lid,account);h.db.lessons.update(replace(row,latest=latest,version=3),2);blocked=prepare(user,"UPDATE",(lid,1)).json()["data"]["targets"][0];assert not blocked["executable"] and blocked["errors"][0]["code"]=="EXTERNAL_OBSERVATION_REQUIRED"
+
+
+def test_multi_target_request_snapshot_stays_isolated_and_rechecked_before_commit(h, user, converter):
+    """The request-local lesson read does not weaken the final account-lock pin."""
+    second = h.db.platforms.seed('Second', 'https://example.test',
+                                {'version': 1, 'pages': [{'page_url': 'https://example.test/new', 'items': []}]})
+    lid = seed_lesson(h, user[2], latest={'lesson': {'title': 'Original'}})
+    seen = []
+    original_convert = converter.convert
+
+    def convert(request):
+        seen.append(request.latest['lesson']['title'])
+        result = original_convert(request)
+        if len(seen) == 1:
+            # A converter can mutate its own copy, not the second target's input.
+            request.latest['lesson']['title'] = 'Converter mutation'
+            row = h.db.lessons.get(lid, user[2])
+            h.db.lessons.update(replace(row, latest={'lesson': {'title': 'Changed concurrently'}},
+                                        version=row.version + 1), row.version)
+        return result
+
+    converter.convert = convert
+    response = prepare(user, 'CREATE', (lid, 1), (lid, 2))
+    assert seen == ['Original', 'Original']
+    assert response.status_code == 409, response.text
+    assert 'preparation_id' not in response.text
+    assert h.db.lessons.get(lid, user[2]).latest['lesson']['title'] == 'Changed concurrently'

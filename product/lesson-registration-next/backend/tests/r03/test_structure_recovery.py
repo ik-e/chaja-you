@@ -52,3 +52,31 @@ def test_generic_records_reject_account_or_extra_data():
         rid=w.request(None,shared.ACTION,{"change_key":key()})
         with pytest.raises(OperationContractError):
             w.task(None,shared.TASK,(rid,),{"change_key":key(version=2)})
+
+
+@pytest.mark.parametrize('resolution', ['verified', 'unknown', 'inactive', 'deadline'])
+def test_adaptive_wait_is_read_only_and_respects_resolution_and_deadline(monkeypatch, resolution):
+    db = InMemoryDatabase()
+    k = key()
+    leader = shared.admit(db, k)
+    original_rows = len(db.operations.rows)
+    clock = [0.0]
+    sleeps = []
+
+    def advance(seconds):
+        sleeps.append(seconds)
+        clock[0] = min(1.0, clock[0] + max(seconds, 1e-9))
+        if len(sleeps) == 2 and resolution == 'verified':
+            assert shared.finish(db, k, leader.task_id, verified=True)
+        elif len(sleeps) == 2 and resolution == 'unknown':
+            assert shared.finish(db, k, leader.task_id, verified=False)
+
+    monkeypatch.setattr(shared, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(shared, 'sleep', advance)
+    result = shared.wait_for_resolution(db, k,
+        lambda: resolution != 'inactive' or len(sleeps) < 2, seconds=1.0)
+    assert result.status == ('verified' if resolution == 'verified' else 'hold')
+    assert clock[0] <= 1.0 and all(0 < n <= .5 for n in sleeps)
+    assert len(sleeps) >= 2 and sleeps[0] == .2 and sleeps[1] > .2
+    # Only the fixture leader's resolution may add a record; the waiter never does.
+    assert len(db.operations.rows) == original_rows + (1 if resolution in ('verified', 'unknown') else 0)

@@ -262,9 +262,15 @@ class ToolBroker:
             ):
                 return self._deny(call_id, "binding_scope_mismatch")
             try:
-                if self.host.validate_binding(semantic, element) is not True:
-                    return self._deny(call_id, "binding_unverified")
+                verified = self.host.validate_binding(semantic, element) is True
             except Exception:
+                verified = False
+            if not verified:
+                if self.candidate_only:
+                    # Rejected candidates are not admitted bindings. Invalidate
+                    # the stale projection; a new observation is required.
+                    self.observations.clear()
+                    self.bindings.clear()
                 return self._deny(call_id, "binding_unverified")
             # A new model call ID is not a new semantic binding. Reuse the
             # previously admitted same element within this observation; a
@@ -487,6 +493,12 @@ class RemoteToolBroker:
                 raise ValueError("worker observation scope mismatch")
             if name in {"navigate", "observe"} or name in _EFFECT_TOOLS:
                 self.observations = {e.element_ref: e for e in elements}
+            elif (getattr(self, "native_continuation", False)
+                  and name == "propose_runtime_binding"
+                  and out["execution_status"] == "not_reached"
+                  and projection.get("reason_code") == "binding_unverified"):
+                # Mirror the Worker invalidating its rejected candidate view.
+                self.observations.clear()
             if name == "navigate":
                 self.current_page = (
                     request["arguments"]["page_ref"]
@@ -588,13 +600,50 @@ def recovery_profile(max_input_tokens: int, max_output_tokens: int) -> AgentProf
             "After a tool call, wait for the returned evidence before making another decision. "
             "For candidate-only recovery, use observed evidence to propose a runtime binding, then "
             "return candidate_complete when a completed tool result contains runtime_binding_ref for the required semantic; "
-            "do not propose the same semantic binding again. If the evidence "
-            "is inadequate or a necessary operation is unavailable, return hold or needs_user. "
+            "Do not propose the same semantic binding again after a verified runtime_binding_ref. "
+            "A binding_unverified rejection is not a completed binding. In candidate-only recovery "
+            "the runtime may perform one code-owned observe of the same approved scope after this rejection. "
+            "Its paired tool call and result are included in the history with a code-refresh call ID. "
+            "If that observation completed, use only its fresh candidate and evidence refs to propose "
+            "the required semantic, without repeating the completed observation. Never repeat a proposal "
+            "against stale evidence. If fresh evidence is ambiguous or inadequate, return hold or needs_user. "
             "Never infer authorization, success, credentials or business values."
         ),
         max_input_tokens,
         max_output_tokens,
     )
+
+
+def _candidate_refresh_request(broker, request, feedback, remaining_turns, refreshed):
+    """One code-owned read-only observation after a rejected candidate.
+
+    No inferred scope, no additional write/claim, and no extension of existing
+    deadlines or turn/tool budgets. The next model decision still has to use
+    independently checked fresh evidence.
+    """
+    if (
+        refreshed
+        or not (getattr(broker, "native_continuation", False) or getattr(broker, "candidate_only", False))
+        or request["tool_name"] != "propose_runtime_binding"
+        or feedback.get("execution_status") != "not_reached"
+        or feedback.get("tool_action_effect") != "not_reached"
+        or feedback.get("bounded_projection", {}).get("reason_code") != "binding_unverified"
+        or broker.unknown or broker.partial_effect or not broker.is_active()
+        or broker.clock() >= broker.deadline
+        or remaining_turns < 2 or broker.max_calls - broker.calls < 2
+    ):
+        return None
+    semantic = request["arguments"]["semantic_ref"]
+    field = broker.scope.fields.get(semantic)
+    page = broker.scope.actions.get(semantic) or (field.page_ref if field else None)
+    scopes = broker.scope.observation_scopes.get(page, frozenset())
+    if page is None or page != broker.current_page or page not in broker.scope.pages or len(scopes) != 1:
+        return None
+    call_id = "code-refresh:" + canonical_digest([broker.invocation_id, request["tool_call_id"]])[:24]
+    if call_id in broker.completed:
+        return None
+    return {"tool_call_id": call_id, "tool_name": "observe",
+            "arguments": {"page_ref": page, "scope_ref": next(iter(scopes))}}
 
 
 def run_recovery(
@@ -609,6 +658,7 @@ def run_recovery(
         raise ValueError("turn limit must be 1..16")
     tool_results = []
     prior_tool_calls = []
+    candidate_refreshed = False
     approved_scope = {
         "pages": sorted(broker.scope.pages),
         "observation_scopes": [
@@ -674,8 +724,28 @@ def run_recovery(
             if not set(final["evidence_refs"]) <= broker.evidence:
                 break
             return final  # candidate only, outcome authority remains code-owned
-        prior_tool_calls.append(deepcopy(decision["tool_call"]))
-        tool_results.append(broker.handle(decision["tool_call"]))
+        request = decision["tool_call"]
+        prior_tool_calls.append(deepcopy(request))
+        feedback = broker.handle(request)
+        tool_results.append(feedback)
+        if (
+            (getattr(broker, "native_continuation", False) or getattr(broker, "candidate_only", False))
+            and request["tool_name"] == "propose_runtime_binding"
+            and feedback.get("bounded_projection", {}).get("reason_code") == "binding_unverified"
+        ):
+            refresh = _candidate_refresh_request(
+                broker, request, feedback, max_turns - turn - 1, candidate_refreshed
+            )
+            if refresh is None:
+                break
+            candidate_refreshed = True
+            prior_tool_calls.append(deepcopy(refresh))
+            observed = broker.handle(refresh)
+            tool_results.append(observed)
+            if (observed.get("execution_status") != "completed"
+                    or observed.get("tool_action_effect") != "not_reached"
+                    or broker.unknown or broker.partial_effect or not broker.observations):
+                break
     return {"disposition": "hold", "evidence_refs": [], "unresolved": ["recovery_incomplete"]}
 
 
