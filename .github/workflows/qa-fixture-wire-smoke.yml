@@ -1,0 +1,89 @@
+name: qa-fixture-wire-smoke
+on:
+  push:
+    branches: [qa/r01-fixture-wire-smoke-v2-20270101]
+    paths:
+      - '.qa/fixture-wire/**'
+      - '.github/workflows/qa-fixture-wire-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: qa-fixture-wire-smoke-20270101
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.repository == 'ik-e/chaja-you' && github.ref == 'refs/heads/qa/r01-fixture-wire-smoke-v2-20270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CANDIDATE_SHA: fc417014641015826c56fe14fdd3a46429f4b588
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Assert QA-only delta and immutable source
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          # Exactly three QA files and this workflow; no product changes.
+          diff -u <(printf '%s\n' '.github/workflows/qa-fixture-wire-smoke.yml' '.qa/fixture-wire/Dockerfile.fixture-wire' '.qa/fixture-wire/fixture_load_wire.py' '.qa/fixture-wire/run-fixture-wire-ci.sh') <(git diff --name-only "$CANDIDATE_SHA" HEAD | LC_ALL=C sort)
+          git diff --exit-code "$CANDIDATE_SHA" HEAD -- product/lesson-registration-next
+          test "$(nproc)" -ge 2
+          awk '/MemAvailable:/ {exit !($2>=4194304)}' /proc/meminfo
+          test "$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)" -ge 8589934592
+          mkdir "$RUNNER_TEMP/allio-smoke-artifacts"
+          printf '%s\n' "$CANDIDATE_SHA" > "$RUNNER_TEMP/allio-smoke-artifacts/candidate-sha.txt"
+          printf "cpu_count=%s\n" "$(nproc)" > "$RUNNER_TEMP/allio-smoke-artifacts/runner-resources.txt"
+          awk '/MemAvailable:/ {print "memory_available_kib=" $2}' /proc/meminfo >> "$RUNNER_TEMP/allio-smoke-artifacts/runner-resources.txt"
+          printf "disk_available_bytes=%s\n" "$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1 | xargs)" >> "$RUNNER_TEMP/allio-smoke-artifacts/runner-resources.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/allio-smoke-artifacts/harness-commit.txt"
+          git rev-parse "$CANDIDATE_SHA:product/lesson-registration-next" > "$RUNNER_TEMP/allio-smoke-artifacts/product-tree.txt"
+          sha256sum .qa/fixture-wire/{Dockerfile.fixture-wire,fixture_load_wire.py,run-fixture-wire-ci.sh} > "$RUNNER_TEMP/allio-smoke-artifacts/harness-sha256.txt"
+      - name: Run single isolated synthetic smoke
+        shell: bash
+        run: bash .qa/fixture-wire/run-fixture-wire-ci.sh
+      - name: Sanitize and cap public evidence
+        id: sanitize
+        if: always()
+        shell: bash
+        run: |
+          python3 - "$RUNNER_TEMP/allio-smoke-artifacts" "$RUNNER_TEMP/allio-smoke-publish" <<'PY'
+          import csv,json,sys
+          from pathlib import Path
+          source,target=map(Path,sys.argv[1:])
+          target.mkdir(exist_ok=True)
+          allowed={
+              "candidate-sha.txt","harness-commit.txt","product-tree.txt","harness-sha256.txt",
+              "postgres-version.txt","postgres-digests.json","runner-image-id.txt","isolation.txt","runner-resources.txt",
+              "summary.json","requests.csv","sessions.json","resources.json","effect-times.json"
+          }
+          total=0
+          for name in sorted(allowed):
+              p=source/name
+              if not p.is_file() or p.is_symlink(): continue
+              if p.stat().st_size>2*1024*1024: raise SystemExit("artifact size cap: "+name)
+              raw=p.read_text(encoding="utf8")
+              if name=="resources.json":
+                  data=json.loads(raw)
+                  # Remove all raw service exposition in public artifacts.
+                  raw=json.dumps([{k:r[k] for k in ("offset_s","active","memory_free_pct","cpu_pct","disk_free_pct","db_connections","db_max_connections","work_pending") if k in r} for r in data],indent=2)
+              if name=="requests.csv":
+                  rows=list(csv.DictReader(raw.splitlines()))
+                  assert all(set(r)=={"offset_s","route","status","expected","ms","ok","security"} for r in rows)
+              low=raw.lower()
+              assert not any(word in low for word in ("authorization:","x-csrf-token","aws_secret_access_key","openai_api_key","set-cookie:","password=")), name
+              total+=len(raw.encode())
+              assert total<=5*1024*1024, "combined artifact size cap"
+              (target/name).write_text(raw,encoding="utf8")
+          PY
+      - name: Preserve sanitized artifacts even on failure
+        if: always() && steps.sanitize.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: allio-fixture-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/allio-smoke-publish/
+          if-no-files-found: warn
+          retention-days: 1
