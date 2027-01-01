@@ -526,6 +526,7 @@ def test_w03_api_second_claim_model_worker_and_independent_readback(
                             build_broker,
                             independent,
                             native_execute=native_continuation if native_mode else None,
+                            generic_recovery_digest='a'*64 if native_mode else None,
                         )
                         return attempt
 

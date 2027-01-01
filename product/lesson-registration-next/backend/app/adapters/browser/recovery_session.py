@@ -9,6 +9,7 @@ from copy import deepcopy
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from threading import RLock, get_ident
+import re
 
 from app.ai.work_recovery import ToolBroker
 from app.ports.external import AttemptEvidence, WriteCommand
@@ -43,6 +44,7 @@ class StagedRecovery:
     build_broker: object
     verify_attempt: object
     native_execute: object | None = None
+    generic_recovery_digest: str | None = None
 
 
 class RecoverySessions:
@@ -64,10 +66,13 @@ class RecoverySessions:
         build_broker,
         verify_attempt,
         native_execute=None,
+        generic_recovery_digest=None,
     ) -> None:
         """First attempt may retain a scope-bound recovery opportunity, not a write grant."""
         if not valid_proof(command, attempt, proof) or self.clock() >= deadline:
             raise ValueError("independent no-effect proof required")
+        if generic_recovery_digest is not None and (not isinstance(generic_recovery_digest, str) or not re.fullmatch(r'[a-f0-9]{64}', generic_recovery_digest) or native_execute is None):
+            raise ValueError('invalid generic recovery digest')
         k = (
             command.account_id,
             command.target.platform_id,
@@ -96,6 +101,7 @@ class RecoverySessions:
                 build_broker,
                 verify_attempt,
                 native_execute,
+                generic_recovery_digest,
             )
 
     def proof(self, account_id, platform_id, work_id, first_claim_id):
@@ -162,6 +168,8 @@ class RecoverySessions:
             }
             if staged.native_execute is not None:
                 result["native_continuation"] = True
+                if staged.generic_recovery_digest is not None:
+                    result["generic_recovery_digest"] = staged.generic_recovery_digest
             return result
 
         handled, result = self.viewer.run_authorized_write(

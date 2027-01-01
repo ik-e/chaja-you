@@ -7,6 +7,7 @@ The original native executor performs the entire already-approved command.
 """
 
 import json
+import re
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
@@ -111,6 +112,43 @@ def _candidate(page, spec):
     return matches[0] if len(matches) == 1 else None
 
 
+# Only recognized generic control vocabulary is eligible. Dynamic identifiers,
+# absent stable attributes, arbitrary text and account-specific values are not
+# a cross-account structure identity. Persist only the digest, never raw DOM.
+_GENERIC_WORDS = frozenset({
+    "save", "submit", "register", "publish", "button", "btn", "lesson", "gig",
+    "profile", "form", "confirm", "apply", "create", "update", "edit", "native",
+    "new", "changed", "service", "post", "write",
+})
+
+
+def _generic_control_digest(page, spec, profile, command, reference):
+    candidate = _candidate(page, spec)
+    if candidate is None or page.locator(execution_selector(spec.selector)).count() != 0:
+        return None
+    attrs = candidate.evaluate("""n=>({id:n.id||'',name:n.getAttribute('name')||'',
+        test_id:n.getAttribute('data-testid')||'',type:n.getAttribute('type')||''})""")
+    if not isinstance(attrs, dict) or set(attrs) != {"id", "name", "test_id", "type"}:
+        return None
+    facts = {}
+    for k in ("id", "name", "test_id"):
+        value = attrs[k]
+        if not isinstance(value, str):
+            return None
+        if not value:
+            continue
+        # CamelCase is normalized only for validation, not hashing.
+        words = re.sub(r"([a-z])([A-Z])", r"\1-\2", value).lower()
+        if not re.fullmatch(r"[a-z]+(?:[-_][a-z]+)*", words) or not set(re.split(r"[-_]", words)) <= _GENERIC_WORDS:
+            return None
+        facts[k] = value
+    if not facts or attrs["type"] not in {"", "button", "submit"}:
+        return None
+    return canonical_digest(["native-save-generic-v1", profile.origin, command.purpose.value,
+        canonical_digest(reference), spec.selector, spec.scope, spec.label, spec.control_type,
+        facts, attrs["type"]])
+
+
 def _native_spec(profile, command, reference, entry):
     origin = profile.origin
     if origin not in _NATIVE or entry[0] != canonical_digest(reference):
@@ -203,6 +241,7 @@ class NativeRecoveryCandidate:
         self.execute_native = execute
         self.form_url = None
         self.proof = None
+        self.generic_recovery_digest = None
 
     @contextmanager
     def _fenced(self, count):
@@ -287,6 +326,7 @@ class NativeRecoveryCandidate:
                 if proof is None or not fence.complete():
                     return None
                 self.proof = proof
+                self.generic_recovery_digest = _generic_control_digest(form, self.spec, self.profile, self.command, self.reference)
                 return attempt
         except Exception:
             return None
@@ -298,6 +338,8 @@ class NativeRecoveryCandidate:
                 if _prepare(page, self.profile, self.command, self.reference) != self.form_url:
                     return None
                 result = self._element(page)
+                if self.generic_recovery_digest is not None and _generic_control_digest(page, self.spec, self.profile, self.command, self.reference) != self.generic_recovery_digest:
+                    return None
                 return result if fence.complete() else None
         except Exception:
             return None
@@ -393,7 +435,7 @@ class NativeRecoveryCandidate:
             if page.url != self.form_url or original != self.spec.selector:
                 raise WritePlanRejected("reference_locator_unresolved")
             matched = _candidate(page, self.spec)
-            if matched is None:
+            if matched is None or (self.generic_recovery_digest is not None and _generic_control_digest(page, self.spec, self.profile, self.command, self.reference) != self.generic_recovery_digest):
                 raise WritePlanRejected("reference_locator_unresolved")
             if self.profile.origin == "https://hiphople.com":
                 if matched.evaluate(
@@ -475,6 +517,7 @@ def try_stage_native_save(
             candidate.build,
             candidate.readback,
             native_execute=candidate.continue_native,
+            generic_recovery_digest=candidate.generic_recovery_digest,
         )
         return attempt
     except Exception:

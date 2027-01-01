@@ -15,7 +15,7 @@ OPENAPI_18 = {"A01", "A02", "A03", "A04", "A05", "L01", "L02", "L03", "L04", "L0
 # --- registry ---
 
 def test_request_actions_are_18_operations_plus_system_runs_and_file_telemetry():
-    assert set(REQUEST_POLICIES) == OPENAPI_18 | {"S01", "S02", "S03", "S06", "F01", "F02", "W02_CANCEL", "W03_CANCEL_TARGET_LOGIN"}
+    assert set(REQUEST_POLICIES) == OPENAPI_18 | {"S01", "S02", "S03", "S06", "F01", "F02", "W02_CANCEL", "W03_CANCEL_TARGET_LOGIN", "W03_STRUCTURE_RECOVERY"}
     assert REQUEST_POLICIES["F01"] is Policy.TELEMETRY_ONLY and REQUEST_POLICIES["F02"] is Policy.TELEMETRY_ONLY
     assert not {"S04", "S05", "S07"} & set(REQUEST_POLICIES)
 
@@ -31,7 +31,7 @@ def test_api_registry_matches_published_contract():
 def test_task_actions_match_registry_v02_with_reconciliation_overlay():
     assert TASK_ACTIONS == {"EXTERNAL_WORK", "EXTERNAL_GOAL", "CREATE_EXTERNAL", "UPDATE_EXTERNAL", "DELETE_EXTERNAL",
                             "OBSERVE_REFERENCE", "REFERENCE_RUN", "RESTORE_REFERENCE", "REFERENCE_INCIDENT",
-                            "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE", "RECONCILE_APPLIED_DELETE", "RECONCILE_PROFILE_BASELINE"}
+                            "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE", "RECONCILE_APPLIED_DELETE", "RECONCILE_PROFILE_BASELINE", "RECOVER_STRUCTURE"}
 
 
 @pytest.mark.parametrize("action,is_error,expected", [
@@ -47,6 +47,8 @@ def test_api_recording_policy(action, is_error, expected):
 def test_system_actions_are_not_api_calls():
     with pytest.raises(ValueError):
         records_api_call("S01", False)
+    with pytest.raises(ValueError):
+        records_api_call("W03_STRUCTURE_RECOVERY", False)
 
 
 # --- outcomes ---

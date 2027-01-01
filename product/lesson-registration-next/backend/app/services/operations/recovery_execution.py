@@ -12,10 +12,77 @@ from app.ai.work_recovery import execute_recovery_attempt
 from app.ports.external import AttemptEvidence, EffectState, WriteFailureStage
 from app.ports.types import OperationType
 from app.services.identity.ai_consent import transfer_allowed
+from app.services.external import verify_effect
 from app.services.operations.digest import canonical_digest
 from app.services.operations.retry import command_digest, valid_recorded_proof
+from app.services.operations import structure_recovery
 from app.services.reference.service import group_platforms
 from app.services.transaction import run_read
+
+
+def _bind_verified_native(broker):
+    if (not broker.is_active() or broker.scope.actions != {"native-save": "form"}
+            or broker.scope.observation_scopes != {"form": frozenset({"save-control"})}
+            or broker.scope.fields or broker.scope.pages != frozenset({"form"})):
+        return False
+    observation = broker.handle({
+        "tool_call_id": "shared-observe",
+        "tool_name": "observe",
+        "arguments": {"page_ref": "form", "scope_ref": "save-control"},
+    })
+    if observation.get("execution_status") != "completed" or broker.unknown:
+        return False
+    elements = list(broker.observations.values())
+    if len(elements) != 1:
+        return False
+    element = elements[0]
+    if element.page_ref != "form" or not element.visible or element.role != "button":
+        return False
+    binding = broker.handle({
+        "tool_call_id": "shared-binding",
+        "tool_name": "propose_runtime_binding",
+        "arguments": {"semantic_ref": "native-save", "observed_element_ref": element.element_ref,
+                      "evidence_refs": [element.evidence_ref]},
+    })
+    return (binding.get("execution_status") == "completed" and not broker.unknown
+            and not broker.partial_effect and broker.is_active()
+            and bool(binding.get("bounded_projection", {}).get("runtime_binding_ref")))
+
+
+def _singleflight_native(factory, key, command, broker, lead, hold, execute):
+    def unknown():
+        return AttemptEvidence(EffectState.UNKNOWN, command.claim_record_id,
+            reason_code="response_lost", failure_stage=WriteFailureStage.UNKNOWN)
+
+    try:
+        admission = structure_recovery.admit(factory, key)
+    except Exception:
+        return hold()
+    if admission.status == "pending":
+        # Bounded read-only wait. Preserve a margin for independent own-worker
+        # readback. Never elect a replacement after timeout or owner failure.
+        remaining = 5.0
+        if hasattr(broker, "deadline") and hasattr(broker, "clock"):
+            remaining = min(remaining, max(0.0, (broker.deadline - broker.clock()).total_seconds() - 1))
+        admission = structure_recovery.wait_for_resolution(factory, key, broker.is_active, seconds=remaining)
+    if admission.status == "hold":
+        return hold()
+    if admission.status == "verified":
+        if _bind_verified_native(broker):
+            return execute()
+        return unknown() if broker.unknown else hold()
+    try:
+        evidence = lead()
+        effect = verify_effect(command, evidence)
+    except Exception:
+        evidence, effect = unknown(), EffectState.UNKNOWN
+    try:
+        structure_recovery.finish(factory, key, admission.task_id,
+            verified=effect is EffectState.CONFIRMED, unknown=effect is EffectState.UNKNOWN)
+    except Exception:
+        # Unclosed admitted record blocks repeat generation; do not retry commit.
+        pass
+    return evidence
 
 
 def compose_recovery_execution(services, settings):
@@ -160,16 +227,31 @@ def compose_recovery_execution(services, settings):
                     "digest": canonical_digest(reference),
                 },
             }
-            return execute_recovery_attempt(
-                command,
-                runtime,
-                broker,
-                base,
-                min(16, broker.max_calls + 1),
-                lambda cmd, *_: worker.finish_recovery(cmd, invocation),
-                native_execute=(lambda cmd: worker.native_recovery(cmd, invocation))
-                if getattr(broker, "native_continuation", False)
-                else None,
+            native = getattr(broker, "native_continuation", False)
+            if not native:
+                # Existing non-native fixture/tool-only path has no generic
+                # native save identity. Production registers native continuations.
+                return execute_recovery_attempt(
+                    command, runtime, broker, base, min(16, broker.max_calls + 1),
+                    lambda cmd, *_: worker.finish_recovery(cmd, invocation),
+                )
+            key = structure_recovery.change_key(
+                command.target.platform_id, pin, command.reference_version,
+                canonical_digest(reference), command.purpose.value,
+                getattr(broker, "generic_recovery_digest", None),
+            )
+            if key is None:
+                # Ambiguous identity: never start an independent paid recovery.
+                return worker.finish_recovery(command, invocation)
+            return _singleflight_native(
+                services.uow_factory, key, command, broker,
+                lambda: execute_recovery_attempt(
+                    command, runtime, broker, base, min(16, broker.max_calls + 1),
+                    lambda cmd, *_: worker.finish_recovery(cmd, invocation),
+                    native_execute=lambda cmd: worker.native_recovery(cmd, invocation),
+                ),
+                lambda: worker.finish_recovery(command, invocation),
+                lambda: worker.native_recovery(command, invocation),
             )
         except Exception:
             return AttemptEvidence(

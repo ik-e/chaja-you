@@ -396,7 +396,7 @@ class BrowserWorkerClient:
             "account_id":command.account_id,"platform_id":command.target.platform_id,
             "work_record_id":command.work_record_id,"claim_record_id":command.claim_record_id,
             "first_claim_record_id":first_claim_id,"invocation_id":invocation_id})
-        if set(value)-{"native_continuation","current_page_ref"}!={"pages","observation_scopes","actions","fields","deadline","max_calls"} or ("native_continuation" in value and value["native_continuation"] is not True):
+        if set(value)-{"native_continuation","current_page_ref","generic_recovery_digest"}!={"pages","observation_scopes","actions","fields","deadline","max_calls"} or ("native_continuation" in value and value["native_continuation"] is not True):
             raise ValueError("invalid recovery admission")
         scope=RecoveryScope(frozenset(value["pages"]),{p:frozenset(v) for p,v in value["observation_scopes"].items()},dict(value["actions"]),
                             {f:FieldScope(v["page_ref"],frozenset(v["approved_value_refs"]),frozenset(v["approved_option_refs"])) for f,v in value["fields"].items()})
@@ -408,6 +408,10 @@ class BrowserWorkerClient:
             raise ValueError("invalid current recovery page")
         broker.current_page=current_page
         broker.native_continuation=value.get("native_continuation") is True
+        digest=value.get("generic_recovery_digest")
+        if digest is not None and (not isinstance(digest,str) or len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest) or not broker.native_continuation):
+            raise ValueError("invalid generic recovery digest")
+        broker.generic_recovery_digest=digest
         return broker
 
     def native_recovery(self,command,invocation_id):

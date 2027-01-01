@@ -5,6 +5,7 @@ semantic rules the DB cannot express (ref existence/owner/role, request_id, regi
 Runs inside the caller's UnitOfWork; durability is decided by UnitOfWork.commit().
 """
 from collections.abc import Sequence
+import re
 from typing import Any
 
 from app.ports.repositories import OperationRepository
@@ -40,6 +41,11 @@ class OperationWriter:
         policy = REQUEST_POLICIES.get(action)
         if policy is None or policy is Policy.TELEMETRY_ONLY:
             raise OperationContractError(f"{action} is not a recordable REQUEST action")
+        if action == "W03_STRUCTURE_RECOVERY" and (
+            account_id is not None or set(data) != {"change_key"}
+            or not isinstance(data["change_key"], str) or not re.fullmatch(r"[a-f0-9]{64}", data["change_key"])
+        ):
+            raise OperationContractError("generic recovery request must be accountless and opaque")
         if action in API_ACTIONS and not (isinstance(data.get("request_id"), str) and data["request_id"]):
             raise OperationContractError("API REQUEST requires nonempty request_id")
         return self._append(account_id, OperationType.REQUEST, action, (), data)
@@ -58,6 +64,12 @@ class OperationWriter:
     def task(self, account_id: int | None, action: str, refs: Sequence[int], data: dict[str, Any]) -> int:
         if action not in TASK_ACTIONS:
             raise OperationContractError(f"{action} is not a TASK action")
+        if action == "RECOVER_STRUCTURE":
+            if account_id is not None or len(refs) != 1:
+                raise OperationContractError("generic recovery task requires system request")
+            request = self._require(refs[0], OperationType.REQUEST)
+            if request.account_id is not None or request.action != "W03_STRUCTURE_RECOVERY" or data != request.data:
+                raise OperationContractError("generic recovery task must match opaque request")
         if "execution_claim" in data:
             self._check_claim(account_id, action, refs, data)
         return self._append(account_id, OperationType.TASK, action, tuple(refs), data)
