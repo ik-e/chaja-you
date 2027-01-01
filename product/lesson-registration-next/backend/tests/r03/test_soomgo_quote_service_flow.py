@@ -211,7 +211,8 @@ def _combined_setup(monkeypatch, *, effect=EffectState.CONFIRMED):
     assert imp.status_code==202,imp.text
     profile_id=UUID(client.get(imp.headers['location']).json()['data']['results'][0]['lesson_id'])
     content=latest('New quote','New common description which is long enough for profile mapping.',65000)
-    content['profile']={'activity_name':'Teacher','summary':'Updated Intro'}
+    content['profile']={'activity_name':'Teacher','summary':'Intro '}
+    content['lesson']['faq']=[{'question':'Quote-only question','answer':'Quote-only answer'}]
     source_id=seed_lesson(h,account,latest=content)
     obs,_=read(client,csrf,profile_id)
     return h,client,csrf,account,state,calls,profile_id,source_id,obs
@@ -233,13 +234,19 @@ def test_common_source_profile_and_quote_independent_approvals(monkeypatch):
     source_before=h.db.lessons.get(s,a)
     r=_profile_prepare(c,csrf,p,s,obs); assert r.status_code==200,r.text
     d=r.json()['data'];assert d['targets'][0]['executable'],d
-    assert {change['field_id'] for change in d['targets'][0]['changes']}=={'SOOMGO-P06.1-F02','SOOMGO-P06.2-F01'}
+    assert {change['field_id']:change['after'] for change in d['targets'][0]['changes']}=={'SOOMGO-P06.1-F02':'Intro '}
     quote=prepare((c,csrf,a),'CREATE',(s,2)).json()['data']
     assert quote['targets'][0]['executable'] and not calls
     res=_approve(c,csrf,p,d['preparation_id']); assert res['external_effect']=='confirmed' and res['applied_update']=='confirmed',res
     after=h.db.lessons.get(p,a)
     assert after.latest==before.latest and after.draft==before.draft and after.applied[0]['url']==PROFILE
     assert after.applied[0]['content']['profile']['activity_name']=='Teacher'
+    assert after.applied[0]['content']['profile']['summary']=='Intro '
+    assert after.applied[0]['content']['lesson']['description']==before.applied[0]['content']['lesson']['description']
+    assert {i['field_id']:i['value'] for i in calls[0].inputs}=={'SOOMGO-P06.1-F02':'Intro '}
+    _,fresh=read(c,csrf,p)
+    fields={f['field_id']:f['value'] for f in fresh['items'][0]['platform_fields'] if f['state']=='present'}
+    assert fields['SOOMGO-P06.1-F02']=='Intro ' and fields['SOOMGO-P06.2-F01']==before.applied[0]['content']['lesson']['description']
     assert h.db.lessons.get(s,a)==source_before
     res=_approve(c,csrf,s,quote['preparation_id']); assert res['external_effect']=='confirmed',res
     assert [x.purpose for x in calls]==[Purpose.UPDATE,Purpose.CREATE]
@@ -284,11 +291,30 @@ def test_profile_target_version_and_wrong_observation_rejected(monkeypatch):
 def test_profile_no_mapped_diff_has_no_approval(monkeypatch):
     h,c,csrf,a,state,calls,p,s,obs=_combined_setup(monkeypatch)
     source=h.db.lessons.get(s,a)
-    same=latest('Brand new quote','Original profile service description, unchanged by quote-only approval.',65000)
+    same=latest('Brand new quote','Entirely different quote-only description.',65000)
     same['profile']={'activity_name':'Teacher','summary':'Intro'}
+    same['lesson']['faq']=[{'question':'Quote FAQ','answer':'Quote answer'}]
     h.db.lessons.update(replace(source,latest=same,version=source.version+1),source.version)
     r=_profile_prepare(c,csrf,p,s,obs);d=r.json()['data']
     assert r.status_code==200 and not d['targets'][0]['executable'] and not d['targets'][0]['changes'] and 'preparation_id' not in d and not calls,r.text
+
+def test_companion_only_explicit_profile_description_can_change_profile_description(monkeypatch):
+    h,c,csrf,a,state,calls,p,s,obs=_combined_setup(monkeypatch)
+    source=h.db.lessons.get(s,a)
+    content=latest('A different quote','Quote description must never become profile description.',65000)
+    desired='An explicitly edited instructor description for the public profile.'
+    content['profile']={'activity_name':'Teacher','summary':'Intro','description':desired}
+    content['lesson']['faq']=[{'question':'Quote FAQ','answer':'Quote answer'}]
+    h.db.lessons.update(replace(source,latest=content,version=source.version+1),source.version)
+    r=_profile_prepare(c,csrf,p,s,obs); d=r.json()['data']; t=d['targets'][0]
+    assert r.status_code==200 and t['executable'],r.text
+    assert {change['field_id']:change['after'] for change in t['changes']}=={'SOOMGO-P06.2-F01':desired}
+    assert not calls
+    result=_approve(c,csrf,p,d['preparation_id']); assert result['external_effect']=='confirmed',result
+    assert {row['field_id']:row['value'] for row in calls[-1].inputs}=={'SOOMGO-P06.2-F01':desired}
+    assert h.db.lessons.get(p,a).applied[0]['content']['lesson']['description']==desired
+    assert h.db.lessons.get(s,a).latest==content and state=={QUOTE:facts()}
+
 
 def test_v6_common_api_quote_crud_and_profile_companion(monkeypatch):
     import sys

@@ -20,7 +20,7 @@ const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRI
 export function createEditView({ api, toast, names, lesson, side, lastWork = () => null, fix = null, initialOperation = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
   // Only controls specifically presented as profile fields express profile
   // update intent. Quote title, price or lesson description alone do not.
-  const profileValues = content => [content?.profile?.activity_name??'',content?.profile?.summary??content?.profile?.headline??''];
+  const profileValues = content => [content?.profile?.activity_name??'',content?.profile?.summary??content?.profile?.headline??'',content?.profile?.description??''];
   const initialProfile = JSON.stringify(profileValues(lesson?.latest));
   let base = lesson; let source = { kind: lesson ? 'latest' : 'new' }; let draftKnown = false;
   let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;

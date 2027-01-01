@@ -10,9 +10,9 @@ const profileURL='https://soomgo.com/profile/users/1?from=my_info_preview';
 const obs=observed(undefined,{registration_status:{state:'present',value:'registered',observed_at:'2026-12-31T00:00:00Z'},exposure_status:{state:'not_applicable'},review:{state:'not_applicable'},student_requests:{state:'not_applicable'}});
 const content={lesson:{title:'New quote',description:'Valid common lesson description with enough characters',packages:[{pricing:{amount:65000,price_time_unit:'TOTAL'}}]},profile:{activity_name:'Teacher',summary:'New introduction'}};
 workSuite('Soomgo common lesson to separate optional profile and quote approval',(t,{page,open,press,prepare,seen,until,text,called,approve,heading,sent,clean,primary,go,count})=>{
-  async function setup({linked=true,noDiff=false,changed=true,linkedQuote=false}={}){
+  async function setup({linked=true,noDiff=false,changed=true,linkedQuote=false,editField="profile.summary"}={}){
     const profile=t.server.state.platforms.find(x=>x.name==='숨고');const pid=profile.platform_id;
-    await open(2,{lessons:[...(linked?[lesson(1,{latest:{profile:{activity_name:'Teacher',summary:'Old introduction'}},applied:[{platform_id:pid,url:profileURL,content:{profile:{activity_name:'Teacher',summary:'Old introduction'}}}],observations:[{platform_id:pid,url:profileURL,...obs}]})]:[]),lesson(2,{latest:changed?{...content,profile:{...content.profile,summary:"Previous introduction"}}:content,...(linkedQuote?{applied:[{platform_id:pid,url:quoteURL,content}],observations:[{platform_id:pid,url:quoteURL,...obs}]}:{})})]});
+    await open(2,{lessons:[...(linked?[lesson(1,{latest:{profile:{activity_name:'Teacher',summary:'Old introduction'}},applied:[{platform_id:pid,url:profileURL,content:{profile:{activity_name:'Teacher',summary:'Old introduction'}}}],observations:[{platform_id:pid,url:profileURL,...obs}]})]:[]),lesson(2,{latest:changed&&editField==="profile.summary"?{...content,profile:{...content.profile,summary:"Previous introduction"}}:content,...(linkedQuote?{applied:[{platform_id:pid,url:quoteURL,content}],observations:[{platform_id:pid,url:quoteURL,...obs}]}:{})})]});
     const state=t.server.state;
     state.works.listings[pid]=[{url:profileURL,title:'Teacher',observation:obs},...(linkedQuote?[{url:quoteURL,title:'New quote',observation:obs}]:[])];
     const base=workHandlers(state,MockError);
@@ -36,14 +36,24 @@ workSuite('Soomgo common lesson to separate optional profile and quote approval'
     });
     if(changed){
       await go('#/lessons/'+uuid(2));await seen('.ed-section');
-      await page.run(()=>{const input=document.querySelector('[data-field="profile.summary"] input');input.value='New introduction';input.dispatchEvent(new Event('input',{bubbles:true}));});
+      await page.run(field=>{const input=document.querySelector('[data-field="'+field+'"] input, [data-field="'+field+'"] textarea');input.value=field==='profile.summary'?'New introduction':'Explicit changed description with enough characters';input.dispatchEvent(new Event('input',{bubbles:true}));},editField);
       await press('플랫폼 선택','.app-foot');await seen('.targets');
     }
     await prepare('숨고');
-    if(changed)await seen('.soomgo-profile-companion');
+    if(changed&&editField.startsWith('profile.'))await seen('.soomgo-profile-companion');
     else assert.equal(await count('.soomgo-profile-companion'),0);
     return pid;
   }
+  test('explicit instructor description edit offers a separate profile update',async()=>{
+    await setup({editField:'profile.description'});
+    assert.equal(await count('.soomgo-profile-companion'),1);
+    assert.equal(called('W03'),0);clean();
+  });
+  test('ordinary lesson description edit never offers a companion profile update',async()=>{
+    await setup({editField:'lesson.description'});
+    assert.equal(await count('.soomgo-profile-companion'),0);
+    assert.equal(called('W03'),0);clean();
+  });
   test('quote only, without checking profile, sends no profile W03',async()=>{
     await setup({changed:false});
     await approve((await primary())[0][0]);await heading(/결과 확인|필요 시 로그인/);

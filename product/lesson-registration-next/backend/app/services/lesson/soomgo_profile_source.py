@@ -5,15 +5,20 @@ from app.services.operations.digest import canonical_digest
 
 
 def source_projection(content):
-    """Explicit supported profile text only; omitted data is never synthesized."""
-    projection={}
-    for group, keys in (("profile", ("activity_name", "summary")), ("lesson", ("description", "faq"))):
-        old=content.get(group)
-        if not isinstance(old,dict):
-            continue
-        values={key:deepcopy(old[key]) for key in keys if key in old}
+    """Project only explicitly profile-scoped inputs from a common lesson.
+
+    A quote's lesson description and FAQ are not account-wide profile intent.
+    The public profile converter's historical /lesson/description slot is
+    populated only from the distinct instructor/profile description input.
+    """
+    projection = {}
+    profile = content.get("profile")
+    if isinstance(profile, dict):
+        values = {key: deepcopy(profile[key]) for key in ("activity_name", "summary") if key in profile}
         if values:
-            projection[group]=values
+            projection["profile"] = values
+        if "description" in profile:
+            projection["lesson"] = {"description": deepcopy(profile["description"])}
     return projection
 
 
