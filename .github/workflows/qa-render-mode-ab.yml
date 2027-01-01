@@ -1,0 +1,69 @@
+name: qa-render-mode-ab
+on:
+  push:
+    branches: [qa/r01-render-mode-ab-20270102]
+    paths:
+      - '.qa/render-mode/**'
+      - '.github/workflows/qa-render-mode-ab.yml'
+permissions:
+  contents: read
+concurrency:
+  group: qa-render-mode-ab-20270102
+  cancel-in-progress: false
+jobs:
+  isolated:
+    if: github.repository == 'ik-e/chaja-you' && github.ref == 'refs/heads/qa/r01-render-mode-ab-20270102'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CANDIDATE_SHA: 9d82a173bbc19db2a85e0dae57a1e5e239347329
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Validate immutable product source and runner
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git cat-file -e "$CANDIDATE_SHA"
+          git diff --exit-code "$CANDIDATE_SHA" HEAD -- product/lesson-registration-next
+          test "$(nproc)" -ge 4
+          awk '/MemAvailable:/ {exit !($2>=4194304)}' /proc/meminfo
+          test "$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)" -ge 8589934592
+          mkdir "$RUNNER_TEMP/render-mode-evidence"
+          printf '%s\n' "$CANDIDATE_SHA" > "$RUNNER_TEMP/render-mode-evidence/candidate.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/render-mode-evidence/harness.txt"
+          git rev-parse "$CANDIDATE_SHA:product/lesson-registration-next" > "$RUNNER_TEMP/render-mode-evidence/product-tree.txt"
+          sha256sum .qa/render-mode/{Dockerfile,benchmark_render_mode.py} > "$RUNNER_TEMP/render-mode-evidence/fixture-hashes.txt"
+          printf "cpu_count=%s\n" "$(nproc)" > "$RUNNER_TEMP/render-mode-evidence/runner.txt"
+          awk '/MemAvailable:/ {print "memory_available_kib=" $2}' /proc/meminfo >> "$RUNNER_TEMP/render-mode-evidence/runner.txt"
+      - name: Build single locked Chromium image
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker build -f .qa/render-mode/Dockerfile -t allio-render-ab:fixture product/lesson-registration-next/backend
+          docker image inspect allio-render-ab:fixture --format '{{.Id}}' > "$RUNNER_TEMP/render-mode-evidence/image-id.txt"
+      - name: ABBA fresh containers, localhost only
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          i=0
+          for mode in headed headless headless headed; do
+            i=$((i+1))
+            docker run --rm --init --network none --cpus 2 --memory 2g --memory-swap 2g --pids-limit 512 \
+              --cap-drop ALL --security-opt no-new-privileges --read-only \
+              --tmpfs /tmp:rw,noexec,nosuid,size=128m,mode=1777 --shm-size 256m \
+              -e HOME=/tmp --mount type=volume,dst=/var/lib/chajayou/browser-profiles \
+              -v "$PWD/.qa/render-mode:/fixture:ro" allio-render-ab:fixture /fixture/benchmark_render_mode.py "$mode" \
+              > "$RUNNER_TEMP/render-mode-evidence/$i-$mode.json"
+            python3 -m json.tool "$RUNNER_TEMP/render-mode-evidence/$i-$mode.json" > /dev/null
+          done
+      - name: Upload synthetic aggregate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-mode-ab-evidence
+          path: ${{ runner.temp }}/render-mode-evidence
+          retention-days: 7
+          if-no-files-found: error
