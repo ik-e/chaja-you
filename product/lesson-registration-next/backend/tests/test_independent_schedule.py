@@ -30,3 +30,17 @@ def test_location_only_and_time_only_independent():
 def test_different_locations_remain_ambiguous():
     with pytest.raises(UnresolvedMapping):
         _public_location_text([[{"schedule":[{"location": ONLINE},{"location": OFFLINE},{"available_times": SLOTS}]}]])
+
+def _kmong_place(region):
+    return [[{**OFFLINE, "region": region}]]
+
+@pytest.mark.parametrize("region", ["서울특별시 강북구 수유역 인근", "서울 강북구 수유동"])
+def test_kmong_suyu_maps_to_observed_options(region):
+    # Options read from the real Kmong form on 2026-12-31.
+    assert _kmong_location_value(_kmong_place(region), "region") == "강북/도봉/노원"
+    assert _kmong_location_value(_kmong_place(region), "detail") == "수유"
+
+@pytest.mark.parametrize("region", ["서울 강북구", "서울 관악구 수유역", "서울 관악구에서 이전한 강북구 수유역 서울대입구역"])
+def test_kmong_detail_is_not_guessed_when_missing_or_conflicting(region):
+    with pytest.raises(UnresolvedMapping):
+        _kmong_location_value(_kmong_place(region), "detail")
