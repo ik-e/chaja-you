@@ -10,7 +10,7 @@ from enum import Enum
 from app.observability.service_metrics import domain
 from app.config import Settings
 from app.ports.google_proof import ProofStatus
-from app.ports.types import AccountRow
+from app.ports.types import AccountRow, OperationType
 from app.ports.uow import UnitOfWork
 from app.services.container import Services
 from app.services.errors import AccountRetired, AuthRequired, MutationUnknown, ServiceError, ServiceUnavailable
@@ -119,7 +119,25 @@ class IdentityService:
     # ---------- A05 ----------
     @domain("identity", "settings_view")
     def settings_view(self, ctx: AuthContext) -> dict:
-        return public_settings(ctx.account, self._settings.ai_transfer_policy_version)
+        return run_read(self._s.uow_factory, lambda uow: self._public_settings(uow, self._active(uow, ctx.account.id)))
+
+    def _public_settings(self, uow: UnitOfWork, account: AccountRow, *, explicit_choice: bool = False) -> dict:
+        result = public_settings(account, self._settings.ai_transfer_policy_version)
+        # True proves a choice. The default False does not. A committed A05 request
+        # and its 200 response prove an explicit decision, including declining
+        # when the unchanged stored value was already false. No DB migration.
+        if not result["background_access"]:
+            answered = explicit_choice or any(
+                type(req.data.get("input", {}).get("background_access")) is bool
+                and any(r.data.get("http_status") == 200 and
+                        r.data.get("result", {}).get("settings", {}).get("background_access")
+                        is req.data["input"]["background_access"]
+                        for r in uow.operations.find_by_first_ref(req.id, OperationType.RESPONSE))
+                for req in uow.operations.find_requests(account.id, "A05", {})
+            )
+            if answered:
+                result["background_access_decided"] = True
+        return result
 
     @domain("identity", "update_settings")
     def update_settings(self, ctx: AuthContext, request_id: str, background_access: bool | None,
@@ -165,7 +183,7 @@ class IdentityService:
                     })
                     writer.end(consent, Outcome.SUCCESS, result={"ai_data_transfer": ai_data_transfer})
                 account = updated
-            result = public_settings(account, self._settings.ai_transfer_policy_version)
+            result = self._public_settings(uow, account, explicit_choice=background_access is not None)
             writer.response(req, {"http_status": 200, "result": {"settings": result}})
             return result
 
@@ -173,7 +191,7 @@ class IdentityService:
             if not uow.operations.find_requests(account_id, "A05", {"request_id": request_id}):
                 return None
             account = uow.accounts.get(account_id)
-            return None if account is None else public_settings(account, self._settings.ai_transfer_policy_version)
+            return None if account is None else self._public_settings(uow, account)
 
         stored = run_transaction(self._s.uow_factory, work, locks=[Lock.account(account_id)], reconcile=reconcile)
         if background_access is False:

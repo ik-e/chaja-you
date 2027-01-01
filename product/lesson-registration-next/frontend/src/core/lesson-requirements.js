@@ -1,5 +1,5 @@
 // Verified local Reference generations: Kmong V15, Prompie V4, Soomgo V4 + 견적 V5 후보,
-// Mule V2, HipHopPlaya V3. HipHopLE support discontinued. These are input guidance, not
+// Mule V2 reference retained but temporarily unsupported; HipHopPlaya V3. HipHopLE support discontinued. These are input guidance, not
 // proof of live write support. W01 remains authoritative for category,
 // operation, linked originals, alternative sources and conditional controls.
 const K='크몽', P='프람피', S='숨고(프로필 수정)', Q='숨고(견적)', M='뮬', H='힙합플레이야';
@@ -46,7 +46,7 @@ export function requirementsFor(path) {
   return rows[path.replace(/\.\d+(?=\.|$)/g,'.*')]??[];
 }
 export function requirementText(path) {
-  const items=requirementsFor(path);
+  const items=requirementsFor(path).filter(x=>x[0]!==M);
   return ['필수','조건부'].map(kind=>{
     const names=items.filter(x=>x[1]===kind).map(x=>x[0]);
     return names.length?kind+': '+names.join(' · '):'';

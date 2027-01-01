@@ -155,11 +155,11 @@ def test_p01_returns_all_six_postgres_seeded_platforms_with_board_import_exclude
     assert all(set(row["operations"]) == {"CREATE", "READ", "UPDATE", "DELETE", "IMPORT"} for row in rows)
     from app.adapters.platform_seed import load_seeds
     seeds = {seed.key: seed.name for seed in load_seeds()}
-    board_names = {seeds[key] for key in ("hiphopplaya", "mule")}
+    suspended_names = {seeds[key] for key in ("hiphople", "mule")}
     for row in rows:
         expected = {
-            purpose: ("unsupported" if row["name"] == seeds["hiphople"]
-                      or (purpose == "IMPORT" and row["name"] in board_names)
+            purpose: ("unsupported" if row["name"] in suspended_names
+                      or (purpose == "IMPORT" and row["name"] == seeds["hiphopplaya"])
                       else "unverified")
             for purpose in ("CREATE", "READ", "UPDATE", "DELETE", "IMPORT")
         }

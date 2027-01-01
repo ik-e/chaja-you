@@ -16,6 +16,7 @@ window.gallery = { log, toast, externalUrl };
 
 const STATES = {
   write: [{ state: 'now', note: '입력 18/22', percent: 82 }, { state: 'locked', note: '저장하고 등록할 플랫폼을 고르면 열림' }, { state: 'locked', note: '승인하면 열림' }, { state: 'locked', note: '처리가 끝나면 열림' }],
+  review: [{ state: 'done', note: '저장함' }, { state: 'now', note: '승인한 내용 보기' }, { state: 'running', note: '처리 중' }, { state: 'locked', note: '처리가 끝나면 열림' }],
   login: [{ state: 'done', note: '저장함' }, { state: 'done', note: '2곳 승인함' }, { state: 'running', note: '탈잉 로그인을 기다리는 중' }, { state: 'locked', note: '처리가 끝나면 열림' }],
 };
 const steps = createStepCards({ onOpen: (id) => { log.push(`open:${id}`); }, onLocked: (id, note) => { log.push(`locked:${id}`); toast.show(`아직 열 수 없습니다. ${note}`, 'warn'); } });

@@ -45,8 +45,8 @@ function helpers(t) {
   const seen = (s) => until(s, async () => (await count(s)) > 0);
   const at = () => page.run(() => location.pathname + location.search + location.hash);
   /** 쿠키와 서버 상태를 처음으로 되돌리고 연다. */
-  const start = async (hash = '', { login = true, lessons = 0, size = [1440, 900], saved = false, policy = null, aiConsent = null } = {}) => {
-    const { state, calls } = t.server; state.retired = false; state.settings = { background_access: saved, ...(aiConsent ? { ai_data_transfer: aiConsent } : {}) }; state.gis = 'mock'; state.policy = policy; calls.length = 0;
+  const start = async (hash = '', { login = true, lessons = 0, size = [1440, 900], saved = false, retentionDecided = true, policy = null, aiConsent = null } = {}) => {
+    const { state, calls } = t.server; state.retired = false; state.settings = { background_access: saved, ...(!saved&&retentionDecided?{background_access_decided:true}:{}), ...(aiConsent ? { ai_data_transfer: aiConsent } : {}) }; state.gis = 'mock'; state.policy = policy; calls.length = 0;
     state.files.clear(); state.files.set(...SAMPLE_FILE); state.working.clear(); state.storage = 'ok'; state.works = freshWorks();
     // lessons는 레슨 수 또는 레슨 목록(sample-lessons.mjs)
     state.lessons = Array.isArray(lessons) ? lessons : Array.from({ length: lessons }, (_, i) => lesson(i + 1, { latest: { lesson: { title: '예시 레슨' } } }));

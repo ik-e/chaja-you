@@ -361,8 +361,11 @@ def external_write_scope(account_id, platform_id, lesson_id, url=None):
 
 def _claim_blocks(uow: UnitOfWork, claim: OperationRow) -> bool:
     ends = work_rows(uow, claim, OperationType.END)
-    if len(ends) != 1 or ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
+    if len(ends) != 1:
         return True
+    if ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
+        from app.services.lesson.soomgo_reconciliation import baseline_released
+        return not baseline_released(uow, claim)
     if ends[0].data.get("outcome") == Outcome.SUCCESS.value:
         task_id = claim.data.get("goal_task_ref")
         if type(task_id) is not int:

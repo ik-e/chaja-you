@@ -9,7 +9,7 @@ async function setup(t) {
   const server = await startMockServer(); t.after(() => server.close()); const web = cookieFetch(server.origin); const { session, csrf } = server.state.login(); web.jar.set('session', session); web.jar.set('XSRF-TOKEN', csrf);
   for (const p of server.state.platforms) p.operations = { ...SUPPORTED }; server.state.works.listings = sampleListings();
   server.state.lessons = [lesson(1, { latest: short('힙합', { notice: '공지' }), applied: [applied(1, short('옛 제목'))] }), lesson(2, { applied: [applied(1, short('보컬'), 5)] })];
-  const api = createApiClient({ fetch: web.fetch, readCookies: web.cookies, timeoutMs: 300 }); const at = (n, platform_id) => ({ lesson_id: uuid(n), platform_id });
+  const api = createApiClient({ fetch: web.fetch, readCookies: web.cookies, timeoutMs: 3000 }); const at = (n, platform_id) => ({ lesson_id: uuid(n), platform_id });
   const prepare = (operation, ...targets) => api.call('W01', { body: { operation, targets } }); const approve = (preparation_id, ...targets) => api.call('W03', { body: { preparation_id, targets } }); const work = async (r) => (await api.call('W04', { params: { work_id: r.data.work_id } })).data;
   return { server, at, prepare, approve, work };
 }

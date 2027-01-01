@@ -10,7 +10,7 @@ export function valueText(v) {
   return String(v);
 }
 export function effectText(effect, name) {
-  return { EXTERNAL_CREATE: `${name}에 새 등록물을 만듭니다`, EXTERNAL_UPDATE: `${name} 등록물의 내용을 바꿉니다`, EXTERNAL_DELETE: `${name} 등록물을 삭제합니다`, LESSON_RETIRE: '이 레슨도 차자유에서 함께 삭제됩니다' }[effect] ?? `${name}에서 실행: ${effect}`;
+  return { EXTERNAL_CREATE: `${name}에 새 등록물을 만듭니다`, EXTERNAL_UPDATE: `${name} 등록물의 내용을 바꿉니다`, EXTERNAL_DELETE: `${name} 등록물을 삭제합니다`, LESSON_RETIRE: '이 레슨도 올리오에서 함께 삭제됩니다' }[effect] ?? `${name}에서 실행: ${effect}`;
 }
 /** 수정에서도 작성안을 보고 플랫폼에서 직접 고칠 수 있는 이유(IF-UI-07). */
 const FILES = 'MATERIALS_NOT_SUPPORTED';

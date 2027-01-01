@@ -81,6 +81,8 @@ def board_import_excluded(homepage_url: str) -> bool:
 # Product decision: preserve historical reference/records while making every
 # new external action for this platform unavailable.
 DISCONTINUED_PLATFORM_ORIGINS = frozenset({"https://hiphople.com"})
+# Temporarily unavailable until the ordinary authenticated workflow is verified.
+SUSPENDED_PLATFORM_ORIGINS = frozenset({"https://www.mule.co.kr"})
 
 
 class SupportPolicy:
@@ -96,16 +98,18 @@ class DiscontinuedPlatformSupport(SupportPolicy):
     def facts(self, anchor, row, purpose, target=None):
         if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS:
             return SupportFacts("unsupported", "platform_support_discontinued")
+        if row.homepage_url in SUSPENDED_PLATFORM_ORIGINS:
+            return SupportFacts("unsupported", "platform_support_suspended")
         return self._ordinary.facts(anchor, row, purpose, target)
 
     def qa_candidate(self, row):
-        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS:
+        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS | SUSPENDED_PLATFORM_ORIGINS:
             return False
         check = getattr(self._ordinary, "qa_candidate", None)
         return bool(callable(check) and check(row))
 
     def bindings_for(self, anchor, row):
-        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS:
+        if row.homepage_url in DISCONTINUED_PLATFORM_ORIGINS | SUSPENDED_PLATFORM_ORIGINS:
             return ()
         resolver = getattr(self._ordinary, "bindings_for", None)
         return resolver(anchor, row) if callable(resolver) else ()
@@ -155,14 +159,29 @@ class DevelopmentQASupport(SupportPolicy):
     deployment. It does not enable write admission or bypass preparation,
     approval, account ownership, host or external-effect checks.
     """
-    def __init__(self, ordinary, references):
+    def __init__(self, ordinary, references, *, reviewed_soomgo_reference=None):
         self._ordinary = ordinary
         self._reviewed = {}
+        self._soomgo_release = None
+        if reviewed_soomgo_reference is not None:
+            from app.adapters.platform_seed.release_references import REVIEWED_RELEASE_PINS
+
+            pin = (
+                reviewed_soomgo_reference.get("version"),
+                canonical_digest(reviewed_soomgo_reference),
+            )
+            if pin != REVIEWED_RELEASE_PINS["https://soomgo.com"]:
+                raise ValueError("reviewed development Soomgo reference pin mismatch")
+            self._soomgo_release = DevelopmentSoomgoQuoteSupport(
+                ordinary, reviewed_soomgo_reference
+            )
         self._qa_seeds = {
             (origin, reference["version"], canonical_digest(reference))
             for origin, reference in references.items()
             if isinstance(reference, dict) and type(reference.get("version")) is int
         }
+        if self._soomgo_release is not None:
+            self._qa_seeds.add(("https://soomgo.com", self._soomgo_release.version, self._soomgo_release.pin))
         purposes = {
             "https://kmong.com": (15, frozenset(Purpose)),
             "https://prompie.com": (3, frozenset(Purpose)),
@@ -195,6 +214,12 @@ class DevelopmentQASupport(SupportPolicy):
             # Do not inherit a stale stored support flag into the dev QA
             # surface. Explicit local READ fixture policy is separate.
             return SupportFacts("unverified", "support_evidence_missing")
+        if (row.homepage_url == "https://soomgo.com" and self._soomgo_release is not None
+                and (_version(row) or 0) >= 5):
+            if (_version(row) != self._soomgo_release.version
+                    or canonical_digest(row.reference) != self._soomgo_release.pin):
+                return SupportFacts("unsupported", "support_evidence_missing")
+            return self._soomgo_release.facts(anchor, row, purpose, target)
         if row.homepage_url == "https://soomgo.com" and purpose in {Purpose.CREATE, Purpose.DELETE}:
             # A separately composed, explicitly enabled local V5 quote policy
             # owns this target-aware decision. Never allow a stored flag or a
@@ -417,6 +442,30 @@ class LocalSoomgoQuoteValidationSupport(SupportPolicy):
         allowed=self.allow_profile_write if is_profile else self.allow_quote_write
         if target is None and purpose is Purpose.UPDATE:allowed=self.allow_quote_write or self.allow_profile_write
         return SupportFacts("supported","local_quote_validation_only") if allowed else SupportFacts("unverified","quote_write_not_enabled")
+
+
+class DevelopmentSoomgoQuoteSupport(LocalSoomgoQuoteValidationSupport):
+    """Exact V6 target-aware dev policy, composed only behind the DevCell01 gate."""
+    def __init__(self, ordinary, reference):
+        super().__init__(ordinary, reference, allow_quote_write=True, allow_profile_write=True)
+
+    def facts(self, anchor, row, purpose, target=None):
+        from app.ports.types import CreateTarget, ExternalDetail, LinkedDetail, PlatformList
+
+        # P01 is capability-level (target=None); all effectful calls require a
+        # concrete target of the correct kind, independently checked by Worker.
+        allowed = {
+            Purpose.CREATE: (CreateTarget,),
+            Purpose.UPDATE: (LinkedDetail,),
+            Purpose.DELETE: (LinkedDetail,),
+            Purpose.READ: (LinkedDetail, ExternalDetail, PlatformList),
+            Purpose.IMPORT: (LinkedDetail, ExternalDetail),
+        }
+        if target is not None and not isinstance(target, allowed[purpose]):
+            return SupportFacts("unsupported", "target_kind_not_supported")
+        facts = super().facts(anchor, row, purpose, target)
+        return (SupportFacts("supported", "development_qa_only")
+                if facts.availability == "supported" else facts)
 
 
 def _version(row: PlatformRow) -> int | None:

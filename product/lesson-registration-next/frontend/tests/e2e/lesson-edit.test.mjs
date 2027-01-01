@@ -56,7 +56,7 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     await type(field('credentials.0.start'), '언젠가'); await page.run(() => { document.querySelectorAll('.ed-section')[2].open = false; }); await press('저장'); await until('오류 칸', async () => (await page.run(() => document.activeElement.closest('[data-field]')?.dataset.field ?? '')).startsWith('credentials.0')); assert.equal(called('L01'), 0); assert.match(await text('.ui-alert--error'), /고칠 칸이 \d개/); clean();
   });
   test('상품이 여럿이면 첫 상품만 펴고, 접힌 상품의 고칠 칸은 펴서 옮긴다', async () => {
-    await edit(1); assert.equal(await page.run(()=>document.querySelectorAll('.ed-section')[1].open), false); await page.run(()=>document.querySelectorAll('.ed-section')[1].open=true); await seen('.ed-pack'); const folds = () => page.run(() => [...document.querySelectorAll('.ed-pack > details:first-of-type')].map((d) => d.open)); assert.deepEqual(await folds(), [true, false]); assert.match(await text('.ed-pack:nth-of-type(2) > details > summary'), /상품 2 입력 내용 온라인반/); assert.equal(await count('[data-field="packages.0.places.0.mode"] .ui-choice'), 2);
+    await edit(1); assert.equal(await page.run(()=>document.querySelectorAll('.ed-section')[1].open), false); await page.run(()=>document.querySelectorAll('.ed-section')[1].open=true); await seen('.ed-pack'); const folds = () => page.run(() => [...document.querySelectorAll('.ed-pack > details:first-of-type')].map((d) => d.open)); assert.deepEqual(await folds(), [true, false]); assert.match(await text('.ed-pack:nth-of-type(2) > details > summary'), /상품 2 입력 내용\s+온라인반/); assert.equal(await count('[data-field="packages.0.places.0.mode"] .ui-choice'), 2);
     await page.run(() => { document.querySelectorAll('.ed-pack > details:first-of-type')[1].open = true; }); await type(field('packages.1.amount'), '많이'); await page.run(() => { document.querySelectorAll('.ed-pack > details:first-of-type')[1].open = false; }); await press('저장'); await until('고칠 칸', () => page.run(() => document.activeElement.closest('[data-field]')?.dataset.field === 'packages.1.amount' && document.activeElement.checkVisibility())); assert.equal((await folds())[1], true); assert.equal(called('L05'), 0); clean();
   });
   test('검색 키워드 선택 및 독립 일정 중복 검사', async () => {
@@ -132,9 +132,22 @@ appSuite('I2 레슨: 목록과 편집', (t, { page, count, focused, lowContrast,
     assert.equal(await count('.panel--left .panel__body'), 0); await page.click('.app-back'); await seen('.lesson-list'); assert.match(await at(), /#\/lessons$/); assert.equal(await count('.app-main h1'), 0); assert.deepEqual(await lowContrast(), []);
     await page.click('.list-item'); await seen('.ed-section'); await page.click('.app-guide'); await seen('dialog.sheet .guide-box'); assert.match(await text('dialog.sheet'), /자세한 안내/); assert.doesNotMatch(await text('dialog.sheet'), /막혔을 때/); await page.click('dialog.sheet details.guide-box summary'); assert.match(await text('dialog.sheet'), /막혔을 때/); clean();
   });
-  test('S52 레슨 화면에서도 패널과 단계 카드를 접고 새로고침해도 접힌 채로 연다', async () => {
-    await edit(2); await seen('.ed-section'); await type(field('lesson.title'), '쓰던 제목'); for (const s of ['.panel--left .panel__toggle', '.panel--right .panel__toggle', '[aria-label="단계 카드 접기"]']) { await page.run((q) => document.querySelector(q).focus(), s); await page.key('Enter'); } assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목');
-    await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.deepEqual([await count('.panel__body'), await count('.step-card')], [0, 0]); clean();
+  test('자세한 안내를 펴고 접어도 스크롤 발생으로 안내 카드 폭이 바뀌지 않는다', async () => {
+    for (const [w,h] of [[1440,600],[360,740]]) {
+      await edit(1,{size:[w,h]}); await seen('.ed-section');
+      if(w<860){await page.click('.app-guide'); await seen('dialog.sheet .guide-box');}
+      const host=w<860?'dialog.sheet .panel__body':'.panel--right .panel__body';
+      const read=()=>page.run(q=>{const e=document.querySelector(q);return {width:e.clientWidth,card:e.querySelector('.guide-box').getBoundingClientRect().width,details:e.querySelector('details.guide-box').getBoundingClientRect().width,overflow:e.scrollHeight>e.clientHeight};},host);
+      const before=await read(); assert.equal(before.overflow,false);
+      await page.click(`${host} details.guide-box > summary`);
+      const after=await read(); assert.equal(after.overflow,true); assert.deepEqual([after.width,after.card,after.details],[before.width,before.card,before.details],`${w}px 안내 폭`);
+      await page.click(`${host} details.guide-box > summary`);
+      assert.deepEqual(await read(),before); if(w<860)await page.key('Escape');
+    } clean();
+  });
+  test('S52 레슨 화면에서도 패널을 접고 새로고침해도 접힌 채로 연다', async () => {
+    await edit(2); await seen('.ed-section'); await type(field('lesson.title'), '쓰던 제목'); for (const s of ['.app-panel-toggle--left', '.app-panel-toggle--right']) { await page.run((q) => document.querySelector(q).focus(), s); await page.key('Enter'); } assert.equal(await page.run((s) => document.querySelector(s).value, field('lesson.title')), '쓰던 제목');
+    await page.go(`${t.server.origin}/?r#/lessons/${uuid(2)}`); await seen('.ed-section'); assert.deepEqual([await count('.panel__body'), await count('.mini-step')], [0, 4]); clean();
   });
   test('버튼 위계: 화면마다 주 버튼은 하나이고 이름 없는 입력칸이 없다', async () => {
     for (const n of [1, 3]) { await edit(n); await seen('.ed-section'); assert.equal(await count('.ui-btn--primary'), 1); }

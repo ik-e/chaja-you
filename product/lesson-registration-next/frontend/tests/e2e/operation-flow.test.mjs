@@ -11,7 +11,7 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
  const choose=()=>press('가능한 곳 모두 선택','.app-main');
  const check=()=>page.run(()=>document.querySelector('.work-check input').click());
  const primary=()=>page.run(()=>document.querySelector('.app-foot .ui-btn--primary').textContent);
- const selected=async()=>{assert.equal(await count('.ui-choice'),0);assert.deepEqual(await page.run(()=>[...document.querySelectorAll('.steps .step-card__name')].map(x=>x.textContent)),['플랫폼 선택 및 로그인','업무 확정 승인','결과 확인']);assert.equal(called('W01'),0);assert.equal(called('W03'),0);};
+ const selected=async()=>{assert.equal(await count('.ui-choice'),0);assert.deepEqual(await page.run(()=>[...document.querySelectorAll('.steps-mini .mini-step__name')].map(x=>x.textContent)),['플랫폼 선택 및 로그인','업무 확정 승인','결과 확인']);assert.equal(called('W01'),0);assert.equal(called('W03'),0);};
  test('등록: 저장한 레슨 한 개와 미연결 플랫폼 복수, 선택 전 W01 없음, 승인 후 한 업무',async()=>{
    await ready([applied(1,FULL)]); await press('플랫폼 선택');await main(/플랫폼 선택/);await selected();assert.deepEqual(await rows(),['크몽','탈잉','숨고']);await page.run(()=>{document.querySelector('[aria-label="탈잉 고르기"]').click();document.querySelector('[aria-label="숨고 고르기"]').click();});await press('2곳 준비 검사');await main(/등록 내용 확인/);assert.equal(called('W01'),1);assert.deepEqual(sent('W01')[0],{operation:'CREATE',targets:[{lesson_id:uuid(1),platform_id:2},{lesson_id:uuid(1),platform_id:3}]});assert.equal(called('W03'),0);await check();await press(await primary());await main(/결과 확인/);assert.equal(called('W03'),1);
  });
@@ -38,7 +38,7 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
    await ready([applied(1,FULL)]);await press('플랫폼 선택');await main(/플랫폼 선택/);
    await page.run(()=>document.querySelector('[aria-label="크몽 고르기"]').click());t.server.state.works.readHold='login';
    await press('1곳 준비 검사');await main(/크몽 로그인이 필요합니다/);assert.equal(called('W02'),1);assert.equal(called('W01')+called('W03'),0);
-   assert.match(await text('.step-card.is-now'),/크몽 로그인 필요/);assert.match(await text('.app-foot'),/크몽 로그인 후 다음 플랫폼/);assert.equal(await count('dialog'),0);
+   assert.match(await page.run(() => document.querySelector('.mini-step.is-now').title),/크몽 로그인 필요/);assert.match(await text('.app-foot'),/크몽 로그인 후 다음 플랫폼/);assert.equal(await count('dialog'),0);
    await press('크몽 로그인 열기','.app-foot');await seen('iframe');t.server.state.works.readHold=null;await press('지금 상태 확인','dialog');await main(/수정 내용 확인/);
    assert.equal(called('W01'),1);assert.equal(called('W03'),0);assert.equal(called('W02'),1);
  });
@@ -50,7 +50,7 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
    assert.equal(await page.run(()=>[...document.querySelectorAll('.targets tr')].filter(r=>r.querySelector('.ui-badge')?.checkVisibility()).map(r=>r.querySelector('th').textContent).join(',')),'크몽');
    await press('크몽 로그인 열기','.app-foot');await seen('iframe');works.loginAt=3;await press('지금 상태 확인','dialog');
    await main(/숨고 로그인이 필요합니다/);await until('sticky login action',async()=>await primary()==='숨고 로그인 열기');
-   await until('previous viewer closed',async()=>await count('dialog')===0);assert.match(await text('.step-card.is-now'),/숨고 로그인 필요/);
+   await until('previous viewer closed',async()=>await count('dialog')===0);assert.match(await page.run(() => document.querySelector('.mini-step.is-now').title),/숨고 로그인 필요/);
    assert.equal(called('W02'),1);assert.equal(called('W01')+called('W03'),0);
    works.readHold=null;await press('지금 상태 확인','.app-main');await main(/수정 내용 확인/);assert.equal(called('W01'),1);
  });

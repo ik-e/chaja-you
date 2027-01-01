@@ -9,7 +9,7 @@ appSuite('I1 계정', (t, { page, count, focused, lowContrast, text, until, seen
   const closed = () => until('창 닫힘', async () => (await count('dialog')) === 0);
 
   test('동의: 확인한 뒤에만 보내고, 저장된 뒤에만 스위치를 바꾼다', async () => {
-    await account(); assert.equal(await checked(), 'false'); assert.equal(await text('.switch-row__state'), '꺼짐'); await page.click('.switch'); assert.equal(await checked(), 'false'); assert.equal(called('A05'), 0);
+    await account(); assert.equal(await count('.ui-details'),0); assert.equal(await checked(), 'false'); assert.equal(await text('.switch-row__state'), '꺼짐'); await page.click('.switch'); assert.equal(await checked(), 'false'); assert.equal(called('A05'), 0);
     assert.match(await text('dialog'), /다음 로그인[\s\S]*하루 한 번[\s\S]*세션[\s\S]*동의하지 않아도 등록과 수정은/); await page.key('Escape'); assert.equal(called('A05'), 0); assert.equal(await page.run(() => document.activeElement.matches('.switch')), true);
     await page.click('.switch'); await confirm(); await closed(); assert.equal(await checked(), 'true'); assert.equal(await text('.switch-row__state'), '켜짐'); assert.equal(called('A05'), 1); assert.equal(t.server.state.settings.background_access, true); assert.match(await text('.toasts'), /보관을 켰습니다/);
   });
@@ -58,7 +58,7 @@ appSuite('I1 계정', (t, { page, count, focused, lowContrast, text, until, seen
   test('조회 실패, 가이드, 이동, 폭별 배치와 대비', async () => {
     await start('#/settings'); t.server.fail('A02', 'before', 'INTERNAL_ERROR'); await page.go(`${t.server.origin}/?x#/settings`); await seen('.focus-page .ui-alert--error'); await page.click('.focus-page .ui-btn--primary'); await seen('.switch');
     for (const w of [360, 860, 1440]) { await account({ size: [w, 740], saved: w === 860 }); assert.ok(await page.run(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${w}px`); assert.deepEqual(await lowContrast(), [], `${w}px`); }
-    assert.equal(await count('.panel--right .guide-box'), 2); assert.equal(await page.run(() => document.querySelector('.app-nav__account').getAttribute('aria-current')), 'page'); assert.equal(await count('.panel--left'), 0); assert.equal(await count('.app-main details[open]'), 0); await page.click('.app-main summary'); assert.match(await text('.app-main details'), /세션/);
+    assert.equal(await count('.panel--right .guide-box'), 2); assert.equal(await page.run(() => document.querySelector('.app-nav__account').getAttribute('aria-current')), 'page'); assert.equal(await count('.panel--left'), 0); assert.equal(await count('.app-main details'),0); assert.equal(await count('.policy-links a'),2);
     await page.click('.app-foot .ui-btn--primary'); await until('레슨', async () => (await at()).endsWith('#/lessons')); await until('제목 초점', async () => (await page.run(() => document.activeElement.id)) === 'main'); assert.deepEqual(page.errors, []); assert.deepEqual(t.server.contractErrors, []);
   });
 });

@@ -13,6 +13,6 @@ export function loadingPage(section, { list = false } = {}) {
   const steps = section === 'lessons' ? createStepCards({ onOpen: () => {}, onLocked: () => {} }) : null; steps?.update([{state:'now',note:'불러오는 중',percent:0},{state:'locked',note:'플랫폼 선택으로 진행하면 열림'},{state:'locked',note:'플랫폼 로그인 및 등록물 확인 후 열림'},{state:'locked',note:'처리가 끝나면 열림'}]);
   // 좁은 화면에서는 목록과 내용 중 하나만 보이므로 상태 글자를 보이는 쪽에 둔다.
   const left = createPanel({ side: 'left', title: listName, content: [list && status, skeletonCards(4)].filter(Boolean) }); const right = createPanel({ side: 'right', title: '이 화면 가이드', content: guideContent(section) });
-  const head = el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, script), el('h1', {}, name));
-  return { element: createShell({ current: section, steps, left, right, main: [head, !list && status, skeletonCards(2)].filter(Boolean), view: list ? 'list' : 'main' }).element, title: `${name} · 차자유 레슨` };
+  const head = el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, script), el('h1', {}, name));
+  return { element: createShell({ current: section, steps, left, right, main: [head, !list && status, skeletonCards(2)].filter(Boolean), view: list ? 'list' : 'main' }).element, title: `${name} · 올리오` };
 }

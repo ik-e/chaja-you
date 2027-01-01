@@ -4,18 +4,19 @@ import { button, setButtonBusy } from '../button.js';
 import { NO_TITLE, listingLink, listingCard } from './listings.js';
 
 /** 등록물마다 해당 한 건의 작업만 허용한다. 연결된 등록물을 다시 가져와 중복 레슨을 만들지 않는다. */
-export function createResults({ items, platformId, platformName, lessonName, savedFor, onUpdate, onDelete, onImport, canDetail, availability, nameOf, serviceGroups=[], onServiceRemove=null }) {
+export function createResults({ items, platformId, platformName, lessonName, savedFor, onUpdate, onDelete, onImport, canDetail, availability, nameOf, serviceGroups=[], onServiceRemove=null, cached=false, connectionUnknown=()=>false }) {
   const dup = new Set(items.filter((item,i) => items.findIndex(x=>x.url===item.url)!==i).map(x=>x.url));
   const build = (item) => {
     const saved = savedFor(item.url);
     const state = importState(saved && !item.lesson_id ? {...item, lesson_id:saved.lessonId} : item, availability);
     const lessonId = item.lesson_id ?? saved?.lessonId; const linked = Boolean(lessonId);
     const exact=linked && saved && canDetail?.(saved);
+    const uncertain=connectionUnknown(item.url) && !saved;
     const conflict=Boolean(item.conflict || dup.has(item.url) || (saved && item.lesson_id && saved.lessonId!==item.lesson_id));
-    const x={...saved,url:item.url,targetKind:item.target_kind,title:nameOf(item) ?? NO_TITLE,lessonId,lessonTitle:lessonId ? lessonName(lessonId) ?? saved?.lessonTitle : null,observation:item.observation,missing:item.missing,conflict};
-    const issue=conflict?'같은 등록물의 연결이나 조회 결과가 일치하지 않습니다. 다시 조회해 주세요.':!state.can && (!linked || item.missing) ? state.reason : null;
+    const x={...saved,url:item.url,targetKind:item.target_kind,title:nameOf(item) ?? NO_TITLE,lessonId,lessonTitle:lessonId ? lessonName(lessonId) ?? saved?.lessonTitle : null,observation:item.observation,missing:item.missing,conflict,connectionUnknown:uncertain||Boolean(linked&&!saved)};
+    const issue=cached?'현재 상태는 다시 조회해 주세요.':uncertain?'연결 정보를 확인하지 못했습니다.':conflict?'같은 등록물의 연결이나 조회 결과가 일치하지 않습니다. 다시 조회해 주세요.':!state.can && (!linked || item.missing) ? state.reason : null;
     const card = listingCard(x,{platformName,showActions:true,locked:linked&&!exact,canNavigate:Boolean(saved && !conflict),issue,
-      onImport:state.can && !conflict && onImport ? (event)=>onImport({platform_id:platformId,url:item.url,lesson_id:null},event.currentTarget) : null,
+      onImport:state.can && !conflict && !uncertain && !cached && onImport ? (event)=>onImport({platform_id:platformId,url:item.url,lesson_id:null},event.currentTarget) : null,
       onUpdate:exact && onUpdate ? (event)=>onUpdate(event,saved) : null,
       onDelete:exact && onDelete ? ()=>onDelete(saved) : null});
     const status = el('div',{class:'listing__import-status',role:'status',tabindex:-1});
@@ -31,9 +32,7 @@ export function createResults({ items, platformId, platformName, lessonName, sav
     for(const x of children) used.add(x.item.url);
     return el('section',{class:'ui-card prompie-service-group'},
       el('div',{class:'ui-row'},el('h2',{},g.label),el('span',{class:'ui-sub'},String(children.length)+'개 커리큘럼'),el('span',{class:'ui-push'}),
-        el('a',{href:g.url,target:'_blank',rel:'noopener noreferrer'},'서비스 소개 열기 ↗'),
         onServiceRemove && serviceGroups.length>1 && button('서비스 삭제',{grade:'secondary',onClick:()=>onServiceRemove(g)})),
-      typeof g.description==='string' && g.description && el('details',{class:'ui-details'},el('summary',{},'서비스 소개'),el('p',{},g.description)),
       children.length ? el('div',{class:'pick-cards'},children.map(x=>x.card)) :
         el('p',{class:'ui-sub'},'등록된 커리큘럼이 없습니다.'));
   });

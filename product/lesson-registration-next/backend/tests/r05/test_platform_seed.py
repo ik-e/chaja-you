@@ -272,3 +272,34 @@ def test_command_line(empty, pg_conninfo, monkeypatch, capsys):
     assert main(["--check"]) == 0 and capsys.readouterr().out.count("would_insert") == 6
     assert main([]) == 0 and capsys.readouterr().out.count("inserted") == 6
     assert main(["--force"]) == 2
+
+
+
+def test_reviewed_deployment_reference_append_preserves_real_postgres_history(empty):
+    """Disposable PostgreSQL fixture, not the application DB."""
+    from pathlib import Path
+    from app.adapters.platform_seed import PlatformSeed
+    from app.adapters.platform_seed.release_references import (
+        append_reviewed_release_references, REVIEWED_RELEASE_PINS,
+    )
+    from app.services.operations.digest import canonical_digest
+
+    references = Path(__file__).parents[2] / "app/adapters/platform_seed/references"
+    for key, path in (("kmong", "kmong-v14.json"), ("prompie", "prompie-v3.json")):
+        old = json.loads((references / path).read_text(encoding="utf8"))
+        assert seed_platform(empty, PlatformSeed(key, old["name"], old["homepage_url"], old["reference"])) == "inserted"
+    assert set(seed_all(empty).values()) <= {"inserted", "kept_existing"}
+    with empty() as uow:
+        old_rows = list(uow.platforms.list_all())
+        old_ids = {r.id: r for r in old_rows}
+    assert set(append_reviewed_release_references(empty).values()) == {"inserted", "unchanged"}
+    with empty() as uow:
+        current_rows = list(uow.platforms.list_all())
+        latest = {g.homepage_url: g.current for g in group_platforms(current_rows)}
+        assert {r.id: r for r in current_rows if r.id in old_ids} == old_ids
+        assert len(current_rows) == len(old_rows) + 3  # KM14->15, PR3->4, SO4->6
+        assert all(not r.is_supported for r in current_rows)
+        for url, expected in REVIEWED_RELEASE_PINS.items():
+            reference = latest[url].reference
+            assert (reference["version"], canonical_digest(reference)) == expected
+    assert set(append_reviewed_release_references(empty).values()) == {"unchanged"}

@@ -29,11 +29,11 @@ export function createList({ lessons, names, currentId, notice = null, openAtFir
 
 /** SCR-010. route: lessons(목록) | lesson | lesson-new */
 export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, failed = false, go, toWork, onRetry, externalApply = null }) {
-  const head = (title, text) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('h1', {}, title), text && el('p', {}, text));
+  const head = (title, text) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, 'write'), el('h1', {}, title), text && el('p', {}, text));
   let now; let made = null; // 지금 서버에 있는 레슨과 마지막 진행률
   const steps = createStepCards({ onOpen: (id) => { if (id === 'approve') go('#/work'); else if(id === 'login') go('#/work/review'); else scrollTo({ top: 0 }); }, onLocked: (_, note) => toast.show(`아직 열 수 없습니다. ${note}`, 'warn') });
   const progress = (p) => { made = p; steps.update([{state:'now',note:p ? (p.errors ? `확인할 입력 ${p.errors}개` : '레슨 작성 중') : '레슨을 고르거나 새로 작성',percent:0},{state:'locked',note:'플랫폼 선택으로 진행하면 열림'},{state:'locked',note:'플랫폼 로그인 및 등록물 확인 후 열림'},{state:'locked',note:'처리가 끝나면 열림'}]); }; progress(null);
-  const title = (text) => `${text} · 차자유 레슨`;
+  const title = (text) => `${text} · 올리오`;
   const error = (text, retry = onRetry) => el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), retry && button('다시 조회', { grade: 'tertiary', onClick: retry }));
   const plain = (main, more) => ({ ...createShell({ current: 'lessons', steps, main, ...more }), title: title('레슨') });
   if (failed) return plain([head('레슨'), error('레슨 목록을 불러오지 못했습니다. 저장한 레슨은 그대로 있습니다.')]);
@@ -48,7 +48,7 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
     const side = createSide({ guide: 'lessons' }); const pick = route === 'lessons'; const gone = read?.code === 'NOT_FOUND';
     const footEnd = [linkButton('플랫폼에서 가져오기', { grade: 'secondary', href: '#/platforms' }), linkButton('＋ 새 레슨', { grade: 'primary', href: NEW })];
     const main = pick ? [head('레슨', '왼쪽 목록에서 레슨을 고르거나 새 레슨을 작성합니다.')] : [head('레슨'), error(gone ? '이 레슨을 찾을 수 없습니다. 삭제되었을 수 있습니다. 목록에서 다른 레슨을 골라 주세요.' : '레슨 내용을 불러오지 못했습니다. 저장한 내용은 그대로 있습니다.', gone ? null : onRetry)];
-    return { ...plain(main, { left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, footEnd, view: pick ? 'list' : 'main', back: pick ? null : { href: '#/lessons', label: '레슨 목록으로' } }), dispose: doing.dispose, shown: () => { if (pick) { list.panel.body.scrollTop = memory.panel; scrollTo(0, memory.page); } } };
+    return { ...plain(main, { left: list.panel, right: side.panel, footEnd, view: pick ? 'list' : 'main', back: pick ? null : { href: '#/lessons', label: '레슨 목록으로' } }), dispose: doing.dispose, shown: () => { if (pick) { list.panel.body.scrollTop = memory.panel; scrollTo(0, memory.page); } } };
   }
 
   now = read?.data ?? null; const fix = desk.fix?.lesson_id === lessonId && lessonId ? desk.fix : null; const pendingFlow = desk.session;
@@ -65,6 +65,6 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
     },
     onDeleted: () => go('#/lessons'), onNext: toWork,
   });
-  const shell = createShell({ current: 'lessons', steps, left: list.panel, right: { element: side.panel.element, openSheet: side.openGuide }, main: view.main, footStart: view.footStart, footEnd: view.footEnd, back: { href: '#/lessons', label: '레슨 목록으로' } });
+  const shell = createShell({ current: 'lessons', steps, left: list.panel, right: side.panel, main: view.main, footStart: view.footStart, footEnd: view.footEnd, back: { href: '#/lessons', label: '레슨 목록으로' } });
   return Object.assign(page, { element: shell.element, guard: view.guard, leave: view.leave, dispose: () => { doing.dispose(); view.dispose(); }, shown: () => { list.panel.body.scrollTop = memory.panel; view.showFix(); if (externalApply && externalApply.lesson_id === lessonId) { desk.externalApply = null; view.applyExternal(externalApply); } } });
 }

@@ -18,6 +18,10 @@ const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRI
  * 다시 읽기와 저장 사이의 짧은 틈은 화면만으로 막을 수 없다.
  */
 export function createEditView({ api, toast, names, lesson, side, lastWork = () => null, fix = null, initialOperation = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
+  // Only controls specifically presented as profile fields express profile
+  // update intent. Quote title, price or lesson description alone do not.
+  const profileValues = content => [content?.profile?.activity_name??'',content?.profile?.summary??content?.profile?.headline??''];
+  const initialProfile = JSON.stringify(profileValues(lesson?.latest));
   let base = lesson; let source = { kind: lesson ? 'latest' : 'new' }; let draftKnown = false;
   let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
   const title = el('h1'); const alertBox = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
@@ -106,7 +110,7 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
   function lock(on, by) { busy = on; if (by) setButtonBusy(by, on); for (const b of [draftLoad,appliedLoad,remove,externalRemove]) b.disabled = on; if (editor) refresh(); }
   function done(kind, sent, { quiet = false } = {}) {
     base = withSaved(base, kind, sent); source = { kind }; if (kind === 'draft') draftKnown = true; start = tidy(sent); editor.materials.markSaved(sent.links); say(); changed(); side.clear(); onSaved(base);
-    if (!quiet) toast.show(kind === 'draft' ? '임시저장했습니다.' : '차자유에 저장했습니다. 플랫폼에는 아직 반영되지 않았습니다.', 'ok'); return true;
+    if (!quiet) toast.show(kind === 'draft' ? '임시저장했습니다.' : '올리오에 저장했습니다. 플랫폼에는 아직 반영되지 않았습니다.', 'ok'); return true;
   }
   /** 저장이 확인된 때만 true. ack: 비교나 덮어쓰기를 이미 확인함 */
   async function save(kind, by, { ack = false } = {}) {
@@ -165,7 +169,7 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
     } });
   }
   let nextOperation = initialOperation;
-  const enterPlatforms = () => { released = true; onNext(base.lesson_id, nextOperation); };
+  const enterPlatforms = () => { released = true; onNext(base.lesson_id, nextOperation, {profileChanged:JSON.stringify(profileValues(base.latest))!==initialProfile}); };
   async function next(operation = initialOperation, by = nextButton) {
     if (busy) return;
     nextOperation = ['CREATE','UPDATE'].includes(operation) ? operation : initialOperation;
@@ -189,7 +193,7 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
   if (identicalImportedDraft(lesson)) { source = { kind: 'draft' }; draftKnown = true; open(viewFor(source)); }
   else if(lesson&&!lesson.latest){source={kind:'new'};open(EMPTY);}else open(viewFor(source));
   return {
-    main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), draftLoad, appliedLoad), el('p', {}, '플랫폼에 올린 내용은 여기서 저장해도 바뀌지 않습니다. 플랫폼 반영은 준비 검사와 승인을 거칩니다.')), alertBox, body],
+    main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), draftLoad, appliedLoad), el('p', {}, '저장은 올리오에만 반영됩니다.')), alertBox, body],
     footStart: [remove, externalRemove], footEnd: [footEnd], next: () => nextButton.click(),
     /** 화면이 붙은 뒤 보완할 곳을 연다. 가리키는 칸이 없으면 레슨만 보인다. */
     showFix() {

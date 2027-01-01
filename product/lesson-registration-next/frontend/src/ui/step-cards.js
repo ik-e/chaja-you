@@ -1,7 +1,4 @@
-import { prefs } from '../core/prefs.js';
-import { iconButton } from './button.js';
 import { disclosure, el, svg } from './dom.js';
-import { progressBar } from './progress.js';
 
 // 온보딩, 레슨, 대행 업무, 모바일이 모두 이 이름을 쓴다. 다른 파일에 다시 적지 않는다.
 export const STEPS = Object.freeze([
@@ -9,7 +6,6 @@ export const STEPS = Object.freeze([
   { id: 'login', name: '업무 확정 승인', picture:1 }, { id: 'result', name: '결과 확인', picture:3 },
 ].map(Object.freeze));
 const STATES = { now: '지금 단계', done: '완료', running: '진행 중', open: '열 수 있음', locked: '아직 잠김' };
-const FOLD_KEY = 'cju.steps.folded';
 
 const ACCENT = 'var(--c-cta-primary)';
 const SURFACE = 'var(--c-surface)';
@@ -26,61 +22,42 @@ const PICTURES = [
 export const stepPicture = (index) => el('span', { class: 'step-card__picture', 'aria-hidden': 'true' },
   svg('svg', { viewBox: '0 0 96 60', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ...PICTURES[index]()));
 
-// 그림은 단계가 바뀌거나 가리킬 때 한 번만 움직인다. 같은 클래스를 다시 붙이려면 배치를 한 번 읽어야 처음부터 재생된다.
-export function playStep(card) { card.classList.remove('is-playing'); card.getBoundingClientRect(); card.classList.add('is-playing'); }
-
+/** One compact progress list in the header, with a dropdown on narrow screens. */
 export function createStepCards({ onOpen, onLocked, definitions = STEPS }) {
-  const compact = definitions.length === 3;
   let states = [];
-  const choose = (i) => { mini.close(); const s = states[i]; if (s.state === 'locked') onLocked(definitions[i].id, s.note); else onOpen(definitions[i].id); };
-
-  const cards = definitions.map((step, i) => {
-    const number = el('span', { class: 'step-card__number' }); const state = el('span', { class: 'step-card__state' }); const note = el('span', { class: 'step-card__note' });
-    const bar = progressBar({ label: `${step.name} 진행`, value: 0, unit: '%' });
-    const element = el('button', { type: 'button', class: 'step-card', on: { click: () => choose(i), pointerenter: () => playStep(element) } },
-      stepPicture(step.picture ?? i), el('span', { class: 'step-card__top' }, number, state), el('strong', { class: 'step-card__name' }, step.name), note);
-    return { element, number, state, note, bar };
-  });
-  const minis = definitions.map((step, i) => {
-    const number = el('b'); const note = el('span', { class: 'mini-step__note' });
+  const choose = (i) => {
+    const wasOpen = element.hasAttribute('data-open');
+    mini.close();
+    if (wasOpen && toggle.checkVisibility()) toggle.focus({ preventScroll: true });
+    const s = states[i];
+    if (s.state === 'locked') onLocked(definitions[i].id, s.note); else onOpen(definitions[i].id);
+  };
+  const items = definitions.map((step, i) => {
+    const number = el('b', { 'aria-hidden': 'true' });
+    const note = el('span', { class: 'mini-step__note' });
     return { element: el('button', { type: 'button', class: 'mini-step', on: { click: () => choose(i) } }, number, el('span', { class: 'mini-step__name' }, step.name), note), number, note };
   });
-  const segments = definitions.map(() => el('i'));
-  const foldButton = iconButton('⌃', '단계 카드 접기', { on: { click: () => fold(true) } });
-  const unfoldButton = iconButton('⌄', '단계 카드 펼치기', { class: 'steps-mini__unfold', on: { click: () => fold(false) } });
-  // 막대는 버튼 밖에 둔다. 버튼 안의 역할은 보조공학에서 사라진다.
-  const element = el('nav', { class: 'steps', 'data-work-flow': compact ? '1' : null, 'aria-label': '진행 단계' }, el('ol', {}, cards.map((c) => el('li', {}, c.element, c.bar.element))), foldButton);
-  const segmentBar = el('div', { class: 'steps-segments', 'data-work-flow': compact ? '1' : null, 'aria-hidden': 'true' }, segments);
   const toggle = el('button', { type: 'button', class: 'steps-mini__toggle' });
-  const miniElement = el('nav', { class: 'steps-mini', 'aria-label': '진행 단계 줄여 보기' }, toggle, el('ol', {}, minis.map((m) => el('li', {}, m.element))), unfoldButton);
-  const mini = disclosure(toggle, miniElement);
-
-  function fold(folded, { focus = true } = {}) {
-    for (const node of [element, miniElement]) node.toggleAttribute('data-folded', folded);
-    if (focus) { (folded ? unfoldButton : foldButton).focus({ preventScroll: true }); prefs.remember(FOLD_KEY, folded ? '1' : '0'); }
-  }
-  fold(prefs.getItem(FOLD_KEY) === '1', { focus: false });
-
-  /** 네 단계의 { state: now|done|running|open|locked, note, percent }. 요소를 다시 만들지 않아 초점과 그림이 유지된다. */
+  const element = el('nav', { class: 'steps-mini', 'aria-label': '진행 단계' }, toggle, el('ol', {}, items.map((m) => el('li', {}, m.element))));
+  const mini = disclosure(toggle, element);
   function update(next) {
     if (next.length !== definitions.length || next.some((s) => !(s.state in STATES))) throw new TypeError('단계와 상태 수가 일치해야 합니다.');
-    next.forEach(({ state, note, percent }, i) => {
-      const changed = states[i]?.state !== state; const mark = state === 'done' ? '✓' : String(i + 1); const card = cards[i];
-      card.number.textContent = mark; card.state.textContent = STATES[state]; card.note.textContent = note; card.note.title = note;
-      card.bar.set(state === 'running' ? null : { done: 100, open: 0, locked: 0 }[state] ?? percent ?? null);
-      minis[i].number.textContent = mark; minis[i].note.textContent = state === 'locked' ? note : STATES[state];
-      for (const node of [card.element, minis[i].element, segments[i]]) for (const s of Object.keys(STATES)) node.classList.toggle(`is-${s}`, s === state);
-      for (const node of [card.element, minis[i].element]) {
-        if (state === 'now' || state === 'running') node.setAttribute('aria-current', 'step'); else node.removeAttribute('aria-current');
-        if (state === 'locked') node.setAttribute('aria-disabled', 'true'); else node.removeAttribute('aria-disabled');
-      }
-      if (changed && (state === 'now' || state === 'running')) playStep(card.element);
+    const viewed = next.findIndex((s) => s.state === 'now');
+    const at = viewed >= 0 ? viewed : Math.max(0, next.findIndex((s) => s.state === 'running'));
+    next.forEach(({ state, note }, i) => {
+      const item = items[i];
+      item.number.textContent = state === 'done' ? '✓' : String(i + 1);
+      item.note.textContent = note ? `${STATES[state]} · ${note}` : STATES[state];
+      item.element.title = `${definitions[i].name}: ${item.note.textContent}`;
+      item.element.setAttribute('aria-label', item.element.title);
+      for (const s of Object.keys(STATES)) item.element.classList.toggle(`is-${s}`, s === state);
+      if (i === at) item.element.setAttribute('aria-current', 'step'); else item.element.removeAttribute('aria-current');
+      if (state === 'locked') item.element.setAttribute('aria-disabled', 'true'); else item.element.removeAttribute('aria-disabled');
     });
     states = next;
-    const at = Math.max(0, next.findIndex((s) => s.state === 'now' || s.state === 'running'));
     toggle.replaceChildren(el('b', {}, `${at + 1}/${definitions.length}`), ` ${definitions[at].name}`, el('span', { 'aria-hidden': 'true' }, ' ▾'));
   }
-  return { element, miniElement, segmentBar, update };
+  return { element, update };
 }
 
  /** Visible workflow: select/login + verify, approve, execute and see results. */

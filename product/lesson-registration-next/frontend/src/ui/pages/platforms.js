@@ -26,11 +26,11 @@ const targetKind = (platform) => TARGET_KIND[platform.name] ?? '등록물';
 /** 여러 번 눌러도 다시 받아도 답이 바뀌지 않는 거절. 이때만 앞의 요청이 접수되지 않았다고 말할 수 있다. */
 const REFUSED = ['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND'];
 const startingLookups = new WeakMap();
-const pageTitle = (name) => `${name} · 차자유 레슨`;
-const header = (name) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true' }, 'platform'), name);
+const pageTitle = (name) => `${name} · 올리오`;
+const header = (name) => el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, 'platform'), name);
 
 /** SCR-030. platformId가 없으면 목록 주소다. 넓은 화면에서는 첫 플랫폼을 함께 보이고, 좁은 화면에서는 목록만 보인다. 플랫폼 선택은 탐색만 한다. 명시적 조회 요청도 인증 상태가 미확인이면 본문에서 먼저 요청한다. */
-export async function platformsPage({ api, store, platformId, lessons, failed = false, lookNow = false, detailTarget = null, onRetry, startWork, lookAt, onDetailObserved }) {
+export async function platformsPage({ api, store, platformId, lessons, failed = false, lookNow = false, detailTarget = null, onRetry, startWork, onMembershipPrepared, resumeMembershipWork, lookAt, onDetailObserved }) {
   const trouble = (text, more = {}) => ({ ...createShell({ current: 'platforms', main: [header(el('h1', {}, '플랫폼')), el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, text), more.retry !== false && button('다시 조회', { grade: 'tertiary', onClick: onRetry }))], ...more }), title: pageTitle('플랫폼') });
   if (failed) return trouble('레슨 목록을 불러오지 못했습니다. 저장한 레슨과 연결은 그대로 있습니다.');
   /** 연결은 L03에만 있으므로 플랫폼에 올린 내용이 있는 레슨만 읽는다. */
@@ -63,12 +63,12 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     const base = platformState(listingsOf(p.platform_id), { looked: p === platform && looked ? looked : recent, failedAt: history.status === 'failed' ? history.at : null });
     const last = history.last?.at ?? lastChecked(listingsOf(p.platform_id));
     const timestamp = last ? '마지막 확인 ' + clock(last) : '';
-    if (readLocked(p)) return {kind:'before', label:p.operations.READ==='unsupported' ? '조회 미지원' : '조회 지원 미확인', line:timestamp};
+    if (readLocked(p)) return {kind:'before', label:Object.values(p.operations).every(x=>x==='unsupported')?'미지원':p.operations.READ==='unsupported'?'조회 미지원':'조회 지원 미확인', line:timestamp};
     const access = accessFailureView(history.accessFailure);
     if (access) return {kind:'check',label:access.label,line:timestamp};
     if (authRequired) return {kind:'check', label:'로그인 필요', line:timestamp};
     if (history.status === 'failed') return {kind:'check', label:'조회 실패', line:timestamp};
-    if (history.status === 'partial') return {kind:'check', label:history.last?.omitted ? '일부 등록물 미확인' : '일부 조회 실패', line:timestamp};
+    if (history.status === 'partial') return {kind:'check', label:history.last?.omitted ? '일부 등록물 미확인' : history.last?.retainedAbsent ? '연결 상태 확인 필요' : '일부 조회 실패', line:timestamp};
     if (base.kind === 'check') return {kind:'check',label:base.label ?? '확인 필요',line:base.line};
     if (base.kind === 'ok') return {kind:'ok',label:'등록 확인됨',line:timestamp || base.line};
     if (base.kind === 'empty') return {kind:'empty',label:'조회 결과 등록물 없음',line:timestamp || base.line};
@@ -114,12 +114,14 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   let membershipWatch = null, membershipLogin = null, membershipBusy = false;
   const membershipKey='cju.prompie-membership.'+id;
   let watch = null; let gone = false; let titles = new Map(); let retryTimer = null; let activeResults = null;
+  let drawVersion=0, showCached=false, cachedRead=null;
   const heading = el('h1', { tabindex: -1 }, name); const lead = el('p', { role: 'status' }); const stage = el('div', { class: 'platform-stage' }); const cards = el('div', { class: 'platform-stage' });
   const guide = el('div', { class: 'ui-slot' }); const footActions=el('div',{class:'ui-row'});
   const right = createPanel({ side: 'right', title: '이 화면 가이드', content: guide });
 
   /** 화면의 한 상태를 그린다. 누른 버튼이 잠기거나 사라져 초점이 갈 곳을 잃으면 제목으로 옮긴다. */
-  function draw({ text, note = '', content = [], buttons, guideId = 'platforms', withCards = true }) {
+  function draw({ text, note = '', content = [], buttons, guideId = 'platforms', withCards = true, cached = false }) {
+    drawVersion++; showCached=cached;
     lead.textContent = text; const allActions=buttons.filter(Boolean);
     const sticky=allActions.filter(b=>authConfirmed(id)&&b.hasAttribute('data-lookup-action')&&b.textContent==='다시 조회');
     const actions=allActions.filter(b=>!sticky.includes(b));
@@ -158,16 +160,41 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     cards.replaceChildren(...[data.unread.size > 0 && el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, `레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 아래 목록에 빠진 등록물이 있을 수 있습니다.`), button('다시 불러오기', { grade: 'tertiary', onClick: onRetry })),
       ...mine.map(x=>listingCard(x,{platformName:name,showActions:true,onUpdate:authConfirmed(id)&&updateSupported&&exactDetail(x)?(event)=>beginUpdate(event,x):null,onDelete:authConfirmed(id)&&deleteSupported&&exactDetail(x)?()=>beginDelete(x):null,onRecheck:authConfirmed(id)&&x.observation?.registration_status?.state==='absent'&&exactDetail(x)?event=>recheckMissing(event,x):null}))].filter(Boolean));
     drawList();
+    if(showCached&&!cards.hidden) restoreCachedCards();
+  }
+  // W04 restores the last external inventory, not just linked lessons.
+  // Only the work ID is kept in the account-scoped tab store.
+  async function restoreCachedCards(){
+    const source=historyOf(id).lastRead;
+    if(!Number.isSafeInteger(source)||source<=0||locked||authNeeded(id))return;
+    const version=drawVersion;
+    if(cachedRead?.source!==source)cachedRead={source,promise:api.call('W04',{params:{work_id:source}})};
+    const r=await cachedRead.promise;
+    if(gone||version!==drawVersion||!showCached||cards.hidden)return;
+    if(!r.ok||r.data.status!=='ended'){cachedRead=null;return;}
+    const view=readView(r.data.results,id);
+    if(view.failure||!r.data.results.some(x=>x.platform_id===id&&x.lesson_id===undefined&&x.read_status==='confirmed'&&!x.error))return;
+    const links=listingsOf(id);
+    const savedFor=url=>{const matches=links.filter(x=>x.url===url);return matches.length===1?matches[0]:undefined;};
+    const items=view.items.map(x=>({...x,lesson_id:savedFor(x.url)?.lessonId??null}));
+    const table=createResults({items,serviceGroups:view.serviceGroups,platformName:name,platformId:id,
+      availability:platform.operations.IMPORT,nameOf:x=>x.title??savedFor(x.url)?.title,
+      lessonName:lessonId=>{const row=data.lessons.find(l=>l.lesson_id===lessonId);return row?titleOf(row):null;},
+      savedFor,canDetail:()=>false,cached:true,connectionUnknown:url=>data.unread.size>0||links.filter(x=>x.url===url).length>1});
+    const previous=lastChecked(items)??historyOf(id).last?.at;
+    cards.replaceChildren(el('p',{class:'ui-sub'},previous?'이전 외부 조회 결과 · '+clock(previous):'이전 외부 조회 결과'),
+      items.length===0&&view.serviceGroups.length===0?el('p',{class:'ui-card'},'이전 조회에서 등록물을 찾지 못했습니다.'):table.element,
+      ...omittedListings(links,items).map(x=>listingCard(x,{platformName:name,showActions:true,issue:'이전 연결 기록 · 현재 외부 상태 미확인'})));
   }
   /** 업무가 끝나면 서버에 기록된 상태로 카드를 바꾼다. 읽지 못하면 보던 값을 그대로 둔다. */
-  async function refresh() { const next = await api.call('L02'); if (!next.ok) return; const fresh = await readLinks(next.data); if (gone) return; data = fresh; drawCards(); }
+  async function refresh() { const next = await api.call('L02'); if (!next.ok) return false; const fresh = await readLinks(next.data); if (gone) return false; data = fresh; drawCards(); return true; }
 
   const alertBox = (text, more, tone = 'error') => el('div', { class: `ui-alert ui-alert--${tone}`, role: tone === 'error' ? 'alert' : null }, el('span', {}, text, more && el('span', { class: 'ui-sub alert-more' }, more)));
   const locked = readLocked(platform);
   const lookButton = (label, grade = 'primary') => readActionButton(label, grade);
   const loginButton = () => readActionButton('로그인 하기','primary',null,true);
   // Previously blocked platforms must not receive unsolicited background requests.
-  const autoCheckAllowed = !['힙합플레이야','힙합LE'].includes(name) && !locked && !currentAccessFailure();
+  const autoCheckAllowed = name!=='힙합LE' && !locked && !currentAccessFailure();
 
   // ---------- 저장된 정보 ----------
   function showSaved() {
@@ -176,16 +203,16 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     if (locked || access) {
       draw({text:locked ?? name+' '+access.label, note:mine.length > 0 ? '이전에 확인한 정보와 연결을 그대로 둡니다.' : '',
         content:access ? [alertBox(access.message,access.note,'warn')] : [],
-        buttons:[lookButton(locked ? '등록물 조회' : '다시 조회')]});
+        buttons:[lookButton(locked ? '등록물 조회' : '다시 조회')],cached:!locked});
       drawCards();
       return;
     }
     if(authNeeded(id)) {
       draw({text:name+' 로그인이 필요합니다.',buttons:[loginButton()],withCards:false});drawList();return;
     }
-    draw({text:history.status==='failed'?'마지막 조회에 실패했습니다. 이전 확인값은 유지됩니다.':authenticated&&history.last?'마지막 조회 결과입니다.':!authenticated?'등록물 조회로 현재 로그인 상태를 확인할 수 있습니다.':'등록물을 조회할 수 있습니다.',
+    draw({text:history.status==='failed'?'마지막 조회에 실패했습니다. 이전 확인값은 유지됩니다.':authenticated&&history.lastRead?'마지막 외부 조회 결과입니다.':!authenticated?'등록물 조회로 현재 로그인 상태를 확인할 수 있습니다.':'등록물을 조회할 수 있습니다.',
       note:mine.length>0?`저장된 정보입니다. ${at?`마지막 확인 ${clock(at)}`:''}`:'',
-      buttons:[lookButton(authenticated?'다시 조회':'등록물 조회')],withCards:authenticated||history.status==='failed'});
+      buttons:[lookButton(authenticated?'다시 조회':'등록물 조회')],withCards:authenticated||history.status==='failed',cached:true});
 
     drawCards();
   }
@@ -246,12 +273,12 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   function showFailure(text, more, lessonId = null) {
     if (lessonId) { forgetLookup(store,id); draw({text:'요청한 등록물 정보를 확인하지 못했습니다.',content:[alertBox(text,more)],buttons:[lookButton('다시 조회')]}); drawCards(); return; }
     forgetLookup(store, id); looked = null; rememberHistory(id, {status:'failed',at:new Date().toISOString()});
-    draw({ text: '조회를 끝내지 못했습니다.', content: [alertBox(text, more)], buttons: [lookButton('다시 조회')] }); drawList();
+    draw({ text: '조회를 끝내지 못했습니다.', content: [alertBox(text, more)], buttons: [lookButton('다시 조회')],cached:true }); drawCards();
   }
   /** 접수된 업무를 끝까지 지켜본다. 화면을 떠나면 확인만 멈추고 업무는 서버에서 계속된다. */
   function follow(lookup, message = null, openLoginOnGrant = false) {
     watch?.stop(); const reading = lookup.op === 'READ'; const what = reading ? '조회' : '불러오기'; const waiting = createWaiting(what); let shown = null;
-    const doing = reading ? (lookup.probe&&!lookup.detailTarget?'로그인 상태와 등록물을 확인하고 있습니다.':lookup.detailTarget ? '수정할 등록물의 현재 정보를 확인하고 있습니다.' : '등록물을 조회하고 있습니다.') : '선택한 등록물을 가져오고 있습니다.';
+    const doing = reading ? (lookup.reconcileSource ? '목록에서 누락된 연결 등록물의 존재 여부를 확인하고 있습니다.' : lookup.probe&&!lookup.detailTarget?'로그인 상태와 등록물을 확인하고 있습니다.':lookup.detailTarget ? (lookup.intent==='UPDATE' ? '수정할 등록물의 현재 정보를 확인하고 있습니다.' : '등록물의 존재 여부를 확인하고 있습니다.') : '등록물을 조회하고 있습니다.') : '선택한 등록물을 가져오고 있습니다.';
     const check = button('지금 상태 확인', { grade: 'secondary', onClick: async () => { setButtonBusy(check, true); await watch?.check(); setButtonBusy(check, false); } });
     const requestCancel = async () => {
       const r = await api.call('W02_CANCEL',{params:{work_id:lookup.id}});
@@ -273,8 +300,9 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       // A transient 503 or lost response is not proof that a granted login is finished.
       if (!['lost', 'settling'].includes(phase)) login.sync(phase === 'login' ? interaction : null, name);
       if (phase === 'ended' || phase === 'gone') { waiting.stop(); watch = null; }
-      if (phase === 'ended') { if (reading) { if (lookup.detailTarget) showDetailResults(lookup, work.results); else showResults(lookup.id, work.results, message,lookup.probe===true); } else showImported(lookup, work.results); return; }
+      if (phase === 'ended') { if (reading) { if (lookup.reconcileSource) showReconciledResults(lookup, work.results); else if (lookup.detailTarget) showDetailResults(lookup, work.results); else showResults(lookup.id, work.results, message,lookup.probe===true); } else showImported(lookup, work.results); return; }
       if (phase === 'gone' && inline) { inline.finish(targetUrl,alertBox('불러오기 기록을 찾을 수 없습니다. 다시 조회해 주세요.'));forgetLookup(store,id);return; }
+      if (phase === 'gone' && lookup.reconcileSource) { showReconciledResults(lookup, []); return; }
       if (phase === 'gone') { showFailure(`${what} 기록을 찾을 수 없습니다. 다시 조회해 주세요.`, null, lookup.detailTarget); return; }
       const stopped = paused ? ' 자동 확인을 멈췄습니다. 지금 상태 확인을 눌러 주세요.' : '';
       if (['lost', 'settling'].includes(phase) && login.active()) {
@@ -289,6 +317,16 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
   }
 
   // ---------- 조회 결과와 불러오기 ----------
+  function resolveCachedOmission(url, present, retained = false) {
+    const h = historyOf(id); const last = h.last;
+    if (!last?.omitted) return;
+    if (!Array.isArray(last.omittedUrls)) { store.forget(historyKey(id)); looked = null; return; }
+    if (!last.omittedUrls.includes(url)) return;
+    const omittedUrls = last.omittedUrls.filter(x => x !== url);
+    const next = { ...last, omittedUrls, omitted: omittedUrls.length, count: last.count + (present ? 1 : 0), retainedAbsent:(last.retainedAbsent??0)+(retained?1:0), partial: Boolean(last.sourcePartial || omittedUrls.length || last.retainedAbsent || retained || last.unread) };
+    looked = next; rememberHistory(id,{status:next.partial?'partial':'success',at:next.at,last:next});
+  }
+
   async function showDetailResults(lookup, results) {
     const lessonId = lookup.detailTarget;
     const row = listingsOf(id).find((x) => x.lessonId === lessonId && (!lookup.detailUrl || x.url === lookup.detailUrl));
@@ -309,13 +347,15 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       const links=latest.ok?latest.data.applied?.filter(a=>a.platform_id===id)??[]:null;
       await refresh();if(gone)return;
       if(links&&links.length===0&&(latest.data.latest||latest.data.draft)){
-        draw({text:'외부 등록물이 삭제되어 연결을 정리했습니다.',content:[alertBox('차자유 레슨 내용은 그대로 보관했습니다. 다시 등록하려면 레슨에서 플랫폼을 선택하고 승인해 주세요.',null,'success')],buttons:[linkButton('레슨으로 이동',{grade:'primary',href:`#/lessons/${lessonId}`}),lookButton('다시 조회','secondary')]});
+        resolveCachedOmission(expectedUrl,false);
+        draw({text:'외부 등록물이 삭제되어 연결을 정리했습니다.',content:[alertBox('올리오 레슨 내용은 그대로 보관했습니다. 다시 등록하려면 레슨에서 플랫폼을 선택하고 승인해 주세요.',null,'success')],buttons:[linkButton('레슨으로 이동',{grade:'primary',href:`#/lessons/${lessonId}`}),lookButton('다시 조회','secondary')]});
       }else{
+        if(links&&links.some(a=>a.url===expectedUrl))resolveCachedOmission(expectedUrl,false,true);
         draw({text:'선택한 등록물을 찾지 못했습니다.',content:[alertBox('기존 레슨과 연결 정보는 유지됩니다. 연결을 정리하지 못했으므로 자동 등록하지 않습니다.',null,'warn')],buttons:[linkButton('레슨으로 이동',{grade:'secondary',href:`#/lessons/${lessonId}`}),readActionButton('다시 조회','primary',lessonId)]});
       }
       drawCards();drawList();return;
     }
-    if(confirmed && lookup.intent!=='UPDATE'){showSaved();await refresh();return;}
+    if(confirmed && lookup.intent!=='UPDATE'){await refresh();if(gone)return;resolveCachedOmission(expectedUrl,true);showSaved();return;}
     if (confirmed && row && !gone) {
       const latest=await api.call('L03',{params:{lesson_id:lessonId}});
       if(gone)return;
@@ -377,7 +417,7 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
           buttons:[button('업무 접수 확인',{grade:'primary',onClick:()=>submitMembership(kept.preparationId)})],withCards:false});
   }
   async function prepareMembership(source,action,label,items,description){
-    if(gone||membershipBusy||activeResults?.busy())return;
+    if(gone||membershipBusy||activeResults?.busy()||store.getItem(membershipKey))return;
     membershipBusy=true;
     const modal=openModal({title:'프람피 서비스 '+(action==='ADD'?'추가':action==='INTRO'?'소개 수정':'삭제'),body:[el('p',{},'서비스 변경 준비 중입니다.')],
        actions:[{label:'닫기',grade:'secondary',cancel:true}],focusCancel:true});
@@ -386,10 +426,14 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     modal.setBusy(false);modal.close('done');membershipBusy=false;
     if(gone)return;
     const t=r.ok&&r.data.targets?.[0];
-    if(!t?.executable||!Number.isSafeInteger(r.data.preparation_id)){
+    if(!t?.executable||r.data.targets.length!==1||t.platform_id!==id||t.lesson_id!==null||t.prompie_membership?.action!==action||t.prompie_membership?.label!==label||!Number.isSafeInteger(r.data.preparation_id)){
       openModal({title:'서비스 변경 준비 실패',body:[el('p',{},r.message??t?.errors?.[0]?.message??'프람피를 다시 조회해 주세요.')],actions:[{label:'닫기',grade:'secondary',cancel:true}]});return;
     }
     const affected=t.affected_curricula??[];
+    if(action==='REMOVE'){
+      onMembershipPrepared({platformId:id,preparationId:r.data.preparation_id,label,action,affected:affected.map(url=>({url,title:items.find(i=>i.url===url)?.title??url}))});
+      return;
+    }
     openModal({title:'서비스 변경 승인',focusCancel:true,body:[el('h3',{},label),
       el('p',{},action==='ADD'?'프람피에서 서비스를 추가합니다. 기존 커리큘럼이 자동 복제될 수 있으며 복제본은 따로 표시합니다.':action==='INTRO'?'서비스 소개만 변경합니다. 하위 커리큘럼은 그대로 유지합니다.':'서비스와 아래에 표시된 모든 하위 커리큘럼이 삭제될 수 있습니다.'),
       ...(action==='REMOVE'?[el('ul',{},affected.map(url=>el('li',{},items.find(i=>i.url===url)?.title??url)))]:[]),
@@ -397,7 +441,35 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       el('p',{class:'ui-sub'},'기존의 다른 서비스에는 변경을 보내지 않습니다.')],
       actions:[{label:'취소',grade:'secondary',cancel:true},{label:'승인 및 '+(action==='ADD'?'추가':action==='INTRO'?'수정':'삭제'),grade:'primary',onClick:m=>submitMembership(r.data.preparation_id,m)}]});
   }
-  function showResults(source, results, message = null, probe = false) {
+  // A successful owner-list read is the first observation, never proof of deletion.
+  // Follow it once with a bounded, non-interactive exact READ of uniquely linked omissions.
+  async function startOmissionCheck(source, targets) {
+    if (gone || locked || retryWaiting() || startingLookups.has(store)) return false;
+    startingLookups.set(store,id);
+    try {
+      for (const [other, kept] of readLookups(store)) {
+        if (other===id && kept.id===source) continue;
+        if (kept.id===null) return false;
+        const r=await api.call('W04',{params:{work_id:kept.id}});
+        if(gone || (!r.ok&&r.code!=='NOT_FOUND') || (r.ok&&r.data.status!=='ended'))return false;
+      }
+      if(gone)return false;
+      const r=await api.call('W02',{body:{targets:targets.map(t=>({platform_id:id,lesson_id:t.lesson_id})),allow_login:false}});
+      if(!r.ok)return false; // No automatic resend, including unknown acceptance.
+      const lookup={op:'READ',id:r.data.work_id,probe:true,reconcileSource:source,reconcileTargets:targets};
+      keepLookup(store,id,lookup);
+      if(!gone)follow(lookup);
+      return true;
+    } finally {startingLookups.delete(store);}
+  }
+  async function showReconciledResults(lookup, details) {
+    const original=await api.call('W04',{params:{work_id:lookup.reconcileSource}});
+    if(gone)return;
+    if(!original.ok||original.data.status!=='ended') {showFailure('원래 목록 조회 기록을 확인하지 못했습니다. 다시 조회해 주세요.');return;}
+    keepLookup(store,id,{op:'READ',id:lookup.reconcileSource,probe:true});
+    await showResults(lookup.reconcileSource,original.data.results,null,true,{targets:lookup.reconcileTargets??[],details});
+  }
+  async function showResults(source, results, message = null, probe = false, reconciliation = null) {
     const { items, serviceGroups, failure, partial } = readView(results, id);
     const needsAuth = results.some(r=>r.platform_id===id && r.error?.code==='EXTERNAL_AUTH_REQUIRED');
     if (failure && showAccessFailure(failure,'list')) {
@@ -407,20 +479,55 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       draw({text:name+' 로그인이 필요합니다.',content:!probe&&failure?[alertBox('로그인을 완료하지 못했습니다. 다시 로그인해 주세요.',null,'warn')]:[],buttons:[loginButton()],withCards:false}); drawList();refresh();return; }
     else if(!failure) { clearAccessFailure(); markAuth(id,false); }
     if (failure) { clearAccessFailure(); showFailure('등록물을 확인하지 못했습니다. 이전에 확인한 내용은 그대로 둡니다.', failure.message); refresh(); return; }
-    const mine = new Map(listingsOf(id).map((x) => [x.url, x]));
-    const omitted = omittedListings(listingsOf(id), items);
-    const omittedCards = omitted.length ? [el('h2', {}, '이번 목록에서 확인하지 못한 연결된 등록물'), el('p', {class:'ui-sub'}, '목록에 나오지 않은 것만으로 외부 등록물의 삭제를 판단하지 않습니다. 이전 확인 시각과 연결은 유지됩니다.'), ...omitted.map((x) => listingCard(x, {platformName:name, issue:'이전 확인 내용입니다. '+(lastChecked([x]) ? '마지막 확인 '+clock(lastChecked([x])) : '확인 기록 없음'), showActions:true,onRecheck:authConfirmed(id)&&exactDetail(x)?event=>recheckMissing(event,x):null}))] : [];
-    looked = { count: items.filter((i) => !i.missing).length, partial: partial || omitted.length > 0, omitted: omitted.length, at: lastChecked(items) ?? new Date().toISOString() };
-    rememberHistory(id, {status:looked.partial ? 'partial' : 'success',at:looked.at,last:looked}); const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
+    const fresh=await refresh(); if(gone)return;
+    const fullList=results.some(r=>r.platform_id===id&&r.lesson_id===undefined&&r.read_status==='confirmed'&&!r.error);
+    const linked=listingsOf(id);
+    const mine = new Map(linked.map((x) => [x.url, x]));
+    const omittedBefore=omittedListings(linked,items);
+    if(!reconciliation&&fresh&&fullList&&!partial&&authConfirmed(id)) {
+      const targets=omittedBefore.filter(x=>exactDetail(x)&&linked.filter(l=>l.url===x.url).length===1).map(x=>({lesson_id:x.lessonId,url:x.url}));
+      if(targets.length) {
+        draw({text:'목록에서 누락된 연결 등록물을 확인하고 있습니다.',content:[skeletonCards(1)],buttons:[],withCards:false});
+        if(await startOmissionCheck(source,targets)||gone)return;
+      }
+    }
+    const exact=new Map();let removed=0,retainedAbsent=0,detailAuth=false,detailAccess=null;
+    for(const t of reconciliation?.targets??[]) {
+      const matching=(reconciliation.details??[]).filter(r=>r.platform_id===id&&r.lesson_id===t.lesson_id);
+      const r=matching.length===1?matching[0]:null;
+      const item=r?.items?.find(i=>i.url===t.url&&i.lesson_id===t.lesson_id);
+      const saved=linked.find(x=>x.url===t.url&&x.lessonId===t.lesson_id);
+      if(r?.error?.code==='EXTERNAL_AUTH_REQUIRED')detailAuth=true;
+      if(accessFailure(r?.error,'detail'))detailAccess=r.error;
+      if(r?.read_status==='confirmed'&&!r.error&&item&&!item.conflict&&!item.error&&saved&&!items.some(i=>i.url===t.url)) {
+        items.push(item); continue;
+      }
+      if(r?.read_status==='not_found'&&r.error?.code==='TARGET_NOT_FOUND'&&item) {
+        if(fresh&&!saved&&!data.unread.has(t.lesson_id)){removed++;continue;}
+        if(saved){retainedAbsent++;exact.set(t.url,{missing:true,observation:item.observation,issue:'외부 등록물이 없는 것은 확인했지만 연결은 유지됩니다.'});continue;}
+      }
+      exact.set(t.url,{issue:r?.error?.message??'개별 조회 결과를 확인하지 못했습니다.'});
+    }
+    if(detailAuth)markAuth(id,true);
+    if(detailAccess)rememberAccessFailure(detailAccess,'detail');
+    const unmatched=omittedListings(linked,items);
+    const omitted=unmatched.filter(x=>!exact.get(x.url)?.missing);
+    const omittedCards = unmatched.length ? [el('h2',{},omitted.length?'이번 목록에서 확인하지 못한 연결된 등록물':'외부에서 삭제가 확인된 연결 등록물'),el('p',{class:'ui-sub'},'목록에서 빠진 등록물은 별도로 확인합니다. 확인하지 못한 경우 연결을 유지합니다.'),...unmatched.map(x=>{const checked=exact.get(x.url);return listingCard({...x,...(checked?.missing?{missing:true,observation:checked.observation}:{})},{platformName:name,issue:checked?.issue??'이전 확인 내용입니다. '+(lastChecked([x])?'마지막 확인 '+clock(lastChecked([x])):'확인 기록 없음'),showActions:true,onRecheck:authConfirmed(id)&&exactDetail(x)?event=>recheckMissing(event,x):null});})] : [];
+    const finalPartial=partial||unmatched.length>0||data.unread.size>0||detailAuth||Boolean(detailAccess);
+    looked={count:items.filter(i=>!i.missing).length,partial:finalPartial,sourcePartial:partial,omitted:omitted.length,omittedUrls:omitted.map(x=>x.url),retainedAbsent,unread:data.unread.size,at:lastChecked(items)??new Date().toISOString()};
+    rememberHistory(id,{status:detailAuth?'login':looked.partial?'partial':'success',at:looked.at,last:looked,...(fullList?{lastRead:source}:{})});
+    const nameOf = (i) => i.title ?? mine.get(i.url)?.title ?? null; titles = new Map(items.map((i) => [i.url, nameOf(i)]));
+    const reconciliationNotice=removed?alertBox(`삭제가 확인된 외부 등록물 ${removed}건의 연결을 정리했습니다. 내부 레슨은 그대로 유지됩니다.`,null,'success'):null;
+    const exactNotice=detailAuth?alertBox('개별 등록물 확인 중 로그인이 필요해졌습니다. 확인하지 못한 연결은 유지합니다.',null,'warn'):detailAccess?alertBox(currentAccessFailure()?.message??'개별 조회가 제한되었습니다.',null,'warn'):null;
     const unreadNotice=data.unread.size>0&&alertBox(`레슨 ${data.unread.size}개의 연결 정보를 읽지 못했습니다. 일부 등록물의 작업이 제한됩니다.`,null,'warn');
     const partly = partial && alertBox(needsAuth ? name+' 로그인이 필요한 대상이 있습니다. 다시 조회해 주세요.' : '등록물의 일부를 확인하지 못했습니다. 목록에 없는 등록물이 있을 수 있습니다.', null, 'warn');
-    if (items.length === 0 && serviceGroups.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.'), ...omittedCards], withCards:false, buttons: [lookButton('다시 조회')] }); drawList(); refresh(); return; }
+    if (items.length === 0 && serviceGroups.length === 0) { draw({ text: '방금 조회한 결과입니다.', content: [el('p', { class: 'ui-card' }, '이 플랫폼에서 등록물을 찾지 못했습니다. 방금 올린 등록물은 아직 표시되지 않았을 수 있습니다.'), reconciliationNotice, exactNotice, unreadNotice, ...omittedCards].filter(Boolean), withCards:false, buttons: [detailAuth?loginButton():lookButton('다시 조회')] }); drawList(); return; }
 
     const slot=el('div',{class:'ui-slot'}); let importing=false;
     const lessonName = lessonId=>{const row=data.lessons.find(l=>l.lesson_id===lessonId);return row?titleOf(row):null;};
-    const again=lookButton('다시 조회','secondary');
-    const serviceEnabled=Array.isArray(platform.prompie_service_labels)&&!partial&&authConfirmed(id)&&serviceGroups.length>0;
-    const table=createResults({items,serviceGroups,onServiceRemove:serviceEnabled?g=>prepareMembership(source,'REMOVE',g.label,items):null,platformName:name,platformId:id,availability:!['크몽','숨고','프람피'].includes(name)?'unsupported':platform.qa_enabled&&platform.operations.IMPORT!=='unsupported'?'supported':platform.operations.IMPORT,nameOf,lessonName,savedFor:url=>listingsOf(id).find(x=>x.url===url),canDetail:exactDetail,
+    const again=detailAuth?loginButton():lookButton('다시 조회','secondary');
+    const serviceEnabled=Array.isArray(platform.prompie_service_labels)&&!finalPartial&&authConfirmed(id)&&serviceGroups.length>0;
+    const table=createResults({items,serviceGroups,onServiceRemove:serviceEnabled?g=>prepareMembership(source,'REMOVE',g.label,items):null,platformName:name,platformId:id,availability:platform.operations.IMPORT,nameOf,lessonName,savedFor:url=>{const matches=listingsOf(id).filter(x=>x.url===url);return matches.length===1?matches[0]:undefined;},canDetail:exactDetail,connectionUnknown:url=>data.unread.size>0||listingsOf(id).filter(x=>x.url===url).length>1,
       onImport:authConfirmed(id)?send:null,
       onUpdate:authConfirmed(id)&&updateSupported?beginUpdate:null,
       onDelete:authConfirmed(id)&&deleteSupported?beginDelete:null});
@@ -440,8 +547,8 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
       begin(url){importing=true;table.lock(true);again.disabled=true;table.busy(url,true);},
       finish(url,...content){importing=false;table.busy(url,false);table.lock(false);again.disabled=Boolean(locked)||retryWaiting();table.refresh(url);table.status(url,...content);if(!authConfirmed(id))table.lock(true);}
     };
-    const at=lastChecked(items);const paint=()=>draw({text:`방금 조회한 결과입니다.${at? ` ${clock(at)}`:''}`,content:[slot,unreadNotice,partly,table.element,...omittedCards].filter(Boolean),buttons:[again],guideId:'results',withCards:false});
-    if(message)slot.append(alertBox(message));if(!authConfirmed(id))table.lock(true);paint();drawList();refresh();
+    const at=lastChecked(items);const paint=()=>draw({text:`방금 조회한 결과입니다.${at? ` ${clock(at)}`:''}`,content:[slot,reconciliationNotice,exactNotice,unreadNotice,partly,table.element,...omittedCards].filter(Boolean),buttons:[again],guideId:'results',withCards:false});
+    if(message)slot.append(alertBox(message));if(!authConfirmed(id))table.lock(true);paint();drawList();
   }
   const refusal = (r) => (REFUSED.includes(r.code) ? `${r.code === 'NOT_FOUND' ? '조회 기록이나 가져올 레슨을 찾을 수 없습니다.' : r.message} 다시 조회한 뒤 골라 주세요.` : r.code === 'CSRF_INVALID' ? r.message : '불러오지 못했습니다. 잠시 후 다시 시도해 주세요. 고른 내용은 그대로 있습니다.');
 
@@ -486,11 +593,11 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     showSaved();
     const source=await api.call('W04',{params:{work_id:lookup.source}});
     if(gone)return;
-    if(source.ok&&source.data.status==='ended'){const required=authNeeded(id);showResults(lookup.source,source.data.results);if(required){markAuth(id,true);drawList();}}
+    if(source.ok&&source.data.status==='ended'){const required=authNeeded(id);await showResults(lookup.source,source.data.results,null,false,{targets:[],details:[]});if(required){markAuth(id,true);drawList();}}
     if(lookup.id===null)showUnknown(lookup,{ask:false});else follow(lookup);
   }
   let membershipKept=null;try{membershipKept=JSON.parse(store.getItem(membershipKey)??'null');}catch{/* invalid local state */}
-  if(membershipKept && platform.prompie_service_labels)resumeMembership(membershipKept);
+  if(membershipKept && platform.prompie_service_labels && membershipKept.kind!=='platform-membership')resumeMembership(membershipKept);
   else if (kept?.op === 'IMPORT') resumeImport(kept);
   else if (detailTarget && !locked) {
     showSaved(); const access=currentAccessFailure();
@@ -500,12 +607,13 @@ export async function platformsPage({ api, store, platformId, lessons, failed = 
     draw({text:access?name+' '+access.label:'수정할 등록물의 현재 정보를 확인합니다.',content:access?[alertBox(access.message,access.note,'warn')]:[],buttons:[b],withCards:true});
     if(lookNow&&authConfirmed(id)&&!access&&row)look(b,detailTarget,'UPDATE');
   }
-  else if (kept?.op==='READ' && kept.detailTarget) follow(kept);
+  else if (kept?.op==='READ' && (kept.detailTarget||kept.reconcileSource)) follow(kept);
   else if (platformId === null && kept) follow(kept);
   else showSaved();
   let entryChecked=false;
   return { element:shell.element,title:pageTitle(name),shown(){
-    if(membershipKept||entryChecked||platformId===null||!autoCheckAllowed||detailTarget||kept?.op==='IMPORT'||kept?.detailTarget)return;
+    if(membershipKept?.kind==='platform-membership'&&platform.prompie_service_labels){resumeMembershipWork(id);return;}
+    if(membershipKept||entryChecked||platformId===null||!autoCheckAllowed||detailTarget||kept?.op==='IMPORT'||kept?.detailTarget||kept?.reconcileSource)return;
     entryChecked=true;
     // A confirmed label is not proof that the remote session survived. Run the
     // existing list observation once, without permitting an interactive viewer.

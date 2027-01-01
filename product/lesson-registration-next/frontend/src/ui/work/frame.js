@@ -7,12 +7,12 @@ import { createShell } from '../shell.js';
 export const facts = (rows) => rows.flatMap(([name, value]) => [el('dt', {}, name), el('dd', {}, value)]);
 
 /** 대행 업무 네 단계가 함께 쓰는 틀. draw로 제목, 본문, 하단 버튼, 가이드를 한꺼번에 바꾼다. */
-export function createFrame({ steps, left = null }) {
-  const script = el('span', { class: 'page-head__script', 'aria-hidden': 'true' }); const title = el('h1', { tabindex: -1 }); const lead = el('p', { role: 'status' });
+export function createFrame({ steps, left = null, current = 'lessons' }) {
+  const script = el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }); const title = el('h1', { tabindex: -1 }); const lead = el('p', { role: 'status' });
   const slot = el('div', { class: 'ui-slot' }); const alerts = el('div', { class: 'ui-slot' }); const start = el('div', { class: 'ui-slot' }); const end = el('div', { class: 'ui-slot' }); const guide = el('div', { class: 'ui-slot' });
   const main = () => end.querySelector('.ui-btn--primary, .ui-btn--danger'); const sheetButton = button('', { grade: 'primary', onClick: () => main()?.click() });
   const right = createPanel({ side: 'right', title: '이 화면 가이드', content: guide, sheetAction: () => sheetButton });
-  const { element } = createShell({ current: 'lessons', steps, left, right, main: [el('header', { class: 'page-head' }, script, title, lead), alerts, slot], footStart: [start], footEnd: [end] });
+  const { element } = createShell({ current, steps, left, right, main: [el('header', { class: 'page-head' }, script, title, lead), alerts, slot], footStart: [start], footEnd: [end] });
   const frame = {
     element, title,
     draw(d) { script.textContent = d.script; title.textContent = d.title; lead.textContent = d.lead ?? ''; slot.replaceChildren(...d.content.filter(Boolean)); frame.foot(d.start ?? [], d.end ?? []); guide.replaceChildren(...guideContent(d.guide)); if (element.isConnected && document.activeElement === document.body) title.focus({ preventScroll: true }); },

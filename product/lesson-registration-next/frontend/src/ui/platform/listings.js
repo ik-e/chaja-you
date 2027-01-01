@@ -77,7 +77,7 @@ export function listingCard(x, { platformName, onImport, onUpdate, onDelete, onR
   const o = x.observation; const failure = o && failureText(o);
   const missing = x.missing || o?.registration_status?.state === 'absent'; const unsafe = missing || x.conflict || locked;
   const value = (name, f) => [fieldText(name, f), f.changed && el('b', { class: 'ui-badge ui-badge--accent' }, '직전 확인과 달라짐'), f.observed_at && el('span', { class: 'ui-sub' }, clock(f.observed_at))];
-  const rows = [['연결된 레슨', x.lessonId ? el('span', {}, x.lessonTitle ?? '연결됨') : el('span', { class:'ui-sub' }, '—')], ...listingFields(platformName, x.url, o).map(([label,name,field]) => [label,value(name,field)])];
+  const rows = [['연결된 레슨', x.connectionUnknown ? el('span',{class:'ui-sub'},'확인 필요') : x.lessonId ? el('span', {}, x.lessonTitle ?? '연결됨') : el('span', { class:'ui-sub' }, '—')], ...listingFields(platformName, x.url, o).map(([label,name,field]) => [label,value(name,field)])];
   return el('article', { class: 'ui-card listing' }, el('div', { class: 'ui-row listing__head' }, el('h2', {}, x.title ?? NO_TITLE), (x.targetKind==='soomgo_quote'||isSoomgoQuote(x.url)) && el('span',{class:'ui-badge ui-badge--outline'},'자주 쓰는 견적'), (x.targetKind==='soomgo_public_profile'||isSoomgoProfile(x.url)) && el('span',{class:'ui-badge ui-badge--outline'},'공개 프로필'), missing && el('span', { class: 'ui-badge ui-badge--warn' }, '외부 등록물 없음'), el('span', { class: 'ui-push' }), !missing && !x.conflict && observedLink(x, platformName)),
     failure && el('div', { class: 'ui-alert ui-alert--warn' }, failure), el('dl', { class: 'facts' }, rows.flatMap(([name, v]) => [el('dt', {}, name), el('dd', {}, v)])), !o && el('p', { class: 'ui-sub' }, '아직 상태를 조회하지 않았습니다.'), issue && el('p', {class:'ui-sub'}, issue), note,
     showActions && el('div',{class:'listing__actions'},
@@ -92,7 +92,7 @@ export function listingCard(x, { platformName, onImport, onUpdate, onDelete, onR
           actions:[{label:'취소',grade:'secondary',cancel:true},{label:'불러오기',grade:'primary',onClick:m=>m.close('done')}],
           onClose:result=>{delete by.dataset.importNotice;if(result==='done'&&by.isConnected&&!by.disabled)onImport({currentTarget:by});}});
       }}),
-      el('div',{class:'listing__actions-right'},onRecheck?button('다시 조회',{grade:'tertiary',disabled:locked||x.conflict||!x.lessonId,onClick:onRecheck}):button('수정',{grade:'tertiary',disabled:unsafe || !x.hasLatest || !onUpdate,onClick:onUpdate}),
+      el('div',{class:'listing__actions-right'},onRecheck?button('등록물 존재 확인',{grade:'tertiary',disabled:locked||x.conflict||!x.lessonId,onClick:onRecheck}):button('수정',{grade:'tertiary',disabled:unsafe || !x.hasLatest || !onUpdate,onClick:onUpdate}),
         button('외부 등록물 삭제',{grade:'danger-entry',disabled:unsafe || Boolean(onRecheck) || !onDelete || isSoomgoProfile(x.url),onClick:isSoomgoProfile(x.url)?null:onDelete}))),
     showActions && missing && el('p',{class:'ui-sub'},'외부 등록물이 없어 수정·삭제할 수 없습니다.'),
     showActions && x.lessonId && !x.hasLatest && el('p',{class:'ui-sub'},'수정하려면 레슨을 먼저 저장해 주세요.'));

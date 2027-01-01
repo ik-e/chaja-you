@@ -139,12 +139,14 @@ def test_runtime_local_soomgo_v6_actual_gate_composition(monkeypatch):
         assert policy.facts(1,_soomgo_candidate(5),Purpose.CREATE,target).availability!="supported"
     old_flag_only=create_runtime_app({**base,"CHAJAYOU_TEST_SOOMGO_V6_PROFILE_WRITE_ENABLED":"false","CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED":"true","CHAJAYOU_TEST_SOOMGO_V5_PROFILE_WRITE_ENABLED":"true"})
     assert old_flag_only.state.services.support_policy.facts(1,exact,Purpose.UPDATE,profile).availability!="supported"
-    # HTTPS development identity never inherits the local candidate, even with local switches supplied.
+    # HTTPS DevCell01 admits the separately reviewed V6 pin, not the local switches.
     origin="https://d111111abcdef8.cloudfront.net"
     app=create_runtime_app({**base,"PUBLIC_ORIGIN":origin,"TRUSTED_ORIGINS":origin,"REMOTE_VIEWER_BASE_URL":origin,
         "DEV_QA_REFERENCE_POLICY_ENABLED":"true","DEV_QA_CELL_NAME":"DevCell01","CHAJAYOU_DEPLOYMENT_ENV":"development",
         "CHAJAYOU_DEV_QA_ENABLED":"true","CHAJAYOU_DEV_QA_ORIGIN":origin,"BROWSER_EXTERNAL_WRITES_ENABLED":"true"})
-    assert app.state.services.support_policy.facts(1,exact,Purpose.CREATE,target).availability!="supported"
+    facts = app.state.services.support_policy.facts(1, exact, Purpose.CREATE, target)
+    assert facts.availability == "supported" and facts.reason_code == "development_qa_only"
+    assert app.state.services.support_policy.facts(1, _soomgo_candidate(5), Purpose.CREATE, target).availability != "supported"
 
 
 def test_discontinued_le_cannot_inherit_stored_local_or_dev_support():
@@ -176,3 +178,94 @@ def test_worker_rejects_discontinued_le_before_browser_creation():
         _profile(asdict(profile))
     assert exc.value.status_code==403
     assert exc.value.detail=="platform_support_discontinued"
+
+
+def test_suspended_mule_blocks_every_purpose_and_worker():
+    from dataclasses import asdict, replace
+    from app.adapters.browser.profile import ReadProfile
+    from app.browser_worker import _profile
+    from app.services.reference.service import DiscontinuedPlatformSupport, LocalMuleValidationSupport, LocalMuleOwnerQASupport, StoredPlatformSupport
+    from fastapi import HTTPException
+    import pytest
+    seeds={s.key:s for s in load_seeds()}
+    row=replace(platform_row(seeds["mule"],4),is_supported=True)
+    for underlying in (StoredPlatformSupport(),LocalMuleValidationSupport(StoredPlatformSupport(),row.reference),LocalMuleOwnerQASupport(StoredPlatformSupport())):
+        policy=DiscontinuedPlatformSupport(underlying)
+        assert not policy.qa_candidate(row)
+        assert all(policy.facts(4,row,p).availability=="unsupported" for p in Purpose)
+        assert policy.bindings_for(4,row)==()
+    profile=ReadProfile(4,"https://www.mule.co.kr","/","/bbs/info/lesson","input[type=email]")
+    with pytest.raises(HTTPException) as exc:
+        _profile(asdict(profile))
+    assert exc.value.status_code==403
+    assert exc.value.detail=="platform_support_suspended"
+
+
+
+def test_dev_exact_v6_target_scope_without_local_workbench_flags(monkeypatch):
+    from dataclasses import replace
+    from uuid import uuid4
+
+    from app.adapters.browser.worker_client import BrowserWorkerClient
+    from app.adapters.platform_seed.release_references import load_reviewed_release_seeds
+    from app.main import create_runtime_app
+    from app.ports.types import CreateTarget, ExternalDetail, LinkedDetail, PlatformList
+
+    monkeypatch.setattr(BrowserWorkerClient, "check_ready", lambda self, **kwargs: True)
+    monkeypatch.setattr("app.services.reference.revision_support.run_read", lambda factory, read: [])
+    origin = "https://d111111abcdef8.cloudfront.net"
+    env = {
+        "DB_DSN": "postgresql://app:synthetic@127.0.0.1:5432/postgres",
+        "GOOGLE_CLIENT_ID": "synthetic.apps.googleusercontent.com",
+        "SESSION_SECRET": "s" * 48,
+        "PUBLIC_ORIGIN": origin,
+        "TRUSTED_ORIGINS": origin,
+        "REMOTE_VIEWER_BASE_URL": origin,
+        "DEV_QA_REFERENCE_POLICY_ENABLED": "true",
+        "DEV_QA_CELL_NAME": "DevCell01",
+        "EXTERNAL_EXECUTION_ENABLED": "true",
+        "BROWSER_EXTERNAL_WRITES_ENABLED": "true",
+        "CHAJAYOU_DEPLOYMENT_ENV": "development",
+        "CHAJAYOU_DEV_QA_ENABLED": "true",
+        "CHAJAYOU_DEV_QA_ORIGIN": origin,
+        "BROWSER_WORKER_URL": "http://browser-worker:8100",
+        "BROWSER_WORKER_TOKEN": "s" * 48,
+    }
+    policy = create_runtime_app(env).state.services.support_policy
+    seeds = {seed.key: seed for seed in load_reviewed_release_seeds()}
+    exact = platform_row(seeds["soomgo"], 2)
+    quote_url = "https://api.soomgo.com/v2/quote/bookmarks/17"
+    quote = LinkedDetail(2, uuid4(), quote_url)
+    profile = LinkedDetail(2, uuid4(), "https://soomgo.com/profile/users/1?from=my_info_preview")
+    create = CreateTarget(2, uuid4())
+    assert policy.qa_candidate(exact)
+    assert all(policy.facts(2, exact, purpose).availability == "supported" for purpose in Purpose)
+    for purpose, target in (
+        (Purpose.CREATE, create), (Purpose.DELETE, quote), (Purpose.UPDATE, quote),
+        (Purpose.UPDATE, profile), (Purpose.READ, PlatformList(2)),
+        (Purpose.READ, quote), (Purpose.IMPORT, ExternalDetail(2, quote_url)),
+        (Purpose.IMPORT, ExternalDetail(2, profile.url)),
+    ):
+        facts = policy.facts(2, exact, purpose, target)
+        assert facts.availability == "supported" and facts.reason_code == "development_qa_only"
+    for purpose, target in (
+        (Purpose.CREATE, profile), (Purpose.DELETE, profile),
+        (Purpose.DELETE, PlatformList(2)), (Purpose.UPDATE, create),
+        (Purpose.UPDATE, LinkedDetail(2, uuid4(), "https://soomgo.com/unreviewed")),
+    ):
+        assert policy.facts(2, exact, purpose, target).availability == "unsupported"
+    tampered = deepcopy(exact.reference)
+    tampered["pages"][0]["page_url"] += "?changed=1"
+    for row in (replace(exact, reference=tampered, is_supported=True), _soomgo_candidate(5)):
+        assert not policy.qa_candidate(row)
+        assert all(policy.facts(2, row, p).availability != "supported" for p in Purpose)
+    for name in ("kmong", "prompie", "hiphopplaya"):
+        row = platform_row(seeds[name])
+        assert policy.facts(row.id, row, Purpose.READ).availability == "supported"
+    for name in ("mule", "hiphople"):
+        row = platform_row(next(s for s in load_seeds() if s.key == name))
+        assert not policy.qa_candidate(row)
+        assert all(policy.facts(row.id, row, p).availability == "unsupported" for p in Purpose)
+
+    ordinary = create_runtime_app({**env, "DEV_QA_REFERENCE_POLICY_ENABLED": "false"}).state.services.support_policy
+    assert ordinary.facts(2, exact, Purpose.CREATE, create).availability != "supported"

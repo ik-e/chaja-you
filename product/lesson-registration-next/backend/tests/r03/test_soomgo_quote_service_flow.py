@@ -296,3 +296,35 @@ def test_v6_common_api_quote_crud_and_profile_companion(monkeypatch):
     monkeypatch.setattr(sys.modules[__name__],'REF',candidate)
     test_quote_list_import_create_update_delete_and_profile_scope(monkeypatch)
     test_common_source_profile_and_quote_independent_approvals(monkeypatch)
+
+
+def test_first_profile_link_rejects_second_stale_discovery_and_keeps_source_preparations_separate(monkeypatch):
+    h,c,csrf,a,state,calls=service(monkeypatch)
+    first,first_data=read(c,csrf)
+    second,second_data=read(c,csrf)
+    assert first!=second
+    assert all(next(i for i in data['items'] if i['url']==PROFILE)['lesson_id'] is None
+               for data in (first_data,second_data))
+    def link(work):
+        return mutate(c,'POST','/imports',csrf,json={'work_id':work,'targets':[{'platform_id':2,'url':PROFILE,'lesson_id':None}]})
+    imported=link(first);assert imported.status_code==202,imported.text
+    result=c.get(imported.headers['location']).json()['data']['results'][0]
+    assert result['result']=='confirmed',result
+    p=UUID(result['lesson_id'])
+    baseline=h.db.lessons.get(p,a)
+    stale=link(second);assert stale.status_code==409,stale.text
+    assert [row.id for row in h.db.lessons.list_active(a) if any(v['url']==PROFILE for v in row.applied or [])]==[p]
+    _,fresh=read(c,csrf)
+    assert next(i for i in fresh['items'] if i['url']==PROFILE)['lesson_id']==str(p)
+    def source(summary):
+        content=latest('Quote','Original profile service description, unchanged by quote-only approval.',65000)
+        content['profile']={'activity_name':'Teacher','summary':summary}
+        return seed_lesson(h,a,latest=content)
+    s1,s2=source('First source intro'),source('Second source intro')
+    obs,_=read(c,csrf,p)
+    d1=_profile_prepare(c,csrf,p,s1,obs).json()['data']
+    d2=_profile_prepare(c,csrf,p,s2,obs).json()['data']
+    assert d1['targets'][0]['executable'] and d2['targets'][0]['executable']
+    assert d1['preparation_id']!=d2['preparation_id']
+    assert [d['targets'][0]['changes'][0]['after'] for d in (d1,d2)]==['First source intro','Second source intro']
+    assert not calls and h.db.lessons.get(p,a)==baseline

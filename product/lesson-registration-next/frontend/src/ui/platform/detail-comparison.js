@@ -15,7 +15,7 @@ export function detailComparison({ platformName, rows, onApply }) {
   const selected = new Map();
   const list = el('div', { class: 'detail-comparison', role: 'group', 'aria-label': `${platformName} 상세 비교` });
   const heading = el('h2', {}, `${platformName} 상세 비교`);
-  const hint = el('p', { class: 'ui-sub' }, '목록 조회와 개별 상세 확인은 다릅니다. 외부 관측은 차자유 저장값을 바꾸지 않습니다. 선택한 값은 편집본에만 반영하며, 저장을 눌러야 차자유에 저장됩니다.');
+  const hint = el('p', { class: 'ui-sub' }, '목록 조회와 개별 상세 확인은 다릅니다. 외부 관측은 올리오 저장값을 바꾸지 않습니다. 선택한 값은 편집본에만 반영하며, 저장을 눌러야 올리오에 저장됩니다.');
   const body = el('div', { class: 'detail-comparison__rows' });
   const apply = button('외부값을 편집본에 적용', { grade: 'secondary', disabled: true, onClick: () => onApply([...selected.values()]) });
   for (const row of rows) {
@@ -24,7 +24,7 @@ export function detailComparison({ platformName, rows, onApply }) {
     if (row.state === 'changed' || row.state === 'same') {
       cells.push(el('div', { class: 'detail-comparison__values' },
         el('div', {}, el('span', { class: 'ui-sub' }, '외부 관측값'), el('p', {}, display(row.external, row.unit))),
-        el('div', {}, el('span', { class: 'ui-sub' }, '차자유 저장값'), el('p', {}, display(row.saved, row.unit)))));
+        el('div', {}, el('span', { class: 'ui-sub' }, '올리오 저장값'), el('p', {}, display(row.saved, row.unit)))));
       if (row.observed_at) cells.push(el('span', { class: 'ui-sub' }, `외부 확인 ${new Date(row.observed_at).toLocaleString('ko-KR')}`));
       if (row.evidence_ref) cells.push(el('span', { class: 'ui-sub' }, `출처 ${row.evidence_ref}`));
       if (row.state === 'changed' && row.values?.length) {
@@ -36,7 +36,7 @@ export function detailComparison({ platformName, rows, onApply }) {
         cells.push(el('label', { class: 'ui-check' }, check, el('span', {}, '이 외부값을 편집본에 적용')));
       }
     } else if (row.state === 'unsupported' && row.external !== null && row.external !== undefined) {
-      cells.push(el('p', { class: 'ui-sub' }, `외부 관측: ${display(row.external, row.unit)} · 차자유 입력과 의미를 잃지 않고 대응할 수 없어 가져오기를 제공하지 않습니다.`));
+      cells.push(el('p', { class: 'ui-sub' }, `외부 관측: ${display(row.external, row.unit)} · 올리오 입력과 의미를 잃지 않고 대응할 수 없어 가져오기를 제공하지 않습니다.`));
       if (row.observed_at) cells.push(el('span', { class: 'ui-sub' }, `외부 확인 ${new Date(row.observed_at).toLocaleString('ko-KR')}`));
     }
     body.append(el('section', { class: 'detail-comparison__row' }, ...cells));

@@ -31,7 +31,7 @@ def test_api_registry_matches_published_contract():
 def test_task_actions_match_registry_v02_with_reconciliation_overlay():
     assert TASK_ACTIONS == {"EXTERNAL_WORK", "EXTERNAL_GOAL", "CREATE_EXTERNAL", "UPDATE_EXTERNAL", "DELETE_EXTERNAL",
                             "OBSERVE_REFERENCE", "REFERENCE_RUN", "RESTORE_REFERENCE", "REFERENCE_INCIDENT",
-                            "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE", "RECONCILE_APPLIED_DELETE"}
+                            "CLEANUP_RESOURCES", "RECORD_CONSENT", "CREATE_AUTH_PROFILE", "RECORD_AUTH_EVIDENCE", "RECONCILE_APPLIED_DELETE", "RECONCILE_PROFILE_BASELINE"}
 
 
 @pytest.mark.parametrize("action,is_error,expected", [

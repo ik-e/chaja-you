@@ -42,7 +42,7 @@ function baseHandlers(state) {
     A02: () => ({ message: '인증되었습니다.', data: { settings: { ...state.settings } } }),
     A03: () => { state.retired = true; return { message: '계정이 폐기되었습니다.', data: null, cookies: CLEAR }; },
     A04: () => ({ message: '로그아웃되었습니다.', data: null, cookies: CLEAR }),
-    A05: ({ body }) => { state.settings = { ...state.settings, ...body }; return { message: '설정이 변경되었습니다.', data: { settings: { ...state.settings } } }; },
+    A05: ({ body }) => { state.settings = { ...state.settings, ...body }; if(Object.hasOwn(body,'background_access')) { if(body.background_access)delete state.settings.background_access_decided;else state.settings.background_access_decided=true; } return { message: '설정이 변경되었습니다.', data: { settings: { ...state.settings } } }; },
     ...lessonHandlers(state, MockError), ...workHandlers(state, MockError),
     P01: () => ({ message: '조회했습니다.', data: state.platforms }),
   };

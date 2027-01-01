@@ -27,7 +27,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
     const count = el('span', { class: 'ed-section__count' }); const body = el('div', { class: 'ed-section__body' });
     return { count, body, element: el('details', { class: 'ed-section', open: i === 0 || (i === 1 && !foldEmptyPackage && form.packages.length <= 1) }, el('summary', {}, el('h2', {}, `${i + 1}. ${name}`), count), body) };
   });
-  const card = el('section', { class: 'ui-card write-card', 'aria-label': '저장 전 확인' }, el('div', { class: 'ui-row' }, el('h2', {}, '저장 전 확인'), status), el('p',{class:'ui-sub'}, '입력란별 필수·조건부 표시는 플랫폼 레퍼런스와 신규 등록 변환 기준입니다. 모든 플랫폼의 항목을 채울 필요는 없습니다. 선택 대상·카테고리와 기존 등록값에 따라 실제 필수 여부는 준비 검사에서 확정합니다.'));
+  const card = el('section', { class: 'ui-card write-card', 'aria-label': '저장 전 확인' }, el('div', { class: 'ui-row' }, el('h2', {}, '저장 전 확인'), status), el('p',{class:'ui-sub'}, '선택한 플랫폼에 필요한 항목은 준비 검사에서 확인합니다.'));
 
   const liveErrors=({errors,pending})=>new Map([...errors].filter(([k])=>!pending.has(k)));
   function changed() { if (form.publicLinks.some(l=>l.kind||l.url)) form.publicLinksPresent=true; fields.update(liveErrors(readForm(form,links)));count();onChange(); }

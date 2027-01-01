@@ -45,8 +45,7 @@ textarea.ui-input { resize: vertical; }
 .ed-section > summary { display: flex; align-items: center; gap: var(--sp-8); min-height: 56px; padding: 0 20px; border-radius: 13px; background: var(--c-surface-2); list-style: none; cursor: pointer; }
 .ed-section > summary::-webkit-details-marker, .ed-more > summary::-webkit-details-marker { display: none; }
 .ed-section[open] > summary { border-radius: 13px 13px 0 0; }
-.ed-section > summary::before, .ed-more > summary::before { content: "▸"; margin-right: 4px; color: var(--c-ink-2); }
-.ed-section[open] > summary::before, .ed-more[open] > summary::before { content: "▾"; }
+
 .ed-section h2 { font-size: var(--fs-16); font-weight: 800; }
 .ed-section__count { margin-left: auto; color: var(--c-sub); font-size: var(--fs-13); font-weight: 700; }
 .ed-section > summary .progress { width: 86px; height: 7px; background: var(--c-line-strong); }
@@ -154,8 +153,7 @@ textarea.ui-input { resize: vertical; }
 .side-view video { max-width: 100%; max-height: 320px; }
 .ed-subsection { border: 1px solid var(--c-line); border-radius: var(--r-12); min-width: 0; }
 .ed-subsection > summary { display:flex; align-items:center; gap:8px; background:var(--c-surface-2); padding:12px 16px; border-radius:10px; cursor:pointer; list-style:none; }
-.ed-subsection > summary::before { content:'▸'; }
-.ed-subsection[open] > summary::before { content:'▾'; }
+
 .ed-subsection > summary h4 { margin:0; font-weight:800; font-size:var(--fs-14); }
 .ed-subsection > .ed-section__body { padding:16px; }
 .ed-material, .ed-material-legacy { display:grid; gap:8px; min-width:0; }
@@ -166,3 +164,10 @@ textarea.ui-input { resize: vertical; }
 /* Existing schedule-row identity is retained in invisible group containers; visually one continuous slot list. */
 .ed-time-group { display: contents; }
 .ed-location-card { border: 1px solid var(--c-line-strong); background: var(--c-surface); }
+
+/* Accordions use one unboxed expansion mark at the trailing edge of the whole heading. */
+.ed-more > summary { display: flex; align-items: center; gap: var(--sp-8); }
+:is(.ed-section,.ed-subsection,.ed-more) > summary::after { content: ''; flex: none; margin-left: auto; width: 16px; height: 16px; color: var(--c-ink-2); background: linear-gradient(currentColor,currentColor) center/12px 1.5px no-repeat, linear-gradient(currentColor,currentColor) center/1.5px 12px no-repeat; }
+:is(.ed-section,.ed-subsection,.ed-more)[open] > summary::after { background: linear-gradient(currentColor,currentColor) center/12px 1.5px no-repeat; }
+.ed-section > summary::after { margin-left: 4px; }
+.ed-section > summary:hover, .ed-subsection > summary:hover { background: var(--c-surface-3); }

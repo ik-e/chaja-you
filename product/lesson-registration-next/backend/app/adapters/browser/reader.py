@@ -565,7 +565,26 @@ class PlaywrightReadAdapter:
                 if self._needs_login(page, profile):
                     return result(ObservationStatus.AUTH_REQUIRED, observed_at)
                 if gone():
-                    # A redirect to the board/list is not an exact missing-ID witness.
+                    # HipHopPlaya returns HTTP 200 on its board list for a deleted
+                    # detail. A linked advert may be absent only after the exact
+                    # ID is checked against a complete authenticated owner list.
+                    # Public list redirects alone, partial reads and auth failures
+                    # must never disconnect a lesson.
+                    if (status == 200 and profile.origin == "https://hiphopplaya.com"
+                            and isinstance(target, LinkedDetail) and isinstance(reference, dict)
+                            and type(reference.get("version")) is int and reference["version"] >= 3):
+                        from app.adapters.browser.board import PLAYA, _id
+                        from app.adapters.browser.board_read import read_playa_own
+                        ident = _id(PLAYA.detail, target.url)
+                        if ident is not None:
+                            owner_status, items = read_playa_own(page, reference)
+                            if owner_status is ObservationStatus.AUTH_REQUIRED:
+                                return result(owner_status)
+                            ids = [_id(PLAYA.detail, item.get("url", "")) for item in items]
+                            if (owner_status is ObservationStatus.CONFIRMED
+                                    and None not in ids and len(set(ids)) == len(ids)
+                                    and ident not in ids):
+                                return result(ObservationStatus.NOT_FOUND, reason="owner_inventory_exact_absence")
                     return result(ObservationStatus.UNKNOWN,observed_at,reason="detail_redirect_unconfirmed")
                 if status is not None and status < 400 and title_at is not None and page.query_selector(title_at) is None:
                     return result(ObservationStatus.UNKNOWN, observed_at, reason="structure_changed")

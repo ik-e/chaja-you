@@ -2,6 +2,7 @@ import { companionResult } from '../work/soomgo-profile.js';
 import { platformName, titleOf } from '../../core/lesson-list.js';
 import { readPrepared } from '../../core/preparation.js';
 import { currentSummaryText } from '../../core/work-results.js';
+import { estimateWork } from '../../core/work-estimates.js';
 import { watchWork } from '../../core/work-state.js';
 import { stepStates } from '../../core/work-steps.js';
 import { idsOf, operationName, priceOnly, retrySelection } from '../../core/work-targets.js';
@@ -50,7 +51,7 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
     const endedText = (t) => {
       const result = now.work?.results?.find((x) => x.platform_id === t.platform_id && x.lesson_id === t.lesson_id);
       if (!result) return '업무 종료 · 플랫폼별 인증/반영 상태 미확인';
-      if (result.external_effect === 'confirmed') return result.applied_update === 'confirmed' || result.applied_update === 'not_required' ? '플랫폼 반영 확인' : '외부 반영 확인 · 차자유 기록 확인 필요';
+      if (result.external_effect === 'confirmed') return result.applied_update === 'confirmed' || result.applied_update === 'not_required' ? '플랫폼 반영 확인' : '외부 반영 확인 · 올리오 기록 확인 필요';
       if (result.external_effect === 'failed') return '플랫폼 반영 실패';
       if (result.external_effect === 'not_reached') return result.error?.code === 'EXTERNAL_AUTH_REQUIRED' ? '로그인 필요 · 외부 반영 전 중단' : '외부 반영 시작 전 중단';
       return '플랫폼 반영 여부 미확인';
@@ -61,13 +62,15 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
       const effect = p?.external_effect;
       const done = effect === 'confirmed' ? (p.applied_update === 'confirmed' || p.applied_update === 'not_required' ? '반영 확인' : '외부 확인 · 기록 확인 필요') : effect === 'unknown' ? '결과 확인 필요' : '반영되지 않음';
       const text = ended() ? endedText(t) : p?.state === 'ended' ? done : mine ? [el('span', { class: 'ui-badge ui-badge--warn' }, '로그인 필요'), ' 로그인을 기다리고 있습니다'] : p?.state === 'running' ? '처리 중' : p?.state === 'pending' ? '대기 중' : '차례대로 처리합니다';
-      return el('tr', { class: mine ? null : 'is-waiting' }, el('th', { scope: 'row' }, many ? `${nameOf(t.platform_id)} · ${lessonTitle(t.lesson_id)}` : nameOf(t.platform_id)), el('td', {}, text));
+      const estimate = !ended() && p?.state !== 'ended' && estimateWork(nameOf(t.platform_id), operation);
+      return el('tr', { class: mine ? null : 'is-waiting' }, el('th', { scope: 'row' }, many ? `${nameOf(t.platform_id)} · ${lessonTitle(t.lesson_id)}` : nameOf(t.platform_id)), el('td', {}, text, estimate && el('span',{class:'ui-sub work-estimate'},' · 예상 '+estimate)));
     };
-    return targets.length > 0 && el('section', { class: 'ui-card' }, el('h2', {}, `승인한 곳 ${targets.length}${many ? '건' : '곳'}`), el('table', { class: 'work-list' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '플랫폼'), el('th', { scope: 'col' }, '지금 상태'))), el('tbody', {}, targets.map(row))));
+    const hasEstimate=!ended()&&targets.some(t=>estimateWork(nameOf(t.platform_id),operation));
+    return targets.length > 0 && el('section', { class: 'ui-card' }, el('h2', {}, `승인한 곳 ${targets.length}${many ? '건' : '곳'}`), el('table', { class: 'work-list' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '플랫폼'), el('th', { scope: 'col' }, '지금 상태'))), el('tbody', {}, targets.map(row))), hasEstimate&&el('p',{class:'ui-sub'},'예상 시간은 플랫폼별 처리 기준이며 대기·로그인 시간은 제외됩니다.'));
   }
   function drawBanner() {
     const { phase, paused, interaction } = now; const stopped = paused ? ' 자동 확인을 멈췄습니다. 지금 상태 확인을 눌러 주세요.' : ''; const name = waitingName();
-    const [text, more] = { login: [`${name} 로그인이 필요합니다.`, `로그인하면 이미 승인한 내용만 이어서 처리합니다.`], settling: ['결과를 정리하고 있습니다.', stopped], lost: ['지금 상태를 확인하지 못했습니다.', `업무는 계속되고 있을 수 있습니다.${stopped}`], ended: ['결과가 나왔습니다.', '결과 보기를 누르면 플랫폼마다 확인할 수 있습니다.'] }[phase] ?? [DOING, '플랫폼 로그인이 필요하면 여기에 알려 드립니다.'];
+    const [text, more] = { login: [`${name} 로그인이 필요합니다.`, `로그인하면 이미 승인한 내용만 이어서 처리합니다.`], settling: ['결과를 정리하고 있습니다.', stopped], lost: ['지금 상태를 확인하지 못했습니다.', `업무는 계속되고 있을 수 있습니다.${stopped}`], ended: ['결과가 나왔습니다.', '결과 보기를 누르면 플랫폼마다 확인할 수 있습니다.'] }[phase] ?? [DOING, ''];
     if (status.textContent !== text) status.textContent = text; if (detail.textContent !== more) detail.textContent = more; badge.show(phase === 'login' ? interaction.expires_at : null); endless.element.hidden = phase === 'login' || phase === 'ended' || paused;
   }
   function draw() {
@@ -78,10 +81,10 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
     // 확인할 때마다 다시 그리면 누르려던 버튼의 초점을 잃는다. 보이는 것이 바뀔 때만 그린다.
     const key = [view, stage, name, JSON.stringify(now.progress ?? [])].join('|'); if (key === drawn) return; drawn = key;
     const act = ended() ? button('결과 보기', { grade: 'primary', onClick: () => open('result') }) : name && login.button(name); const watching = !ended() && checkButton(); const toLogin = button('플랫폼 로그인으로 돌아가기', { grade: act ? 'secondary' : 'primary', onClick: () => open('login') });
-    const put = (d) => { page.title = `${d.title} · 차자유 레슨`; if (frame.element.isConnected) document.title = page.title; frame.draw(d); };
+    const put = (d) => { page.title = `${d.title} · 올리오`; if (frame.element.isConnected) document.title = page.title; frame.draw(d); };
     if (view === 'write') put({ script: 'write', title: operation === 'DELETE' ? '삭제 대상 확인' : operation === 'UPDATE' ? '수정 대상 확인' : '등록 대상 확인', lead: APPROVED, guide: 'work-login', content: [banner, el('section', { class: 'ui-card' }, el('h2', {}, `승인한 할 일: ${operation ? operationName(operation) : '확인 중'}`), el('ul', { class: 'ui-list' }, targets.map((t) => el('li', {}, `${lessonTitle(t.lesson_id)} → ${nameOf(t.platform_id)}${priceOnly(t)?' · 금액만 수정':''}`))))], end: [toLogin, act] });
     else if (view === 'approve') put({ script: 'approve', title: '승인한 내용', lead: APPROVED, guide: 'work-login', content: [banner, el('div', { class: 'review-grid' }, approved.targets.map((t) => reviewCard(readPrepared(t, operation), { name: nameOf(t.platform_id), title: lessonTitle(t.lesson_id), operation, approved: true }).element))], start: [button('레슨 작성 내용 보기', { grade: 'tertiary', onClick: () => open('write') })], end: [toLogin, act] });
-    else if (view === 'login') put({ script: 'login', title: '업무 진행 · 필요 시 로그인', guide: 'work-login', content: [banner, targetTable(), !ended() && el('p', { class: 'ui-sub' }, '다른 화면으로 가도 업무는 계속됩니다. 위쪽 [진행 중 업무]에서 다시 볼 수 있습니다.')], start: [watching, details('요청 번호 보기')], end: [prev(approved ? 'approve' : 'write'), act] });
+    else if (view === 'login') put({ script: 'login', title: '업무 진행 · 필요 시 로그인', guide: 'work-login', content: [banner, targetTable(), !ended() && el('p', { class: 'ui-sub' }, '다른 화면에서도 [진행 중 업무]를 확인할 수 있습니다.')], start: [watching, details('요청 번호 보기')], end: [prev(approved ? 'approve' : 'write'), act] });
     else showResult(put);
   }
   function showResult(put) {
@@ -94,7 +97,7 @@ export async function workRunPage({ api, desk, toast, workId, view = 'login', le
     put({ script: 'result', title: '결과 확인', lead: currentSummaryText(results, operation, now.work.current_checks ?? []), guide: 'work-result', content: [prior,companionResult(record?.soomgoCompanion??(desk.session?.work===workId?desk.session.soomgoCompanion:null)),...resultCards({ results, currentChecks: now.work.current_checks ?? [], operation, nameOf, titleOf: lessonTitle, fresh: !arrived, onRetry: retry, onLook: (id, lessonId) => { desk.look = id; desk.detailLook = lessonId ? { platform_id: id, lesson_id: lessonId } : null; go(`#/platforms/${id}`); } }),remaining], start: [details('오류 상세와 요청 번호', results)], end: [prev('login'), linkButton(home[0], { grade: next?'secondary':'primary', href: home[1] }),next] }); arrived = true;
   }
   function showGone() {
-    desk.seen(workId); login.close(); badge.stop(); steps.update(stepStates({ stage: 'write', view: 'write' })); page.title = '업무 · 차자유 레슨';
+    desk.seen(workId); login.close(); badge.stop(); steps.update(stepStates({ stage: 'write', view: 'write' })); page.title = '업무 · 올리오';
     frame.draw({ script: 'login', title: '업무 진행 · 필요 시 로그인', guide: 'work-login', end: [linkButton('레슨 목록 보기', { grade: 'primary', href: '#/lessons' })], content: [el('div', { class: 'ui-alert ui-alert--error', role: 'alert' }, el('span', {}, '업무를 찾을 수 없습니다. 등록 결과는 플랫폼 화면에서 조회해 확인해 주세요.'))] });
   }
 

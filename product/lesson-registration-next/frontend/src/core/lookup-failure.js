@@ -2,7 +2,7 @@
 // Only this UI tab is covered; do not use it as a server-wide rate-limit guarantee.
 export const LOCAL_LOOKUP_COOLDOWN_MS = 5 * 60 * 1000;
 const ACCESS_REASONS = Object.freeze({
-  http_429: { code:'OBSERVATION_UNKNOWN', label:'요청 제한 (429)', message:'외부 플랫폼이 요청을 제한했습니다. 로그인 실패가 아닙니다.', note:'차자유는 요청 제한 결과를 받은 뒤 최소 5분간 이 화면에서 다시 조회하지 않습니다. 플랫폼의 실제 제한 시간은 확인되지 않았으며, 이후에도 직접 요청해야 합니다.' },
+  http_429: { code:'OBSERVATION_UNKNOWN', label:'요청 제한 (429)', message:'외부 플랫폼이 요청을 제한했습니다. 로그인 실패가 아닙니다.', note:'올리오는 요청 제한 결과를 받은 뒤 최소 5분간 이 화면에서 다시 조회하지 않습니다. 플랫폼의 실제 제한 시간은 확인되지 않았으며, 이후에도 직접 요청해야 합니다.' },
   http_403: { code:'OBSERVATION_UNKNOWN', label:'접근 거부 (403)', message:'외부 플랫폼이 접근을 거부했습니다. 로그인 실패가 아닙니다.', note:'이전에 확인한 내용은 그대로 둡니다. 접근 가능 여부를 확인한 뒤 필요한 경우 직접 다시 조회하세요.' },
   read_support_unverified: { code:'OBSERVATION_BLOCKED', label:'조회 지원 미확인', message:'이 플랫폼의 등록물 조회 경로가 아직 검증되지 않았습니다.', note:'로그인 요청은 시작하지 않았습니다.' },
   read_support_unsupported: { code:'OBSERVATION_BLOCKED', label:'조회 미지원', message:'이 플랫폼은 현재 등록물 조회를 지원하지 않습니다.', note:'로그인 요청은 시작하지 않았습니다.' },

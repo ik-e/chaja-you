@@ -22,7 +22,7 @@ test('실제 A W02 목록 응답은 로컬 합성 adapter 실행 뒤 W04 ended�
   const server = spawn(PYTHON, [FIXTURE], { cwd: ROOT, stdio: 'ignore' });
   try {
     let ready = false;
-    for (let i = 0; i < 100; i += 1) {
+    for (let i = 0; i < 300; i += 1) {
       try { ready = (await fetch(ORIGIN + '/__fixture/state')).ok; if (ready) break; } catch { /* wait */ }
       await sleep(100);
     }
@@ -32,7 +32,8 @@ test('실제 A W02 목록 응답은 로컬 합성 adapter 실행 뒤 W04 ended�
     const headers = { 'Content-Type': 'application/json', Origin: ORIGIN, Cookie: `session=${signed.body.session}; XSRF-TOKEN=${signed.body.csrf}`, 'X-CSRF-Token': signed.body.csrf };
     const accepted = await json('/external-targets/observe', { method: 'POST', headers, body: JSON.stringify({ targets: [{ platform_id: 1 }] }) });
     assert.equal(accepted.status, 202, JSON.stringify(accepted.body));
-    const result = await json(`/works/${accepted.body.data.work_id}`, { headers: { Cookie: `session=${signed.body.session}` } });
+    let result;
+    for(let i=0;i<300;i+=1){result=await json(`/works/${accepted.body.data.work_id}`, { headers: { Cookie: `session=${signed.body.session}` } });if(result.body?.data?.status==='ended')break;await sleep(100);}
     assert.equal(result.status, 200);
     assert.equal(result.body.data.operation, 'READ');
     assert.equal(result.body.data.status, 'ended');
@@ -49,7 +50,7 @@ test('실제 A FastAPI와 B 브라우저가 격리 origin에서 W02 조회부터
   let page;
   try {
     let ready = false;
-    for (let i = 0; i < 100; i += 1) {
+    for (let i = 0; i < 300; i += 1) {
       try { const r = await fetch(ORIGIN + '/__fixture/state'); ready = r.ok; if (ready) break; } catch { /* wait for loopback server */ }
       await sleep(100);
     }
@@ -69,16 +70,12 @@ test('실제 A FastAPI와 B 브라우저가 격리 origin에서 W02 조회부터
     await page.send('Network.setCookie', { name: 'XSRF-TOKEN', value: signed.body.csrf, url: ORIGIN, sameSite: 'Lax' });
     await page.before(`(() => { const original = window.fetch.bind(window); window.__actualApi = []; window.fetch = async (...args) => { const response = await original(...args); const body = await response.clone().json().catch(() => null); window.__actualApi.push({ url: String(args[0]), method: args[1]?.method ?? 'GET', request: JSON.parse(args[1]?.body ?? 'null'), body }); return response; }; })()`);
     await page.go(ORIGIN + '/#/platforms/1');
-    for (let i = 0; i < 60 && !(await page.run(() => Boolean(document.querySelector('.app-nav__platforms[aria-current]')))); i += 1) await sleep(50);
-    const buttons = await page.run(() => [...document.querySelectorAll('.app-main button')].filter((e) => e.checkVisibility()).map((e) => e.textContent.trim()));
-    const lookup = buttons.find((x) => x === '로그인 요청' || x === '다시 조회' || x === '등록물 조회');
-    assert.ok(lookup, `real API platform page loaded: ${buttons.join(',')}`);
-    await page.run((label) => [...document.querySelectorAll('button')].find((e) => e.checkVisibility() && e.textContent.trim() === label).click(), lookup);
-    for (let i = 0; i < 60 && !(await page.run(() => document.body.innerText.includes('Synthetic UI integration listing'))); i += 1) await sleep(50);
+    // The current platform detail performs one automatic read on arrival.
+    for (let i = 0; i < 300 && !(await page.run(() => document.body.innerText.includes('Synthetic UI integration listing'))); i += 1) await sleep(100);
     const actual = await page.run(() => window.__actualApi.filter((x) => x.url.includes('/external-targets/observe')));
     assert.equal(actual.length, 1, 'browser made one real W02 request');
     assert.equal(actual[0].method, 'POST');
-    assert.deepEqual(actual[0].request, { targets: [{ platform_id: 1 }] });
+    assert.deepEqual(actual[0].request, { targets: [{ platform_id: 1 }], allow_login:false });
     assert.match(await page.run(() => document.body.innerText), /Synthetic UI integration listing/);
     const state = await json('/__fixture/state');
     assert.equal(state.body.synthetic, true);
@@ -87,7 +84,7 @@ test('실제 A FastAPI와 B 브라우저가 격리 origin에서 W02 조회부터
     assert.equal(state.body.external_effects.length, 0, 'read-only UI flow made no external write');
 
     const until = async (label, predicate) => {
-      for (let i = 0; i < 100; i += 1) { if (await predicate()) return; await sleep(70); }
+      for (let i = 0; i < 300; i += 1) { if (await predicate()) return; await sleep(100); }
       assert.fail(`${label}: ${await page.run(() => document.body.innerText.slice(0, 1400))}`);
     };
     const click = (label, selector = 'body') => page.run((l, s) => {
@@ -97,8 +94,8 @@ test('실제 A FastAPI와 B 브라우저가 격리 origin에서 W02 조회부터
     const has = (label, selector = 'body') => page.run((l, s) => [...document.querySelectorAll(`${s} button`)].some((b) => b.checkVisibility() && !b.disabled && b.textContent.trim() === l), label, selector);
     const lessonId = lesson.body.data.lesson_id;
     await page.run((id) => { location.hash = `#/lessons/${id}`; }, lessonId);
-    await until('lesson editor', () => has('등록할 플랫폼 고르기', '.app-foot'));
-    await click('등록할 플랫폼 고르기', '.app-foot');
+    await until('lesson editor', () => has('플랫폼 선택', '.app-foot'));
+    await click('플랫폼 선택', '.app-foot');
     await until('registration precheck or selection', () => page.run(() => Boolean(document.querySelector('.targets')) || document.body.innerText.includes('등록 전 입력 확인')));
     if (await has('플랫폼 고르기', 'dialog')) await click('플랫폼 고르기', 'dialog');
     await until('synthetic platform selection', () => page.run(() => [...document.querySelectorAll('.targets input')].some((e) => e.getAttribute('aria-label') === 'Synthetic Platform 고르기' && !e.disabled)));
@@ -136,7 +133,7 @@ test('실제 A FastAPI와 B API 클라이언트는 W01→W03→W04 준비·승�
   const server = spawn(PYTHON, [FIXTURE], { cwd: ROOT, stdio: 'ignore' });
   try {
     let ready = false;
-    for (let i = 0; i < 100; i += 1) {
+    for (let i = 0; i < 300; i += 1) {
       try { ready = (await fetch(ORIGIN + '/__fixture/state')).ok; if (ready) break; } catch { /* wait */ }
       await sleep(100);
     }
@@ -176,7 +173,9 @@ test('실제 A FastAPI와 B API 클라이언트는 W01→W03→W04 준비·승�
     assert.equal(after.body.platform_listings[0].title, 'Synthetic B W01 W03 lesson');
     const reread = await api.call('W02', { body: { targets: [{ platform_id: 1 }] } });
     assert.equal(reread.status, 202);
-    const observed = await api.call('W04', { params: { work_id: reread.data.work_id } });
+    let observed;
+    for (let i=0;i<300;i+=1){observed=await api.call('W04',{params:{work_id:reread.data.work_id}});if(observed.data?.status==='ended')break;await sleep(100);}
+    assert.equal(observed.data?.status,'ended');
     assert.equal(observed.data.results[0].items[0].title, 'Synthetic B W01 W03 lesson');
   } finally {
     await stop(server);

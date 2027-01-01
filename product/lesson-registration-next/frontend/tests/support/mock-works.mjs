@@ -8,7 +8,7 @@ const TEXT = { OBSERVATION_UNKNOWN: '외부 조회 결과를 확인할 수 없�
 const error = (code) => (typeof code === 'object' ? structuredClone(code) : { code, message: TEXT[code] });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sorted = (targets) => [...targets].sort((a, b) => (`${a.platform_id} ${a.url}` < `${b.platform_id} ${b.url}` ? -1 : 1));
-export const freshWorks = () => ({ rows: new Map(), next: 100, hold: null, readErrors: {}, missing: new Set(), reconciledAbsence:new Set(), importErrors: new Set(), listings: {}, platformFields: {}, loginAt: null, outcomes: {}, prep: { missing: {}, errors: {}, values: null, files: {} }, preparations: new Map() });
+export const freshWorks = () => ({ rows: new Map(), next: 100, hold: null, readErrors: {}, detailErrors: {}, listOmitted:new Set(), missing: new Set(), reconciledAbsence:new Set(), importErrors: new Set(), listings: {}, platformFields: {}, loginAt: null, outcomes: {}, prep: { missing: {}, errors: {}, values: null, files: {} }, preparations: new Map() });
 const LATE = { EXTERNAL_AUTH_REQUIRED: '외부 플랫폼 로그인이 완료되지 않았습니다.', EXTERNAL_EFFECT_FAILED: '외부 작업 효과를 확인하지 못했습니다.', EXTERNAL_EFFECT_UNKNOWN: '외부 작업 효과를 확인하지 못했습니다.', APPLIED_UPDATE_FAILED: '외부 효과는 확인했지만 서비스 저장본에 반영하지 못했습니다.', APPLIED_VALUE_MISMATCH: '외부 효과는 확인했지만 적용된 값이 승인한 값과 다릅니다.', APPLIED_VALUE_UNCONFIRMED: '외부 효과는 확인했지만 승인한 값의 적용 여부를 확인하지 못했습니다.' };
 /** 서버가 만들 수 있는 결과 조합 */
 const OUTCOMES = { done: ['confirmed', 'confirmed'], unrecorded: ['confirmed', 'failed', 'APPLIED_UPDATE_FAILED'], mismatch: ['confirmed', 'failed', 'APPLIED_VALUE_MISMATCH'], unsure: ['confirmed', 'unknown', 'APPLIED_VALUE_UNCONFIRMED'], unknown: ['unknown', 'not_required', 'EXTERNAL_EFFECT_UNKNOWN'], late: ['not_reached', 'not_required', 'EXTERNAL_AUTH_REQUIRED'], failed: ['failed', 'not_required', 'EXTERNAL_EFFECT_FAILED'] };
@@ -31,11 +31,11 @@ export function workHandlers(state, MockError) {
     for (const f of FIELDS) { const next = item.observation[f]; if (next.state !== 'unknown') { const had = row[f]; row[f] = { ...next, ...(['review', 'student_requests'].includes(f) && had.state === 'present' && next.state === 'present' ? { changed: had.value !== next.value } : {}) }; } }
   }
   function read({ platform_id, lesson_id, url }) {
-    const code = state.works.readErrors[platform_id]; const all = state.works.listings[platform_id] ?? []; const now = new Date().toISOString();
+    const code = state.works.readErrors[platform_id] ?? (lesson_id===undefined?null:state.works.detailErrors[url]); const all = state.works.listings[platform_id] ?? []; const now = new Date().toISOString();
     const readStatus = (errorCode) => ({ EXTERNAL_AUTH_REQUIRED:'auth_required', OBSERVATION_PARTIAL:'partial', OBSERVATION_BLOCKED:'blocked', TARGET_NOT_FOUND:'not_found' }[typeof errorCode === 'object' ? errorCode.code : errorCode] ?? 'unknown');
     if (lesson_id === undefined) {
       if (code) return { platform_id, read_status: readStatus(code), items: [], error: error(code) };
-      const items = all.filter((x) => !state.works.missing.has(x.url)).map((x) => itemOf(platform_id, x)); items.forEach((i) => record(platform_id, i));
+      const items = all.filter((x) => !state.works.missing.has(x.url)&&!state.works.listOmitted.has(x.url)).map((x) => itemOf(platform_id, x)); items.forEach((i) => record(platform_id, i));
       return { platform_id, read_status: items.some(isPartial) ? 'partial' : 'confirmed', items, ...(items.some(isPartial) ? { error: error('OBSERVATION_PARTIAL') } : {}) };
     }
     if (!url) return { platform_id, lesson_id, read_status: 'blocked', items: [], error: error('OBSERVATION_BLOCKED') };
@@ -111,7 +111,7 @@ export function workHandlers(state, MockError) {
       return {message:'목표 로그인 취소 요청이 접수되었습니다.',data:{goal_index:index,cancel_requested:true}};
     },
     W04({ params, req }) {
-      const w = state.works.rows.get(Number(params.work_id)); if (!w) throw new MockError('NOT_FOUND'); const { operation } = w; const hold = operation==='READ'&&Object.hasOwn(state.works,'readHold')?state.works.readHold:state.works.hold; const message = '조회되었습니다.';
+      const w = state.works.rows.get(Number(params.work_id)); if (!w) throw new MockError('NOT_FOUND'); const { operation } = w; const hold = operation==='READ'&&w.targets.every(t=>t.lesson_id)&&Object.hasOwn(state.works,'readDetailHold')?state.works.readDetailHold:operation==='READ'&&Object.hasOwn(state.works,'readHold')?state.works.readHold:state.works.hold; const message = '조회되었습니다.';
       if (!w.results && hold === 'login' && operation==='READ' && w.allowLogin===false) w.results=w.targets.map(({platform_id,lesson_id})=>({platform_id,...(lesson_id?{lesson_id}:{}),read_status:'auth_required',items:[],error:error('EXTERNAL_AUTH_REQUIRED')}));
         if (!w.results && hold === 'login') return { message, data: { operation, status: 'interaction_required', interaction: { platform_id: state.works.loginAt ?? w.targets[0].platform_id, url: `http://${req.headers.host}/viewer/mock-grant`, expires_at: (w.expires ??= {})[state.works.loginAt] ??= new Date(Date.now() + 80_000).toISOString() }, ...(operation === 'CREATE' || operation === 'UPDATE' || operation === 'DELETE' ? { target_progress: w.targets.map((target, goal_index) => ({ lesson_id:target.lesson_id, platform_id:target.platform_id, goal_index, state: target.platform_id === (state.works.loginAt ?? w.targets[0].platform_id) ? 'login_required' : 'pending' })) } : {}) } };
       if (!w.results && hold) return { message, data: { operation, status: hold } };

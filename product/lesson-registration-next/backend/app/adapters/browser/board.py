@@ -287,8 +287,8 @@ def _playa_draft_markers(page):
     marker_count = marker.count()
     delete_count = delete.count()
     def visible_count(locator,count):
-        # Visibility is diagnostics only, never a reason to admit a write when
-        # a marker exists. No timestamp, text, draft contents or IDs are logged.
+        # Only the marker counts are diagnostic; a passive marker is not a
+        # write failure. No timestamp, text, draft contents or IDs are logged.
         try:
             return sum(locator.nth(i).is_visible() for i in range(count))
         except PlaywrightError:
@@ -299,6 +299,47 @@ def _playa_draft_markers(page):
 def _playa_has_existing_draft(page):
     marker_count,delete_count,*_ = _playa_draft_markers(page)
     return marker_count > 0 or delete_count > 0
+
+
+def _playa_published_values(page, route):
+    """Current owned detail values, used only if an autosave marker is present."""
+    from app.adapters.browser.playa_detail import public_playa_category, public_playa_body_markup
+    title=page.locator("#writeSubject")
+    body=page.locator("#resContents")
+    # Use the same pinned category read as W02, including the owner-only
+    # closed category menu observed in the native board detail.
+    category=page.locator("#view_Contents .view_ca_link, #view_Contents .view_ca_slot .category-admin__current")
+    fallback=category.inner_text().strip() if category.count()==1 else None
+    category_value=public_playa_category(page,fallback)
+    if (title.count()!=1 or not title.is_visible() or body.count()!=1
+            or not body.is_visible() or not category_value):
+        _LOG.warning("playa_published_form_unavailable title_visible=%s body_visible=%s category_present=%s",
+                     title.count()==1 and title.is_visible(),body.count()==1 and body.is_visible(),bool(category_value))
+        return None
+    native_title=(title.text_content() or "").strip()
+    native_body=public_playa_body_markup(body.evaluate("n=>n.innerHTML"))
+    if not native_title or not native_body:
+        return None
+    return {route.title:native_title,route.body:native_body,route.category:category_value}
+
+
+def _playa_draft_form_matches(page, plan, published):
+    """Never restore/delete a draft or submit a stale draft into a real post."""
+    route=plan.route
+    if plan.purpose is Purpose.CREATE:
+        # An unrelated passive marker is fine. Refuse a restored draft with
+        # actual content; an empty TinyMCE placeholder is not draft content.
+        return (_read(page,route,route.title)==""
+                and _read(page,route,route.body) in {"","<br>","<p><br></p>",
+                    '<p><br data-mce-bogus="1"></p>'})
+    if published is None:
+        return False
+    checks={name:_board_read_matches(page,route,selector,published[selector]) for name,selector in (
+        ("title",route.title),("body",route.body),("category",route.category))}
+    if not all(checks.values()):
+        _LOG.warning("playa_draft_form_mismatch title_matches=%s body_matches=%s category_matches=%s",
+                     checks["title"],checks["body"],checks["category"])
+    return all(checks.values())
 
 
 def _radio_group(page, selector):
@@ -466,6 +507,7 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
     is_playa_write=route.origin == PLAYA.origin and plan.purpose is not Purpose.DELETE
     submit_started=False
     dialog_attached=False
+    published=None
     def observe_dialog(dialog):
         # A native alert can precede or accompany an actual successful save.
         # Acknowledge an alert normally, dismiss unexpected confirmations, and
@@ -590,6 +632,11 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
                 if r is not None and r.status in (404,410):
                     return evidence(EffectState.CONFIRMED)
                 return evidence(EffectState.UNKNOWN,"response_lost")
+            if route.origin == PLAYA.origin:
+                # Get exact owned-post values before entering the editor. This
+                # does not mutate or restore the account's separate draft.
+                page.wait_for_load_state("load",timeout=8_000)
+                published=_playa_published_values(page,route)
             link.click()
             _wait_edit(page,route,plan.target_url,settings.navigation_timeout_ms)
         else:
@@ -599,16 +646,18 @@ def execute_board_page(page, plan, command, reference, settings, *, resolve_save
                 return evidence(EffectState.NOT_REACHED, reason)
         if route.origin == PLAYA.origin:
             page.wait_for_load_state("load")
-            # Check before any fill/select; even starting to type can autosave.
-            marker_count,delete_count,visible_markers,visible_delete = _playa_draft_markers(page)
-            if marker_count > 0 or delete_count > 0:
-                _LOG.warning("playa_draft_precondition claim=%s purpose=%s marker_count=%s delete_control_count=%s visible_marker_count=%s visible_delete_control_count=%s",
-                             command.claim_record_id,plan.purpose.value,marker_count,delete_count,visible_markers,visible_delete)
-                return evidence(EffectState.NOT_REACHED, "precondition_failed")
-            # Wait for the editor to be usable, not just for the backing textarea.
-            # Verify before any field input so a missing script is not an unknown write.
+            # Wait for the editor before checking whether the actual form is
+            # blank (CREATE) or still contains the exact owned post (UPDATE).
+            # The page gate already denies autosave and draft deletion requests.
             stage="input_element_check"
             _wait_playa_editor(page,route,settings.navigation_timeout_ms)
+            marker_count,delete_count,visible_markers,visible_delete = _playa_draft_markers(page)
+            if marker_count > 0 or delete_count > 0:
+                matches=_playa_draft_form_matches(page,plan,published)
+                _LOG.info("playa_draft_precondition claim=%s purpose=%s marker_count=%s delete_control_count=%s visible_marker_count=%s visible_delete_control_count=%s form_matches=%s",
+                          command.claim_record_id,plan.purpose.value,marker_count,delete_count,visible_markers,visible_delete,matches)
+                if not matches:
+                    return evidence(EffectState.NOT_REACHED, "precondition_failed")
         # Verify every prior value before touching any field.
         for _,selector,value,previous in plan.rows:
             if previous is not None and not _board_read_matches(page,route,selector,previous):

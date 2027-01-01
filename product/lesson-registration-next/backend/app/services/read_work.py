@@ -376,6 +376,12 @@ class ReadWorkService:
                         request.id, observation.kmong_update_diagnostic["reason_code"],
                         observation.kmong_update_diagnostic.get("field_id", "none"))
         end_id = self._end(task_id, outcome, data, [error] if error else None, locks)
+        if self._action == "W02" and observation.status is ObservationStatus.CONFIRMED and goal.get("lesson_id") and goal.get("url"):
+            from app.services.lesson.soomgo_reconciliation import reconcile_profile_baseline
+            try:
+                reconcile_profile_baseline(self._s, request, goal, end_id)
+            except ServiceError:
+                logger.warning("Profile baseline reconciliation pending (work %d)", request.id)
         if self._action == "W02" and observation.status is ObservationStatus.NOT_FOUND and goal.get("lesson_id") and goal.get("url"):
             from app.services.lesson.reconciliation import confirmed_absence, reconcile_deleted_link
             if confirmed_absence(goal, wire):

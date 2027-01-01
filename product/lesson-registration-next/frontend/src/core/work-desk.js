@@ -46,6 +46,12 @@ export function createDesk(store, onWorks = () => {}) {
       // A normal platform-selection button must never inherit an abandoned DELETE workflow.
       const preparingWrite=active&&operation!=='DELETE'&&session.operation!=='DELETE'&&this.fix?.lesson_id===id&&session.lessons.includes(id);
       if(preparingWrite)return;
+      // Entering work from the lesson editor is a new observation intent,
+      // not reopening the still-active approval screen.
+      const unfinishedRead=active&&session.readCheck&&!session.readCheck.done;
+      if(unfinishedRead&&session.from.lesson_id===id)return;
+      for(const key of this.detailObservations.keys())if(key.startsWith(id+':'))this.detailObservations.delete(key);
+      if(active&&!unfinishedRead){this.drop();delete session.readCheck;save();}
       const sameOrigin=active&&session.from.lesson_id===id;
       const sameIntent=operation===null?(session?.operation===null||session?.operation==='APPLY'||Boolean(['CREATE','UPDATE'].includes(session?.operation)&&(!session.fixedOperation||session.batch))):session?.operation===operation;
       if(sameOrigin&&sameIntent){if(operation===null&&!session.fixedOperation&&['CREATE','UPDATE'].includes(session.operation)){session={...session,operation:'APPLY'};save();}return;}
@@ -114,7 +120,7 @@ export function createDesk(store, onWorks = () => {}) {
       const { operation, from, submit } = session; const keys = new Set(submit.targets.map(keyOf));
       if (prep?.id === submit.preparation_id) approved.set(id, { operation, requestId, targets: prep.targets.filter((t) => keys.has(keyOf(t))) });
       const recordedTargets=submit.targets.map((t)=>pickOf(session.picks.find((p)=>keyOf(p)===keyOf(t)) ?? t));
-      const record = { id, operation, targets: recordedTargets, from, ...(session.soomgoCompanion&&operation==='CREATE'?{soomgoCompanion:session.soomgoCompanion}:{}) }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
+      const record = { id, operation, targets: recordedTargets, from, ...(session.soomgoCompanion&&['CREATE','UPDATE'].includes(operation)?{soomgoCompanion:session.soomgoCompanion}:{}) }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
     },
     approved: (id) => approved.get(id) ?? null,
     workOf: (id) => records.get(id) ?? null,

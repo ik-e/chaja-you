@@ -111,7 +111,18 @@ def read_soomgo_public_form(page, reference, target_url):
             found = page.locator(selector)
             count=found.count()
             if count==1 and found.is_visible():
-                value=found.inner_text().strip()
+                # A visible plain-text name/intro can contain consecutive spaces.
+                # innerText collapses them under normal CSS, causing false UNKNOWN
+                # after an otherwise exact private snapshot and editor readback.
+                # Read literal DOM text only for an already visible leaf; never
+                # include hidden descendants or normalize the approved delta.
+                if field in ("SOOMGO-P06.1-F01", "SOOMGO-P06.1-F02"):
+                    if found.locator("*").count() != 0:
+                        # An indirect/rendered intro is not an exact baseline.
+                        return None
+                    value=(found.text_content() or "").strip()
+                else:
+                    value=found.inner_text().strip()
                 if value:
                     form[field]=value
             elif field=="SOOMGO-P06.1-F01":
@@ -352,6 +363,31 @@ def _readback_relation(expected, actual, known_keys):
     }
 
 
+def _same_profile_image_reference(before, after):
+    """The user-visible image is the exact URL, not a profile DTO record ID.
+
+    The observed native GET exposes precisely {id: str, url: https URL}.
+    Only a nonempty typed ID difference on the SAME literal unsigned URL is
+    admissible. Any actual URL change (including different query/fragment),
+    extra metadata or missing field is a hold, not image equivalence.
+    """
+    from urllib.parse import urlsplit
+    if _json_exact_equal(before, after):
+        return True
+    if any(not isinstance(x,dict) or set(x)!={"id","url"}
+           or type(x["id"]) is not str or not x["id"].strip()
+           or type(x["url"]) is not str for x in (before,after)):
+        return False
+    if before["url"] != after["url"]:
+        return False
+    try:
+        u=urlsplit(before["url"])
+    except ValueError:
+        return False
+    return (u.scheme=="https" and bool(u.hostname) and bool(u.path)
+            and u.username is None and u.password is None and not u.query and not u.fragment)
+
+
 def _intro_readback_relation(before, after, expected):
     old_native,new_native=_intro_native_projection(before),_intro_native_projection(after)
     if old_native is None or new_native is None:
@@ -361,6 +397,10 @@ def _intro_readback_relation(before, after, expected):
     current={**after,"links":new_native["links"]}
     result=_readback_relation(target,current,_INTRO_SNAPSHOT_KEYS)
     result["native_group_shape"]=_intro_group_shape_delta(target,current)
+    old_image,new_image=before.get("profileImgUrl"),after.get("profileImgUrl")
+    result["profile_image"]={"same_reference":_same_profile_image_reference(old_image,new_image),
+        "id_equal":isinstance(old_image,dict) and isinstance(new_image,dict) and old_image.get("id")==new_image.get("id"),
+        "url_equal":isinstance(old_image,dict) and isinstance(new_image,dict) and old_image.get("url")==new_image.get("url")}
     result["projected_basic"]=_readback_relation(old_native["basic"],new_native["basic"],
                                                 ("callStartTm","callEndTm"))
     result["projected_additional"]=_readback_relation(old_native["additional"],new_native["additional"],("staffs",))
@@ -378,6 +418,8 @@ def _intro_readback_preserved(before, after, expected):
     target = {**before, "nickName":expected["SOOMGO-P06.1-F01"],
               "intro":expected["SOOMGO-P06.1-F02"], "links":old_native["links"]}
     current = {**after, "links":new_native["links"]}
+    if "profileImgUrl" in target and "profileImgUrl" in current and _same_profile_image_reference(target["profileImgUrl"],current["profileImgUrl"]):
+        current["profileImgUrl"]=target["profileImgUrl"]
     return _json_exact_equal(target, current)
 
 
@@ -806,7 +848,9 @@ def execute_soomgo_update(page, command, reference, *, routes=None, probe=False,
                         "soomgo_profile_write phase=postread_private result=held relation=%s",
                         _intro_readback_relation(intro_before,fresh_after,expected_values))
                     return failure("save_unconfirmed")
-                logging.getLogger("uvicorn.error").info("soomgo_profile_write phase=postread_private result=confirmed")
+                logging.getLogger("uvicorn.error").info(
+                    "soomgo_profile_write phase=postread_private result=confirmed image_record_metadata_changed=%s",
+                    not _json_exact_equal(intro_before.get("profileImgUrl"),fresh_after.get("profileImgUrl")))
             else:
                 postread_phase = "postread_editor"
                 after = _open_update_group(page, group, resolved)

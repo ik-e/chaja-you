@@ -9,7 +9,7 @@ export function fileProblem({ type, size }) {
   return size > 0 ? null : '빈 파일은 올릴 수 없습니다.';
 }
 export const fileSize = (n) => (n < 1024 ? `${n}B` : n < 1024 * 1024 ? `${Math.round(n / 1024)}KB` : `${(n / 1024 / 1024).toFixed(1)}MB`);
-/** 차자유가 보관한 자료면 파일 번호, 바깥 주소면 null */
+/** 올리오가 보관한 자료면 파일 번호, 바깥 주소면 null */
 export const internalFileId = (url) => /^https?:\/\/[^/?#]+\/(?:[^?#]*\/)?materials\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(url)?.[1] ?? null;
 
 async function sha256(file) {

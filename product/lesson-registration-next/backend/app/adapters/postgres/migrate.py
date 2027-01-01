@@ -171,6 +171,19 @@ def main() -> int:
     if not app_dsn:
         raise RuntimeError("APP_DB_DSN is required for the restricted runtime role")
     print(apply_baseline(settings, app_dsn))
+    # Preserve canonical anchor ordering on a fresh database. This is the
+    # operator-invoked release migration entry point, not ordinary seed_all().
+    # Existing host Compose then runs the unchanged default seed CLI safely.
+    from app.adapters.platform_seed import seed_all
+    from app.adapters.platform_seed.release_references import append_reviewed_release_references
+    from app.adapters.postgres import PostgresUnitOfWorkFactory
+
+    factory = PostgresUnitOfWorkFactory(settings)
+    initial = seed_all(factory)
+    if {"not_committed", "unknown"} & set(initial.values()):
+        raise RuntimeError("initial reference seed commit not confirmed")
+    for key, outcome in append_reviewed_release_references(factory).items():
+        print(f"reviewed reference {key}: {outcome}")
     return 0
 
 

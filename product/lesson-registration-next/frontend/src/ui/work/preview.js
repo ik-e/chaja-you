@@ -212,6 +212,5 @@ export function platformPreview(target) {
   } else {
     content=el('section',{class:'platform-preview__form'},...orderedFormGroups(target).map(groupContent));
   }
-  return el('section', { class: 'platform-preview', 'aria-label': '플랫폼 등록 미리보기' }, el('h3', {}, '등록 미리보기'),
-    el('p', { class: 'ui-sub' }, '확인된 등록 화면 순서로 전달할 값을 표시합니다. 실제 사이트의 색상과 글꼴은 다를 수 있습니다.'), content);
+  return el('section', { class: 'platform-preview', 'aria-label': '플랫폼 등록 미리보기' }, el('h3', {}, '등록 미리보기'), content);
 }

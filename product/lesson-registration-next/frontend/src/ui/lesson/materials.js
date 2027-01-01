@@ -11,7 +11,7 @@ import { focusNearby } from './fields.js';
 
 const TYPE_NAMES = { 'image/png': 'PNG', 'image/jpeg': 'JPEG', 'image/gif': 'GIF', 'image/webp': 'WebP', 'video/mp4': 'MP4' };
 
-/** 화면에 보일 수 있는 주소. 저장 전에는 이 브라우저의 파일만, 저장 뒤에는 차자유 자료 주소만 쓴다. 바깥 주소의 그림은 자동으로 불러오지 않는다. */
+/** 화면에 보일 수 있는 주소. 저장 전에는 이 브라우저의 파일만, 저장 뒤에는 올리오 자료 주소만 쓴다. 바깥 주소의 그림은 자동으로 불러오지 않는다. */
 export function viewOfFile(m) {
   const id = internalFileId(m.url);
   return { image: m.type === 'video/mp4' || m.purpose === 'intro_video' ? null : m.preview ?? (id && !m.fresh ? materialUrl(id) : null), open: id ? m.preview ?? (m.fresh ? null : materialUrl(id)) : externalUrl(m.url), outside: !id };

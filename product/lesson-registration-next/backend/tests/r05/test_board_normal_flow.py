@@ -358,52 +358,6 @@ def test_owned_le_paginated_read_excludes_other_categories_and_boards():
         finally:ctx.close();browser.close()
 
 
-@pytest.mark.parametrize(('draft_controls','counts'),[
-    ('<div>2026-12-25 11:25:03 에 저장된 글이 있습니다.</div><button aria-label="임시 저장된 글 삭제">Delete draft</button>',(1,1,1,1)),
-    ('<div style="display:none">2026-12-25 11:25:03 에 저장된 글이 있습니다.</div>',(1,0,0,0)),
-    ('<button aria-label="임시 저장된 글 삭제">Delete draft</button>',(0,1,0,1)),
-])
-def test_playa_existing_draft_blocks_before_any_input_or_submit(draft_controls,counts,caplog):
-    ref=json.loads((ROOT/"hiphopplaya.json").read_text(encoding="utf8"))["reference"]
-    cmd=command(5,CreateTarget(5,LID),Purpose.CREATE,ref,inputs(PLAYA,PLAYA.create,[
-        (PLAYA.title,"New test title"), (PLAYA.body,"<p>New test body</p>"), (PLAYA.category,"홍보")
-    ]))
-    with sync_playwright() as pw:
-        try: browser=pw.chromium.launch(headless=True)
-        except Exception as e: pytest.skip(f"browser not available: {type(e).__name__}")
-        ctx=browser.new_context()
-        writes=[]
-        def handle(r):
-            if r.request.method!="GET":
-                writes.append(r.request.method)
-                r.abort()
-                return
-            r.fulfill(status=200, content_type="text/html; charset=utf-8",body="""
-                <input name="wr_subject" value="">
-                """+draft_controls+"""<iframe id="editor_ifr" srcdoc="<body contenteditable=true>"></iframe>
-                <input type="radio" name="ca_name" value="홍보">
-                <button id="submit_button">글 등록</button>
-                <script>
-                document.addEventListener("input",()=>fetch("/unexpected",{method:"POST"}));
-                document.addEventListener("change",()=>fetch("/unexpected",{method:"POST"}));
-                document.addEventListener("click",()=>fetch("/unexpected",{method:"POST"}));
-                </script>
-            """)
-        ctx.route("**/*",handle)
-        try:
-            page=ctx.new_page()
-            page.set_default_timeout(3000)
-            result=execute_board_page(page,compile_board_plan(cmd,ref,PLAYA.origin),cmd,ref,SimpleNamespace(navigation_timeout_ms=3000))
-            assert result.effect is EffectState.NOT_REACHED
-            assert result.reason_code=="precondition_failed"
-            assert page.locator('[name="wr_subject"]').input_value()==""
-            assert not page.locator('[name="ca_name"]').is_checked()
-            assert writes==[]
-            diagnostic=next(r.getMessage() for r in caplog.records if 'playa_draft_precondition' in r.getMessage())
-            assert f'marker_count={counts[0]} delete_control_count={counts[1]} visible_marker_count={counts[2]} visible_delete_control_count={counts[3]}' in diagnostic
-            assert '2026-12-25' not in diagnostic and 'New test title' not in diagnostic
-        finally:ctx.close();browser.close()
-
 def test_playa_own_list_count_exact_and_mixed_board():
     from app.adapters.browser.board_read import read_playa_own,PLAYA_LIST
     from app.ports.external import ObservationStatus

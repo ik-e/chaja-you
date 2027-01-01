@@ -17,15 +17,15 @@ export function resultCards({ results, currentChecks = [], operation, nameOf, ti
     const action = x.resolution ? null : x.next === 'look' ? [x.r.url && listingLink(x.r.url), button(lookLabel, { grade: 'tertiary', onClick: () => onLook(x.r.platform_id, operation === 'CREATE' ? null : x.r.lesson_id) })] : x.next === 'retry' ? again.length === 1 && retry : operation !== 'DELETE' && x.r.url && listingLink(x.r.url);
     const displayTitle = x.resolution ? '현재 삭제 상태 확인 · 연결 정리 완료' : x.title;
     const displayTone = x.resolution ? 'ok' : x.tone;
-    const big = single && displayTone !== 'idle' && el('div', { class: `verdict verdict--${displayTone === 'ok' ? 'ok' : 'unknown'}` }, el('strong', {}, displayTitle), el('span', {}, x.resolution ? '이후 외부 조회로 등록물이 없음을 확인했습니다.' : x.tone === 'ok' ? '플랫폼 반영과 차자유 기록을 확인했습니다.' : '아래 내용을 보고 직접 확인해 주세요.'));
+    const big = single && displayTone !== 'idle' && el('div', { class: `verdict verdict--${displayTone === 'ok' ? 'ok' : 'unknown'}` }, el('strong', {}, displayTitle), el('span', {}, x.resolution ? '이후 외부 조회로 등록물이 없음을 확인했습니다.' : x.tone === 'ok' ? '플랫폼 반영과 올리오 기록을 확인했습니다.' : '아래 내용을 보고 직접 확인해 주세요.'));
     const check = x.current;
     const latest = check && el('section', { class: `ui-alert ui-alert--${check.presence === 'unknown' ? 'warn' : 'info'}` },
       el('div', {}, el('strong', {}, '이후 조회한 현재 상태: ' + ({ present: '등록물 존재', not_found: '플랫폼에 등록물 없음', unknown: '현재도 확인 못함' }[check.presence] ?? '확인 필요')),
-        el('p', { class: 'ui-sub' }, new Date(check.observed_at).toLocaleString('ko-KR') + (check.reconciled ? ' · 차자유 연결 정보도 정리됨' : check.presence === 'not_found' ? ' · 외부 존재 여부만 확인됨' : '')),
+        el('p', { class: 'ui-sub' }, new Date(check.observed_at).toLocaleString('ko-KR') + (check.reconciled ? ' · 올리오 연결 정보도 정리됨' : check.presence === 'not_found' ? ' · 외부 존재 여부만 확인됨' : '')),
         el('p', { class: 'ui-sub' }, '위의 최초 업무 결과는 당시 증거를 나타내며, 이후 조회 결과와 구분합니다.')));
     return el('article', { class: `ui-card result-card ${fresh ? 'is-new' : ''}` }, big, el('div', { class: 'ui-row' }, el('h2', {}, `${x.name} · ${x.lesson}${priceOnly(x.r)?' · 금액만 수정':''}`), !big && el('span', { class: `ui-badge ui-badge--${displayTone}` }, displayTitle), el('span', { class: 'ui-push' }), action),
       x.resolution && el('p', { class: 'ui-sub' }, '최초 업무 결과 (응답 미확인)'),
-      el('dl', { class: 'facts' }, facts(x.facts)), x.guidance && !x.resolution && el('p', { class: 'ui-sub' }, x.guidance), latest, x.next === 'look' && !check?.reconciled && el('p', { class: 'ui-sub' }, lookNote), x.retired && el('p', { class: 'ui-sub' }, '연결된 등록물이 이것뿐이어서 레슨도 차자유에서 함께 삭제했습니다.'));
+      el('dl', { class: 'facts' }, facts(x.facts)), x.guidance && !x.resolution && el('p', { class: 'ui-sub' }, x.guidance), latest, x.next === 'look' && !check?.reconciled && el('p', { class: 'ui-sub' }, lookNote), x.retired && el('p', { class: 'ui-sub' }, '연결된 등록물이 이것뿐이어서 레슨도 올리오에서 함께 삭제했습니다.'));
   };
   return [again.length > 1 && el('div', { class: 'ui-alert' }, el('span', {}, `반영되지 않은 ${again.length}건을 한 번에 다시 준비할 수 있습니다. 반영됐거나 반영 여부를 모르는 대상은 넣지 않습니다.`), retry), ...rows.map(card)].filter(Boolean);
 }

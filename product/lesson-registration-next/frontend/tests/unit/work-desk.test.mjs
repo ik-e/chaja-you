@@ -86,3 +86,12 @@ test('mixed batch retry preserves only exact finished work history and pending g
   assert.equal(reload.session.work,undefined);assert.equal(reload.auto,false,'reload never auto-approves');
   assert.doesNotMatch(JSON.stringify([...store.map]),/승인할 값/);
 });
+
+test('new lesson work clears completed read and old per-target evidence but keeps choices',()=>{
+  const desk=createDesk(memory());
+  desk.fromLesson(uuid(1));desk.change({operation:'APPLY',picks:[pick],readCheck:{id:10,picks:[pick],at:Date.now(),done:true}});
+  desk.detailObservations.set(`${pick.lesson_id}:${pick.platform_id}`,{work_id:10});
+  desk.fromLesson(uuid(1));assert.deepEqual(desk.session.picks,[pick]);assert.equal(desk.session.readCheck,undefined);assert.equal(desk.detailObservations.size,0);
+  desk.change({readCheck:{id:11,picks:[pick],at:Date.now(),done:false}});
+  desk.fromLesson(uuid(1));assert.equal(desk.session.readCheck.id,11);
+});

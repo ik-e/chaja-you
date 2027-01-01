@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import sqlite3
+from contextlib import closing
 import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -64,7 +65,7 @@ def publish(message):
 def handle(db,payload,now=None,send=publish):
     key,message=normalize(payload)
     now=int(time.time() if now is None else now)
-    with sqlite3.connect(db) as c:
+    with closing(sqlite3.connect(db)) as c, c:
         c.execute("CREATE TABLE IF NOT EXISTS attempts (event TEXT, at INTEGER, success INTEGER)")
         c.execute("DELETE FROM attempts WHERE at < ?",(now-86400,))
         if c.execute("SELECT 1 FROM attempts WHERE event=? AND success=1 AND at>=?",(key,now-DEDUP_SECONDS)).fetchone():
@@ -80,7 +81,7 @@ def handle(db,payload,now=None,send=publish):
         ok=False
     if not ok:
         return 503
-    with sqlite3.connect(db) as c:
+    with closing(sqlite3.connect(db)) as c, c:
         c.execute("UPDATE attempts SET success=1 WHERE rowid=?",(row,))
     return 200
 

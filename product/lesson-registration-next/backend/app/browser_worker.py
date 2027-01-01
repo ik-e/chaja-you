@@ -151,9 +151,11 @@ def _profile(raw: dict[str, Any]) -> ReadProfile:
         if value.get(key) is None:
             value[key] = {} if key != "list_status_selectors" else None
     profile = ReadProfile(**value)
-    from app.services.reference.service import DISCONTINUED_PLATFORM_ORIGINS
+    from app.services.reference.service import DISCONTINUED_PLATFORM_ORIGINS, SUSPENDED_PLATFORM_ORIGINS
     if profile.origin in DISCONTINUED_PLATFORM_ORIGINS:
         raise HTTPException(status_code=403, detail="platform_support_discontinued")
+    if profile.origin in SUSPENDED_PLATFORM_ORIGINS:
+        raise HTTPException(status_code=403, detail="platform_support_suspended")
     return profile
 
 
@@ -206,6 +208,28 @@ def _playa_headed_local(values) -> bool:
                     ("127.0.0.1", "localhost", "::1") for x in origins))
 
 
+def _soomgo_dev_candidate_enabled(values, origins) -> bool:
+    """The private Worker receives these exact, existing DevCell01 loader values.
+
+    The API admission policy separately verifies its development policy opt-in;
+    the Worker does not accept a generic HTTPS origin or any local QA flags as
+    proof of cloud deployment identity. Native writes remain gated by the
+    configured platform write host, exact Reference digest, and typed target.
+    """
+    import re
+
+    if (values.get("CHAJAYOU_DEPLOYMENT_ENV") != "development"
+            or values.get("DEV_QA_CELL_NAME") != "DevCell01"
+            or values.get("BROWSER_UPSTREAM_PROXY") != "egress-proxy:3128"
+            or values.get("BROWSER_LOGIN_ALLOW_ANY_HOSTS") != "false"
+            or len(origins) != 1):
+        return False
+    # Match the canonical HTTPS CloudFront origin installed by the dev loader,
+    # not arbitrary origins, userinfo, paths, ports, or extra trusted origins.
+    origin = origins[0]
+    return re.fullmatch(r"https://[a-z0-9]+\.cloudfront\.net", origin) is not None
+
+
 def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     values = os.environ if env is None else env
     token = values.get("BROWSER_WORKER_TOKEN", "")
@@ -221,11 +245,14 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     origins=tuple(x.strip() for x in values.get("TRUSTED_ORIGINS","").split(",") if x.strip())
     mule_read_workbench = local_mule_validation_enabled(values,origins)
     mule_owner_qa_account = local_mule_owner_qa_account(values,origins)
-    # Private RPC defense in depth: this new candidate is local-only, independently
-    # pinned by both the API admission policy and the Worker deployment flags.
+    # Private RPC defense in depth: only the explicit loopback workbench or
+    # the bounded DevCell01 deployment may execute the exact reviewed candidate.
     from app.services.operations.digest import canonical_digest
     soomgo_quote_pin=None
-    if local_platform_validation_enabled(values,origins,"CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED"):
+    local_soomgo_quote=local_platform_validation_enabled(
+        values,origins,"CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED")
+    dev_soomgo_quote=_soomgo_dev_candidate_enabled(values,origins)
+    if local_soomgo_quote or dev_soomgo_quote:
         from app.adapters.browser.soomgo_quote import load_active_quote_reference
         quote_reference=load_active_quote_reference()
         soomgo_quote_pin=(quote_reference["version"],canonical_digest(quote_reference))
@@ -568,13 +595,20 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
             profile_target=(body.purpose=="UPDATE" and target_kind=="detail" and isinstance(url,str)
                             and re.fullmatch(PUBLIC_PROFILE_PATTERN,url) is not None)
             candidate=(body.reference_version>=5 or (type(body.reference.get("version")) is int and body.reference["version"]>=5)
-                       or body.purpose=="CREATE" or quote_id is not None)
+                       or body.purpose in {"CREATE","DELETE"} or quote_id is not None)
             if candidate:
                 flag="CHAJAYOU_TEST_SOOMGO_QUOTE_WRITE_ENABLED" if quote_target else f"CHAJAYOU_TEST_SOOMGO_V{body.reference_version}_PROFILE_WRITE_ENABLED"
+                # The native UI writer admits exactly one armed, independently
+                # verified quote/profile save through api.soomgo.com. The dev
+                # loader already includes that exact Reference role in its
+                # egress scope; require it in the resolved profile as well.
+                local_allowed=local_soomgo_quote and values.get(flag,"false").lower()=="true"
+                dev_allowed=(dev_soomgo_quote and body.reference_version==6
+                             and "api.soomgo.com" in profile.allowed_hosts)
                 enabled_for_platform=(enabled_for_platform and (quote_target or profile_target)
                     and soomgo_quote_pin is not None and body.reference_version==body.reference.get("version")
                     and (body.reference_version,canonical_digest(body.reference))==soomgo_quote_pin
-                    and values.get(flag,"false").lower()=="true")
+                    and (local_allowed or dev_allowed))
         from app.adapters.browser.file_transfer import fetch_material
 
         material_origin = values.get("BROWSER_MATERIAL_API_ORIGIN")

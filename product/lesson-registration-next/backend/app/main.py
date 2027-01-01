@@ -510,8 +510,12 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
     from app.services.reference.service import DevelopmentQASupport, development_qa_enabled
     if dev_qa_policy and development_qa_enabled(env, settings.trusted_origins):
         from app.adapters.platform_seed import load_seeds
+        from app.adapters.platform_seed.release_references import load_reviewed_release_seeds
+
+        reviewed = {seed.homepage_url: seed.reference for seed in load_reviewed_release_seeds()}
         services.support_policy = DevelopmentQASupport(
-            services.support_policy, {seed.homepage_url: seed.reference for seed in load_seeds()}
+            services.support_policy, {seed.homepage_url: seed.reference for seed in load_seeds()},
+            reviewed_soomgo_reference=reviewed["https://soomgo.com"],
         )
     from app.services.reference.service import LocalMuleOwnerQASupport, local_mule_owner_qa_account
     if local_mule_owner_qa_account(env, settings.trusted_origins) is not None:

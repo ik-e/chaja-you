@@ -27,7 +27,7 @@ FAQ = 'SOOMGO-QNA-1'
 FORM = {'SOOMGO-P06.1-F01':'Teacher', INTRO:'Music lessons', DESC:'This is the original public lesson description for testing.', FAQ:'Original answer', 'SOOMGO-QNA-2':'Untouched answer', 'SOOMGO-OFFERED-SERVICES':['Rap','Recording']}
 NEW = 'This is the revised public lesson description for the test.'
 
-@pytest.mark.parametrize('unknown', [False, True])
+@pytest.mark.parametrize('unknown', [False, True, 'baseline_restored', 'baseline_drift'])
 def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
     monkeypatch.setattr('app.adapters.mock.in_memory._now',lambda:NOW)
     h,client,csrf,account,browser=setup()
@@ -39,6 +39,7 @@ def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
     compose_import_projector(svc); compose_write_projection(svc)
     svc.write_admission=lambda uow,target,purpose:True
     facts=dict(FORM); calls=[]
+    profile_reconcile = isinstance(unknown,str)
     def observe(owner,target,scope,reference,work):
         assert owner==account
         if scope is ObservationScope.LIST:
@@ -51,7 +52,7 @@ def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
             assert facts[row['field_id']]==row['expected_previous']
             facts[row['field_id']]=row['value']
         if unknown:
-            return AttemptEvidence(EffectState.UNKNOWN,cmd.claim_record_id,URL,reason_code='response_lost',failure_stage=WriteFailureStage.SAVE)
+            return AttemptEvidence(EffectState.UNKNOWN,cmd.claim_record_id,URL,reason_code='save_unconfirmed' if profile_reconcile else 'response_lost',failure_stage=WriteFailureStage.SAVE)
         return AttemptEvidence(EffectState.CONFIRMED,cmd.claim_record_id,URL,cmd.expected_effects,tuple(ObservedField(i['field_id'],FieldState.PRESENT,i['value'],'fixture:profile') for i in cmd.inputs))
     browser.observe=observe; browser.execute=execute
     read=accept(client,csrf,[{'platform_id':2}]); assert read.status_code==202,read.text
@@ -61,11 +62,13 @@ def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
     row=h.db.lessons.get(lid,account)
     old=row.applied[0]['content']
     latest={'profile':{**old['profile'],'summary':'Revised intro'},'lesson':{**old['lesson'],'description':NEW,'faq':[{'question':FAQ_QUESTIONS[0],'answer':'Updated answer'}]}}
+    if profile_reconcile:
+        latest={'profile':{**old['profile'],'summary':'Revised intro'},'lesson':old['lesson']}
     h.db.lessons.update(replace(row,latest=latest,version=row.version+1),row.version)
     detail=accept(client,csrf,[{'platform_id':2,'lesson_id':str(lid)}]); assert detail.status_code==202,detail.text
     resp=prepare((client,csrf,account),'UPDATE',(lid,2),observation_work_id=detail.json()['data']['work_id']); assert resp.status_code==200,resp.text
     pd=resp.json()['data']; t=pd['targets'][0]; assert t['executable'],json.dumps(t,ensure_ascii=True)
-    assert {i['field_id'] for i in t['changes']}=={DESC,INTRO,FAQ}
+    assert {i['field_id'] for i in t['changes']}==({INTRO} if profile_reconcile else {DESC,INTRO,FAQ})
     res=mutate(client,'POST','/executions',csrf,json={'preparation_id':pd['preparation_id'],'targets':[{'lesson_id':str(lid),'platform_id':2}]})
     assert res.status_code==202,res.text
     ended=client.get(res.headers['location']).json()['data']['results'][0]
@@ -75,6 +78,17 @@ def test_soomgo_update_service_retains_other_fields(monkeypatch, unknown):
     if unknown:
         assert applied==old
         assert not prepare((client,csrf,account),'UPDATE',(lid,2)).json()['data']['targets'][0]['executable']
+        if profile_reconcile:
+            facts.clear(); facts.update(FORM)
+            if unknown=='baseline_drift':
+                facts[FAQ]='Changed independently'
+            fresh=accept(client,csrf,[{'platform_id':2,'lesson_id':str(lid)}]); assert fresh.status_code==202
+            assert fresh.json()['data']['work_id']
+            new=prepare((client,csrf,account),'UPDATE',(lid,2),observation_work_id=fresh.json()['data']['work_id']).json()['data']['targets'][0]
+            assert new['executable']==(unknown=='baseline_restored'), new
+            assert len(calls)==1
+            assert h.db.lessons.get(lid,account).applied[0]['content']==old
+            assert client.get(res.headers['location']).json()['data']['results'][0]['external_effect']=='unknown'
     else:
         assert ended['applied_update']=='confirmed',ended
         assert applied['profile']['activity_name']=='Teacher' and applied['profile']['summary']=='Revised intro'
@@ -288,7 +302,7 @@ def test_v6_native_profile_description_exact_edit_and_restore():
             browser.close()
 
 @pytest.mark.parametrize("tamper_postread",[None,"private","editor","public",
-    "private_exception","editor_exception","public_exception"])
+    "private_exception","editor_exception","public_exception","double_space", "image_metadata", "image_url"])
 def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper_postread,caplog,monkeypatch):
     """Same intro modal sends all native settings, but only summary may change."""
     import logging
@@ -301,13 +315,23 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper
 
     reference = json.loads((Path(__file__).parents[2] /
         "app/adapters/platform_seed/reference_candidates/soomgo-v6.json").read_text(encoding="utf-8"))["reference"]
+    double_space = tamper_postread == "double_space"
+    image_metadata = tamper_postread == "image_metadata"
+    if double_space or image_metadata:
+        tamper_postread = None
     original_summary = "Music recording,album production and personal lessons"
-    modified_summary = original_summary.replace("recording,album", "recording, album")
+    if double_space:
+        original_summary = original_summary.replace("recording,album", "recording, album")
+        modified_summary = original_summary.replace("recording, album", "recording,  album")
+    else:
+        modified_summary = original_summary.replace("recording,album", "recording, album")
     link_hosts = ("mywebsite.com", "facebook.com", "x.com", "instagram.com", "blog.naver.com", "story.kakao.com")
     links = [{"type": "HOMEPAGE", "url": "https://teacher.example.com"},{"type":"FACEBOOK","url":""}]
     baseline = {"nickName": "Teacher", "intro": original_summary,
                 "basic": {"distance": 10, "callStartTm": 10, "callEndTm": 20},
                 "additional": {"staffs": 1,"unrelated":True}, "links": links, "serviceDescription":"Unchanged service description", "providerId":456,"role":"provider"}
+    if image_metadata or tamper_postread == "image_url":
+        baseline["profileImgUrl"]={"id":"old","url":"https://images.example.test/picture.jpg"}
     state = {"profile": deepcopy(baseline), "writes": [], "quote": {"title": "Existing quote", "amount": 250000}}
     endpoint = PROFILE_PUT_URL.format(user_id="123")
     from app.adapters.browser import soomgo_services as adapter
@@ -378,6 +402,10 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper
                                 "basic":{**state["profile"]["basic"],**body["basic"]},
                                 "additional":{**state["profile"]["additional"],**body["additional"]},"links":state["profile"]["links"]}
             if tamper_postread=="private": state["profile"]["basic"]["distance"]=20
+            if image_metadata:
+                state["profile"]["profileImgUrl"]={**baseline["profileImgUrl"],"id":f"new-{len(state['writes'])}"}
+            if tamper_postread=="image_url":
+                state["profile"]["profileImgUrl"]={**baseline["profileImgUrl"],"url":"https://images.example.test/different.jpg"}
             route.fulfill(status=200, headers=cors, json={})
         else:
             route.abort()
@@ -399,7 +427,7 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper
                 assert result.effect is EffectState.UNKNOWN and result.reason_code=="save_unconfirmed",result
                 assert len(state["writes"])==1
                 held=[r.message for r in caplog.records if "soomgo_profile_write" in r.message and "result=held" in r.message]
-                phase=tamper_postread.removesuffix("_exception")
+                phase="private" if tamper_postread=="image_url" else tamper_postread.removesuffix("_exception")
                 assert len(held)==1 and f"phase=postread_{phase}" in held[0],held
                 if tamper_postread.endswith("_exception"):
                     assert "error_type=ValueError" in held[0] and "synthetic sensitive" not in held[0]
@@ -409,16 +437,24 @@ def test_v6_native_profile_summary_only_preserves_full_group_and_restores(tamper
                 if tamper_postread=="private":
                     assert "'basic': {'expected': 'object', 'actual': 'object', 'equal': False}" in held[0]
                     assert "'scalar_mismatch': 1" in held[0]
+                elif tamper_postread=="image_url":
+                    assert "'url_equal': False" in held[0] and "'same_reference': False" in held[0]
                 elif tamper_postread=="editor":
                     assert "'unmodified_link_0': {'expected': 'string', 'actual': 'string', 'equal': False}" in held[0]
                 else:
                     assert "'SOOMGO-P06.1-F02': {'expected': 'string', 'actual': 'string', 'equal': False}" in held[0]
                 return
             assert result.effect is EffectState.CONFIRMED, result
-            assert state["profile"] == {**baseline, "intro": modified_summary}
+            expected_after={**baseline, "intro":modified_summary}
+            if image_metadata:
+                expected_after["profileImgUrl"]={**baseline["profileImgUrl"],"id":"new-1"}
+            assert state["profile"] == expected_after
             result = execute_soomgo_update(page, approved(modified_summary, original_summary, 102, 103), reference)
             assert result.effect is EffectState.CONFIRMED, result
-            assert state["profile"] == baseline
+            expected_restore=deepcopy(baseline)
+            if image_metadata:
+                expected_restore["profileImgUrl"]["id"]="new-2"
+            assert state["profile"] == expected_restore
             wire={"nickName":baseline["nickName"],"basic":{"callStartTm":10,"callEndTm":20}, "additional":{"staffs":1},"links":[links[0]]}
             assert state["writes"] == [{**wire,"intro":modified_summary},{**wire,"intro":original_summary}]
             assert state["quote"] == {"title": "Existing quote", "amount": 250000}
@@ -526,3 +562,19 @@ def test_actual_intro_dto_projects_only_source_fields_and_empty_url_filter():
                    {**current,"services":[]},
                    {**current,"links":list(reversed(current["links"]))}):
         assert not _intro_readback_preserved(baseline,broken,expected)
+
+
+@pytest.mark.parametrize("after,accepted",[
+    ({"id":"new","url":"https://images.example.test/picture.jpg"},True),
+    ({"id":"old","url":"https://images.example.test/different.jpg"},False),
+    ({"id":"new","url":"https://images.example.test/picture.jpg?version=2"},False),
+    ({"id":"new","url":"https://images.example.test/picture.jpg","extra":True},False),
+    ({"id":None,"url":"https://images.example.test/picture.jpg"},False),
+])
+def test_intro_confirmation_preserves_exact_profile_image_url(after,accepted):
+    from app.adapters.browser.soomgo_services import _intro_readback_preserved
+    before={"nickName":"Teacher","intro":"Original","basic":{"callStartTm":10,"callEndTm":20},"additional":{"staffs":1},"links":[],"profileImgUrl":{"id":"old","url":"https://images.example.test/picture.jpg"}}
+    expected={"SOOMGO-P06.1-F01":"Teacher",INTRO:"Changed"}
+    current={**before,"intro":"Changed","profileImgUrl":after}
+    assert _intro_readback_preserved(before,current,expected) is accepted
+    assert not _intro_readback_preserved(before,{**current,"intro":"Wrong"},expected)

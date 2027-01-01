@@ -74,6 +74,58 @@ def test_outside_absence_requires_independent_complete_read_and_preserves_source
     if mode=='other_owner':assert h.db.lessons.get(lid_other,other)==old_other
 
 
+def test_passive_multi_omission_mixed_results_are_bounded_and_independent(monkeypatch):
+    from app.ports.external import AccessObservation, Tri
+    h,client,csrf,account,browser=setup()
+    urls=[URL,'https://platform.invalid/lessons/3','https://platform.invalid/lessons/4']
+    lids=[seed_lesson(h,account,latest=LATEST,applied=[linked(url)]) for url in urls]
+    originals=[h.db.lessons.get(lid,account) for lid in lids]
+    calls=[]
+    events=[]
+    original_access=browser.observe_access
+    def access(owner,target,purpose,work):
+        events.append(('access',getattr(target,'url',None)))
+        if getattr(target,'url',None)==urls[2]:
+            return AccessObservation(Tri.YES,Tri.YES,Tri.UNKNOWN,Tri.UNKNOWN,NOW)
+        return original_access(owner,target,purpose,work)
+    browser.observe_access=access
+    def no_login(*args,**kwargs):
+        pytest.fail('Passive W02 must never open login viewer')
+    monkeypatch.setattr('app.services.external.await_login',no_login)
+    def observation(owner,target,scope,reference,work):
+        assert owner==account
+        calls.append((scope,getattr(target,'url',None)))
+        if scope is ObservationScope.LIST:
+            return ObservationEvidence(target,scope,ObservationStatus.CONFIRMED,
+                items=[item(OTHER)],observed_at=NOW,reason_code='owner_list_complete')
+        if target.url==urls[0]:
+            return ObservationEvidence(target,scope,ObservationStatus.NOT_FOUND,
+                observed_at=NOW,reason_code='exact_http_not_found')
+        assert target.url==urls[1]
+        return ObservationEvidence(target,scope,ObservationStatus.UNKNOWN,
+                observed_at=NOW,reason_code='http_429')
+    browser.observe=observation
+    def passive(targets):
+        response=mutate(client,'POST','/external-targets/observe',csrf,
+            json={'targets':targets,'allow_login':False})
+        assert response.status_code==202,response.text
+        end=client.get(response.headers['location'])
+        conforms('W04',end)
+        return end.json()['data']['results']
+    discovery=passive([{'platform_id':1}])
+    assert discovery[0]['read_status']=='confirmed'
+    assert [h.db.lessons.get(lid,account) for lid in lids]==originals
+    results=passive([{'platform_id':1,'lesson_id':str(lid)} for lid in lids])
+    assert [r['read_status'] for r in results]==['not_found','unknown','auth_required']
+    assert calls==[(ObservationScope.LIST,None),(ObservationScope.DETAIL,urls[0]),
+                   (ObservationScope.LIST,None),(ObservationScope.DETAIL,urls[1])]
+    assert len(events)==5
+    after=[h.db.lessons.get(lid,account) for lid in lids]
+    assert after[0].applied is None and after[0].latest==originals[0].latest
+    assert after[1:]==originals[1:]
+    assert not h.db.operations.find_requests(account,'W03',{})
+
+
 def test_unresolved_previous_unknown_write_blocks_outside_absence_reconciliation():
     from app.ports.external import AttemptEvidence,EffectState
     from tests.r03.test_work_multiple_targets import batch,submit

@@ -90,7 +90,7 @@ appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen
  });
 
  test('게시글형 플랫폼은 조회가 가능해도 역변환 불러오기를 요청하지 않는다',async()=>{
-   const board={platform_id:4,name:'힙합LE',operations:{...SUPPORTED}};t.server.state.platforms.push(board);
+   const board={platform_id:4,name:'힙합LE',operations:{...SUPPORTED,IMPORT:'unsupported'}};t.server.state.platforms.push(board);
    try{await start('#/settings',{lessons:[]});
      t.server.state.works.listings[4]=[{url:'https://hiphople.com/lesson/123',title:'게시글 시험',observation:observed()}];
      await page.run(()=>{sessionStorage.setItem('cju.lookup-auth.4','confirmed');location.hash='#/platforms/4';});

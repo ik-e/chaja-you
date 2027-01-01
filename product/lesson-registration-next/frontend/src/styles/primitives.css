@@ -84,22 +84,10 @@ button { cursor: pointer; }
 .skeleton i:last-child { width: 80%; }
 
 /* 단계 카드 */
-.step-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 2px 12px; align-items: center; width: 100%; padding: 10px 12px 24px; border: 1.5px solid var(--c-line-strong); border-radius: var(--r-10); background: var(--c-surface); text-align: left; transition: border-color var(--t-fast), background-color var(--t-fast); }
-.step-card:hover { border-color: var(--c-accent); background: var(--c-pink); }
 .step-card__picture { grid-row: 1 / 4; aspect-ratio: 16 / 10; border-radius: 6px; background: var(--c-surface-2); color: var(--c-ink-2); overflow: hidden; }
 .step-card__picture svg { display: block; width: 100%; height: 100%; }
-.step-card__top { display: flex; align-items: center; gap: var(--sp-8); }
 .step-card__number { min-width: 22px; padding: 1px 7px; border-radius: 6px; background: var(--c-idle-fill); color: var(--c-on-fill); font-size: var(--fs-12); font-weight: 800; text-align: center; }
-.step-card__state { color: var(--c-muted); font-size: var(--fs-12); font-weight: 700; }
 .step-card__name { font-size: var(--fs-15); font-weight: 800; line-height: 1.35; }
-.step-card__note { color: var(--c-muted); font-size: var(--fs-12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.step-card.is-now { border-color: var(--c-accent); background: var(--c-pink); }
-.step-card.is-running { border: 1.5px dashed var(--c-accent); }
-.step-card:is(.is-now, .is-running) .step-card__number { background: var(--c-cta-primary); }
-.step-card:is(.is-now, .is-running) :is(.step-card__state, .step-card__note), .step-card:hover :is(.step-card__state, .step-card__note) { color: var(--c-accent-ink); }
-.step-card.is-done .step-card__number { background: var(--c-verdict-ok); }
-.step-card.is-locked { cursor: not-allowed; }
-.step-card.is-locked .step-card__picture { opacity: .5; }
 
 /* 멈춘 모습이 완성된 그림이고, is-playing일 때 한 번만 움직인다 */
 .step-card__picture svg * { transform-box: fill-box; }
@@ -171,3 +159,9 @@ button { cursor: pointer; }
   .accent { inset: auto 0 0; z-index: 30; width: auto; max-height: 80dvh; padding-bottom: calc(20px + env(safe-area-inset-bottom)); border-radius: var(--r-18) var(--r-18) 0 0; animation-name: from-bottom; }
 }
 @media (prefers-reduced-motion: reduce) { .progress.is-unknown > i { width: 100%; background: repeating-linear-gradient(135deg, var(--c-cta-primary) 0 6px, transparent 6px 12px); } } /* 꽉 찬 단색은 완료로 읽히므로 빗금으로 그린다 */
+
+/* Native details retain their accessible open/closed state; the mark is decorative. */
+.ui-details > summary::after, .guide-box > summary::after { content: ''; display: inline-block; flex: none; margin-left: 8px; width: 14px; height: 14px; color: currentColor; vertical-align: middle; background: linear-gradient(currentColor,currentColor) center/10px 1.5px no-repeat, linear-gradient(currentColor,currentColor) center/1.5px 10px no-repeat; }
+.ui-details[open] > summary::after, .guide-box[open] > summary::after { background: linear-gradient(currentColor,currentColor) center/10px 1.5px no-repeat; }
+.guide-box > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+.guide-box > summary::-webkit-details-marker { display: none; }

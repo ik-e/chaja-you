@@ -23,7 +23,7 @@ test('보완할 수 있는 것과 막힌 것을 나눈다. 필수가 아닌 빈 
 });
 test('서버가 실행 가능이라고 하지 않으면 이유가 없어도 승인할 수 없다', () => { const r = readPrepared(target({ executable: false, effects: [] }), 'CREATE'); assert.equal(r.state, 'blocked'); assert.equal(r.problems.length, 1); });
 test('효과와 값 문구', () => {
-  assert.deepEqual(['EXTERNAL_CREATE', 'EXTERNAL_UPDATE', 'EXTERNAL_DELETE', 'LESSON_RETIRE'].map((e) => effectText(e, '탈잉')), ['탈잉에 새 등록물을 만듭니다', '탈잉 등록물의 내용을 바꿉니다', '탈잉 등록물을 삭제합니다', '이 레슨도 차자유에서 함께 삭제됩니다']); assert.match(effectText('NEW_EFFECT', '탈잉'), /NEW_EFFECT/, '모르는 효과를 숨기지 않는다');
+  assert.deepEqual(['EXTERNAL_CREATE', 'EXTERNAL_UPDATE', 'EXTERNAL_DELETE', 'LESSON_RETIRE'].map((e) => effectText(e, '탈잉')), ['탈잉에 새 등록물을 만듭니다', '탈잉 등록물의 내용을 바꿉니다', '탈잉 등록물을 삭제합니다', '이 레슨도 올리오에서 함께 삭제됩니다']); assert.match(effectText('NEW_EFFECT', '탈잉'), /NEW_EFFECT/, '모르는 효과를 숨기지 않는다');
   assert.deepEqual([valueText(null), valueText(''), valueText(true), valueText([]), valueText({ 시작: '18:00', 끝: 21 }), valueText([{ a: 1 }, { a: 2 }])], ['값 없음', '값 없음', '예', '값 없음', '시작: 18:00, 끝: 21', 'a: 1\na: 2']);
 });
 test('승인 버튼은 플랫폼과 수를 적는다', () => {

@@ -264,7 +264,12 @@ def test_a05_same_value_creates_no_new_consent_generation(client, db):
     csrf = signed_in(client)
     r = mutate(client, "PATCH", "/account/settings", csrf, json={"background_access": False})
     assert r.status_code == 200
+    assert r.json()["data"]["settings"] == {"background_access": False, "background_access_decided": True}
+    assert client.get("/account").json()["data"]["settings"] == {"background_access": False, "background_access_decided": True}
+    conforms("A05", r)
     assert records(db, OperationType.TASK, "RECORD_CONSENT") == []
+    signed_in(client)
+    assert client.get("/account").json()["data"]["settings"]["background_access_decided"] is True
 
 
 def test_a05_withdrawal_records_purge_obligation(client, db):

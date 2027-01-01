@@ -1,6 +1,6 @@
 import { idsOf, operationName } from './work-targets.js';
 
-const LOST = '플랫폼에는 반영됐지만 차자유 기록에 남기지 못했습니다';
+const LOST = '플랫폼에는 반영됐지만 올리오 기록에 남기지 못했습니다';
 const EXTERNAL = { confirmed: '확인됨', failed: '반영되지 않음', not_reached: '시작 전에 멈춤', unknown: '확인 못함' };
 const RECORD = { confirmed: '저장됨', not_required: '바꾸지 않음', failed: '저장하지 못함', unknown: '확인 못함' };
 
@@ -43,7 +43,7 @@ function nextGuidance(r, next) {
   if (next === 'look' && r.execution_diagnostic?.reason_code === 'current_values_match_effect_unknown') return '현재 값 일치는 확인되었지만 이전 작업이 반영됐다고 단정하지 않습니다. 다시 실행하지 마세요.';
   if (next === 'look') return r.external_effect === 'unknown'
     ? '외부 등록물의 현재 상태를 먼저 조회하세요. 이전 작업을 다시 실행하지 않습니다.'
-    : '현재 외부 상태와 차자유 기록을 확인하세요.';
+    : '현재 외부 상태와 올리오 기록을 확인하세요.';
   if (next !== 'retry') return null;
   const code = r.execution_diagnostic?.reason_code;
   if (code === 'auth_required' || r.error?.code === 'EXTERNAL_AUTH_REQUIRED') return '외부 플랫폼에 로그인한 뒤 다시 준비 검사하세요.';
@@ -66,7 +66,7 @@ export function readResult(r, operation) {
     return ['confirmed', 'not_required'].includes(r.applied_update) ? [`${operationName(operation)}했습니다`, 'ok', null] : [LOST, 'warn', 'look'];
   };
   const [title, tone, next] = verdict();
-  return { title, tone, next, guidance: r.execution_diagnostic || r.error?.code === 'EXTERNAL_AUTH_REQUIRED' ? nextGuidance(r, next) : null, retired: r.effects.includes('LESSON_RETIRE'), facts: [['플랫폼 반영', EXTERNAL[r.external_effect]], ['차자유 기록', RECORD[r.applied_update]], ...(r.error ? [['이유', r.error.message]] : []), ...executionDetails(r)] };
+  return { title, tone, next, guidance: r.execution_diagnostic || r.error?.code === 'EXTERNAL_AUTH_REQUIRED' ? nextGuidance(r, next) : null, retired: r.effects.includes('LESSON_RETIRE'), facts: [['플랫폼 반영', EXTERNAL[r.external_effect]], ['올리오 기록', RECORD[r.applied_update]], ...(r.error ? [['이유', r.error.message]] : []), ...executionDetails(r)] };
 }
 /** A subsequent exact read can resolve the current state, not the old write verdict. */
 export function currentResolution(result, checks, operation) {
