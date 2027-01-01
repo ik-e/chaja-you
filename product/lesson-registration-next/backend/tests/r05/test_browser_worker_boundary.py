@@ -132,8 +132,10 @@ def test_read_failure_does_not_discard_authorized_login(tmp_path, monkeypatch, o
     headers = {"Authorization": f"Bearer {token}"}
     with TestClient(app) as client:
         result = client.post("/internal/v1/observe", headers=headers, json=body)
-        if origin == "https://hiphople.com":
-            assert result.status_code == 403 and result.json()["detail"] == "platform_support_discontinued"
+        if origin in {"https://hiphople.com", "https://www.mule.co.kr"}:
+            reason_code = ("platform_support_discontinued" if origin == "https://hiphople.com"
+                           else "platform_support_suspended")
+            assert result.status_code == 403 and result.json()["detail"] == reason_code
             assert not reads and not calls
             return
         assert result.status_code == 200 and result.json()["status"] == "unknown"
@@ -182,8 +184,10 @@ def test_unknown_write_preserves_only_consented_login(tmp_path, monkeypatch, ori
     headers = {"Authorization": f"Bearer {token}"}
     with TestClient(app) as client:
         result = client.post("/internal/v1/execute", headers=headers, json=body)
-        if origin == "https://hiphople.com":
-            assert result.status_code == 403 and result.json()["detail"] == "platform_support_discontinued"
+        if origin in {"https://hiphople.com", "https://www.mule.co.kr"}:
+            reason_code = ("platform_support_discontinued" if origin == "https://hiphople.com"
+                           else "platform_support_suspended")
+            assert result.status_code == 403 and result.json()["detail"] == reason_code
             assert not writes and not calls
             return
         assert result.status_code == 200, result.text

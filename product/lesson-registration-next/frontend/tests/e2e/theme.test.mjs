@@ -38,7 +38,7 @@ appSuite('I7 화면 밝기', (t, { page, count, lowContrast, text, until, seen, 
     await page.key('Escape'); assert.deepEqual(await token('accent'), ['#ff8db4']); assert.deepEqual(page.errors, []);
   });
   test('S61 계정의 주의사항 카드와 상단 모드 아이콘: 밝게-어둡게-기기 설정 순환, 키보드·모바일', async () => {
-    await account(); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-main .ui-card h2')].map((e) => e.textContent)), ['플랫폼 로그인 정보 보관', '주의사항', '약관과 개인정보']);
+    await account(); assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-main .ui-card h2')].map((e) => e.textContent)), ['플랫폼 인증 정보 보관', '주의사항', '약관과 개인정보']);
     assert.deepEqual(await page.run(() => [...document.querySelectorAll('.app-main .ui-card h3')].map((e) => e.textContent)), ['로그아웃', '계정 탈퇴']);
     assert.equal(await count('.app-main .themes'), 0);
     assert.equal(await count('.app-bar .app-theme'), 1);

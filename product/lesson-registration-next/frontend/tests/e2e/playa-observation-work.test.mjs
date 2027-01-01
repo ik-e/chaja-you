@@ -21,9 +21,8 @@ appSuite('HipHopPlaya fresh UPDATE observation', (t,{page,start,seen,until,text,
       t.server.state.works.listings[4]=[{url,title:'Fixture lesson',observation:obs}];
       t.server.state.works.prep.errors[4]=[{code:'EXTERNAL_OBSERVATION_INCOMPLETE',message:'External observed fields incomplete'}];
       await page.run(()=>{sessionStorage.setItem('cju.lookup-auth.4','confirmed');location.hash='#/platforms/4';});
-      await until('refresh action',async()=>await page.run(()=>[...document.querySelectorAll('.app-foot button')].some(b=>b.checkVisibility()&&!b.disabled&&b.textContent.trim()==='\ub2e4\uc2dc \uc870\ud68c')));
-      await click('\ub2e4\uc2dc \uc870\ud68c','.app-foot');
       await until('fresh listing',async()=>/\ubc29\uae08 \uc870\ud68c\ud55c \uacb0\uacfc/.test(await text('.app-main')));
+      assert.deepEqual(sent('W02'),[{targets:[{platform_id:4}],allow_login:false}]);
       await seen('.pick .listing');
       await click('\uc218\uc815','.pick .listing');
       await until('editor',async()=>(await at()).endsWith(uuid(1)));

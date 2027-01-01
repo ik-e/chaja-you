@@ -233,7 +233,7 @@ def test_redirect_auth_and_exact_target_ownership():
 
 
 
-def test_runtime_api_local_flag_admits_only_read_and_never_while_proxy_configured(monkeypatch):
+def test_runtime_api_mule_suspension_overrides_historical_local_workbench_flags(monkeypatch):
     from app.adapters.browser.worker_client import BrowserWorkerClient
     from app.main import create_runtime_app
     monkeypatch.setattr(BrowserWorkerClient,"check_ready",lambda self,**kw:True)
@@ -247,10 +247,12 @@ def test_runtime_api_local_flag_admits_only_read_and_never_while_proxy_configure
          "EXTERNAL_EXECUTION_ENABLED":"true","BROWSER_WORKER_URL":"http://browser-worker:8100",
          "BROWSER_WORKER_TOKEN":"s"*48,"CHAJAYOU_TEST_PREVIEW_ENABLED":"true",
          "CHAJAYOU_TEST_MULE_READ_WORKBENCH_ENABLED":"true"}
-    for proxy,expected in [("","supported"),("proxy.invalid:3128","unverified")]:
+    for proxy in ("", "proxy.invalid:3128"):
         app=create_runtime_app({**env,"BROWSER_UPSTREAM_PROXY":proxy})
         support=app.state.services.support_policy
         row=platform_row(SEED,4)
         assert app.state.services.browser_isolated
-        assert support.facts(4,row,Purpose.READ).availability==expected
-        assert all(support.facts(4,row,p).availability!="supported" for p in Purpose if p is not Purpose.READ)
+        for purpose in Purpose:
+            facts = support.facts(4, row, purpose)
+            assert facts.availability == "unsupported"
+            assert facts.reason_code == "platform_support_suspended"
