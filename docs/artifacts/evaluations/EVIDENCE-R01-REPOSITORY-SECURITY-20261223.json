@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "id": "EVIDENCE-R01-REPOSITORY-SECURITY-20261223",
+  "kind": "document",
+  "subtype": "repository_security_baseline",
+  "title": "저장소 보안 관리 최소 기준선 조사",
+  "status": "partial_review_required",
+  "owner": "R01",
+  "date": "2026-12-23",
+  "branch": "r01/repository-security-20261223",
+  "base_commit": "5dc866134c527aad47a8408074d6dea3051b2a4c",
+  "implementation_commit": "aac1f8b1b633899beee1d03bbbe7615e31a4bdbc",
+  "pull_request": "https://github.com/ik-e/chaja-you/pull/162",
+  "scope": {
+    "included": [
+      "PR changed-commit secret scanning with Gitleaks",
+      "prohibited credential path checks",
+      "active backend, infrastructure, frontend, and quality-tool dependency audits",
+      "GitHub Secret Scanning and push protection settings",
+      "existing cross-account authorization tests",
+      "tracked screenshot visual review"
+    ],
+    "deferred": [
+      "full Bandit baseline as a merge gate",
+      "prototype and archived-product findings as merge gates",
+      "release image scanning until an image is selected for release",
+      "synthetic tool fixture suite and common security adjudicator"
+    ]
+  },
+  "validation": {
+    "workflow": "actionlint passed; on updated PR head security, quality, validate, scope, projections, and environment checks passed; bootstrap-and-boundary was skipped by its condition.",
+    "latest_pr_run": {
+      "commit": "ad73f1fc2e5c37e5908d551bf9c5410423aab6a7",
+      "security_run_id": 51279887456,
+      "environment_run_id": 51279887463,
+      "completed_at": "2026-12-23T07:51:29Z",
+      "security_result": "success",
+      "executed": [
+        "changed-path prohibited-file check",
+        "Gitleaks PR commit scan",
+        "quality-tool dependency audit"
+      ],
+      "skipped": [
+        "Gitleaks full-history scan (manual workflow_dispatch only)",
+        "Gitleaks pushed-commit scan (not applicable to this pull_request event)",
+        "backend dependency audit (backend manifests unchanged in PR)",
+        "infrastructure dependency audit (infra manifests unchanged in PR)",
+        "frontend dependency audit (frontend manifests unchanged in PR)",
+        "Bandit and Trivy (deferred by agreed minimum scope)"
+      ],
+      "product_check": "Environment check on this head passed (run 51279887463). The adapter-test pytest output in that run was 174 passed, 82 skipped; this is that test command's count, not an aggregate count for every environment step. Two work-expiry failures observed on an earlier head did not reproduce on the previously completed head; no product code or test was changed by this security work."
+    },
+    "path_checker": "Synthetic docs-only change passed; synthetic .env addition was blocked. A one-time git ls-files check against the checker's known prohibited filename/suffix patterns found only the two allowed .env.example files; the CI checker itself still examines changed paths only.",
+    "screenshot_redaction": "All 162 platform screenshots have account/header identity masks. A second visual pass added profile photo/name masks to Soomgo profile pages and recommended-gosu cards, author-column masks to Hiphople/Hiphopplaya/Mule listings, Taling account-rail and recommendation-card masks, Hiphople member/post identity masks, and a Kmong account/vendor-label mask. Small text and names inside unrelated marketplace images were not OCR-extracted; screenshot identity review remains partial.",
+    "gitleaks": "Synthetic token was blocked and output redacted; invalid scanner invocation returned nonzero. Full-history scan: 3,685 commits / 632,425,602 bytes, 560 events / 149 fingerprints. Safe in-memory classification: 3 SHA-256 metadata false positives, 6 reviewed code/model/test false positives, 12 Discord-token-pattern candidates unresolved, and 128 other generic-key candidates unreviewed. GitHub Secret Scanning alerts: 0. No candidate values were logged or persisted.",
+    "ruff": "Ruff check and format check passed for tools/check_security_paths.py.",
+    "git_diff_check": "passed"
+  },
+  "completion": {
+    "security_management_changes": "implemented_on_draft_pull_request",
+    "repository_security_baseline": "partial_review_required",
+    "required_ci_status": "not_enabled",
+    "remaining_conditions": [
+      "For the 12 Discord-token-pattern candidates and 128 generic-key fingerprints, verify ownership and live status with the credential owners through their approved processes; revoke/reissue any confirmed live credential. No secret values are included in this report.",
+      "Finish reviewing remaining marketplace/listing image content for small or embedded profile identities; OCR is unavailable and some identities may remain.",
+      "Recheck Pillow when the upstream advisory publishes a patched version and confirm no other active code path invokes ImageMath on untrusted images.",
+      "Remove temporary contact sheets using a permitted cleanup path; cleanup was blocked by the environment policy.",
+      "After secret and screenshot review, assess whether repository-security can become a required branch-protection check."
+    ]
+  },
+  "findings": [
+    {
+      "id": "SEC-BASELINE-01",
+      "verdict": "review_required",
+      "observation": "A one-time Gitleaks 8.30.1 scan of all refs examined 3,685 commits and reported 560 match events across 58 files, representing 149 distinct fingerprints. An in-memory, non-persisted classification pass grouped them as: 3 SHA-256 metadata false positives; 6 reviewed code/model/test false positives; 12 Discord-token-pattern candidates whose realness/validity is unverified; and 128 other generic-key candidates not individually adjudicated. GitHub Secret Scanning currently reports zero alerts. No candidate value was printed or retained. Zero provider alerts does not prove that the 12 token-pattern or 128 generic candidates are harmless.",
+      "evidence": "Redacted full-history Gitleaks JSON, safe in-memory aggregate classification, source-context review for the confirmed checksum and code/model/test false positives, and GitHub secret-scanning alert count."
+    },
+    {
+      "id": "SEC-BASELINE-02",
+      "verdict": "false_positive_confirmed",
+      "observation": "The candidate in docs/artifacts/meetings/MEET-20261125-01.json is a discord_attachment_sha256 checksum. The two candidates in docs/artifacts/runs/TASK-050-s8-http-20261125.json are source SHA-256 checksums. They are hexadecimal 64-character digests, not credential values.",
+      "evidence": "JSON field names and value shape inspected locally; values intentionally omitted."
+    },
+    {
+      "id": "SEC-BASELINE-03",
+      "verdict": "review_required",
+      "observation": "Visual review covered 336 tracked images: 171 prototype mock images, 162 workspace screenshots of public platform pages/account workflows, 2 observation images, and 1 product image. The workspace documents a product-workflow research purpose and the Soomgo report says captures came from production pages, including a public profile. No per-profile consent, republication permission, or retention assessment was found. Account/header identity regions were masked in all 162 platform screenshots. Additional masks now cover visible Soomgo profile photos/names, Hiphople and Hiphopplaya author columns, Mule author columns, Taling account rails and recommendation cards, and other direct profile/menu areas; four display-name references were masked in the associated Soomgo screenshot report. OCR remains unavailable; small text and identities embedded in other marketplace images may remain, so the PII review is still partial.",
+      "evidence": "Contact sheets generated outside the repository and visually inspected. The generated temporary sheets were not removed; a cleanup attempt was blocked by tool policy. Representative redacted Soomgo and Prompie screenshots were visually checked."
+    },
+    {
+      "id": "SEC-BASELINE-04",
+      "verdict": "review_required",
+      "observation": "Active backend dependency audit found Pillow 13.0.0 / CVE-2026-137940. The current GitHub Advisory lists affected versions <=13.0.0 and no patched version. The inspected upload service calls Image.open with an explicit PNG/JPEG/GIF/WEBP format allowlist, then validates the decoded format; it does not import or call ImageMath, and TIFF is excluded. The advisory's crash path therefore does not appear reachable through this service. This is a code-path risk assessment, not a fixed-vulnerability claim; residual risk remains until an upstream patch and broader Pillow use review.",
+      "evidence_refs": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9",
+        "product/lesson-registration-next/backend/app/services/lesson/files.py"
+      ]
+    },
+    {
+      "id": "SEC-BASELINE-05",
+      "verdict": "pass_with_historical_failure_separated",
+      "observation": "Infrastructure, frontend npm, and quality-tool dependency audits reported no vulnerabilities when those scopes ran. On the latest PR head, security, quality, validate, scope, projections, and environment checks passed; bootstrap-and-boundary was skipped by its condition. The latest security run audited the quality-tool dependencies; backend, infrastructure, and frontend audits were skipped because their manifests were unchanged. Two work-expiry test failures observed on an earlier head did not reproduce on the previously completed head. The latest environment check passed; no product code or test was changed by this security work.",
+      "evidence": "PR #162 head ad73f1fc2e5c37e5908d551bf9c5410423aab6a7; security run 51279887456; environment run 51279887463."
+    },
+    {
+      "id": "SEC-BASELINE-06",
+      "verdict": "pass",
+      "observation": "GitHub Secret Scanning and push protection were enabled. Non-provider pattern scanning and Dependabot security updates were disabled at inspection time. The security workflow remains non-required; current required check is quality."
+    }
+  ],
+  "github_secret_scanning_alerts": 0
+}
