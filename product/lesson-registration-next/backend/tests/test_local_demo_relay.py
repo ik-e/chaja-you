@@ -99,6 +99,9 @@ def test_relay_input_reconnect_and_isolation(wired):
             v.send_json(event)
             assert device.receive_json()=={"generation":1,"event":event}
             denied(c,path+"/stream",[PROTOCOL,grant],HEADERS)
+            # Wait for the application-side disconnect/reset before TestClient cancels its scope.
+            v.send({"type":"websocket.disconnect","code":1000,"reason":""})
+            assert v.receive()["type"]=="websocket.close"
         assert device.receive_json()=={"generation":1,"event":{"t":"reset"}}
         denied(c,path+"/stream",[PROTOCOL,grant],HEADERS)
         fresh=page(c,p);assert fresh!=grant
@@ -109,6 +112,8 @@ def test_relay_input_reconnect_and_isolation(wired):
             v.send_json({"t":"navigate","url":"https://example.invalid"})
             assert v.receive()["type"]=="websocket.close"
         assert device.receive_json()=={"generation":2,"event":{"t":"reset"}}
+        device.send({"type":"websocket.disconnect","code":1000,"reason":""})
+        assert device.receive()["type"]=="websocket.close"
     assert not relay.session.active() and relay.session.frame is None
     assert c.get(path,headers=HEADERS).status_code==404
     denied(c,path+"/device",[DEVICE_PROTOCOL,token],{})
