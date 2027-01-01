@@ -375,7 +375,9 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
     @app.get("/internal/v1/health")
     def health(authorization: str | None = Header(default=None), external_http: bool = False):
         authorize(authorization)
-        result = {"ready": True, "read_only": not write_enabled}
+        effective_browser = headed or browser
+        result = {"ready": True, "read_only": not write_enabled,
+                  "render_mode": "headless" if effective_browser.headless else "headed"}
         try:
             result["metrics"] = viewer.metric_snapshot()
         except Exception:

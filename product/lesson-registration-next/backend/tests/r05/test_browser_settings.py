@@ -16,12 +16,27 @@ def test_browser_settings_select_binary_and_controlled_proxy():
     assert settings.upstream_proxy == "egress.internal:3128"
 
 
+def test_browser_settings_headed_mode_is_explicit_and_keeps_the_same_egress():
+    settings = settings_from_env({"BROWSER_RENDER_MODE": "headed", "BROWSER_UPSTREAM_PROXY": "egress-proxy:3128"})
+    assert not settings.headless and settings.virtual_display
+    assert settings.upstream_proxy == "egress-proxy:3128"
+    assert not settings.kmong_auth_renewal
+
+
+@pytest.mark.parametrize("mode", ["", "auto", "test", "HEADLESS"])
+def test_browser_settings_rejects_ambiguous_render_mode(mode):
+    with pytest.raises(ValueError, match="BROWSER_RENDER_MODE"):
+        settings_from_env({"BROWSER_RENDER_MODE": mode})
+
+
 def test_browser_settings_default_to_headless_shell_and_direct_allowed_host_route():
     settings = settings_from_env({})
     assert (
         settings.channel is None
         and settings.executable_path is None
         and settings.upstream_proxy is None
+        and settings.headless
+        and not settings.virtual_display
     )
 
 

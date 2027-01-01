@@ -257,3 +257,6 @@ source of truth.
 - No deployment runs from pull requests. The workflow has not been run against
   AWS. Do not execute a change set until the new-resource list, account scope,
   and complete recurring/usage-based cost estimate are reported and approved.
+
+### Browser rendering runtime
+The DevCell01 browser worker uses `BROWSER_RENDER_MODE=headed` with one isolated, authenticated Xvfb per browser context. The worker health check verifies the effective mode. The image publication gate launches ephemeral, retained, and reopened test profiles with no network, followed by publication of the same tested image. The default outside this explicit deployment configuration remains `headless`; local QA flags are not enabled. The existing egress, ownership, authentication, consent, write approval, process limits and 403/429 handling remain unchanged. This is a runtime capability, not proof that any external platform will accept requests. No external traffic is issued by the launch gate.

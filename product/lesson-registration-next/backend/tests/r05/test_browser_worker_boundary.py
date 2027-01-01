@@ -18,7 +18,7 @@ def test_worker_requires_private_token_and_keeps_profiles_account_scoped(tmp_pat
         ready = client.get(
             "/internal/v1/health", headers={"Authorization": f"Bearer {token}"}
         )
-        assert ready.json() == {"ready": True, "read_only": True, "metrics": {"browser_active": 0, "browser_capacity": None, "browser_capacity_configured": 0}}
+        assert ready.json() == {"ready": True, "read_only": True, "render_mode": "headless", "metrics": {"browser_active": 0, "browser_capacity": None, "browser_capacity_configured": 0}}
         for account_id in (10, 11):
             response = client.post(
                 "/internal/v1/profile/exists",
@@ -26,6 +26,21 @@ def test_worker_requires_private_token_and_keeps_profiles_account_scoped(tmp_pat
                 json={"account_id": account_id, "platform_id": 7},
             )
             assert response.json() == {"exists": False}
+
+
+def test_worker_reports_explicit_headed_mode_without_enabling_test_or_write_features(tmp_path):
+    token = "local-test-worker-token-with-at-least-32-bytes"
+    app = create_browser_worker_app({
+        "BROWSER_WORKER_TOKEN": token,
+        "BROWSER_PROFILE_ROOT": str(tmp_path / "profiles"),
+        "BROWSER_RENDER_MODE": "headed",
+        "BROWSER_UPSTREAM_PROXY": "egress-proxy:3128",
+    })
+    with TestClient(app) as client:
+        assert client.get("/internal/v1/health").status_code == 404
+        health = client.get("/internal/v1/health", headers={"Authorization": f"Bearer {token}"})
+        assert health.json()["render_mode"] == "headed"
+        assert health.json()["read_only"] is True
 
 
 def test_worker_rejects_unknown_internal_request_fields(tmp_path):

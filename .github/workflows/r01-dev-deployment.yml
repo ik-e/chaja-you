@@ -106,14 +106,58 @@ jobs:
           file: product/lesson-registration-next/backend/Dockerfile
           push: true
           tags: ${{ steps.ecr.outputs.registry }}/chaja-you-dev:api-${{ github.sha }}
-      - id: worker
+      - name: Build Worker image for mandatory isolated launch test
         if: steps.existing.outputs.worker_digest == ''
         uses: docker/build-push-action@v6
         with:
           context: product/lesson-registration-next/backend
           file: product/lesson-registration-next/backend/Dockerfile.browser
-          push: true
-          tags: ${{ steps.ecr.outputs.registry }}/chaja-you-dev:worker-${{ github.sha }}
+          load: true
+          tags: allio-worker-qa:${{ github.sha }}
+      - name: Verify headed browser runtime before publishing (no network)
+        if: steps.existing.outputs.worker_digest == ''
+        env:
+          WORKER_IMAGE: allio-worker-qa:${{ github.sha }}
+        run: |
+          docker run --rm -i --network none --read-only --user 10001:10001 \
+            --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 \
+            --memory 2g --cpus 2 --tmpfs /tmp:rw,noexec,nosuid,size=128m \
+            -e BROWSER_RENDER_MODE=headed -e BROWSER_UPSTREAM_PROXY=egress-proxy:3128 \
+            "$WORKER_IMAGE" /app/.venv/bin/python - <<'PY'
+          import os
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from playwright.sync_api import sync_playwright
+          from app.adapters.browser.session import settings_from_env, ephemeral_opener, profile_opener
+          from app.adapters.profile_store import FileSystemProfileStore
+          settings = settings_from_env(os.environ)
+          assert not settings.headless and settings.virtual_display
+          assert settings.upstream_proxy == 'egress-proxy:3128'
+          with TemporaryDirectory() as root, sync_playwright() as pw:
+              store = FileSystemProfileStore(Path(root))
+              persistent = profile_opener(store, settings)
+              for opener in (ephemeral_opener(settings), persistent, persistent.open_existing):
+                  ctx = opener(pw, 1, 0, 1, frozenset())
+                  try:
+                      page = ctx.pages[0] if ctx.pages else ctx.new_page()
+                      page.set_content('<button>QA fixture</button>')
+                      assert page.locator('button').inner_text() == 'QA fixture'
+                      assert page.screenshot().startswith(b'\x89PNG')
+                  finally:
+                      ctx.close()
+          print('Headed ephemeral, retained and reopened contexts passed (no external connections)')
+          PY
+      - id: worker
+        if: steps.existing.outputs.worker_digest == ''
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          image="$REGISTRY/chaja-you-dev:worker-$GITHUB_SHA"
+          docker tag "allio-worker-qa:$GITHUB_SHA" "$image"
+          docker push "$image"
+          digest=$(aws ecr describe-images --repository-name chaja-you-dev --image-ids "imageTag=worker-$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
       - id: caddy
         if: steps.existing.outputs.caddy_digest == ''
         uses: docker/build-push-action@v6

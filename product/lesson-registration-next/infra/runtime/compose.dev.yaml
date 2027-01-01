@@ -66,6 +66,7 @@ services:
       BROWSER_PROFILE_ROOT: /var/lib/chajayou/browser-profiles
       BROWSER_MATERIAL_API_ORIGIN: http://api:8000
       BROWSER_UPSTREAM_PROXY: egress-proxy:3128
+      BROWSER_RENDER_MODE: headed
     volumes:
       - browser-profiles:/var/lib/chajayou/browser-profiles
     tmpfs:
@@ -76,7 +77,7 @@ services:
         condition: service_healthy
     healthcheck:
       test:
-        [CMD, python, -c, "import os,urllib.request; r=urllib.request.Request('http://127.0.0.1:8100/internal/v1/health',headers={'Authorization':'Bearer '+os.environ['BROWSER_WORKER_TOKEN']}); urllib.request.urlopen(r,timeout=3)"]
+        [CMD, python, -c, "import json,os,urllib.request; r=urllib.request.Request('http://127.0.0.1:8100/internal/v1/health',headers={'Authorization':'Bearer '+os.environ['BROWSER_WORKER_TOKEN']}); assert json.load(urllib.request.urlopen(r,timeout=3))['render_mode']=='headed'"]
       interval: 15s
       timeout: 5s
       retries: 12

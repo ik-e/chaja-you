@@ -76,7 +76,7 @@ class BrowserSettings:
     )
     executable_path: str | None = None
     headless: bool = True
-    virtual_display: bool = False  # isolated, authenticated Xvfb for local headed validation
+    virtual_display: bool = False  # isolated, authenticated Xvfb for headed contexts
     block_service_workers: bool = False  # account browser routes must see all page traffic
     navigation_timeout_ms: int = 60_000
     settle_timeout_ms: int = (
@@ -328,7 +328,12 @@ def settings_from_env(environ) -> BrowserSettings:
         if (not (approved_dev or approved_local) or proxy != "egress-proxy:3128"
                 or environ.get("BROWSER_LOGIN_ALLOW_ANY_HOSTS", "false").lower() != "false"):
             raise ValueError("Kmong renewal requires an explicitly opted-in local/DevCell01 environment and independently verified explicit egress proxy")
+    render_mode = environ.get("BROWSER_RENDER_MODE", "headless")
+    if render_mode not in {"headless", "headed"}:
+        raise ValueError("BROWSER_RENDER_MODE must be headless or headed")
     return BrowserSettings(
+        headless=render_mode == "headless",
+        virtual_display=render_mode == "headed",
         kmong_auth_renewal=enabled,
         channel=environ.get("BROWSER_CHANNEL") or None,
         executable_path=environ.get("BROWSER_EXECUTABLE") or None,
