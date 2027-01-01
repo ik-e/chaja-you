@@ -178,3 +178,137 @@ def test_runtime_wires_s3_only_with_a_configured_budget(pg_conninfo, monkeypatch
         create_runtime_app(env)
     app = create_runtime_app({**env, "UPLOAD_GRANT_BUDGET_BYTES": "1000"})
     assert isinstance(app.state.services.storage, S3ObjectStorage)
+
+
+def test_w04_terminal_commit_between_first_read_and_lease_lookup(factory, monkeypatch):
+    """Real READ COMMITTED worker/Operations interleaving; no external adapter."""
+    from threading import Event
+    import app.services.work_status as status_module
+    from app.services.read_work import ReadWorkService
+    from app.services.errors import NotFound
+
+    owner, work_id, representative = acceptance(factory, 'W02', 'READ', {'platform_id': 1})
+    services = Services(factory, FakeGoogle())
+    runner = ReadWorkService(services, external_enabled=False)
+    before_finish, allow_finish = Event(), Event()
+    original_finish = runner._finish
+    original_terminal = status_module.terminal
+    first_reads = []
+
+    def finish_barrier(request, locks):
+        before_finish.set()
+        assert allow_finish.wait(5), 'status read did not release worker'
+        return original_finish(request, locks)
+
+    monkeypatch.setattr(runner, '_finish', finish_barrier)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        worker = pool.submit(runner.run, owner, work_id)
+        try:
+            assert before_finish.wait(5), 'worker never reached terminal commit boundary'
+            assert services.live_work.current(owner, work_id, services.clock()) is not None
+
+            def first_terminal(uow, request, rep):
+                result = original_terminal(uow, request, rep)
+                first_reads.append(result)
+                if len(first_reads) == 1:
+                    assert result is None
+                    allow_finish.set()
+                    worker.result(timeout=5)
+                    assert services.live_work.current(owner, work_id, services.clock()) is None
+                return result
+
+            monkeypatch.setattr(status_module, 'terminal', first_terminal)
+            status = status_module.work_status(services, owner, work_id)
+            assert status['status'] == 'ended' and status['operation'] == 'READ'
+            assert status['results'][0]['read_status'] == 'blocked'
+            assert first_reads[0] is None and len(first_reads) == 2
+            with factory() as uow:
+                assert len(uow.operations.find_by_first_ref(representative, OperationType.END)) == 1
+            # Identity gate is unchanged; no cross-owner terminal disclosure.
+            with pytest.raises(NotFound):
+                status_module.work_status(services, owner + 1000000, work_id)
+        finally:
+            allow_finish.set()
+
+
+@pytest.mark.parametrize('operation', ['READ', 'DELETE'])
+def test_w04_missing_lease_without_terminal_stays_unavailable(factory, operation, monkeypatch):
+    import app.services.work_status as status_module
+    from app.services.errors import ServiceUnavailable
+
+    target = {'platform_id': 1}
+    if operation == 'DELETE':
+        target.update(lesson_id=str(uuid4()), url='https://fixture.invalid/lesson/1')
+    owner, work_id, representative = acceptance(factory, 'W02' if operation == 'READ' else 'W03', operation, target)
+    services = Services(factory, FakeGoogle())
+    with factory() as uow:
+        goal = OperationWriter(uow.operations).task(owner, 'EXTERNAL_GOAL', (work_id,),
+            {'goal_index': 0, 'operation': operation, 'target': target})
+        assert uow.commit() is CommitOutcome.COMMITTED
+    calls = []
+    original_terminal = status_module.terminal
+
+    def count_terminal(uow, request, rep):
+        calls.append(rep.id)
+        return original_terminal(uow, request, rep)
+
+    monkeypatch.setattr(status_module, 'terminal', count_terminal)
+    assert services.live_work.current(owner, work_id, services.clock()) is None
+    with pytest.raises(ServiceUnavailable):
+        status_module.work_status(services, owner, work_id)
+    assert calls == [representative, representative]  # bounded one additional read
+    with factory() as uow:
+        assert not uow.operations.find_by_first_ref(goal, OperationType.END)
+        assert not uow.operations.find_by_first_ref(representative, OperationType.END)
+        assert not uow.operations.find_by_first_ref(work_id, OperationType.TASK, 'DELETE_EXTERNAL')
+
+
+def test_w04_write_recovery_terminal_during_lease_release_never_replays(factory, monkeypatch):
+    from threading import Event
+    import app.services.work_status as status_module
+    from app.services.work_recovery import recover_owned_work
+
+    target = {'platform_id': 1, 'lesson_id': str(uuid4()), 'url': 'https://fixture.invalid/lesson/1'}
+    owner, work_id, representative = acceptance(factory, 'W03', 'DELETE', target)
+    services = Services(factory, FakeGoogle())
+    with factory() as uow:
+        goal = OperationWriter(uow.operations).task(owner, 'EXTERNAL_GOAL', (work_id,),
+            {'goal_index': 0, 'operation': 'DELETE', 'target': target})
+        assert uow.commit() is CommitOutcome.COMMITTED
+    ready, release = Event(), Event()
+    original_terminal = status_module.terminal
+    observations = []
+
+    def worker():
+        with services.live_work.claim(owner, work_id, services.clock() + WORK_DEADLINE) as owned:
+            assert owned
+            ready.set()
+            assert release.wait(5)
+            recover_owned_work(services, owner, work_id)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(worker)
+        try:
+            assert ready.wait(5)
+
+            def interleave(uow, request, rep):
+                result = original_terminal(uow, request, rep)
+                observations.append(result)
+                if len(observations) == 1:
+                    assert result is None
+                    release.set()
+                    future.result(timeout=5)
+                    assert services.live_work.current(owner, work_id, services.clock()) is None
+                return result
+
+            monkeypatch.setattr(status_module, 'terminal', interleave)
+            status = status_module.work_status(services, owner, work_id)
+            assert status['status'] == 'ended' and status['operation'] == 'DELETE'
+            assert status['results'][0]['external_effect'] == 'not_reached'
+            assert observations[0] is None and len(observations) == 2
+            with factory() as uow:
+                assert len(uow.operations.find_by_first_ref(goal, OperationType.END)) == 1
+                assert len(uow.operations.find_by_first_ref(representative, OperationType.END)) == 1
+                assert not uow.operations.find_by_first_ref(work_id, OperationType.TASK, 'DELETE_EXTERNAL')
+        finally:
+            release.set()

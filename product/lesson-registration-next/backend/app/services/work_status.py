@@ -301,6 +301,15 @@ def work_status(services: Services, account_id: int, work_id: int) -> JsonObject
         tasks = _goal_tasks(uow, request)
         claims = _effect_claims(uow, request, tasks)
         if now >= request.created_at + WORK_DEADLINE or (tasks and lease is None):
+            # READ COMMITTED: a worker can commit its representative END after
+            # the first terminal read and release the process-local lease before
+            # current(). Reread durable, owned evidence once before failing closed.
+            # No writes, dispatch, or replay; genuinely absent/malformed evidence
+            # still raises ServiceUnavailable.
+            final = terminal(uow, request, representative)
+            if final is not None:
+                checks = _current_checks(uow, account_id, request, representative, final)
+                return {**final, **({"current_checks": checks} if checks else {})}
             raise ServiceUnavailable()
         result = {"operation": request.data["operation"], "status": "running" if tasks else "accepted"}
         if lease and lease.interaction:
