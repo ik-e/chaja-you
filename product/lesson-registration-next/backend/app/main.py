@@ -118,7 +118,7 @@ def create_app(
         external_counters = {}
         current = request.app.state.services
         if current is not None:
-            for component in (current.live_work, current.ai_runtime, current.browser_worker_client):
+            for component in (current.live_work, current.ai_runtime, current.browser_worker_client, current.ai_cost_budget):
                 snapshot = getattr(component, "metric_snapshot", None)
                 if snapshot:
                     try:
@@ -392,6 +392,7 @@ def compose_model_provider(services: Services, settings: Settings, env: Mapping[
 
     rule_sets = list(candidate_rule_sets())
     services.ai_runtime = None
+    services.ai_cost_budget = None
     services.model_provider = None
     services.converter = ConversionEngine(StaticRules(rule_sets))
     if settings.openai_api_key is None:
@@ -408,11 +409,12 @@ def compose_model_provider(services: Services, settings: Settings, env: Mapping[
                 or env.get("AI_STOP_AT_USD") != "18"
                 or env.get("AI_BUDGET_LEDGER_PATH") != "/var/lib/chaja-you-dev/ai-budget/spend.sqlite3"):
             raise ValueError("development AI cost gate does not match its pinned policy")
-        transport = OpenAICostBudget(
+        services.ai_cost_budget = OpenAICostBudget(
             Path(env["AI_BUDGET_LEDGER_PATH"]), model=settings.openai_model,
             monthly_budget_usd=20, stop_at_usd=18,
             max_input_tokens=32768, max_output_tokens=2048,
-        ).transport
+        )
+        transport = services.ai_cost_budget.transport
     services.model_provider = OpenAIResponsesProvider(
         settings.openai_api_key, settings.openai_model, **({"transport": transport} if transport else {})
     )

@@ -1085,6 +1085,70 @@
               "showLegend": true
             }
           }
+        },
+        {
+          "id": 66,
+          "type": "timeseries",
+          "title": "Oldest pending dispatch age (local)",
+          "description": "Oldest pending pre-dispatch task in current API process. Not durable work age; restart clears this tracker. Threshold 60s sustained 2m.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "A",
+              "expr": "work_pending_oldest_seconds"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 114,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 67,
+          "type": "timeseries",
+          "title": "New safety/recovery incidents / 5m",
+          "description": "Existing N1 incident reports; fixed event enum only. A quiet window is not proof of external effect or purge resolution. Durable Operations remain truth.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "A",
+              "expr": "sum by(event)(increase(service_incidents_total[5m]))"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 114,
+            "w": 12,
+            "h": 8
+          }
         }
       ],
       "gridPos": {
@@ -1804,6 +1868,94 @@
           "gridPos": {
             "x": 12,
             "y": 76,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 68,
+          "type": "timeseries",
+          "title": "Configured development budget estimate",
+          "description": "Only present if approved development cost ledger enabled. Pinned campaign price estimate plus reservations, not actual invoice.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "currencyUSD"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "A",
+              "expr": "ai_development_budget_committed_or_reserved_usd"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "B",
+              "expr": "ai_development_budget_cutoff_usd"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "C",
+              "expr": "ai_development_budget_limit_usd"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 84,
+            "w": 12,
+            "h": 8
+          }
+        },
+        {
+          "id": 69,
+          "type": "timeseries",
+          "title": "Development budget ledger coverage",
+          "description": "Missing metrics = cost gate not configured or scrape not available; 0 observation_up = configured ledger read failed; reconciliation flag reflects existing durable stop flags.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chaja-dev-prom"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "A",
+              "expr": "ai_development_budget_observation_up"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "chaja-dev-prom"
+              },
+              "refId": "B",
+              "expr": "ai_development_budget_reconciliation_required"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 84,
             "w": 12,
             "h": 8
           }

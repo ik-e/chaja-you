@@ -101,6 +101,8 @@ def test_publisher_allowlist_matches_rules_and_all_expected_phases():
         for phase in ("firing", "resolved"):
             p = payload(phase)
             p["groupLabels"]["alertname"] = name
+            if name == "ExternalPlatformResponseProblem":
+                p["groupLabels"]["platform"] = "kmong"
             _, msg = a.normalize(p)
             assert name in msg and phase in msg
 
@@ -118,3 +120,32 @@ def test_failed_sns_and_dedupe_have_safe_distinct_log_records(tmp_path, caplog):
     assert "private information" not in caplog.text
     assert "0123456789abcdef" not in caplog.text
     assert "internal.local" not in caplog.text
+
+
+def test_external_platform_scope_dedup_and_resolution_semantics(tmp_path):
+    import copy
+    p = payload()
+    p["groupLabels"]["alertname"] = "ExternalPlatformResponseProblem"
+    p["groupLabels"]["platform"] = "kmong"
+    second = copy.deepcopy(p)
+    second["groupLabels"]["platform"] = "soomgo"
+    db = tmp_path / "dedup.sqlite3"
+    messages = []
+    def send(msg):
+        messages.append(msg)
+        return True
+    assert a.handle(db, p, now=10000, send=send) == 200
+    assert a.handle(db, p, now=10001, send=send) == 200
+    assert a.handle(db, second, now=10002, send=send) == 200
+    assert len(messages) == 2
+    assert "Platform: kmong" in messages[0]
+    assert "Platform: soomgo" in messages[1]
+    p["status"] = "resolved"
+    assert a.handle(db, p, now=10003, send=send) == 200
+    invalid = copy.deepcopy(p)
+    invalid["groupLabels"]["platform"] = "hiphople"
+    with __import__("pytest").raises(ValueError):
+        a.normalize(invalid)
+    unknown = payload("resolved")
+    unknown["groupLabels"]["alertname"] = "NewUnknownExternalEffect"
+    assert "NOT confirmed resolved" in a.normalize(unknown)[1]

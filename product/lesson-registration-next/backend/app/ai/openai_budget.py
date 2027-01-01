@@ -156,6 +156,28 @@ class OpenAICostBudget:
         return {"month": month, "committed_or_reserved_usd": amount / USD_NANODOLLARS,
                 "unknown_or_inflight_usd": reserved / USD_NANODOLLARS, "blocked": stopped or amount >= self.stop_at}
 
+    def metric_snapshot(self):
+        # Separate read-only connection, short timeout; never block admission or mutate ledger.
+        # Admission checks all historical stop flags, not just this month.
+        try:
+            with closing(sqlite3.connect(self.path.as_uri()+"?mode=ro", uri=True, timeout=0.1)) as db:
+                db.execute("PRAGMA query_only=ON")
+                db.execute("BEGIN")
+                amount = db.execute(
+                    "SELECT COALESCE(SUM(amount),0) FROM ai_spends WHERE month=?", (self._month(),)
+                ).fetchone()[0]
+                stopped = db.execute("SELECT 1 FROM ai_stop_flags LIMIT 1").fetchone() is not None
+                db.rollback()
+            return {
+                "ai_development_budget_observation_up": 1,
+                "ai_development_budget_cutoff_usd": self.stop_at / USD_NANODOLLARS,
+                "ai_development_budget_limit_usd": self.budget / USD_NANODOLLARS,
+                "ai_development_budget_committed_or_reserved_usd": amount / USD_NANODOLLARS,
+                "ai_development_budget_reconciliation_required": int(stopped),
+            }
+        except sqlite3.Error:
+            return {"ai_development_budget_observation_up": 0}
+
     def transport(self, inner):
         """Wrap Responses calls with count-before-generate and a durable $18 admission cutoff."""
         def call(url: str, headers: Mapping[str, str], payload: dict[str, Any], timeout: float):

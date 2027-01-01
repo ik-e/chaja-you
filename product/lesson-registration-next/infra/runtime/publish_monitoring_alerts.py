@@ -22,7 +22,13 @@ NAMES = {
     "APIShortCRUDLatencyHigh", "HostMemoryLow", "OperationsReportUnavailable",
     "AITokenReservationNearCapacity", "ContainerPIDCapacityHigh", "ContainerPIDLimitRefused",
     "BrowserObservationUnavailable", "BrowserCapacityReached",
+    "APISecurityResponseSpike", "ExternalPlatformResponseProblem",
+    "DispatchWaitP95High", "DispatchOldestPendingHigh", "NewUnknownExternalEffect",
+    "NewProfilePurgeUnconfirmed", "AIDevelopmentBudgetNearCutoff",
+    "AIDevelopmentBudgetCutoffReached", "AIDevelopmentBudgetReconciliationRequired",
+    "AIDevelopmentBudgetObservationUnavailable",
 }
+EXTERNAL_PLATFORMS = {"kmong", "soomgo", "prompie", "hiphopplaya"}
 MAX_BODY = 32768
 DEDUP_SECONDS = 1200
 WINDOW_SECONDS = 600
@@ -41,20 +47,31 @@ def normalize(payload):
     name,severity=group.get("alertname"),group.get("severity")
     if name not in NAMES or severity not in ("warning","critical"):
         raise ValueError("unsupported alert")
+    platform = group.get("platform") if name == "ExternalPlatformResponseProblem" else None
+    if name == "ExternalPlatformResponseProblem" and platform not in EXTERNAL_PLATFORMS:
+        raise ValueError("unsupported platform alert")
     fingerprints=[]
     for alert in alerts:
         if not isinstance(alert,dict) or not isinstance(alert.get("labels"),dict):
             raise ValueError("invalid alert")
         labels=alert["labels"]
-        if labels.get("alertname")!=name or labels.get("severity")!=severity:
+        if (labels.get("alertname")!=name or labels.get("severity")!=severity
+                or (platform is not None and labels.get("platform")!=platform)):
             raise ValueError("inconsistent group")
         fp=alert.get("fingerprint")
         if not isinstance(fp,str) or not re.fullmatch("[a-fA-F0-9]{16}",fp):
             raise ValueError("invalid fingerprint")
         fingerprints.append(fp.lower())
-    key=hashlib.sha256(json.dumps([name,severity,status,sorted(set(fingerprints))]).encode()).hexdigest()
+    identity = [name,severity,status,sorted(set(fingerprints))]
+    if platform is not None:
+        identity.append(platform)
+    key=hashlib.sha256(json.dumps(identity).encode()).hexdigest()
     # Never interpolate caller-supplied annotations, labels (other than allowlisted values), URLs or identifiers.
     message=f"Chaja-you DevCell01: {name} | {severity} | {status} | {len(set(fingerprints))} alert(s). Check private operational dashboard."
+    if platform is not None:
+        message += f" Platform: {platform}."
+    if name in {"NewUnknownExternalEffect", "NewProfilePurgeUnconfirmed"} and status == "resolved":
+        message += " Recent incident window elapsed; underlying effect or purge is NOT confirmed resolved."
     return key,message
 
 def publish(message):

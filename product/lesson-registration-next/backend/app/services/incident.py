@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from enum import Enum
 from time import monotonic_ns
 from typing import TYPE_CHECKING, Protocol
+from app.observability.service_metrics import METRICS
 
 if TYPE_CHECKING:
     from app.services.container import Services
@@ -30,6 +31,11 @@ class IncidentClass(Enum):
     VIEWER_RELEASE_UNKNOWN = "viewer_release_unknown"
     PROFILE_PURGE_UNCONFIRMED = "profile_purge_unconfirmed"
     FILE_CLEANUP_UNCONFIRMED = "file_cleanup_unconfirmed"
+
+
+# Initialize before the first incident; labels are fixed enum values only.
+for _event_class in IncidentClass:
+    METRICS.count("service_incidents_total", (("event", _event_class.value),), value=0)
 
 
 @dataclass(frozen=True)
@@ -77,6 +83,7 @@ def notify(services: "Services", event_class: IncidentClass, *, work_id: int | N
     try:
         event = Incident(event_class, services.clock(), work_id, record_id, request_trace_id.get())
         started = monotonic_ns()
+        METRICS.count("service_incidents_total", (("event", event_class.value),))
         delivery = Delivery.UNKNOWN
         notifier = services.incident_notifier
         if notifier is not None:

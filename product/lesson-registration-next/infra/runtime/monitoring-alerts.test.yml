@@ -1,0 +1,321 @@
+{
+  "rule_files": [
+    "monitoring-alerts.yml"
+  ],
+  "evaluation_interval": "1m",
+  "tests": [
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "http_security_responses_total{route=\"/account\",status_code=\"401\"}",
+          "values": "0+5x15"
+        },
+        {
+          "series": "http_requests_total{route=\"/account\",method=\"GET\",status_class=\"4xx\"}",
+          "values": "0+5x15"
+        },
+        {
+          "series": "http_requests_total{route=\"/account\",method=\"GET\",status_class=\"2xx\"}",
+          "values": "0+5x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "APISecurityResponseSpike",
+          "eval_time": "15m",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Sustained API 401/403/429 response spike; investigate normal session expiry versus abuse"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "http_security_responses_total{route=\"/account\",status_code=\"401\"}",
+          "values": "0+1x15"
+        },
+        {
+          "series": "http_requests_total{route=\"/account\",method=\"GET\",status_class=\"4xx\"}",
+          "values": "0+1x15"
+        },
+        {
+          "series": "http_requests_total{route=\"/account\",method=\"GET\",status_class=\"2xx\"}",
+          "values": "0+10x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "APISecurityResponseSpike",
+          "eval_time": "15m",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "browser_external_http_observation_up{service=\"backend\"}",
+          "values": "1+0x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"browser\",destination=\"primary\",platform=\"kmong\",status_code=\"403\"}",
+          "values": "0+2x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"browser\",destination=\"primary\",platform=\"kmong\",status_code=\"429\"}",
+          "values": "0+2x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"browser\",destination=\"primary\",platform=\"kmong\",status_code=\"200\"}",
+          "values": "0+4x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"browser\",destination=\"primary\",platform=\"soomgo\",status_code=\"429\"}",
+          "values": "0+0.1x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"browser\",destination=\"primary\",platform=\"hiphople\",status_code=\"429\"}",
+          "values": "0+10x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"reference\",destination=\"primary\",platform=\"prompie\",status_code=\"429\"}",
+          "values": "0+10x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "ExternalPlatformResponseProblem",
+          "eval_time": "15m",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning",
+                "platform": "kmong"
+              },
+              "exp_annotations": {
+                "summary": "Sustained observed primary platform 403/429/5xx; do not retry automatically"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "browser_external_http_observation_up{service=\"backend\"}",
+          "values": "0+0x15"
+        },
+        {
+          "series": "browser_external_http_responses_total{source=\"browser\",destination=\"primary\",platform=\"kmong\",status_code=\"429\"}",
+          "values": "0+20x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "ExternalPlatformResponseProblem",
+          "eval_time": "15m",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "work_pending_oldest_seconds{service=\"backend\"}",
+          "values": "0+1x15"
+        },
+        {
+          "series": "work_pending{service=\"backend\"}",
+          "values": "0+0x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "DispatchOldestPendingHigh",
+          "eval_time": "15m",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "work_pending_oldest_seconds{service=\"backend\"}",
+          "values": "100+0x15"
+        },
+        {
+          "series": "work_pending{service=\"backend\"}",
+          "values": "1+0x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "DispatchOldestPendingHigh",
+          "eval_time": "15m",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning",
+                "service": "backend"
+              },
+              "exp_annotations": {
+                "summary": "Process-local pending dispatch oldest age above 60 seconds; not durable recovery age"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "service_incidents_total{event=\"external_effect_unknown\"}",
+          "values": "0+0x9 1+0x10"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "NewUnknownExternalEffect",
+          "eval_time": "11m",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "critical",
+                "event": "external_effect_unknown"
+              },
+              "exp_annotations": {
+                "summary": "New UNKNOWN external effect reported; never replay; resolved means recent event window elapsed only"
+              }
+            }
+          ]
+        },
+        {
+          "alertname": "NewUnknownExternalEffect",
+          "eval_time": "16m",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "ai_development_budget_observation_up{service=\"backend\"}",
+          "values": "1+0x15"
+        },
+        {
+          "series": "ai_development_budget_cutoff_usd{service=\"backend\"}",
+          "values": "18+0x15"
+        },
+        {
+          "series": "ai_development_budget_committed_or_reserved_usd{service=\"backend\"}",
+          "values": "15+0x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "AIDevelopmentBudgetNearCutoff",
+          "eval_time": "15m",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning",
+                "service": "backend"
+              },
+              "exp_annotations": {
+                "summary": "Configured development AI ledger estimate exceeds 80 percent of actual admission cutoff"
+              }
+            }
+          ]
+        },
+        {
+          "alertname": "AIDevelopmentBudgetCutoffReached",
+          "eval_time": "15m",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "ai_development_budget_observation_up{service=\"backend\"}",
+          "values": "0+0x15"
+        },
+        {
+          "series": "ai_development_budget_cutoff_usd{service=\"backend\"}",
+          "values": "18+0x15"
+        },
+        {
+          "series": "ai_development_budget_committed_or_reserved_usd{service=\"backend\"}",
+          "values": "18+0x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "AIDevelopmentBudgetNearCutoff",
+          "eval_time": "15m",
+          "exp_alerts": []
+        },
+        {
+          "alertname": "AIDevelopmentBudgetCutoffReached",
+          "eval_time": "15m",
+          "exp_alerts": []
+        }
+      ]
+    },
+    {
+      "interval": "1m",
+      "input_series": [
+        {
+          "series": "work_wait_seconds_bucket{service=\"backend\",le=\"30\"}",
+          "values": "0+0x15"
+        },
+        {
+          "series": "work_wait_seconds_bucket{service=\"backend\",le=\"60\"}",
+          "values": "0+3x15"
+        },
+        {
+          "series": "work_wait_seconds_bucket{service=\"backend\",le=\"+Inf\"}",
+          "values": "0+3x15"
+        },
+        {
+          "series": "work_wait_seconds_count{service=\"backend\"}",
+          "values": "0+3x15"
+        }
+      ],
+      "alert_rule_test": [
+        {
+          "alertname": "DispatchWaitP95High",
+          "eval_time": "15m",
+          "exp_alerts": [
+            {
+              "exp_labels": {
+                "severity": "warning"
+              },
+              "exp_annotations": {
+                "summary": "Process-local dispatch wait p95 exceeds 30 seconds"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

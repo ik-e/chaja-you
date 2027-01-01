@@ -15,6 +15,7 @@ class ServiceMetrics:
         self.counters = defaultdict(float)
         self.histograms = defaultdict(lambda: [0] * (len(_BUCKETS) + 2))
         self.gauges = {}
+        self._pending_dispatches = {}
 
     def count(self, name, labels=(), value=1):
         try:
@@ -44,6 +45,26 @@ class ServiceMetrics:
         except Exception:
             HTTP_METRICS.failure()
 
+    def dispatch_queued(self):
+        """Queue tokens stay local; only count and oldest age are exported."""
+        try:
+            token = object()
+            with self.lock:
+                self._pending_dispatches[token] = monotonic()
+            return token
+        except Exception:
+            HTTP_METRICS.failure()
+            return None
+
+    def dispatch_finished(self, token, *, measure):
+        try:
+            with self.lock:
+                started = self._pending_dispatches.pop(token, None)
+            if started is not None and measure:
+                self.duration("work_wait_seconds", (("service", "backend"),), monotonic() - started)
+        except Exception:
+            HTTP_METRICS.failure()
+
     def exposition(self, gauges=(), external_counters=()):
         def labels_text(labels):
             return "{" + ",".join(f'{k}="{_escape(v)}"' for k, v in labels) + "}" if labels else ""
@@ -51,6 +72,10 @@ class ServiceMetrics:
             counters = {**self.counters, **dict(external_counters)}
             histograms = {k: list(v) for k, v in self.histograms.items()}
             current = {**self.gauges, **dict(gauges)}
+            current["work_pending_oldest_seconds", (("service", "backend"),)] = (
+                max(0.0, monotonic() - min(self._pending_dispatches.values()))
+                if self._pending_dispatches else 0.0)
+
         lines = []
         for name in sorted({k[0] for k in counters}):
             lines.append(f"# TYPE {name} counter")

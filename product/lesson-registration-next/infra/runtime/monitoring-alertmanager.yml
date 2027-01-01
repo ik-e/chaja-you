@@ -6,10 +6,17 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 4h
+  routes:
+    - matchers: ['alertname="ExternalPlatformResponseProblem"']
+      group_by: [alertname, severity, platform]
+      repeat_interval: 4h
 inhibit_rules:
   - source_matchers: ['alertname="RootDiskCapacityCritical"']
     target_matchers: ['alertname="RootDiskCapacityWarning"']
     equal: [instance, job]
+  - source_matchers: ['alertname="AIDevelopmentBudgetCutoffReached"']
+    target_matchers: ['alertname="AIDevelopmentBudgetNearCutoff"']
+    equal: [instance, job, service]
 receivers:
   - name: private-sns
     webhook_configs:

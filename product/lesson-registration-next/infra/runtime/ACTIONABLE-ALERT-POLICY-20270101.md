@@ -1,0 +1,32 @@
+# Actionable alert policy — candidate 2027-01-01
+
+Base ba5a45db6f2372b95da376c10585c5ea44aa4e01. No deployment, actual SNS email, external platform requests, AI provider calls, IAM grants or AWS budget provisioning in this candidate. Thresholds are conservative starting values, not measured production SLOs.
+
+| Alert (new) | Signal / threshold | Persistence / owner |
+|---|---|---|
+| APISecurityResponseSpike | Product backend 401/403/429 combined >=20 and >20% of completed requests in 5m; health/internal excluded | 5m sustained, warning; inspect expiry, validation, auth policy, rate limiting and private logs. Not an attack declaration. |
+| ExternalPlatformResponseProblem | One supported platform, browser source only, primary destination only, 403/429/5xx >=10 and >20% observed responses/10m; worker coverage=1 | 5m sustained, warning; inspect network/auth/site availability without retry or bypass. Excluded Mule/LE, dependency/login-only, reference/direct/recovery overlap. |
+| DispatchWaitP95High | completed pre-dispatch waits p95 >30s, minimum 10 observations in 5m | 5m sustained warning; capacity/worker/API investigation. |
+| DispatchOldestPendingHigh | oldest process-local queued dispatch >60s and pending >0 | 2m sustained warning; inspect queue/lease; no automatic replay. |
+| NewUnknownExternalEffect | existing N1 external_effect_unknown incident counter increment in 5m | immediate critical; independent lookup/reconcile only, never retry unknown. |
+| NewProfilePurgeUnconfirmed | existing N1 profile_purge_unconfirmed counter increment in 5m | immediate critical; inspect existing retained-access fence and cleanup obligation; not proof of actual isolation breach. |
+| AIDevelopmentBudgetNearCutoff | configured ledger committed/reserved estimate >80% of cutoff | 2m warning; existing approved $18 cutoff => >$14.40, not cloud billing. |
+| AIDevelopmentBudgetCutoffReached | configured estimate >= cutoff and valid observation | immediate critical; same-target near-cutoff warning inhibited. |
+| AIDevelopmentBudgetReconciliationRequired | existing durable AI stop flag anywhere in ledger | immediate critical; retain gate, reconcile before provider calls. |
+| AIDevelopmentBudgetObservationUnavailable | configured ledger read fails | 2m warning; missing estimate remains unknown, never zero. |
+
+Existing 15 rules retained; 25 total. The alert bridge strict static list matches all 25. Alertmanager groups the external problem by alert name, severity and exact supported platform; status codes do not make separate alert storms. Platform must be one of kmong/soomgo/prompie/hiphopplaya and all alert entries must match group. Existing global 6/10m, per-event 3/10m, 20m successful dedup and 4h repeat caps retained. Firing/resolved are distinct notification phases; exact fingerprint membership changes can form a different incident. For recent-event alerts, resolved means only no further recent event, not resolved underlying work/purge. First-detection alerts aggregate multiple events in one active window; no work/account ID labels or per-person pages. A hard process crash between durable record/notify/scrape can miss the ephemeral event, so use existing durable Operations 24h/7d effect and system-task cohorts and private N1 structured logs as reconciliation authority. No invented durable “queue oldest” based on accepted request age: durable schema currently does not capture dispatch start separate from login/run/recovery. Local tracker stores opaque object tokens only until dispatch; never exports them. Restart clears local counters/age and existing telemetry coverage indicates monitoring failures.
+
+## Security evidence boundary
+
+401/403/429 spikes are a service access response heuristic; account takeover, isolation breach, authorization bypass or data leak cannot be inferred. Existing identity/consent/CSRF/egress controls and independent evidence remain authoritative. Real boundary violation or reference-pin mismatch requires exact validated control-failure signal and human investigation/fence per V07; none inferred from HTTP codes. Unconfirmed purge indicates an actual cleanup obligation, not proven leaked session. Raw IP, account IDs, record IDs, request bodies, URLs/query, credentials and identifying data are excluded from Prometheus and notification texts.
+
+## AI and AWS costs
+
+The development OpenAI ledger is configured only for isolated approved gate with fixed $20 monthly limit and $18 admission cutoff, using pinned campaign rates. Scrape uses separate read-only SQLite connection, 100ms lock timeout, no provider call, no new stored data. Estimate includes current month reservations and known settled tokens; not an invoice or organization-wide spend. A historical stop flag is reported because current admission checks all historical flags. A reserved row alone may be ordinary in-flight usage; no false stop notification. Runtime token reservation-capacity alert remains distinct from currency gate. A future pricing/configuration change must update approved pinned cost gate, not independently invent rates in monitoring.
+
+AWS budget/account charge monitoring is separately unverified. Use authorized existing AWS billing budget configuration and Cost Explorer/CloudWatch observations: inspect actual and forecast period, account/tag/project scope, currency, SNS destination confirmation, paid-service implications and existing spend limits. V07 prior worksheet $150 target/$120 planning reserve are initial policy candidates, not actual invoice or provisioned budget; obtain owner approval before enabling/adapting AWS Budgets (actual/forecast thresholds, scoped costs and recipient), confirm approved budget rule, alert action and receipt separately. Never equate AI ledger with AWS charges; don't add paid exporter or periodic paid query without approval.
+
+## Test scope
+
+Synthetic Prometheus behavioral fixtures include high/low API spikes, supported platform grouping of 403+429, unsupported platform/source exclusion, missing external coverage, no pending/no oldest alert, sustained oldest and p95, new unknown first-window and expiry, configured AI warning and missing ledger coverage. Offline publisher tests validate allowlisted platform group and dedup/resolution, reject excluded platform, test all names and phases. Backend fixture tests count incidents without identifiers, queue transitions/age, known budget and flags, read-only failure; no real external calls. Actual Grafana rendering and alert email delivery remain unverified.

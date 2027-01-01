@@ -17,26 +17,26 @@ from app.services.work_status import accepted, work_status
 from app.services.transaction import run_read
 
 from app.observability.service_metrics import METRICS
-from time import monotonic
 
 router = APIRouter()
 METRICS.gauge_delta("work_pending", (("service", "backend"),), 0)
 
 
 def _dispatch(background, runner, account_id, work_id):
-    started = monotonic()
+    token = METRICS.dispatch_queued()
     labels = (("service", "backend"),)
     METRICS.gauge_delta("work_pending", labels, 1)
 
     def run():
         METRICS.gauge_delta("work_pending", labels, -1)
-        METRICS.duration("work_wait_seconds", labels, monotonic() - started)
+        METRICS.dispatch_finished(token, measure=True)
         runner(account_id, work_id)
 
     try:
         background.add_task(run)
     except BaseException:
         METRICS.gauge_delta("work_pending", labels, -1)
+        METRICS.dispatch_finished(token, measure=False)
         raise
 
 

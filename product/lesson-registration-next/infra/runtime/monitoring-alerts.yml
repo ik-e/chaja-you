@@ -107,3 +107,70 @@ groups:
           severity: warning
         annotations:
           summary: Configured browser owner session capacity reached
+
+      - alert: APISecurityResponseSpike
+        expr: (sum(increase(http_security_responses_total{route!~"/health|/ready|/_internal/.*"}[5m])) >= 20) and (sum(increase(http_security_responses_total{route!~"/health|/ready|/_internal/.*"}[5m])) / sum(increase(http_requests_total{route!~"/health|/ready|/_internal/.*"}[5m])) > 0.2)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Sustained API 401/403/429 response spike; investigate normal session expiry versus abuse
+      - alert: ExternalPlatformResponseProblem
+        expr: (sum by(platform)(increase(browser_external_http_responses_total{source="browser",destination="primary",platform=~"kmong|soomgo|prompie|hiphopplaya",status_code=~"403|429|5.."}[10m])) >= 10) and on(platform) (sum by(platform)(increase(browser_external_http_responses_total{source="browser",destination="primary",platform=~"kmong|soomgo|prompie|hiphopplaya",status_code=~"403|429|5.."}[10m])) / sum by(platform)(increase(browser_external_http_responses_total{source="browser",destination="primary",platform=~"kmong|soomgo|prompie|hiphopplaya"}[10m])) > 0.2) and on() (browser_external_http_observation_up == 1)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Sustained observed primary platform 403/429/5xx; do not retry automatically
+      - alert: DispatchWaitP95High
+        expr: histogram_quantile(0.95,sum by(le)(rate(work_wait_seconds_bucket[5m]))) > 30 and sum(increase(work_wait_seconds_count[5m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Process-local dispatch wait p95 exceeds 30 seconds
+      - alert: DispatchOldestPendingHigh
+        expr: work_pending_oldest_seconds > 60 and work_pending > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Process-local pending dispatch oldest age above 60 seconds; not durable recovery age
+      - alert: NewUnknownExternalEffect
+        expr: increase(service_incidents_total{event="external_effect_unknown"}[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: New UNKNOWN external effect reported; never replay; resolved means recent event window elapsed only
+      - alert: NewProfilePurgeUnconfirmed
+        expr: increase(service_incidents_total{event="profile_purge_unconfirmed"}[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: New unconfirmed profile purge obligation; inspect retained-access fence, not proven isolation breach
+      - alert: AIDevelopmentBudgetNearCutoff
+        expr: ai_development_budget_committed_or_reserved_usd / ai_development_budget_cutoff_usd > 0.8 and ai_development_budget_cutoff_usd > 0 and ai_development_budget_observation_up == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Configured development AI ledger estimate exceeds 80 percent of actual admission cutoff
+      - alert: AIDevelopmentBudgetCutoffReached
+        expr: ai_development_budget_committed_or_reserved_usd >= ai_development_budget_cutoff_usd and ai_development_budget_cutoff_usd > 0 and ai_development_budget_observation_up == 1
+        labels:
+          severity: critical
+        annotations:
+          summary: Configured development AI ledger cutoff reached, not invoice total
+      - alert: AIDevelopmentBudgetReconciliationRequired
+        expr: ai_development_budget_reconciliation_required == 1 and ai_development_budget_observation_up == 1
+        labels:
+          severity: critical
+        annotations:
+          summary: Configured development AI ledger stop flag present; reconcile before further model calls
+      - alert: AIDevelopmentBudgetObservationUnavailable
+        expr: ai_development_budget_observation_up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Configured development AI ledger telemetry unavailable; no spend estimate inferred
