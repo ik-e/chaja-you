@@ -573,6 +573,23 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         from app.services.lesson.files import FileService
         services.import_image = FileService(services, settings).import_observed_image
     runtime = create_app(settings, services)
+    if env.get("CHAJAYOU_DEV_LOCAL_DEMO_ENABLED") == "true":
+        from app.adapters.browser.local_demo import LocalDemoRelay, configured_owner
+        demo_owner = configured_owner(env, settings.trusted_origins)
+        if demo_owner is None:
+            raise ValueError("local demo is not configured")
+        from app.api.identity import csrf_guard
+        from app.adapters.browser.viewer import VIEWER_KEYS, parse_input
+        from app.adapters.browser.viewer_http import _PAGE
+        from app.services.identity.service import IdentityService
+
+        def authenticate_demo(token):
+            return IdentityService(services, settings).authenticate(token).account.id
+
+        LocalDemoRelay(demo_owner, env["CHAJAYOU_DEV_QA_ORIGIN"], authenticate_demo,
+                       csrf_dependency=csrf_guard, page_template=_PAGE,
+                       parse_event=parse_input, keys=VIEWER_KEYS).install(runtime)
+        runtime.state.local_demo_enabled = True
     if services.browser_worker_client is not None and services.storage is not None:
         from fastapi import Header
         from app.adapters.browser.file_transfer import MaterialTransfer
@@ -619,8 +636,12 @@ async def _release_fence(request: Request, call_next, release_id: str):
     native_viewer_read = request.method == "GET" and re.fullmatch(
         r"/viewer/[A-Za-z0-9_-]{43}", path
     ) is not None
+    native_demo_read = (getattr(request.app.state, "local_demo_enabled", False) is True
+                        and request.method == "GET"
+                        and (path == "/viewer/local-demo/control"
+                             or re.fullmatch(r"/viewer/local-demo/[A-Za-z0-9_-]{43}", path) is not None))
     exempt = (path in {"/health", "/ready", "/auth/google", "/_internal/metrics"}
-              or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read)
+              or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read or native_demo_read)
     if not exempt and request.headers.get("x-client-release") != release_id:
         request.state.audit_denial_reason = "release_mismatch"
         response = JSONResponse(

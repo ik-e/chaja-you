@@ -192,6 +192,25 @@ class LoadRuntimeConfigTests(unittest.TestCase):
                 self.assertIn("DEV_QA_CELL_NAME=DevCell01", worker)
                 self.assertIn("BROWSER_UPSTREAM_PROXY=egress-proxy:3128", worker)
 
+    def test_local_demo_flags_default_off_and_require_exact_owner(self):
+        enabled = "CHAJAYOU_DEV_LOCAL_DEMO_ENABLED"
+        owner = "CHAJAYOU_DEV_LOCAL_DEMO_OWNER_ID"
+        for extra in ({enabled: True}, {owner: 7}, {enabled: "true", owner: 7},
+                      {enabled: True, owner: True}, {enabled: True, owner: 0},
+                      {enabled: False, owner: 7}, {enabled: True, owner: "7"}):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                validate_config({**config(), **extra})
+        for extra, expected, identity in (({}, "false", ""), ({enabled:False, owner:None}, "false", ""),
+                                            ({enabled:True, owner:7}, "true", "7")):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                install_config({**config(), **extra}, base / "api.env", base / "browser-worker.env")
+                api = (base / "api.env").read_text(encoding="ascii")
+                worker = (base / "browser-worker.env").read_text(encoding="ascii")
+                self.assertIn(f"{enabled}={expected}\n", api)
+                self.assertIn(f"{owner}={identity}\n", api)
+                self.assertNotIn(enabled, worker)
+                self.assertNotIn(owner, worker)
     def test_rejects_unsafe_env_chars(self):
         value = config()
         value["SESSION_SECRET"] = "x" * 30 + "#bad"

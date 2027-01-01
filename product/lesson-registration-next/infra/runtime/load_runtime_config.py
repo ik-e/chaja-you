@@ -76,6 +76,9 @@ _KMONG_RENEWAL_FLAGS = {
 }
 
 
+_LOCAL_DEMO_FLAGS = {"CHAJAYOU_DEV_LOCAL_DEMO_ENABLED", "CHAJAYOU_DEV_LOCAL_DEMO_OWNER_ID"}
+
+
 def reference_allowlists() -> tuple[set[str], set[str], set[str]]:
     """Return exact hosts and public observation pages from the pinned seed Reference set."""
     # The deployed host has the digest-verified generated scope next to this loader.
@@ -154,13 +157,19 @@ def fetch_config(parameter_name: str, run=subprocess.run) -> dict:
 
 
 def validate_config(value: dict) -> None:
-    if not isinstance(value, dict) or set(value) not in (_CONFIG_KEYS, _CONFIG_KEYS | _KMONG_RENEWAL_FLAGS):
+    if not isinstance(value, dict) or set(value) not in (
+            _CONFIG_KEYS, _CONFIG_KEYS | _KMONG_RENEWAL_FLAGS,
+            _CONFIG_KEYS | _LOCAL_DEMO_FLAGS, _CONFIG_KEYS | _KMONG_RENEWAL_FLAGS | _LOCAL_DEMO_FLAGS):
         raise ValueError("app configuration fields do not match the fixed schema")
     if _KMONG_RENEWAL_FLAGS <= set(value):
         enabled = value["BROWSER_KMONG_DEV_AUTH_RENEWAL"]
         verified = value["BROWSER_KMONG_DEV_AUTH_RENEWAL_PROXY_VERIFIED"]
         if type(enabled) is not bool or type(verified) is not bool or enabled != verified:
             raise ValueError("Kmong renewal flags must be explicit paired booleans")
+    if _LOCAL_DEMO_FLAGS <= set(value):
+        enabled, owner = value["CHAJAYOU_DEV_LOCAL_DEMO_ENABLED"], value["CHAJAYOU_DEV_LOCAL_DEMO_OWNER_ID"]
+        if type(enabled) is not bool or (enabled and (type(owner) is not int or not 1 <= owner < 10**18)) or (not enabled and owner is not None):
+            raise ValueError("local demo requires a paired explicit development owner")
     for key in ("DB_DSN", "DB_MIGRATION_DSN"):
         raw_dsn = value[key]
         if not isinstance(raw_dsn, str) or any(c in raw_dsn for c in "\r\n$#'\""):
@@ -299,6 +308,8 @@ def install_config(value: dict, api_path: Path, worker_path: Path) -> None:
         "CHAJAYOU_DEPLOYMENT_ENV": "development",
         "CHAJAYOU_DEV_QA_ENABLED": "true",
         "CHAJAYOU_DEV_QA_ORIGIN": value["PUBLIC_ORIGIN"],
+        "CHAJAYOU_DEV_LOCAL_DEMO_ENABLED": str(value.get("CHAJAYOU_DEV_LOCAL_DEMO_ENABLED", False)).lower(),
+        "CHAJAYOU_DEV_LOCAL_DEMO_OWNER_ID": str(value.get("CHAJAYOU_DEV_LOCAL_DEMO_OWNER_ID") or ""),
         "REFERENCE_OBSERVATION_ENABLED": "false",
         "BROWSER_REFERENCE_PUBLIC_PAGES": ",".join(pages),
         "CONSENT_POLICY_VERSION": value["CONSENT_POLICY_VERSION"],
