@@ -266,6 +266,57 @@ def _write_timetable_value(page, locator, value, planned):
     return False
 
 
+
+_KMONG_RECRUITMENT_TYPES = frozenset({"개인레슨", "그룹교육", "기업강의"})
+
+
+def _replace_kmong_recruitment_type(page, locator, before, desired):
+    """The native observed metadata control toggles, rather than replaces, options."""
+    if before not in _KMONG_RECRUITMENT_TYPES or desired not in _KMONG_RECRUITMENT_TYPES:
+        return False
+    if before == desired:
+        return True
+    input_id = locator.get_attribute("id")
+    if not input_id or not re.fullmatch(r"react-select-gig-metadata-[0-9]+-input", input_id):
+        return False
+    prefix = input_id[:-len("-input")] + "-option-"
+    options = page.locator(f'[role="option"][id^="{prefix}"]')
+
+    def open_and_check(expected):
+        if locator.count() != 1 or locator.get_attribute("id") != input_id:
+            return False
+        if locator.get_attribute("aria-expanded") == "false":
+            locator.locator("xpath=..").click(timeout=8000)
+        options.first.wait_for(state="visible", timeout=8000)
+        if locator.get_attribute("aria-expanded") != "true" or options.count() != 3:
+            return False
+        selected = {}
+        for option in options.all():
+            label = option.inner_text().strip()
+            checked = option.get_attribute("aria-selected")
+            if label in selected or checked not in {"true", "false"} or not option.is_enabled():
+                return False
+            selected[label] = checked == "true"
+        return set(selected) == _KMONG_RECRUITMENT_TYPES and {
+            label for label, checked in selected.items() if checked
+        } == expected
+
+    def toggle(name):
+        option = options.and_(page.get_by_role("option", name=name, exact=True))
+        if option.count() != 1:
+            return False
+        option.click(timeout=8000)
+        return True
+
+    if not open_and_check({before}) or not toggle(desired):
+        return False
+    if not open_and_check({before, desired}) or not toggle(before):
+        return False
+    if locator.get_attribute("aria-expanded") == "true":
+        locator.press("Escape")
+    return _wait_stable_timetable_value(page, locator, desired)
+
+
 def _write_value(page, locator, value: str, *, numeric=False, unit="") -> bool:
     """Fill a native control or choose one exact option from a button-backed field."""
     try:
@@ -418,7 +469,7 @@ def _add_input_row(page, selector: str | None) -> bool:
     if selector is None:
         return False
     button = page.locator(selector)
-    if button.count() > 1:
+    if button.count() > 1 or selector == 'css=#GIG_PLACE button:has-text("추가")':
         # A section can gain an image-add button after the first row; the
         # exact '추가' row action remains unique.
         button = button.filter(has_text=re.compile(r"^\s*추가\s*$"))
@@ -469,6 +520,15 @@ def _apply_input(page, field: PlannedInput, load_file: Callable | None) -> bool:
                 if not _add_input_row(page, field.add_selector):
                     return False
             return isinstance(field.value, str) and _write_timetable_value(page, locator, field.value, field)
+        if field.field_id == "KMONG-P08.2-F02" and locator.count() == 1:
+            before = _selected_combobox(locator)
+            if before in _KMONG_RECRUITMENT_TYPES:
+                return isinstance(field.value, str) and _replace_kmong_recruitment_type(
+                    page, locator, before, field.value
+                )
+            # An ambiguous combination cannot be treated as a blank CREATE control.
+            if before and any(label in before for label in _KMONG_RECRUITMENT_TYPES):
+                return False
         if field.kind not in {"file[]", "tags"}:
             expected = list(field.value) if isinstance(field.value, tuple) else field.value
             if _verify_saved_input(page, field.selector, expected, {}, field_id=field.field_id):
@@ -489,8 +549,10 @@ def _apply_input(page, field: PlannedInput, load_file: Callable | None) -> bool:
                 _write_value(page, locator.nth(index), value)
                 for index, value in enumerate(values)
             )
+        if field.field_id == "KMONG-P08.2.1-F05":
+            locator.wait_for(state="visible", timeout=8000)
         if locator.count() == 0 and _add_input_row(page, field.add_selector):
-            locator.wait_for(state="visible")
+            locator.wait_for(state="attached" if field.field_id in {"KMONG-P08.2.1-F01", "KMONG-P08.2.1-F01-ONLINE"} else "visible")
         if locator.count() != 1 or not locator.is_enabled():
             return False
         if field.kind == "tags":
@@ -535,7 +597,12 @@ def _apply_input(page, field: PlannedInput, load_file: Callable | None) -> bool:
                 if is_native:
                     # Kmong uses visually hidden native controls and associated labels.
                     owner = locator.locator("xpath=ancestor::label[1]")
-                    if owner.count() == 1 and owner.is_visible():
+                    radio = locator.locator("xpath=ancestor::button[@role='radio'][1]")
+                    if field.field_id in {"KMONG-P08.2.1-F01", "KMONG-P08.2.1-F01-ONLINE"} and radio.count() == 1 and radio.is_visible():
+                        if desired is not True:
+                            return False
+                        radio.click()
+                    elif owner.count() == 1 and owner.is_visible():
                         owner.click()
                     else:
                         locator.set_checked(desired)
@@ -804,18 +871,22 @@ def _video_names_match(page, selector, names):
     return observed == list(names)
 
 
-def _upload_kmong_video(page, item, selector, load_file, uploaded_names, timeout_ms):
-    # No safe replacement or original-byte comparison for pre-existing video.
+def _upload_kmong_video(page, item, selector, load_file, uploaded_names, timeout_ms, reference=None):
+    # A pinned delete control and exact observed native filename permit a bounded replacement. No original-byte claim.
     if load_file is None or not isinstance(item.value, tuple) or not (1 <= len(item.value) <= 6):
         return False
     section = page.locator("css=#VIDEO_GALLERY")
     section.scroll_into_view_if_needed(timeout=timeout_ms)
-    if _video_gallery_names(page, selector) != []:
+    existing=_video_gallery_names(page, selector)
+    from app.services.kmong_media_delta import supports_gallery_replacement
+    replace_one=(existing is not None and len(existing)==1 and len(item.value)==1
+                 and supports_gallery_replacement(reference,getattr(item,"field_id",None)))
+    if existing!=[] and not replace_one:
         return False
     payloads = [load_file(url) for url in item.value]
     if any(p.get("mimeType") != "video/mp4" or not p.get("buffer") for p in payloads):
         return False
-    confirmed = []
+    confirmed = list(existing)
     for url, payload in zip(item.value, payloads, strict=True):
         try:
             with page.expect_response(lambda response: (
@@ -848,7 +919,117 @@ def _upload_kmong_video(page, item, selector, load_file, uploaded_names, timeout
             uploaded_names[url] = name
         except (PlaywrightError, ValueError, TypeError):
             return False
+    if replace_one:
+        gallery=page.locator(selector)
+        rows=gallery.locator("li").filter(has_text=existing[0])
+        if rows.count()!=1 or not _video_names_match(page,selector,confirmed):
+            return False
+        row=rows.first
+        if [line.strip() for line in row.inner_text().splitlines() if re.fullmatch(r"[A-Za-z0-9_-]+[.]mp4",line.strip(),re.I)]!=existing:
+            return False
+        delete=row.get_by_role("button",name="삭제",exact=True)
+        if delete.count()!=1 or not delete.is_visible() or not delete.is_enabled():
+            return False
+        delete.click(timeout=timeout_ms)
+        deadline=time.monotonic()+timeout_ms/1000
+        while time.monotonic()<deadline:
+            if _video_names_match(page,selector,confirmed[1:]):
+                return True
+            page.wait_for_timeout(100)
+        return False
     return True
+
+
+def _curriculum_row(page, item):
+    from app.adapters.browser.kmong_curriculum_image import ROW
+    if item.row_index is None or item.row_description is None:
+        return None
+    row = page.locator(ROW.replace("{index}", str(item.row_index)))
+    if row.count() != 1:
+        return None
+    description = row.locator('textarea[name="CURRICULUM.valueData.curriculums.%d.description"]' % item.row_index)
+    if description.count()!=1 or description.input_value() != item.row_description:
+        return None
+    return row
+
+
+def _curriculum_image_matches(page, item, identity, *, pre_save):
+    row = _curriculum_row(page, item)
+    if row is None or not isinstance(identity, tuple) or len(identity)!=2:
+        return False
+    original, persisted = identity
+    img = row.locator('img[data-testid="thumbnail-img"]')
+    if img.count()!=1:
+        return False
+    evidence = img.evaluate("img => ({title:img.title,src:img.getAttribute('src'),loaded:img.complete && img.naturalWidth>0})")
+    # Native pre-save preview is a local blob; persisted editor renders a generic icon.
+    # Filename is the independently observed attachment identity, not proof of image bytes.
+    if pre_save and evidence["title"]==original and str(evidence["src"]).startswith("blob:"):
+        return evidence["loaded"] is True
+    return (evidence["title"]==persisted
+            and evidence["src"]=="https://static.cdn.kmong.com/assets/icon/file/etc@2x.png")
+
+
+def _upload_kmong_curriculum_image(page, item, load_file, uploaded_names, timeout_ms, reference=None):
+    from app.adapters.browser.kmong_curriculum_image import UPLOAD, DELETE
+    row = _curriculum_row(page, item)
+    if row is None or load_file is None or not isinstance(item.value,tuple) or len(item.value)!=1:
+        return False
+    img=row.locator('img[data-testid="thumbnail-img"]')
+    existing=img.count()
+    if existing:
+        from app.services.kmong_media_delta import supports_gallery_replacement
+        if (existing!=1 or not supports_gallery_replacement(reference,item.field_id)
+                or not re.fullmatch(r"[A-Za-z0-9_-]+[.](?:png|jpe?g)",img.get_attribute("title") or "",re.I)
+                or img.get_attribute("src")!="https://static.cdn.kmong.com/assets/icon/file/etc@2x.png"):
+            return False
+        delete=page.locator(DELETE.replace("{index}",str(item.row_index)))
+        if delete.count()!=1 or not delete.is_visible() or not delete.is_enabled():
+            return False
+    control = page.locator(item.selector)
+    # Existing attachments natively disable the sole file input. It is expected
+    # to become enabled only on removing that exact row's attachment.
+    if control.count()!=1 or (not existing and not control.is_enabled()):
+        return False
+    if not control.evaluate("n => n.matches('input[type=file]') && !n.multiple && n.accept.split(',').map(x=>x.trim()).sort().join(',')==='image/jpeg,image/png'"):
+        return False
+    url=item.value[0]
+    try:
+        payload=load_file(url)
+        if payload.get("mimeType") not in ("image/png","image/jpeg"):
+            return False
+        if existing:
+            delete.click(timeout=timeout_ms)
+            img.wait_for(state="detached",timeout=timeout_ms)
+            deadline=time.monotonic()+timeout_ms/1000
+            while time.monotonic()<deadline:
+                if (_curriculum_row(page,item) is not None and control.count()==1 and control.is_enabled()
+                        and control.evaluate("n => n.matches('input[type=file]') && !n.multiple && n.accept.split(',').map(x=>x.trim()).sort().join(',')==='image/jpeg,image/png'")):
+                    break
+                page.wait_for_timeout(100)
+            else:
+                return False
+        with page.expect_response(lambda response: response.request.method=="POST" and response.url==UPLOAD, timeout=timeout_ms) as event:
+            control.set_input_files(payload,timeout=timeout_ms)
+        response=event.value
+        if response.status!=200:
+            return False
+        body=response.json()
+        if not isinstance(body,dict) or body.get("originalName")!=payload.get("name"):
+            return False
+        name=body.get("fileName")
+        if not isinstance(name,str) or not re.fullmatch(r"[A-Za-z0-9_-]+\.(?:png|jpe?g)",name,re.I) or len(name)>255:
+            return False
+        identity=(payload["name"],name)
+        end=time.monotonic()+timeout_ms/1000
+        while time.monotonic()<end:
+            if _curriculum_image_matches(page,item,identity,pre_save=True):
+                uploaded_names[url]=identity
+                return True
+            page.wait_for_timeout(100)
+    except (PlaywrightError,ValueError,TypeError,KeyError):
+        return False
+    return False
 
 
 def _upload_kmong_gallery(page, item, selector, load_file, uploaded_names, timeout_ms, reference=None):
@@ -858,8 +1039,11 @@ def _upload_kmong_gallery(page, item, selector, load_file, uploaded_names, timeo
     response.fileName in its gallery items. A native file input is not proof
     of upload, and the server is free to rename the file.
     """
+    from app.adapters.browser.kmong_curriculum_image import FIELD, curriculum_reference
+    if item.field_id == FIELD:
+        return bool(reference and curriculum_reference(reference) and _upload_kmong_curriculum_image(page,item,load_file,uploaded_names,timeout_ms,reference))
     if item.field_id == KMONG_VIDEO_FIELD:
-        return _upload_kmong_video(page, item, selector, load_file, uploaded_names, timeout_ms)
+        return _upload_kmong_video(page, item, selector, load_file, uploaded_names, timeout_ms, reference)
     module = _KMONG_GALLERY_UPLOAD.get(item.field_id)
     if module is None or load_file is None or not isinstance(item.value, tuple):
         return False
@@ -876,10 +1060,8 @@ def _upload_kmong_gallery(page, item, selector, load_file, uploaded_names, timeo
             if not _gallery_matches(page,selector,old_names):return False
             uploaded_names.update(zip(item.value,old_names,strict=True))
             return True
-        deletion=f'css=#{module} button:has-text("삭제")'
-        replace_one=(module=="MAIN_GALLERY" and len(existing)==len(payloads)==1 and isinstance(reference,dict) and
-                     any(i.get("locator",{}).get("fixed")==deletion and any(a.get("type")=="CLICK" and not a.get("effect") for a in i.get("actions",[]))
-                         for p in reference.get("pages",[]) if p.get("page_url","").startswith("https://kmong.com/my-gigs/edit/") for i in p.get("items",[])))
+        from app.services.kmong_media_delta import supports_gallery_replacement
+        replace_one=(len(existing)==len(payloads)==1 and supports_gallery_replacement(reference,item.field_id))
         if not replace_one:
             logging.getLogger(__name__).warning("Kmong existing gallery replacement not verified field=%s", item.field_id)
             return False
@@ -939,17 +1121,36 @@ def _kmong_timetable_count_matches(page, plan, *, exact):
     days = [item for item in plan.inputs if item.field_id == "KMONG-P08.5-F05"]
     if not days:
         return True
-    actual = page.locator('xpath=//*[@id="TIMETABLE"]//div[label[starts-with(normalize-space(.),"요일")]]//input').count()
+    actual = page.locator('xpath=//*[@id="TIMETABLE"]//div[label[starts-with(normalize-space(.),"요일")]]//input[@role="combobox"]').count()
     return actual == len(days) if exact else actual <= len(days)
 
 
-def _verify_edit_fields(page, command, plan, contract, filenames, *, failed_fields=None):
+def _kmong_location_rows_match(page, plan, *, exact):
+    modes = {item.field_id for item in plan.inputs if item.field_id in
+             {"KMONG-P08.2.1-F01", "KMONG-P08.2.1-F01-ONLINE"} and item.value is True}
+    if len(modes) != 2:
+        return True
+    offs = page.locator('#GIG_PLACE input[type=radio][value="offline"]')
+    ons = page.locator('#GIG_PLACE input[type=radio][value="online"]')
+    if offs.count() != ons.count():
+        return False
+    if offs.count() == 2:
+        return (offs.nth(0).is_checked() and not ons.nth(0).is_checked()
+                and not offs.nth(1).is_checked() and ons.nth(1).is_checked())
+    # Only the newly created blank/offline first row may be extended. Never
+    # reverse an existing row or remove an extra row to force a match.
+    return not exact and offs.count() == 1 and not ons.nth(0).is_checked()
+
+
+def _verify_edit_fields(page, command, plan, contract, filenames, *, failed_fields=None, pre_save=False):
     def mismatch(field):
         if failed_fields is not None:
             failed_fields.append(field)
         return False
     if not _kmong_timetable_count_matches(page, plan, exact=True):
         return mismatch("KMONG-P08.5-F05")
+    if not _kmong_location_rows_match(page, plan, exact=True):
+        return mismatch("KMONG-P08.2.1-F01")
     explicit, file_roles = contract
     by_id = {}
     for item in plan.inputs:
@@ -959,7 +1160,11 @@ def _verify_edit_fields(page, command, plan, contract, filenames, *, failed_fiel
         items = by_id.get(field, [])
         if not items:
             return mismatch(field)
-        if field in file_roles:
+        from app.adapters.browser.kmong_curriculum_image import FIELD as CURRICULUM_IMAGE
+        if field == CURRICULUM_IMAGE:
+            if not all(len(item.value)==1 and _curriculum_image_matches(page,item,filenames.get(item.value[0]),pre_save=pre_save) for item in items):
+                return mismatch(field)
+        elif field in file_roles:
             expected = [filenames.get(url) for url in row["value"]]
             if None in expected or not (_video_names_match(page, file_roles[field], expected) if field == KMONG_VIDEO_FIELD else _gallery_matches(page, file_roles[field], expected)):
                 return mismatch(field)
@@ -1100,16 +1305,16 @@ def _wait_edit_fields(page, command, plan, contract, filenames, timeout_ms, *, p
     deadline = time.monotonic() + timeout_ms / 1000
     while time.monotonic() < deadline:
         try:
-            if _verify_edit_fields(page, command, plan, contract, filenames):
+            if _verify_edit_fields(page, command, plan, contract, filenames, pre_save=phase=="pre_save"):
                 page.wait_for_timeout(150)
-                if _verify_edit_fields(page, command, plan, contract, filenames):
+                if _verify_edit_fields(page, command, plan, contract, filenames, pre_save=phase=="pre_save"):
                     return True
         except (PlaywrightError, ValueError, TypeError):
             pass  # DOM may have been replaced between checks
         page.wait_for_timeout(100)
     failed = []
     try:
-        _verify_edit_fields(page, command, plan, contract, filenames, failed_fields=failed)
+        _verify_edit_fields(page, command, plan, contract, filenames, failed_fields=failed, pre_save=phase=="pre_save")
     except (PlaywrightError, ValueError, TypeError):
         pass
     logging.getLogger(__name__).warning(
@@ -1194,6 +1399,9 @@ class ReferenceBrowserWriter:
         self.require_live = require_live
         self._borrowed_context = None
         self._borrowed_scope = None
+        self._retain_kmong_create = False
+        self._retained_kmong_editor = None
+        self._retained_kmong_read_guard = None
         self._scoped_guards = []
         self.recovery_sessions = None  # trusted native pre-effect staging only
         self.recovery_scopes = {}
@@ -1214,6 +1422,8 @@ class ReferenceBrowserWriter:
             yield context
         finally:
             for tab in set(context.pages) - before:
+                if self._retain_kmong_create and tab is self._retained_kmong_editor:
+                    continue
                 try:
                     tab.close()
                 except PlaywrightError:
@@ -1221,6 +1431,10 @@ class ReferenceBrowserWriter:
             for guard in reversed(self._scoped_guards[start:]):
                 context.unroute("**/*", guard)
             del self._scoped_guards[start:]
+            if (self._retain_kmong_create and self._retained_kmong_editor is not None
+                    and self._retained_kmong_read_guard is None):
+                # Between authorized stages the retained browser is read-only.
+                self._retained_kmong_read_guard = install_read_only_guard(context, allowed_hosts, GuardLog())
 
     def _write_guard(self, context, allowed_hosts, **options):
         guard = install_write_host_guard(context, allowed_hosts, **options)
@@ -1304,6 +1518,18 @@ class ReferenceBrowserWriter:
         if not rows:
             return None
         guard = rows[0]["kmong_delta_guard"]
+        if isinstance(guard,dict) and guard.get("version")==3:
+            from app.services.kmong_media_delta import valid_media_guard, CURRICULUM_FIELD
+            if (not valid_media_guard(guard) or len(rows)!=1 or len(command.inputs)!=1 or len(command.materials)!=1
+                    or command.purpose is not Purpose.UPDATE or not isinstance(command.target,LinkedDetail)
+                    or not re.fullmatch(r"https://kmong\.com/gig/[0-9]+",command.target.url)
+                    or tuple(command.expected_effects)!=("EXTERNAL_UPDATE",)
+                    or rows[0].get("field_id")!=guard["field"] or rows[0].get("value")!=guard["after"]
+                    or rows[0].get("expected_previous")!=guard["before"]
+                    or (guard["field"]==CURRICULUM_FIELD and rows[0].get("row_bindings")!=[guard["row_binding"]])
+                    or command.materials[0].get("file_id")!=guard["after"][0].rsplit("/",1)[-1]):
+                raise WritePlanRejected("approved_input_invalid")
+            return guard
         if isinstance(guard, dict) and guard.get("version") == 2:
             if (not valid_observed_guard(guard) or command.materials
                     or command.purpose is not Purpose.UPDATE or not isinstance(command.target, LinkedDetail)
@@ -1340,13 +1566,27 @@ class ReferenceBrowserWriter:
     def _normal_delta_matches(self, page, reference, guard, *, after):
         from app.adapters.browser.kmong_detail import read_kmong_price_form, read_kmong_form
         from app.services.kmong_delta import PRICE, NAMES, valid_values
+        if guard.get("version")==3:
+            form=read_kmong_form(page,reference,guard["title"],guard["categories"],self.settings.settle_timeout_ms)
+            if not isinstance(form,dict):return False
+            expected={**guard["context"],**({guard["field"]:guard["before"]} if not after else {})}
+            present={k:v["value"] for k,v in form.items() if isinstance(v,dict) and v.get("state")=="present" and v.get("value") is not None}
+            if after:
+                present.pop(guard["field"],None)
+            return present==expected
         if guard.get("version") == 2:
             form = read_kmong_form(page, reference, guard["title"], guard["categories"], self.settings.settle_timeout_ms)
             if not isinstance(form, dict):
                 return False
             expected = {**guard["context"], **guard["after" if after else "before"]}
-            return (all(form.get(k) == {"state": "present", "value": v} for k, v in expected.items())
-                    and (not guard["names"] or form.get(NAMES) == {"state": "present", "value": guard["names"]}))
+            from app.services.kmong_delta import OFFLINE_ADDRESS, OFFLINE_NEGOTIABLE
+            def matches(k,v):
+                if k == OFFLINE_ADDRESS and v is None:
+                    return (not after and expected.get(OFFLINE_NEGOTIABLE) is True
+                            and form.get(OFFLINE_ADDRESS, {}).get("state") in {"absent","not_applicable"})
+                return form.get(k) == {"state": "present", "value": v}
+            return (all(matches(k,v) for k, v in expected.items())
+                    and (not guard["names"] or form.get(NAMES) == {"state": "present", "value": guard["after"].get(NAMES, guard["names"]) if after else guard["names"]}))
         form = read_kmong_price_form(page, reference, guard["title"], guard["categories"],
                                      self.settings.settle_timeout_ms, grade_count=len(guard["names"]))
         return (valid_values(form.get(PRICE, {}).get("value"))
@@ -1511,6 +1751,27 @@ class ReferenceBrowserWriter:
             raise WritePlanRejected("approved_file_loader_unavailable")
 
     def _create_then_edit(self, command, reference, profile, new_inputs, edit_inputs):
+        # The actual native CREATE already navigates to the editor. Keep only
+        # that exact page within the same borrowed account/work browser lease
+        # while a separate owner-list page verifies the new ID. No new write or
+        # special authentication route is introduced.
+        retain = self._borrowed_context is not None
+        self._retain_kmong_create = retain
+        try:
+            return self._create_then_edit_impl(command, reference, profile, new_inputs, edit_inputs)
+        finally:
+            self._retain_kmong_create = False
+            page, self._retained_kmong_editor = self._retained_kmong_editor, None
+            if page is not None:
+                try:
+                    page.close()
+                except PlaywrightError:
+                    pass
+            guard, self._retained_kmong_read_guard = self._retained_kmong_read_guard, None
+            if guard is not None and self._borrowed_context is not None:
+                self._borrowed_context.unroute("**/*", guard)
+
+    def _create_then_edit_impl(self, command, reference, profile, new_inputs, edit_inputs):
         # Validate the entire approved form before creating anything.
         if len(new_inputs) + len(edit_inputs) != len(command.inputs):
             return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
@@ -1918,13 +2179,22 @@ class ReferenceBrowserWriter:
             entered = False
             completed = None
             try:
-                compile_soomgo_update(command, reference)
+                from app.services.lesson.soomgo_education_candidate import EDUCATION_RECORDS_FIELD
+                education = any(row.get("field_id") == EDUCATION_RECORDS_FIELD for row in command.inputs)
+                if education:
+                    from app.adapters.browser.soomgo_education_write_candidate import compile_education_update, execute_education_update
+                    compile_education_update(command, reference)
+                else:
+                    compile_soomgo_update(command, reference)
                 with self._browser_context(self.open_context, command.account_id, profile.anchor,
                                            command.work_record_id, self.settings, profile.allowed_hosts) as context:
                     self._write_guard(context, profile.allowed_hosts)
                     page = context.new_page()
                     entered = True
-                    completed = execute_soomgo_update(page, command, reference, resolve_save=self.recovery_save_resolver) if self.recovery_save_resolver is not None else execute_soomgo_update(page, command, reference)
+                    if education:
+                        completed = execute_education_update(page, command, reference)
+                    else:
+                        completed = execute_soomgo_update(page, command, reference, resolve_save=self.recovery_save_resolver) if self.recovery_save_resolver is not None else execute_soomgo_update(page, command, reference)
                     return completed
             except (OSError, ProfileStoreError, PlaywrightError, RuntimeError, ValueError) as exc:
                 if isinstance(completed, AttemptEvidence):
@@ -2063,7 +2333,13 @@ class ReferenceBrowserWriter:
                 and isinstance(command.target, LinkedDetail)
                 and profile.origin == "https://kmong.com"
             ):
-                edit_links = self._kmong_edit_links(command, reference, profile)
+                retained = self._retained_kmong_editor if self._retain_kmong_create else None
+                if retained is not None:
+                    # A retained page exists solely after the initial create's
+                    # independent owner-list identity check succeeded.
+                    edit_links = [resolve_kmong_edit_url(command.target.url, [retained.url])]
+                else:
+                    edit_links = self._kmong_edit_links(command, reference, profile)
             plan = compile_write_plan(command, reference, own_list_links=edit_links)
             if plan.result_url is None:
                 raise WritePlanRejected("reference_result_check_missing")
@@ -2122,12 +2398,20 @@ class ReferenceBrowserWriter:
             ) as context:
                 failure_stage = WriteFailureStage.PAGE_ACCESS
                 self._write_guard(context, profile.allowed_hosts)
-                page = context.new_page()
-                response = page.goto(plan.page_url, wait_until="domcontentloaded")
+                retained = self._retained_kmong_editor if self._retain_kmong_create and plan.saved_selector and profile.origin == "https://kmong.com" else None
+                if retained is not None:
+                    if retained.context is not context or retained.is_closed() or resolve_kmong_edit_url(command.target.url, [retained.url]) != plan.page_url:
+                        return AttemptEvidence(EffectState.NOT_REACHED,command.claim_record_id,reason_code="page_unavailable",failure_stage=WriteFailureStage.PAGE_ACCESS)
+                    page = retained
+                    reason = None
+                    logging.getLogger(__name__).info("Kmong continued verified initial editor work=%s",command.work_record_id)
+                else:
+                    page = context.new_page()
+                    response = page.goto(plan.page_url, wait_until="domcontentloaded")
+                    reason = page_access_failure(response.status if response is not None else None,
+                                                 exact_page=page.url == plan.page_url)
                 # An HTTP error page is not evidence of changed form structure.
                 # Stop before inspecting or operating any controls on that page.
-                reason = page_access_failure(response.status if response is not None else None,
-                                             exact_page=page.url == plan.page_url)
                 if reason is not None:
                     return AttemptEvidence(
                         EffectState.NOT_REACHED,
@@ -2158,7 +2442,7 @@ class ReferenceBrowserWriter:
                         return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
                                                url=command.target.url, reason_code="structure_changed",
                                                failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
-                    if not _kmong_timetable_count_matches(page, plan, exact=False):
+                    if not (_kmong_timetable_count_matches(page, plan, exact=False) and _kmong_location_rows_match(page, plan, exact=False)):
                         return AttemptEvidence(EffectState.NOT_REACHED, command.claim_record_id,
                                                url=command.target.url, reason_code="precondition_failed",
                                                failure_stage=WriteFailureStage.INPUT_ELEMENT_CHECK)
@@ -2267,6 +2551,13 @@ class ReferenceBrowserWriter:
                         return AttemptEvidence(EffectState.UNKNOWN if effect_sent else EffectState.NOT_REACHED,
                                                command.claim_record_id, url=command.target.url,
                                                reason_code="input_unavailable",
+                                               failure_stage=WriteFailureStage.INPUT)
+                if normal_guard is not None and normal_guard.get("version") in (2,3):
+                    from app.services.kmong_delta import OFFLINE_REGION
+                    if (normal_guard["version"]==3 or OFFLINE_REGION in normal_guard["after"]) and not self._normal_delta_matches(page,reference,normal_guard,after=True):
+                        self._preview(page,"dependent_region_context_unconfirmed")
+                        return AttemptEvidence(EffectState.UNKNOWN if effect_sent else EffectState.NOT_REACHED,
+                                               command.claim_record_id,url=command.target.url,reason_code="input_unavailable",
                                                failure_stage=WriteFailureStage.INPUT)
                 self._preview(page, "before_save")
                 if rebound is not None:
@@ -2423,6 +2714,13 @@ class ReferenceBrowserWriter:
                     created_url = profile.item_url_template.replace(
                         "{gigId}", id_match.group(1)
                     )
+                    editor = None
+                    if self._retain_kmong_create and readback_selectors is None and kmong_list_readback:
+                        # Validate the observed editor URL, then use separate page
+                        # for list verification without destroying this draft view.
+                        resolve_kmong_edit_url(created_url, [result_page_url])
+                        editor = page
+                        page = context.new_page()
                     page.goto(
                         profile.url(profile.list_path), wait_until="domcontentloaded"
                     )
@@ -2465,6 +2763,8 @@ class ReferenceBrowserWriter:
                             for field, value in zip((title_inputs[0].field_id, *category_ids),
                                                     (title, *categories), strict=True)
                         )
+                    if editor is not None:
+                        self._retained_kmong_editor = editor
                     return AttemptEvidence(
                         EffectState.CONFIRMED,
                         command.claim_record_id,

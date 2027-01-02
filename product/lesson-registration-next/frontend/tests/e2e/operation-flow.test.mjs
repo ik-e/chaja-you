@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {appSuite} from '../support/gallery-suite.mjs';
+import {appSuite,continuePlatformPrecheck} from '../support/gallery-suite.mjs';
 import {FULL, SUPPORTED, applied, lesson, uuid, confirmedWorkListings, observed} from '../support/sample-lessons.mjs';
 appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,count,called,at})=>{
  const main=re=>until(String(re),async()=>re.test(await text('.app-main')));
  const sent=id=>t.server.calls.filter(c=>c.id===id).map(c=>JSON.parse(c.body||'{}'));
- const press=(label,where='.app-foot')=>page.run((label,where)=>{const b=[...document.querySelectorAll(where+' button')].find(b=>b.checkVisibility()&&!b.disabled&&b.textContent.trim()===label);if(!b)throw Error(label);b.click();},label,where);
+ const press= async (label,where='.app-foot')=> {await page.run((label,where)=>{const b=[...document.querySelectorAll(where+' button')].find(b=>b.checkVisibility()&&!b.disabled&&b.textContent.trim()===label);if(!b)throw Error(label);b.click();},label,where);if(label==="플랫폼 선택")await continuePlatformPrecheck(page);};
  const ready=async(links=[])=>{for(const p of t.server.state.platforms)p.operations={...SUPPORTED};await start('#/lessons/'+uuid(1),{lessons:[lesson(1,{latest:structuredClone(FULL),applied:links.length?links:null})]});await seen('.ed-section');t.server.state.works.listings=confirmedWorkListings(t.server.state.lessons);};
  const rows=()=>page.run(()=>[...document.querySelectorAll('.targets tr')].map(r=>r.querySelector('th').textContent));
  const choose=()=>press('가능한 곳 모두 선택','.app-main');
@@ -21,7 +21,7 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
  test('등록·수정 혼합 선택은 동일 화면에서 분류하고 다음 그룹을 fresh W01로 준비한다',async()=>{
    await ready([applied(1,FULL)]);await press('플랫폼 선택');await main(/플랫폼 선택/);
    const by=await page.run(()=>[...document.querySelectorAll('.targets tr')].map(r=>[r.querySelector('th').textContent,r.children[2].textContent]));
-   assert.match(by[0][1],/수정/);assert.match(by[1][1],/등록/);
+   assert.deepEqual(by,[['크몽','지원'],['탈잉','지원'],['숨고','지원']]);
    await page.run(()=>{document.querySelector('[aria-label="크몽 고르기"]').click();document.querySelector('[aria-label="탈잉 고르기"]').click();});
    await press('2곳 준비 검사');await main(/등록 내용 확인/);assert.match(await text('.app-main'),/등록 · 탈잉[\s\S]*수정 · 크몽/);
    assert.equal(called('W01'),1);assert.equal(sent('W01')[0].operation,'CREATE');assert.equal(called('W03'),0);
@@ -47,7 +47,7 @@ appSuite('업무별 진입·선택·확인', (t,{page,start,seen,until,text,coun
    await page.run(()=>{document.querySelector('[aria-label="크몽 고르기"]').click();document.querySelector('[aria-label="숨고 고르기"]').click();});
    const works=t.server.state.works;works.readHold='login';works.loginAt=1;
    await press('2곳 준비 검사');await main(/크몽 로그인이 필요합니다/);assert.equal(await primary(),'크몽 로그인 열기');
-   assert.equal(await page.run(()=>[...document.querySelectorAll('.targets tr')].filter(r=>r.querySelector('.ui-badge')?.checkVisibility()).map(r=>r.querySelector('th').textContent).join(',')),'크몽');
+   assert.equal(await page.run(()=>[...document.querySelectorAll('.targets tr')].filter(r=>r.lastElementChild.querySelector('.ui-badge')?.textContent==='로그인 필요').map(r=>r.querySelector('th').textContent).join(',')),'크몽');
    await press('크몽 로그인 열기','.app-foot');await seen('iframe');works.loginAt=3;await press('지금 상태 확인','dialog');
    await main(/숨고 로그인이 필요합니다/);await until('sticky login action',async()=>await primary()==='숨고 로그인 열기');
    await until('previous viewer closed',async()=>await count('dialog')===0);assert.match(await page.run(() => document.querySelector('.mini-step.is-now').title),/숨고 로그인 필요/);

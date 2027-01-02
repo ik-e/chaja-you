@@ -274,10 +274,17 @@ def _progress(uow, request, tasks, claims, lease):
                 wire=data["result"]
                 if not _goal_result(request.data["operation"],goal,wire) or _goal_outcome(request.data["operation"],data,wire).value!=ends[0].data.get("outcome"):
                     raise ServiceUnavailable()
-                row={"goal_index":index,"lesson_id":goal["lesson_id"],"platform_id":goal["platform_id"],"state":"ended",
-                     "external_effect":wire["external_effect"],"applied_update":wire["applied_update"]}
-                if isinstance(wire.get("execution_diagnostic"),dict):
-                    row["execution_diagnostic"]=wire["execution_diagnostic"]
+                row={"goal_index":index,"lesson_id":goal.get("lesson_id"),"platform_id":goal["platform_id"],"state":"ended"}
+                if request.data["operation"] == "READ":
+                    # The status is only a summary of a committed, owned goal.
+                    # Do not expose items or imply the whole W02 has completed.
+                    row["read_status"]=data["read_status"]
+                    if wire.get("read_status") != row["read_status"]:
+                        raise ServiceUnavailable()
+                else:
+                    row.update(external_effect=wire["external_effect"],applied_update=wire["applied_update"])
+                    if isinstance(wire.get("execution_diagnostic"),dict):
+                        row["execution_diagnostic"]=wire["execution_diagnostic"]
                 rows.append(row)
                 continue
             state="running"
@@ -285,7 +292,7 @@ def _progress(uow, request, tasks, claims, lease):
                     goal["platform_id"]==lease.interaction.platform_id and
                     goal.get("url",lease.interaction.target_url)==lease.interaction.target_url):
                 state="login_required"
-        rows.append({"goal_index":index,"lesson_id":goal["lesson_id"],"platform_id":goal["platform_id"],"state":state})
+        rows.append({"goal_index":index,"lesson_id":goal.get("lesson_id"),"platform_id":goal["platform_id"],"state":state})
     return rows
 
 
@@ -324,7 +331,7 @@ def work_status(services: Services, account_id: int, work_id: int) -> JsonObject
                 "platform_id": lease.interaction.platform_id, "url": lease.interaction.viewer_url,
                 "expires_at": lease.interaction.expires_at.isoformat(),
             })
-        if request.data["operation"] in ("CREATE", "UPDATE", "DELETE"):
+        if request.data["operation"] in ("READ", "CREATE", "UPDATE", "DELETE"):
             result["target_progress"]=_progress(uow, request, tasks, claims, lease)
         return result
 
@@ -374,7 +381,9 @@ def _claim_blocks(uow: UnitOfWork, claim: OperationRow) -> bool:
         return True
     if ends[0].data.get("outcome") == Outcome.UNKNOWN.value:
         from app.services.lesson.soomgo_reconciliation import baseline_released
-        return not baseline_released(uow, claim)
+        from app.services.lesson.kmong_create_absence import creation_absence_released
+        from app.services.lesson.kmong_cover_reconciliation import cover_baseline_released
+        return not (baseline_released(uow, claim) or creation_absence_released(uow, claim) or cover_baseline_released(uow, claim))
     if ends[0].data.get("outcome") == Outcome.SUCCESS.value:
         task_id = claim.data.get("goal_task_ref")
         if type(task_id) is not int:

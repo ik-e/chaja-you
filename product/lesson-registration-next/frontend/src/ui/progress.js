@@ -16,3 +16,9 @@ export function progressBar({ label, value = null, max = 100, unit = '개' }) {
   set(value, max);
   return { element, set };
 }
+
+// Preparation and execution use the same symbol, spinner and state labels.
+export function statusIndicatorLine(label,state,text) {
+  const symbol=['done','observed'].includes(state)?'✓':['checking','running'].includes(state)?'':['failed','unconfirmed','review','blocked','login','missing','partial'].includes(state)?'!':'○';
+  return el('div',{class:'prep-indicator__line','data-check-state':state},el('span',{class:'prep-indicator__symbol','aria-hidden':'true'},symbol),label?el('span',{},label):null,el('strong',{},text));
+}

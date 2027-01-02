@@ -42,3 +42,24 @@ test('진행 중인 조회는 플랫폼마다 이 탭에만 남고, 깨진 값�
   assert.deepEqual(readLookups(store).get(1), { op: 'READ', id: 7 }); assert.equal(readLookups(store).get(2).id, null); forgetLookup(store, 1); assert.deepEqual([...readLookups(store).keys()], [2]); forgetLookup(store, 2); assert.equal(values.size, 0);
   for (const bad of ['{', '1', 'null', '{"1":{"op":"READ","id":"x"}}', '{"1":{"op":"DELETE","id":1}}', '{"a":{"op":"READ","id":1}}', '{"1":{"op":"IMPORT","source":1,"id":null}}']) { values.set('cju.lookups', bad); assert.equal(readLookups(store).size, 0, bad); }
 });
+
+test('returning to a visible tab checks W04 immediately without starting new work', async () => {
+  let hidden = true; const visibilityTarget = new EventTarget();
+  const interaction = { platform_id: 3, url: 'https://viewer.example/b', expires_at: '2027-01-02T02:30:00Z' };
+  const r = rig([ok({ operation: 'READ', status: 'running' }), ok({ operation: 'READ', status: 'interaction_required', interaction }), ok({ operation: 'READ', status: 'ended', results: [] })], { isHidden: () => hidden, visibilityTarget });
+  await turn(); assert.equal(r.waits[0], 15000);
+  visibilityTarget.dispatchEvent(new Event('visibilitychange')); assert.equal(r.calls(), 1);
+  hidden = false; visibilityTarget.dispatchEvent(new Event('visibilitychange')); visibilityTarget.dispatchEvent(new Event('visibilitychange'));
+  await turn(); assert.equal(r.calls(), 2); assert.equal(r.seen.at(-1).interaction, interaction);
+  await r.tick(); assert.equal(r.calls(), 3); assert.equal(r.idle(), true);
+  visibilityTarget.dispatchEvent(new Event('visibilitychange')); await turn(); assert.equal(r.calls(), 3);
+});
+test('a paused watcher stays paused on tab return and stop removes the listener', async () => {
+  let hidden = true; const visibilityTarget = new EventTarget();
+  const r = rig([no(503, 'UNAVAILABLE')], { isHidden: () => hidden, visibilityTarget });
+  await turn(); for (let i = 0; i < 40 && !r.idle(); i += 1) await r.tick();
+  const calls = r.calls(); hidden = false; visibilityTarget.dispatchEvent(new Event('visibilitychange')); await turn();
+  assert.equal(r.calls(), calls); assert.equal(r.seen.at(-1).paused, true);
+  r.watch.stop(); visibilityTarget.dispatchEvent(new Event('visibilitychange')); await turn();
+  assert.equal(r.calls(), calls);
+});

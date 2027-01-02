@@ -171,3 +171,48 @@ textarea.ui-input { resize: vertical; }
 :is(.ed-section,.ed-subsection,.ed-more)[open] > summary::after { background: linear-gradient(currentColor,currentColor) center/12px 1.5px no-repeat; }
 .ed-section > summary::after { margin-left: 4px; }
 .ed-section > summary:hover, .ed-subsection > summary:hover { background: var(--c-surface-3); }
+
+/* Reference-backed input guidance appears without changing the form's size. */
+.lesson-field-help { position: fixed; z-index: 80; display: grid; gap: 9px; width: max-content; max-width: min(400px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: var(--sp-12); background: var(--c-surface); color: var(--c-ink); border: 1px solid var(--c-line-strong); border-radius: var(--r-10); font-size: var(--fs-13); line-height: 1.5; overflow-wrap: anywhere; pointer-events: none; }
+.lesson-field-help[hidden] { display: none; }
+.lesson-field-help .field-help-row { margin: 0; display:grid; gap:3px; }
+.lesson-field-help .field-help-row + .field-help-row { border-top:1px solid var(--c-line); padding-top:8px; }
+.lesson-field-help .field-help-row > strong { font-weight: 700; font-size: 12px; color:var(--c-ink); }
+.lesson-field-help .field-help-row > span { color:var(--c-ink); }
+.lesson-field-help .help-value-line { display:block; }
+.lesson-field-help .help-value-line + .help-value-line { margin-top:2px; }
+.lesson-field-help .help-separator { display:none; }
+
+
+/* Last platform inspection: reuse the canonical editor, no duplicate input. */
+.correction-mark { outline: 1.5px solid var(--c-error); outline-offset: 4px; border-radius: 6px; }
+.correction-mark > .ui-input, .correction-mark > .ui-suffix > .ui-input { border-color: var(--c-error); }
+.correction-field-note { color: var(--c-error); font-size: var(--fs-13); overflow-wrap: anywhere; }
+.correction-field-note p { margin: 4px 0; }
+
+.format-advisory { color: var(--c-warn); font-weight: 600; }
+
+.precheck-mark { outline: 1.5px solid var(--c-error); outline-offset: 4px; border-radius: 6px; }
+.precheck-mark > .ui-input, .precheck-mark > .ui-suffix > .ui-input { border-color: var(--c-error); }
+.precheck-mark .format-advisory { display: none; }
+.precheck-platform { padding: var(--sp-12); }
+
+.precheck-platform-row + .precheck-platform-row { margin-top: var(--sp-8); }
+
+.correction-filter-hidden { display:none !important; }
+.correction-focused .ed-section__count { display:none; }
+.correction-toolbar { padding: 4px 0; }
+
+/* Curriculum links display the same one-based indices as the source rows. */
+.ed-curriculum-links { display: grid; gap: 6px; min-width: 0; }
+.ed-curriculum-links .ui-row { gap: 6px; }
+.ed-curriculum-index { position: relative; display: inline-flex; min-height: var(--h-ctl-sm); padding: 0 10px; align-items: center; border: 1px solid var(--c-line-strong); border-radius: var(--r-pill); cursor: pointer; font-size: var(--fs-13); }
+.ed-curriculum-index input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
+.ed-curriculum-index:has(input:checked) { background: var(--c-pink-2); color: var(--c-accent-ink); border-color: var(--c-accent); font-weight: 700; }
+.ed-curriculum-index:has(input:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.ed-curriculum-item-index { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: var(--h-ctl); font-size: var(--fs-13); font-weight: 700; }
+
+.ed-curriculum-round { border:1px solid var(--c-line); border-radius:var(--r-12); padding:var(--sp-12); }
+.ed-curriculum-stage { padding-left:var(--sp-12); border-left:2px solid var(--c-line); }
+.ed-procedure-optional > summary { cursor:pointer; font-size:var(--fs-13); font-weight:600; min-height:44px; align-content:center; }
+.ed-procedure-optional[open] > summary { margin-bottom:var(--sp-8); }

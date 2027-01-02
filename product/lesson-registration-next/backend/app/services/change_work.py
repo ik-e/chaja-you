@@ -1389,6 +1389,21 @@ class ChangeWorkService:
                     by_kind = {v["kind"]:v for v in content.get("profile",{}).get("public_links",[])}
                     by_kind.update({v["kind"]:v for v in profile_values["public_links"]})
                     profile_values={**profile_values,"public_links":list(by_kind.values())}
+                if group.homepage_url == "https://soomgo.com" and "credentials" in profile_values:
+                    # Education updates replace exactly the confirmed academic list;
+                    # retain any other locally held career records.
+                    old_records = content.get("profile", {}).get("credentials", [])
+                    academic = iter(profile_values["credentials"])
+                    merged = []
+                    for record in old_records:
+                        if record.get("type") == "학력":
+                            replacement = next(academic, None)
+                            if replacement is not None:
+                                merged.append(replacement)
+                        else:
+                            merged.append(record)
+                    merged.extend(academic)
+                    profile_values = {**profile_values, "credentials": merged}
                 updated_content["profile"] = {**content.get("profile", {}), **profile_values}
             try:
                 CONTRACT.validate_component("Content", updated_content)
@@ -1402,7 +1417,11 @@ class ChangeWorkService:
 
         materials = lesson.materials
         if purpose is Purpose.CREATE and group.homepage_url == "https://kmong.com":
-            materials = confirmed_kmong_create_materials(materials, basis, len(applied) - 1)
+            materials = confirmed_kmong_create_materials(materials, basis, len(applied) - 1, applied[-1]["content"])
+        if purpose is Purpose.UPDATE and group.homepage_url=="https://kmong.com" and basis["pins"].get("kmong_delta_guard",{}).get("version")==3:
+            from app.services.kmong_media_delta import confirmed_media_replacement
+            try: materials=confirmed_media_replacement(materials,basis,position)
+            except ValueError as exc: raise MaterialError("approved media replacement changed") from exc
         validate_material_targets(
             materials,
             {"draft": lesson.draft, "latest": lesson.latest, "applied": applied},

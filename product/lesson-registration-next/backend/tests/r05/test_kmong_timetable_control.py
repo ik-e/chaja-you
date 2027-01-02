@@ -8,9 +8,9 @@ from app.adapters.browser.write_plan import (
 )
 
 
-DAY = 'xpath=(//*[@id="TIMETABLE"]//div[label[starts-with(normalize-space(.),"요일")]]//input)[{index}]'
-START = DAY + '/following::div[label[starts-with(normalize-space(.),"시간")]][1]//input'
-END = DAY + '/following::div[label[starts-with(normalize-space(.),"시간")]][2]//input'
+DAY = 'xpath=(//*[@id="TIMETABLE"]//div[label[starts-with(normalize-space(.),"요일")]]//input[@role="combobox"])[{index}]'
+START = DAY + '/following::div[label[starts-with(normalize-space(.),"시간")]][1]//input[@role="combobox"]'
+END = DAY + '/following::div[label[starts-with(normalize-space(.),"시간")]][2]//input[@role="combobox"]'
 
 
 def field(index, number, value):
@@ -76,7 +76,10 @@ function add() {
           }
         };menu.appendChild(opt);
       }
-      row.appendChild(menu);
+      if(i!==0){
+        const search=document.createElement('input');search.type='text';
+        menu.prepend(search);wrap.appendChild(menu);
+      }else row.appendChild(menu);
     };
   }
   document.querySelector('#rows').appendChild(row);

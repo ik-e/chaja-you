@@ -23,7 +23,7 @@ def purpose_target_matches(purpose, target):
     if target.startswith("/applied/"):
         return True  # observational association; not a source assignment
     if purpose == "curriculum_image":
-        return bool(re.fullmatch(r"/(?:draft|latest)/lesson/packages/(?:0|[1-9][0-9]*)/curriculum(?:/items/(?:0|[1-9][0-9]*))?", target))
+        return bool(re.fullmatch(r"/(?:draft|latest)/lesson/packages/(?:0|[1-9][0-9]*)/curriculum(?:/items/(?:0|[1-9][0-9]*)|/classes/(?:0|[1-9][0-9]*)/stages/(?:0|[1-9][0-9]*))?", target))
     return target in ("/draft/lesson", "/latest/lesson")
 
 
@@ -46,6 +46,11 @@ def typed_material_route_matches(material, items, homepage):
     if role is None:
         return True
     if homepage == "https://kmong.com":
+        if role == "curriculum_image":
+            from app.adapters.browser.kmong_curriculum_image import FIELD, INPUT
+            return any(i.get("field_id")==FIELD and (i.get("binding") or {}).get("locator")==INPUT
+                       and url in i.get("value", []) and any(r.get("url")==url and r.get("source_target") in material.get("targets", [])
+                       for r in i.get("row_bindings", [])) for i in items)
         slots = {"cover_image": ("KMONG-P08.2-F03", "MAIN_GALLERY"),
                  "detail_image": ("KMONG-P08.2-F04", "IMAGE_GALLERY"),
                  "intro_video": ("KMONG-P08.2-F05", "VIDEO_GALLERY")}
@@ -77,7 +82,7 @@ def partition_optional_materials(materials, homepage):
         role, url = material.get("purpose"), material["url"]
         reason = None
         if role in MATERIAL_PURPOSES:
-            if role == "intro_video" and media_reference(url,"video") == url:
+            if role == "intro_video" and public_video_reference(url) and not youtube_reference(url):
                 reason = "OPTIONAL_ROUTE_UNVERIFIED"
             elif homepage == "https://prompie.com":
                 reason = "NO_CURRICULUM_MEDIA_FIELD"
@@ -94,7 +99,7 @@ def partition_optional_materials(materials, homepage):
     return selected, omitted
 
 
-def confirmed_kmong_create_materials(materials, basis, position):
+def confirmed_kmong_create_materials(materials, basis, position, applied_content=None):
     """Associate only originally approved, transferred and confirmed image routes.
 
     Do not associate excluded, untyped, draft-only or unconfirmed media. The
@@ -105,10 +110,26 @@ def confirmed_kmong_create_materials(materials, basis, position):
     result = []
     for material in materials:
         target = f"/applied/{position}/content/lesson"
-        if (material.get("purpose") in {"cover_image", "detail_image"}
-                and "/latest/lesson" in material.get("targets", [])
+        if (material.get("purpose") in {"cover_image", "detail_image", "curriculum_image", "intro_video"}
+                and any(t.startswith("/latest/lesson") for t in material.get("targets", []))
                 and material.get("url") in transferred
                 and typed_material_route_matches(material, plan, "https://kmong.com")):
+            if material.get("purpose") == "curriculum_image" and isinstance(applied_content, dict):
+                # One package + exact source item and approved native description
+                # prove an applied row association without guessing package order.
+                from app.adapters.browser.kmong_curriculum_image import FIELD
+                packages = applied_content.get("lesson", {}).get("packages", [])
+                bindings = [r for item in plan if item.get("field_id") == FIELD
+                            for r in item.get("row_bindings", []) if r.get("url") == material["url"]]
+                descriptions = next((i.get("value") for i in plan if i.get("field_id") == "KMONG-P08.5-F04"), [])
+                if len(packages) == len(bindings) == 1:
+                    row = bindings[0].get("row_index")
+                    items = packages[0].get("curriculum", {}).get("items", [])
+                    source = bindings[0].get("source_target")
+                    if (type(row) is int and 0 <= row < len(items) and row < len(descriptions)
+                            and (source == f"/latest/lesson/packages/0/curriculum/items/{row}" or (isinstance(source,str) and re.fullmatch(r"/latest/lesson/packages/0/curriculum/classes/[0-9]+/stages/[0-9]+",source)))
+                            and items[row].get("title") == descriptions[row]):
+                        target += f"/packages/0/curriculum/items/{row}"
             result.append({**material, "targets": list(dict.fromkeys([*material["targets"], target]))})
         else:
             result.append(material)
@@ -121,6 +142,9 @@ def approved_material_routes_match(materials, basis, purpose, homepage):
         from app.services.kmong_delta import valid_guard, valid_observed_guard, unchanged_media
         guard = pins["kmong_delta_guard"]
         position = pins.get("kmong_preserved_media_index")
+        if isinstance(guard,dict) and guard.get("version")==3:
+            from app.services.kmong_media_delta import media_routes_match
+            return purpose=="UPDATE" and homepage=="https://kmong.com" and media_routes_match(materials,basis)
         if isinstance(guard, dict) and guard.get("version") == 2:
             items = basis.get("plan_items", [])
             return (purpose == "UPDATE" and homepage == "https://kmong.com"
@@ -358,5 +382,26 @@ def youtube_embed_reference(url):
             return None
         match=re.fullmatch(r"/embed/([A-Za-z0-9_-]{11})",p.path)
         return "https://www.youtube.com/watch?v="+match[1] if match else None
+    except ValueError:
+        return None
+
+
+def public_video_reference(url: str) -> str | None:
+    """A user-declared public HTTPS reference, never a download or an external write grant."""
+    from app.services.operations.safety import is_safe_business_url
+    if not isinstance(url,str) or not is_safe_business_url(url):
+        return None
+    try:
+        p=urlsplit(url)
+        host=(p.hostname or "").lower()
+        if p.scheme!="https" or p.port not in (None,443) or not re.fullmatch(r"[a-z0-9.-]+",host) or "." not in host or not re.search(r"[a-z]",host.rsplit(".",1)[-1]):
+            return None
+        if host.rsplit(".",1)[-1] in {"localhost","local","internal","test","invalid"}:
+            return None
+        # Internal asset paths must follow the owned FileService route, never
+        # become generic public links.
+        if re.search(r"/materials/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$",p.path,re.I):
+            return None
+        return url
     except ValueError:
         return None

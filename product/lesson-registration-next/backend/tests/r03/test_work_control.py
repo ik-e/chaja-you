@@ -46,3 +46,37 @@ def test_w04_lost_worker_does_not_turn_a_started_goal_back_into_accepted():
     rows.remove(representative_end)
     assert any(row.type is OperationType.TASK and row.action == "EXTERNAL_GOAL" for row in rows)
     assert client.get(f"/works/{work_id}").status_code == 503
+
+
+def test_w04_read_progress_updates_per_target_before_work_ends():
+    harness, client, csrf, account, browser = setup()
+    harness.db.platforms.seed("Second", "https://second.invalid", {"version": 1})
+    harness.db.platforms.seed("Third", "https://third.invalid", {"version": 1})
+    foreign, _, _ = harness.sign_in(harness.new_client(), "foreign")
+    observed = []
+    original = browser.observe
+
+    def observe(owner, target, scope, reference, work):
+        before = harness.db.commits, len(browser.reads)
+        response = client.get(f"/works/{work}")
+        conforms("W04", response)
+        assert foreign.get(f"/works/{work}").status_code == 404
+        assert before == (harness.db.commits, len(browser.reads))
+        data = response.json()["data"]
+        assert data["status"] == "running" and "results" not in data
+        observed.append(data["target_progress"])
+        return original(owner, target, scope, reference, work)
+
+    browser.observe = observe
+    response = accept(client, csrf, [{"platform_id": i} for i in (1, 2, 3)])
+    assert response.status_code == 202
+    assert len(observed) == 3
+    for current, rows in enumerate(observed):
+        assert rows == [{"goal_index": i, "lesson_id": None, "platform_id": i+1,
+                         "state": "ended" if i < current else "running" if i == current else "pending",
+                         **({"read_status": "confirmed"} if i < current else {})}
+                        for i in range(3)]
+    final = client.get(response.headers["location"])
+    conforms("W04", final)
+    assert [r["read_status"] for r in final.json()["data"]["results"]] == ["confirmed"] * 3
+    assert len(browser.reads) == 3

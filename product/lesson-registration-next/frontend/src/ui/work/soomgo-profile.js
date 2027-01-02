@@ -1,23 +1,25 @@
+import { preparedChangeText } from '../../core/preparation.js';
 import { button, linkButton } from '../button.js';
 import { el } from '../dom.js';
 import { createLogin } from '../overlays/login.js';
 import { watchWork } from '../../core/work-state.js';
+import { stable } from '../../core/draft-recovery.js';
 
 const profileURL = url => /^https:\/\/soomgo\.com\/profile\/users\/[1-9][0-9]*(?:\?from=my_info_preview)?$/.test(url ?? '');
 const label = status => ({confirmed:'공개 프로필 반영 확인',unknown:'공개 프로필 반영 여부 미확인',failed:'공개 프로필 반영 실패',not_reached:'공개 프로필 반영 전 중단',pending:'공개 프로필 결과 확인 중',accepted_unknown:'공개 프로필 요청 접수 여부 미확인',external_confirmed:'공개 프로필 외부 반영 확인 · 내부 기록 확인 필요'})[status] ?? '공개 프로필 결과 미확인';
 
 export function companionResult(record) {
   if (!record) return null;
-  return el('section',{class:'ui-card soomgo-profile-result'},el('h2',{},'숨고 공개 프로필 (별도 업무)'),
+  return el('section',{class:'ui-card soomgo-profile-result'},el('h2',{},'숨고 공개 프로필'),
     el('p',{},label(record.status)),record.id&&linkButton('공개 프로필 결과 보기',{grade:'secondary',href:'#/works/'+record.id}),
     ['unknown','accepted_unknown','pending','external_confirmed'].includes(record.status)&&el('p',{class:'ui-sub'},'결과를 확인하기 전 다시 요청하지 않습니다. 견적 결과는 별도로 확인합니다.'));
 }
 
-/** Independent optional account-wide update, using the same lesson source. No hidden form or implicit W03. */
-export function soomgoProfileCompanion({api,desk,source,platformId,readCheck,lock,isGone,setStop,isSelected}) {
+/** Optional account-wide update, included explicitly in the common approval. No hidden form or implicit W03. */
+export function soomgoProfileCompanion({api,desk,source,platformId,readCheck,lock,isGone,setStop,isSelected,onSelection,reviewMemory=null}) {
   const status=el('div',{class:'soomgo-profile-status',role:'status'},'공개 프로필 변경 없이 견적만 등록할 수 있습니다.');
   const panel=el('section',{class:'ui-card soomgo-profile-companion'},el('h2',{},'숨고 공개 프로필 변경'),
-    el('p',{},'레슨에서 변경한 프로필 항목을 확인합니다. 공개 프로필은 계정 전체에 적용되므로 변경 사항을 확인하고 별도로 승인합니다.'),status);
+    el('p',{},'레슨에서 변경한 프로필 항목을 확인합니다. 공개 프로필은 계정 전체에 적용됩니다. 변경 사항을 확인한 뒤 이번 승인에 포함할 수 있습니다.'),status);
   const current=()=>desk.session?.soomgoCompanion;
   const sameSession=()=>["CREATE","UPDATE"].includes(desk.session?.operation)&&desk.session?.lessons?.includes(source.lesson_id);
   const remember=record=>{if(sameSession())desk.change({soomgoCompanion:{...record,source:source.lesson_id,platformId}});};
@@ -57,10 +59,27 @@ export function soomgoProfileCompanion({api,desk,source,platformId,readCheck,loc
     if(work?.status==='ended'&&work.operation==='IMPORT'&&work.results?.length===1&&work.results[0].result==='failed')rememberBinding({status:'failed',url:profile.url,id:r.data.work_id});
     return null;
   }
-  if(current()?.source===source.lesson_id&&current()?.platformId===platformId){status.replaceChildren(companionResult(current()));return panel;}
+  const choiceKey=JSON.stringify(['profile',source.lesson_id,platformId]);
+  const choiceMark=plan=>JSON.stringify(stable([plan.profile.url,plan.profile.lesson_id,plan.changes]));
+  const rememberChoice=plan=>desk.reviewChoices.set(choiceKey,{mark:choiceMark(plan),included:plan.selected});
+  let planned=null;
+  const selected=()=>Boolean(planned?.opt.checked&&isSelected());
+  const result={element:panel,selected,executeApproved,syncSelection(){if(planned&&!isSelected()){planned.opt.checked=false;planned.opt.disabled=true;if(reviewMemory?.profile){reviewMemory.profile.selected=false;rememberChoice(reviewMemory.profile);}}else if(planned&&!active)planned.opt.disabled=false;}};
+  if(current()?.source===source.lesson_id&&current()?.platformId===platformId){status.replaceChildren(companionResult(current()));return result;}
   const check=button('공개 프로필 변경 확인',{grade:'secondary',onClick:preview});
+  if(desk.reviewChoices.get(choiceKey)?.included)status.textContent='이전에 공개 프로필 변경을 포함했습니다. 현재 변경 내용을 다시 확인해 주세요.';
   status.append(check);
   let active=false;
+  function showPlan(plan,restored=false){
+    const opt=el('input',{type:'checkbox','aria-label':'공개 프로필 변경 포함'});opt.checked=Boolean(plan.selected&&isSelected());
+    planned={profile:plan.profile,preparationId:plan.preparationId,opt};
+    if(reviewMemory)reviewMemory.profile={...plan,selected:opt.checked};
+    opt.addEventListener('change',()=>{if(!isSelected())opt.checked=false;if(reviewMemory?.profile){reviewMemory.profile.selected=opt.checked;rememberChoice(reviewMemory.profile);}onSelection();});
+    status.replaceChildren(el('dl',{},plan.changes.flatMap(diff=>{const text=preparedChangeText(diff);return [el('dt',{},diff.label),el('dd',{},'현재: '+text.before),el('dd',{},'변경: '+text.after)];})),el('label',{class:'ui-check'},opt,'이번 승인에 공개 프로필 변경 포함'));
+    if(!restored)onSelection();
+  }
+  // Same pinned preparation only; no browser credentials or confirmation stored.
+  if(reviewMemory?.profile?.source===source.lesson_id&&reviewMemory.profile.platformId===platformId)showPlan(reviewMemory.profile,true);
   async function preview(){
     if(active||isGone()||!isSelected())return;
     active=true;lock(true);status.replaceChildren('공개 프로필 연결과 변경 사항 확인 중');
@@ -104,13 +123,11 @@ export function soomgoProfileCompanion({api,desk,source,platformId,readCheck,loc
     const prepared=preparation.ok&&preparation.data.targets?.length===1&&preparation.data.targets[0];
     if(!prepared||prepared.lesson_id!==profile.lesson_id||prepared.platform_id!==platformId||prepared.target_url!==profile.url||!prepared.executable||!prepared.changes?.length||!Number.isSafeInteger(preparation.data.preparation_id))return finish(prepared?.errors?.map(e=>e.message).filter(Boolean).join(' · ')||'변경할 검증된 공개 프로필 항목이 없습니다. 견적 등록만 진행합니다.');
     active=false;lock(false);
-    const opt=el('input',{type:'checkbox','aria-label':'공개 프로필 변경 승인'});
-    const submit=button('공개 프로필 변경 승인 및 실행',{grade:'secondary',disabled:true,onClick:()=>execute(profile,preparation.data.preparation_id,opt)});
-    opt.addEventListener('change',()=>submit.disabled=!opt.checked||!isSelected());
-    status.replaceChildren(el('p',{},'다음 변경 사항은 견적 등록과 별개입니다.'),el('dl',{},prepared.changes.flatMap(diff=>[el('dt',{},diff.label),el('dd',{},'현재: '+String(diff.before)),el('dd',{},'변경: '+String(diff.after))])),
-      el('label',{class:'ui-check'},opt,'공개 프로필 변경 내용을 확인했습니다.'),submit);
+    const next={source:source.lesson_id,platformId,profile,preparationId:preparation.data.preparation_id,changes:prepared.changes,selected:false};
+    const priorChoice=desk.reviewChoices.get(choiceKey);next.selected=priorChoice?.included===true&&priorChoice.mark===choiceMark(next);
+    showPlan(next);
   }
-  function finish(message,extra=null) {active=false;lock(false);status.replaceChildren(...[message,extra,check].filter(Boolean));check.disabled=!isSelected();}
+  function finish(message,extra=null) {active=false;planned=null;if(reviewMemory)reviewMemory.profile=null;lock(false);status.replaceChildren(...[message,extra,check].filter(Boolean));check.disabled=!isSelected();}
   function wait(id,kind) {
     return new Promise(resolve=>{
       const verb=kind==='read'?'조회':kind==='import'?'연결':'변경';
@@ -126,26 +143,26 @@ export function soomgoProfileCompanion({api,desk,source,platformId,readCheck,loc
       setStop(()=>{job.stop();login.close();resolve(null);});
     });
   }
-  async function execute(profile,preparationId,opt){
-    if(active||isGone()||!isSelected()||!opt.checked)return;
-    active=true;lock(true);remember({status:'accepted_unknown',preparationId});
-    status.replaceChildren('공개 프로필 변경 요청 중');
+  async function executeApproved(){
+    if(active||isGone()||!selected())return {done:false,id:null};
+    const {profile,preparationId}=planned;active=true;planned=null;if(reviewMemory)reviewMemory.profile=null;remember({status:'accepted_unknown',preparationId});
+    status.replaceChildren('승인한 공개 프로필 변경 처리 중');
     const result=await api.call('W03',{body:{preparation_id:preparationId,targets:[{lesson_id:profile.lesson_id,platform_id:platformId}]}});
     if(result.ok)remember({status:'pending',id:result.data.work_id,preparationId});
     else if(result.effect==='none'&&sameSession())desk.change({soomgoCompanion:undefined});
-    if(isGone())return;
+    if(isGone())return {done:false,id:null};
     if(!result.ok){
-      active=false;lock(false);
-      if(result.effect==='none')return finish('공개 프로필 변경이 시작되지 않았습니다. 필요 시 다시 확인해 주세요.');
-      return recordResult({status:'accepted_unknown',preparationId});
+      active=false;
+      if(result.effect==='none'){status.textContent='공개 프로필 변경이 시작되지 않았습니다.';return {done:true,id:null};}
+      recordResult({status:'accepted_unknown',preparationId});return {done:false,id:null};
     }
     const id=result.data.work_id,ended=await wait(id,'write');
-    if(isGone())return;
+    if(isGone())return {done:false,id};
     const exact=ended?.operation==='UPDATE'&&ended.results?.length===1&&ended.results[0];
     const accepted=exact?.lesson_id===profile.lesson_id&&exact?.platform_id===platformId&&(!exact.url||exact.url===profile.url);
     const effect=accepted&&exact.external_effect;
     const outcome=effect==='confirmed'?(exact.applied_update==='confirmed'?'confirmed':'external_confirmed'):['failed','not_reached','unknown'].includes(effect)?effect:'unknown';
-    active=false;lock(false);recordResult({status:outcome,id,preparationId});
+    active=false;recordResult({status:outcome,id,preparationId});return {done:ended?.status==='ended'&&Boolean(accepted),id};
   }
-  return panel;
+  return result;
 }

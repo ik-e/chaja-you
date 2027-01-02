@@ -32,6 +32,8 @@ class PlannedInput:
     kind: str = "string"
     add_selector: str | None = None
     max_length: int | None = None
+    row_index: int | None = None
+    row_description: str | None = None
 
 
 @dataclass(frozen=True)
@@ -197,12 +199,37 @@ def _compile_kmong_inputs(
         raise WritePlanRejected("approved_input_reference_mismatch")
     kind = kinds.pop()
     if kind == "file[]":
+        from app.adapters.browser.kmong_curriculum_image import FIELD, INPUT
+        if field_id == FIELD:
+            rows = row.get("row_bindings")
+            if (selector != INPUT or locator_kind != "pattern" or not isinstance(rows,list)
+                    or not isinstance(value,list) or not value or len(rows)!=len(value)
+                    or len(set(value))!=len(value) or any(not isinstance(x,str) or not x for x in value)):
+                raise WritePlanRejected("approved_input_invalid")
+            indices = []
+            for binding,url in zip(rows,value,strict=True):
+                if (not isinstance(binding,dict) or set(binding)!={"row_index","url","source_target"}
+                        or binding["url"]!=url or type(binding["row_index"]) is not int
+                        or not 0<=binding["row_index"]<50 or not isinstance(binding["source_target"],str)
+                        or not re.fullmatch(r"/latest/lesson/packages/\d+/curriculum(?:/items/\d+|/classes/\d+/stages/\d+)?",binding["source_target"])):
+                    raise WritePlanRejected("approved_input_invalid")
+                indices.append(binding["row_index"])
+            if indices != sorted(set(indices)):
+                raise WritePlanRejected("approved_input_invalid")
+            return [PlannedInput(selector.replace("{index}",str(index)),(url,),field_id,destination,"file[]",row_index=index) for index,url in zip(indices,value,strict=True)]
         if (
             locator_kind != "fixed" or not isinstance(value, list) or not value
             or not all(isinstance(url, str) and url for url in value)
             or len(set(value)) != len(value)
         ):
             raise WritePlanRejected("approved_input_invalid")
+        if field_id==KMONG_VIDEO_FIELD:
+            # The reviewed input accepts video/mp4. On an existing gallery a
+            # separate thumbnail file input shares the generic type=file.
+            formats=[c.get("value") for a in actions for c in a.get("constraints",[]) if c.get("kind")=="file_formats"]
+            if selector!='css=#VIDEO_GALLERY input[type="file"]' or formats!=[["video/mp4"]]:
+                raise WritePlanRejected("approved_input_reference_mismatch")
+            selector+='[accept="video/mp4"]'
         return [PlannedInput(selector, tuple(value), field_id, destination, "file[]")]
     primitive = {"string": str, "string[]": str, "boolean": bool, "integer": int}.get(kind)
     values = value if isinstance(value, list) else [value]
@@ -432,7 +459,7 @@ def compile_write_plan(
             planned.extend(_compile_kmong_inputs(
                 row, selector, locator_kind, inputs,
                 enter=any(a.get("type") == "PRESS" and a.get("key") == "Enter" for a in actions),
-                add_selector=_kmong_add_selector(page, selector),
+                add_selector=(None if row.get("field_id") in {"KMONG-P08.5-F01", "KMONG-P08.5-F02", "KMONG-P08.5-F03", "KMONG-P08.5-F04", *_KMONG_TIMETABLE_FIELDS} and row.get("kmong_delta_guard") else _kmong_add_selector(page, selector)),
             ))
         else:
             _selector({"fixed": selector})
@@ -442,6 +469,21 @@ def compile_write_plan(
             planned.append(PlannedInput(selector, value, field_id, destination, max_length=maximum))
         seen_fields.add(field_id)
 
+    from app.adapters.browser.kmong_curriculum_image import FIELD, curriculum_reference
+    if any(item.field_id == FIELD for item in planned):
+        descriptions = next((row.get("value") for row in command.inputs if row.get("field_id")=="KMONG-P08.5-F04"),None)
+        if descriptions is None and kmong_draft_update and len(command.inputs)==1:
+            from app.services.kmong_media_delta import valid_media_guard, supports_gallery_replacement
+            guard=command.inputs[0].get("kmong_delta_guard")
+            if (valid_media_guard(guard) and guard["field"]==FIELD
+                    and command.inputs[0].get("row_bindings")==[guard["row_binding"]]
+                    and supports_gallery_replacement(reference,FIELD)):
+                descriptions=guard["context"].get("KMONG-P08.5-F04")
+        if not curriculum_reference(reference) or not isinstance(descriptions,list) or any(
+                item.row_index is None or item.row_index>=len(descriptions) or not isinstance(descriptions[item.row_index],str)
+                for item in planned if item.field_id==FIELD):
+            raise WritePlanRejected("approved_input_reference_mismatch")
+        planned=[replace(item,row_description=descriptions[item.row_index]) if item.field_id==FIELD else item for item in planned]
     if command.inputs and not planned:
         raise WritePlanRejected("approved_inputs_not_on_effect_page")
     if operation == Purpose.CREATE.value:
@@ -472,6 +514,24 @@ def compile_write_plan(
             raise WritePlanRejected("reference_result_check_missing")
         saved_selector = _selector({"fixed": signals[0]})
         result_url = page_url
+        # Observed V16: distinct offline row followed by online row.
+        # Add a second row only when both mode values have been approved.
+        offline = "KMONG-P08.2.1-F01"
+        online = "KMONG-P08.2.1-F01-ONLINE"
+        location_modes = {item.field_id: item for item in planned if item.field_id in {offline, online}}
+        if set(location_modes) == {offline, online} and all(item.value is True for item in location_modes.values()):
+            add = 'css=#GIG_PLACE button:has-text("추가")'
+            pinned = [a for item in page.get("items", []) if item.get("locator", {}).get("fixed") == add
+                      for a in item.get("actions", []) if a.get("type") == "CLICK" and not a.get("effect")
+                      and any(c.get("target", {}).get("property") == "count" and c.get("expected") == 1
+                              and c.get("op") == "delta" for c in a.get("changes", []))]
+            if reference.get("version", 0) < 17 or len(pinned) != 1:
+                raise WritePlanRejected("mixed_location_reference_unverified")
+            item = location_modes[online]
+            if not item.selector.endswith(")[1]"):
+                raise WritePlanRejected("mixed_location_binding_unresolved")
+            planned = [replace(it, selector=it.selector[:-3] + "[2]", add_selector=add)
+                       if it is item else it for it in planned]
         planned.sort(key=_kmong_edit_order)
     return ReferenceWritePlan(
         operation,
@@ -495,6 +555,9 @@ KMONG_VIDEO_READBACK = 'css=#VIDEO_GALLERY'
 
 
 def kmong_file_readback(reference, field_id):
+    from app.adapters.browser.kmong_curriculum_image import FIELD, READ, curriculum_reference
+    if field_id == FIELD:
+        return READ if curriculum_reference(reference) else None
     galleries = {
         "KMONG-P08.2-F03": "css=#MAIN_GALLERY button > img[alt][src]",
         "KMONG-P08.2-F04": "css=#IMAGE_GALLERY button > img[alt][src]",

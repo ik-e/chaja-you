@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {appSuite} from '../support/gallery-suite.mjs';
+import {appSuite,continuePlatformPrecheck} from '../support/gallery-suite.mjs';
 import {SUPPORTED, lesson, uuid, observed} from '../support/sample-lessons.mjs';
 
 appSuite('HipHopPlaya fresh UPDATE observation', (t,{page,start,seen,until,text,called,at})=>{
@@ -28,6 +28,7 @@ appSuite('HipHopPlaya fresh UPDATE observation', (t,{page,start,seen,until,text,
       await until('editor',async()=>(await at()).endsWith(uuid(1)));
       await seen('.ed-section');
       await click('\ud50c\ub7ab\ud3fc \uc120\ud0dd','.app-foot');
+      await continuePlatformPrecheck(page);
       await seen('.targets');
       await click('1\uacf3 \uc900\ube44 \uac80\uc0ac','.app-foot');
       await until('W01',async()=>called('W01')===1);

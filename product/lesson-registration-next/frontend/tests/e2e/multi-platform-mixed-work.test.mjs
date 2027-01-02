@@ -76,6 +76,9 @@ workSuite('mixed platform apply through actual frontend (offline API)',(t,{page,
     await pick('크몽');await pick('탈잉');
     await press('2곳 준비 검사','.app-foot');
     await main(/등록 또는 수정 대상을 확정하지 못한 곳이 있습니다/);
+    const statuses=await page.run(()=>[...document.querySelectorAll('.targets tbody tr')].map(r=>[r.querySelector('th').textContent,r.lastElementChild.querySelector('.ui-badge').textContent]));
+    assert.deepEqual(statuses,[['크몽','로그인 필요'],['탈잉','로그인됨'],['숨고','로그인 확인 전']]);
+    assert.deepEqual(await page.run(()=>[...document.querySelectorAll('.targets tbody tr')].map(r=>[...r.querySelectorAll('.prep-indicator:not([hidden]) [data-check-state]')].map(x=>x.dataset.checkState))),[['failed','blocked'],['done','blocked'],[]]);
     assert.equal(called('W01'),0);assert.equal(called('W03'),0);
     assert.deepEqual(sent('W02'),[{targets:[target(1),{platform_id:2}],allow_login:true}]);
     delete works().readErrors[1];

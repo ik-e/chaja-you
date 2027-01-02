@@ -1,6 +1,6 @@
 """Record a fresh owned profile baseline without rewriting a historical UNKNOWN.
 
-Only an ended single-summary save_unconfirmed with every previously observed
+Only an ended scoped single-summary or V7 single-education save_unconfirmed with every previously observed
 public field restored qualifies. No external effect, retry or lesson mutation.
 A subsequent change requires a new preparation and approval; the native writer
 still validates private settings plus editor and public readback.
@@ -28,6 +28,20 @@ def _digest(value):
 def baseline_matches(values, pins, plan):
     prior = pins.get("external_observation", {})
     old = prior.get("fields")
+    from app.services.lesson.soomgo_education_candidate import EDUCATION_RECORDS_FIELD, single_education_delta
+    if isinstance(plan, list) and len(plan) == 1 and plan[0].get("field_id") == EDUCATION_RECORDS_FIELD:
+        from app.adapters.browser.soomgo_education_write_candidate import BINDING, VALUE_TYPE
+        row = plan[0]
+        if (pins.get("reference_version") != 7 or not isinstance(values, dict) or not isinstance(old, dict)
+                or row.get("binding") != BINDING or row.get("value_type") != VALUE_TYPE
+                or row.get("status") != "READY" or row.get("expected_previous") != old.get(EDUCATION_RECORDS_FIELD)
+                or prior.get("fields_digest") != _digest(old) or _digest(values) != _digest(old)):
+            return False
+        try:
+            _, before, after = single_education_delta(row["expected_previous"], row["value"])
+            return not before.ongoing and not after.ongoing
+        except (KeyError, TypeError, ValueError):
+            return False
     return (isinstance(values, dict) and isinstance(old, dict)
             and type(old.get(NAME)) is str and bool(old[NAME].strip())
             and type(old.get(SUMMARY)) is str and bool(old[SUMMARY].strip())

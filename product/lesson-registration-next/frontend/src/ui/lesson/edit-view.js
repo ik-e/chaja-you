@@ -3,9 +3,13 @@ import { platformName } from '../../core/lesson-list.js';
 import { blankForm, fieldForPointer, hasLatestValue, readForm, toForm } from '../../core/lesson-schema.js';
 import { button, linkButton, setButtonBusy } from '../button.js';
 import { el } from '../dom.js';
+import { lessonPlatformPrecheck, currentPrecheckPlatforms, precheckWarningText } from '../../core/lesson-platform-precheck.js';
+import { openModal } from '../modal.js';
+import { liveCorrectionNotes, relevantCorrectionWarnings, correctionPanel } from '../work/corrections.js';
 import { askConflict, askDeleteLesson, askLeave, askOverwrite, askRestore, askSource, askWhichLesson } from '../overlays/lesson.js';
 import { askUnknown } from '../overlays/unknown.js';
 import { createEditor } from './editor.js';
+import { correctionNodes, focusCorrections } from './correction-focus.js';
 
 const EMPTY = { content: {}, links: [] };
 const KINDS = { latest: '마지막으로 저장한 레슨', draft: '작성 중이던 레슨' };
@@ -17,19 +21,20 @@ const refused = (r) => (['CONFLICT', 'UNPROCESSABLE', 'NOT_FOUND', 'FILE_INTEGRI
  * 레슨 하나의 편집과 저장. base는 마지막으로 읽은 서버의 모습이고 저장 직전에 다시 읽어 비교한다(D-4: 화면 비교).
  * 다시 읽기와 저장 사이의 짧은 틈은 화면만으로 막을 수 없다.
  */
-export function createEditView({ api, toast, names, lesson, side, lastWork = () => null, fix = null, initialOperation = null, onProgress, onTitle, onSaved, onDeleted, onNext }) {
+export function createEditView({ api, toast, names, platforms:availablePlatforms = [], platformScope = null, lesson, side, lastWork = () => null, fix = null, initialOperation = null, inlineCorrection = false, onProgress, onTitle, onSaved, onDeleted, onNext }) {
   // Only controls specifically presented as profile fields express profile
   // update intent. Quote title, price or lesson description alone do not.
   const profileValues = content => [content?.profile?.activity_name??'',content?.profile?.summary??content?.profile?.headline??'',content?.profile?.description??''];
   const initialProfile = JSON.stringify(profileValues(lesson?.latest));
+  const precheckOriginalProfile=structuredClone(lesson?.latest?.profile??{});
   let base = lesson; let source = { kind: lesson ? 'latest' : 'new' }; let draftKnown = false;
-  let form; let links; let editor = null; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
+  let form; let links; let editor = null; let precheckActive=Boolean(fix?.beforeSelection), precheckDialog=false; let start = EMPTY; let busy = false; let unknownCreate = null; let released = false;
   const title = el('h1'); const alertBox = el('div', { class: 'ui-slot' }); const body = el('div', { class: 'ui-slot' }); const why = el('span', { class: 'ui-sub foot-note', id: 'save-why' });
   const draftLoad=button('임시저장본 불러오기',{grade:'tertiary',onClick:()=>load({kind:'draft'})});
   const appliedLoad=button('반영본 불러오기',{grade:'tertiary',onClick:()=>chooseSource('applied')});
   const remove = button('내부 레슨 삭제', { grade: 'danger-entry', onClick: () => deleteLesson() }); const draftButton = button('임시저장', { grade: 'tertiary', onClick: () => save('draft', draftButton) }); const saveButton = button('저장', { grade: 'secondary', onClick: () => save('latest', saveButton) }); const nextButton = button('플랫폼 선택', { grade: 'primary', onClick: () => next() });
   const externalRemove = button('외부 등록물 삭제', { grade: 'danger-entry', onClick: () => { if (busy || !base) return; const leave = () => { released=true; onNext(base.lesson_id,'DELETE'); }; if (unsaved() || editor?.materials.blocked()) askLeave({onDiscard:leave,onSave:editor?.materials.blocked()?null:async()=>{if(await save('draft',draftButton))leave();}}); else leave(); } });
-  const saves = [draftButton, saveButton, nextButton]; saves.forEach((b) => b.setAttribute('aria-describedby', why.id)); const footEnd = el('div', { class: 'ui-slot' });
+  const saves = inlineCorrection ? [nextButton] : [draftButton, saveButton, nextButton]; saves.forEach((b) => b.setAttribute('aria-describedby', why.id)); const footEnd = el('div', { class: 'ui-slot' });
 
   // ---------- 화면 ----------
   function say(tone, text, action) {
@@ -52,11 +57,84 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
     if (!editor) return;
     const blocked = editor.materials.blocked(); why.textContent = blocked ?? '';
     for (const b of saves) b.disabled = busy || Boolean(blocked);
-    nextButton.textContent=fix&&!fix.beforeSelection?'다시 준비':'플랫폼 선택';
+    nextButton.textContent=inlineCorrection?'저장 및 다시 검사':fix&&!fix.beforeSelection?'다시 준비':'플랫폼 선택';
     side.syncAction(nextButton);
     onProgress(editor.progress());
+    if(inlineCorrection){const live=precheck(),relevant=relevantCorrectionWarnings(fix?.items??[],live);markCorrections(relevant);markPrecheck(relevant.filter(r=>!correctionFields.includes(r.field)));applyCorrectionFocus();}else if(precheckActive)markPrecheck(precheck());
+  }
+  let showAllCorrectionFields=false,liveCorrectionFields=[];
+  const correctionFields=[...new Set((fix?.items??[]).map(r=>r.field).filter(Boolean))];
+  const correctionToggle=inlineCorrection&&correctionFields.length>0&&button('전체 입력 보기',{grade:'tertiary',onClick:()=>{
+    showAllCorrectionFields=!showAllCorrectionFields;applyCorrectionFocus();
+  }});
+  const correctionToolbar=correctionToggle&&el('div',{class:'ui-row correction-toolbar'},el('strong',{},'보완할 입력'),el('span',{class:'ui-push'}),correctionToggle);
+  function applyCorrectionFocus(){
+    if(!inlineCorrection)return;
+    const focused=focusCorrections(body,[...new Set([...correctionFields,...liveCorrectionFields])],!showAllCorrectionFields);
+    if(correctionToggle){correctionToggle.textContent=focused?'전체 입력 보기':'보완할 입력만 보기';correctionToggle.setAttribute('aria-pressed',String(focused));}
   }
   const changed = () => { if (editor) refresh(); };
+  // Only known editor controls are highlighted. The prior platform check is
+  // evidence until a fresh W01; editing alone does not declare validation passed.
+  let correctionNoteId=0,correctionBaseline=null;
+  function markCorrections(rows) {
+    const value=current(),local=rows.map(r=>({...r,text:precheckWarningText(r)}));
+    liveCorrectionFields=rows.filter(r=>correctionNodes(body,r.field).length).map(r=>r.field);
+    correctionBaseline??={content:structuredClone(value.content),local};
+    for (const row of fix?.items??[]) {
+      if(!row.field)continue;
+      const nodes=correctionNodes(body,row.field);
+      const notes=liveCorrectionNotes(row,{before:correctionBaseline.content,after:value.content,initial:correctionBaseline.local,current:local,errors:value.errors});
+      const signature=JSON.stringify(notes);
+      for(const node of nodes){
+        const prior=node.querySelector(':scope > .live-correction-note');
+        if(prior?.dataset.signature===signature)continue;
+        if(prior){
+          for(const input of node.querySelectorAll('input,select,textarea,button')){
+            const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(id=>id&&id!==prior.id);
+            if(ids.length)input.setAttribute('aria-describedby',ids.join(' '));else input.removeAttribute('aria-describedby');
+          }
+          prior.remove();
+        }
+        node.classList.toggle('correction-mark',notes.length>0);
+        if(!notes.length)continue;
+        const noteId=`correction-note-${++correctionNoteId}`;
+        const hint=el('div',{id:noteId,class:'platform-field-hint correction-field-note live-correction-note','data-signature':signature},...notes.map(r=>el('p',{},el('strong',{},r.platforms.join(' · ')),r.text?' · '+r.text:null)));
+        if(row.field==='packages')node.prepend(hint);else node.append(hint);
+        for(const input of node.querySelectorAll('input:not([type=hidden]),textarea,select,button'))input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),noteId].filter(Boolean).join(' '));
+        if(!prior)for(let n=node;n&&n!==body;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+      }
+    }
+  }
+
+  const precheck=()=>lessonPlatformPrecheck(form,links,availablePlatforms,base,initialOperation==='UPDATE'?platformScope:null,precheckOriginalProfile);
+  function markPrecheck(rows,expand=false){
+    const grouped=new Map();for(const row of rows){const current=grouped.get(row.field)??[];current.push(row);grouped.set(row.field,current);}
+    for(const node of body.querySelectorAll('[data-field],[data-material-purpose]')){
+      const key=node.dataset.field??'material:'+node.dataset.materialPurpose;
+      const values=[...(grouped.get(key)??[]),...(node.dataset.materialTarget?grouped.get(key+':'+node.dataset.materialTarget)??[]:[])], signature=JSON.stringify(values);
+      const prior=node.querySelector(':scope > .precheck-note');
+      if(prior&&prior.dataset.signature===signature){if(expand)for(let n=node;n&&n!==body;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;continue;}
+      if(prior){for(const input of node.querySelectorAll('input,select,textarea,button')){const ids=(input.getAttribute('aria-describedby')??'').split(' ').filter(id=>id&&id!==prior.id);if(ids.length)input.setAttribute('aria-describedby',ids.join(' '));else input.removeAttribute('aria-describedby');}prior.remove();}
+      node.classList.toggle('precheck-mark',values.length>0);if(!values.length)continue;
+      const id=`precheck-note-${++correctionNoteId}`;
+      const note=el('div',{id,class:'precheck-note correction-field-note','data-signature':signature},...[...new Set(values.map(precheckWarningText))].map(x=>el('p',{},x)));
+      node.append(note);
+      for(const input of node.querySelectorAll('input:not([type=hidden]),select,textarea,button'))input.setAttribute('aria-describedby',[input.getAttribute('aria-describedby'),id].filter(Boolean).join(' '));
+      if(expand)for(let n=node;n&&n!==body;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;
+    }
+  }
+  function showPrecheck(rows){
+    precheckDialog=true;precheckActive=true;markPrecheck(rows);
+    const warned=new Set(rows.map(r=>r.platform));
+    const possible=currentPrecheckPlatforms(availablePlatforms,base,initialOperation==='UPDATE'?platformScope:null);
+    const modal=openModal({title:'플랫폼별 등록 형식',size:'sm',focusCancel:true,
+      body:[el('div',{class:'ui-card precheck-platform'},
+        ...[...possible.keys()].map(name=>el('div',{class:'ui-row precheck-platform-row'},el('strong',{},name),el('span',{class:'ui-push'}),el('span',{class:`ui-badge ui-badge--${warned.has(name)?'warn':'ok'}`},warned.has(name)?'보완 필요':'형식 충족'))))],
+      actions:[{label:'돌아가기',grade:'secondary',cancel:true},{label:'플랫폼 선택하기',grade:'primary',onClick:m=>m.close('continue')}],
+      onClose:result=>{precheckDialog=false;if(!body.isConnected)return;if(result==='continue'){enterPlatforms();return;}markPrecheck(precheck(),true);}
+    });modal.element.classList.add('lesson-precheck-dialog');
+  }
   function open(view) {
     editor?.materials.dispose(); start = view === EMPTY ? EMPTY : tidy(view); form = view === EMPTY ? blankForm() : toForm(view.content); links = structuredClone(view.links); editor = null;
     editor = createEditor({ form, links, api, toast, onChange: changed, onPreview: side.preview, onUnlink: () => side.clear(), foldEmptyPackage: view === EMPTY && Boolean(base?.draft && !base?.latest) }); side.clear(); body.replaceChildren(...editor.elements); refresh();
@@ -66,7 +144,7 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
     const exactLink = (base.applied ?? []).filter((a) => a.platform_id === packet.platform_id && a.url === packet.url);
     if (exactLink.length !== 1 || JSON.stringify(stable(base.latest)) !== JSON.stringify(stable(packet.latest_snapshot))) { say('warn', '상세 비교 뒤 저장 내용이나 외부 연결이 달라졌습니다. 외부값을 반영하지 않았습니다. 다시 상세 조회해 주세요.'); return false; }
     const changes = (packet.values ?? []).flatMap((choice) => choice.values ?? []);
-    const allowed = new Set(['lesson.title', 'lesson.description', 'profile.activity_name', 'profile.summary', 'packages.0.title', 'packages.0.amount', 'packages.0.minutes', 'packages.0.purposes', 'packages.0.levels', 'packages.0.group_kind', 'packages.0.items', 'packages.0.stages']);
+    const allowed = new Set(['lesson.title', 'lesson.description', 'profile.activity_name', 'profile.summary', 'packages.0.title', 'packages.0.amount', 'packages.0.minutes', 'packages.0.purposes', 'packages.0.levels', 'packages.0.group_kind', 'packages.0.items', 'packages.0.stages', 'packages.0.rounds']);
     if (changes.length === 0 || changes.some((change) => !allowed.has(change.path))) return false;
     // A package index cannot identify a different draft package safely.
     if (changes.some((change) => change.path.startsWith('packages.')) && base.draft && JSON.stringify(stable(base.draft.lesson?.packages)) !== JSON.stringify(stable(base.latest?.lesson?.packages))) { say('warn', '임시저장 상품과 저장된 상품이 달라 외부 상품값을 반영하지 않았습니다. 임시저장을 먼저 확인해 주세요.'); return false; }
@@ -86,7 +164,8 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
         if (key === 'amount' || key === 'minutes') pkg[key] = Number(value).toLocaleString('ko-KR');
         else if (key === 'title') pkg.title = value;
         else if (key === 'purposes' || key === 'levels') pkg[key] = Array.isArray(value) ? [...value] : [value];
-        else if (key === 'items' || key === 'stages') pkg[key] = structuredClone(value);
+        else if (key === 'items' || key === 'stages') {pkg.legacyCurriculum=true;pkg[key]=structuredClone(value);}
+        else if(key==='rounds'){pkg.legacyCurriculum=false;pkg.rounds=structuredClone(value);}
       }
     }
     editor.materials.dispose();
@@ -116,7 +195,7 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
   async function save(kind, by, { ack = false } = {}) {
     if (busy || editor.materials.blocked()) return false; say();
     const { content, links: sentLinks, errors } = current(); const sent = { content, links: sentLinks };
-    if (errors.size > 0) { say('error', `고칠 칸이 ${errors.size}개 있어 저장하지 않았습니다.`); editor.showErrors(errors); return false; }
+    if (errors.size > 0) { if(inlineCorrection&&[...errors.keys()].some(key=>!correctionNodes(body,key).some(n=>n.checkVisibility()))){showAllCorrectionFields=true;applyCorrectionFocus();} say('error', `고칠 칸이 ${errors.size}개 있어 저장하지 않았습니다.`); editor.showErrors(errors); return false; }
     // 서버는 완전히 빈 내용을 저장본이 없는 것으로 본다.
     if (kind === 'latest' ? !hasLatestValue(content) : Object.keys(content).length === 0) { say('error', '적은 내용이 없습니다. 한 칸 이상 적으면 저장할 수 있습니다.'); return false; }
     if (unknownCreate) { askCreated(); return false; }
@@ -171,10 +250,14 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
   let nextOperation = initialOperation;
   const enterPlatforms = () => { released = true; onNext(base.lesson_id, nextOperation, {profileChanged:JSON.stringify(profileValues(base.latest))!==initialProfile}); };
   async function next(operation = initialOperation, by = nextButton) {
-    if (busy) return;
+    if (busy||precheckDialog) return;
     nextOperation = ['CREATE','UPDATE'].includes(operation) ? operation : initialOperation;
     if ((needsSave(current()) || current().errors.size > 0) && !await save('latest', by)) return;
-    if (body.isConnected) enterPlatforms();
+    if (body.isConnected) {
+      const warnings=inlineCorrection?[]:precheck();
+      if(!inlineCorrection&&currentPrecheckPlatforms(availablePlatforms,base,initialOperation==='UPDATE'?platformScope:null).size){showPrecheck(warnings);return;}
+      enterPlatforms();
+    }
   }
 
   // ---------- 삭제 ----------
@@ -190,28 +273,33 @@ export function createEditView({ api, toast, names, lesson, side, lastWork = () 
   }
   function finishDelete() { released = true; toast.show('레슨을 삭제했습니다.', 'ok'); onDeleted(); }
   title.tabIndex = -1;
-  if (identicalImportedDraft(lesson)) { source = { kind: 'draft' }; draftKnown = true; open(viewFor(source)); }
+  if (!inlineCorrection && identicalImportedDraft(lesson)) { source = { kind: 'draft' }; draftKnown = true; open(viewFor(source)); }
   else if(lesson&&!lesson.latest){source={kind:'new'};open(EMPTY);}else open(viewFor(source));
-  return {
-    main: [el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), draftLoad, appliedLoad), el('p', {}, '저장은 올리오에만 반영됩니다.')), alertBox, body],
-    footStart: [remove, externalRemove], footEnd: [footEnd], next: () => nextButton.click(),
-    /** 화면이 붙은 뒤 보완할 곳을 연다. 가리키는 칸이 없으면 레슨만 보인다. */
-    showFix() {
+  function focusFix(fix) {
       if (!fix || !editor) return;
-      const field=fix.field??(/커리큘럼/.test(fix.label??'')?`packages.${fix.path?.match(/\/packages\/(\d+)/)?.[1]??0}.items`:fix.path&&fieldForPointer(fix.path));
+      if(fix.field===null&&!fix.files){title.focus();title.scrollIntoView({block:'center'});return;}
+      let field=fix.field??(/커리큘럼/.test(fix.label??'')?`packages.${fix.path?.match(/\/packages\/(\d+)/)?.[1]??0}.items`:fix.path&&fieldForPointer(fix.path));
+      if(/^packages[.]\d+[.]items$/.test(field??'')&&!body.querySelector(`[data-field="${field}"]`))field=field.replace(/items$/,'rounds');
       const material=field?.startsWith('material:')?field.slice(9):/대표 이미지|썸네일|메인 이미지/.test(fix.label??'')?'cover_image':/상세 이미지/.test(fix.label??'')?'detail_image':null;
       if(material){const panel=body.querySelector(`[data-material-purpose="${material}"]`);if(panel){for(let n=panel;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;const control=panel.querySelector('button');control?.focus();control?.scrollIntoView({block:'center'});return;}}
       if(fix.files)editor.openFiles();else if(field){
         const node=[...body.querySelectorAll('[data-field]')].find(n=>n.dataset.field===field);
-        if(node&&fix.label&&!node.querySelector('.platform-field-hint')){
+        if(!inlineCorrection&&node&&fix.label&&!node.querySelector('.platform-field-hint')){
           const hint=el('p',{class:'ui-sub platform-field-hint',role:'status'},fix.label);
           node.append(hint);
           node.addEventListener('input',()=>hint.remove(),{once:true});
           node.addEventListener('change',()=>hint.remove(),{once:true});
         }
-        editor.focusField(field);
+        if(field==='packages'&&node){for(let n=node;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;editor.focusField('packages.0.title');node.scrollIntoView({block:'start'});}
+        else if(!editor.focusField(field)&&node&&/^packages\.\d+\.(rounds|items|rounds\.\d+\.stages)$/.test(field)){const group=node.closest('.ed-block');const control=[...(group?.querySelectorAll('input,textarea,select,button')??[])].find(x=>!x.disabled&&x.checkVisibility());control?.focus();}
       }
-    },
+  }
+  const correctionList=!inlineCorrection&&fix?.items?.length?correctionPanel(fix.items,{editor:true,onFix:focusFix}):null;
+  return {
+    main: [inlineCorrection?null:el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, 'write'), el('div', { class: 'ui-row page-head__line' }, title, el('span', { class: 'ui-push' }), draftLoad, appliedLoad), el('p', {}, '저장은 올리오에만 반영됩니다.')), alertBox, correctionList, correctionToolbar, body].filter(Boolean),
+    footStart: inlineCorrection?[]:[remove, externalRemove], footEnd: [footEnd], next: () => nextButton.click(),
+    /** 화면이 붙은 뒤 보완할 곳을 연다. 가리키는 칸이 없으면 레슨만 보인다. */
+    showFix() { focusFix(fix); if(inlineCorrection&&!body.contains(document.activeElement))body.querySelector('.correction-mark :is(input,textarea,select,button)')?.focus(); },
     applyExternal,
     goTo: (m) => editor.focusField(fieldForPointer(m.targets[0])), unlink: (m) => { editor.materials.unlink(m); side.clear(m); },
     /** null: 떠나도 됨, busy: 저장 중, unsaved: 먼저 물어야 함 */

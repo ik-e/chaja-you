@@ -228,7 +228,7 @@ V6_CREATE_SUBMIT = 'css=form:has(.add-template) >> role=button[name="추가하�
 ACTIVE_QUOTE_REFERENCE_VERSION = 6
 
 def quote_add_button(reference):
-    return V6_ADD_BUTTON if reference.get("version")==6 else ADD_BUTTON
+    return V6_ADD_BUTTON if reference.get("version") in (6,7) else ADD_BUTTON
 EDIT_BUTTON = "견적 수정"
 DELETE_BUTTON = "견적 삭제"
 QUOTE_TITLE = 'input[name="title"]'
@@ -460,8 +460,12 @@ def quote_detail_url(identity):
 
 
 def quote_reference_supported(reference):
-    if not isinstance(reference, dict) or reference.get("version") not in (5,6):
+    if not isinstance(reference, dict) or reference.get("version") not in (5,6,7):
         return False
+    if reference.get("version") == 7:
+        from app.adapters.browser.soomgo_education_read_candidate import education_read_reference
+        if not education_read_reference(reference):
+            return False
     pages = [p for p in reference.get("pages", []) if p.get("page_url") == LIST_PAGE]
     if len(pages) != 1:
         return False
@@ -469,7 +473,7 @@ def quote_reference_supported(reference):
     required=({spec[3] for spec in QUOTE_FIELDS.values()} | {f'role=button[name="{label}"]' for label in
         (*QUOTE_UNIT_LABELS.values(), quote_add_button(reference), EDIT_BUTTON, DELETE_BUTTON, QUOTE_SUBMIT_LABELS["UPDATE"], "삭제")} |
         {"css=form:has(.add-template)","css=form:has(.edit-template)","text=이 견적을 삭제하시겠습니까?"})
-    if reference["version"]==6:
+    if reference["version"] in (6,7):
         required|={f'role=heading[name="{V6_LIST_HEADING}"]',V6_CREATE_SUBMIT}
         if f'role=button[name="{ADD_BUTTON}"]' in available:return False
     else:
@@ -485,6 +489,22 @@ def load_active_quote_reference():
     reference=json.loads(path.read_text(encoding="utf8"))["reference"]
     if reference.get("version")!=ACTIVE_QUOTE_REFERENCE_VERSION or not quote_reference_supported(reference):
         raise ValueError("active Soomgo quote reference unavailable")
+    return reference
+
+
+def load_local_education_reference():
+    """Exact local-only candidate; does NOT advance the reviewed release pin."""
+    import json
+    from pathlib import Path
+    from app.services.operations.digest import canonical_digest
+    from app.adapters.browser.soomgo_education_write_candidate import education_write_reference
+
+    path = Path(__file__).parents[1] / "platform_seed/reference_candidates/soomgo-v7-education-observed.json"
+    reference = json.loads(path.read_text(encoding="utf8"))["reference"]
+    if ((reference.get("version"), canonical_digest(reference)) != (
+            7, "563058159bc75828a63866c63fba8eda3598ead2a31a4a59986ddbdc53fa1720")
+            or not quote_reference_supported(reference) or not education_write_reference(reference)):
+        raise ValueError("local education candidate reference unavailable")
     return reference
 
 
@@ -597,7 +617,7 @@ def read_quote_owner_list(page, reference):
         stage="native_list_http"
         if nav is None or nav.status != 200 or response.status != 200 or page.url != LIST_PAGE:
             raise ValueError("native quote list navigation failed")
-        if reference["version"]==6:
+        if reference["version"] in (6,7):
             stage="native_list_heading"
             heading=page.get_by_role("heading",name=V6_LIST_HEADING,exact=True)
             heading.wait_for(state="visible",timeout=15000)

@@ -48,6 +48,24 @@ def test_l01_creates_draft_lesson(h, user):
     assert (row.draft, row.latest, row.applied, row.materials, row.account_id) == (DRAFT, None, None, [], user[2])
 
 
+def test_common_public_video_reference_save_without_external_access(h,user):
+    from app.services.lesson.materials import partition_optional_materials
+    urls=["https://video.example.com/watch/abc","https://player.vimeo.com/video/123456"]
+    materials=[{"url":urls[0],"targets":["/latest/lesson"],"purpose":"intro_video"}]
+    r=create(h,user,"latest",LATEST,materials)
+    assert r.status_code==201, r.text
+    lid=lesson_id(r)
+    client, csrf, _=user
+    materials.append({"url":urls[1],"targets":["/latest/lesson"],"purpose":"intro_video"})
+    r=mutate(client,"PUT",f"/lessons/{lid}/latest",csrf,json={"content":LATEST,"materials":materials})
+    assert r.status_code==200, r.text
+    assert [m["url"] for m in h.db.state.lessons[UUID(lid)].materials]==urls
+    for homepage in ("https://kmong.com","https://soomgo.com","https://prompie.com","https://hiphopplaya.com"):
+        selected, omitted=partition_optional_materials(materials,homepage)
+        assert selected==[] and [m["url"] for m in omitted]==urls
+    for bad in ("https://video.example.com/watch/abc?token=secret","https://127.0.0.1/a","https://u:p@video.example.com/a","http://video.example.com/a"):
+        assert create(h,user,"latest",LATEST,[{"url":bad,"targets":["/latest/lesson"],"purpose":"intro_video"}]).status_code in (400,422)
+
 def test_l01_records_mutation_evidence_with_digest(h, user):
     lid = lesson_id(create(h, user))
     req = records(h, OperationType.REQUEST, "L01")[0]

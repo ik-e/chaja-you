@@ -16,7 +16,7 @@ appSuite('I7 화면 밝기', (t, { page, count, lowContrast, text, until, seen, 
     await account(); assert.deepEqual(await look(), LIGHT); assert.equal(await chosen(), '밝게'); t.server.calls.length = 0;
     await pick('어둡게'); assert.deepEqual(await look(), DARK); assert.equal(await chosen(), '어둡게'); assert.equal(t.server.calls.length, 0); assert.equal(await page.run(() => localStorage.getItem('cju.theme')), 'dark'); assert.deepEqual(await lowContrast(), []);
     await reopen(); assert.deepEqual(await look(), DARK); assert.equal(await chosen(), '어둡게');
-    await page.click('.app-foot .ui-btn--secondary'); await seen('.login'); assert.deepEqual(await look(), DARK); assert.deepEqual(await lowContrast(), []);
+    await page.click('.account-caution button.ui-btn--secondary'); await seen('.login'); assert.deepEqual(await look(), DARK); assert.deepEqual(await lowContrast(), []);
     await account(); await pick('어둡게'); await pick('밝게'); assert.deepEqual(await look(), LIGHT); assert.deepEqual(page.errors, []);
   });
   test('S61 기기 설정 따르기: 기기 설정이 바뀌면 화면도 바뀌고, 새로고침 뒤에도 따른다', async () => {

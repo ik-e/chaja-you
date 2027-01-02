@@ -242,6 +242,15 @@ class ReadWorkService:
                         try:reconcile_outside_absence(self._s,request,target_goal,end_id)
                         except ServiceError:logger.warning("External absence reconciliation pending (work %d)",request.id)
                 self._finish(request, locks)
+                if self._action == "W02":
+                    from app.services.lesson.kmong_create_absence import reconcile_created_absence
+                    def complete_lists(uow):
+                        return [(t.data.get("target"),e.id) for t in work_rows(uow,request,OperationType.TASK,"EXTERNAL_GOAL")
+                                for e in work_rows(uow,t,OperationType.END)
+                                if e.data.get("result",{}).get("owner_list_complete") is True]
+                    for target_goal,end_id in run_read(self._factory,complete_lists):
+                        try: reconcile_created_absence(self._s,request,target_goal,end_id)
+                        except ServiceError: logger.warning("Known create absence reconciliation pending (work %d)",request.id)
             except WorkAlreadyStarted:
                 return
             except ServiceError:
@@ -366,6 +375,9 @@ class ReadWorkService:
             ObservationStatus.PARTIAL: Outcome.UNKNOWN, ObservationStatus.UNKNOWN: Outcome.UNKNOWN,
         }[observation.status]
         data = {"goal_index": index, "read_status": observation.status.value, "result": wire}
+        if (self._action == "W02" and isinstance(target, PlatformList) and observation.status is ObservationStatus.CONFIRMED
+                and observation.reason_code == "owner_list_complete"):
+            data["owner_list_complete"] = True
         if outside is not None and observation.status is ObservationStatus.NOT_FOUND:
             data["outside_absence"]=outside
         if self._action == "W02" and observation.kmong_update_observation is not None:
@@ -382,6 +394,11 @@ class ReadWorkService:
                 reconcile_profile_baseline(self._s, request, goal, end_id)
             except ServiceError:
                 logger.warning("Profile baseline reconciliation pending (work %d)", request.id)
+            from app.services.lesson.kmong_cover_reconciliation import reconcile_cover_baseline
+            try:
+                reconcile_cover_baseline(self._s, request, goal, end_id)
+            except ServiceError:
+                logger.warning("Cover baseline reconciliation pending (work %d)", request.id)
         if self._action == "W02" and observation.status is ObservationStatus.NOT_FOUND and goal.get("lesson_id") and goal.get("url"):
             from app.services.lesson.reconciliation import confirmed_absence, reconcile_deleted_link
             if confirmed_absence(goal, wire):

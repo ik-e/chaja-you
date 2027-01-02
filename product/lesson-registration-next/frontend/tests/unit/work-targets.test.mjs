@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fingerprint, keepPicks, operationGroups, targetRows, targetState } from '../../src/core/work-targets.js';
+import { fingerprint, keepPicks, operationGroups, selectionSupport, targetRows, targetState } from '../../src/core/work-targets.js';
 import { SUPPORTED, applied, lesson, short, urlAt, uuid } from '../support/sample-lessons.mjs';
 
 const at = (platform_id, more) => ({ platform_id, name: `플랫폼 ${platform_id}`, operations: { ...SUPPORTED, ...more } });
@@ -36,4 +36,12 @@ test('개발 QA 여부와 무관하게 서버의 업무별 지원 상태를 따�
   assert.equal(targetState('CREATE', {...qa,operations:{...qa.operations, CREATE:'supported'}},full).can,true);
   assert.equal(targetState('CREATE', {...at(1), qa_enabled:true}, full).can, false);
   assert.equal(targetState('CREATE', qa, lesson(2, {draft:short('임시')})).can, false);
+});
+
+test('selection reports declared operation and read support, never linkage or inferred capability',()=>{
+ const [linked,unlinked]=targetRows('APPLY',[at(1),at(2)],[full]);
+ assert.equal(selectionSupport(linked),'지원');assert.equal(selectionSupport(unlinked),'지원');
+ assert.equal(selectionSupport({...linked,platform:at(1,{READ:'unsupported'})}),'미지원');
+ assert.equal(selectionSupport({...linked,platform:at(1,{UPDATE:'unverified'})}),'지원 여부 확인 전');
+ assert.equal(selectionSupport({...linked,can:false,text:'missing lesson'}),'지원');
 });

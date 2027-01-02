@@ -1,3 +1,4 @@
+import { COMMON_IMAGE } from '../support/common-image.mjs';
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -21,7 +22,7 @@ const TRACE = `(() => {
 
 appSuite('QA-06 direct save browser regression', (t, { page, start, called, until, text }) => {
   let tempDir;
-  before(async () => { tempDir = await mkdtemp(join(tmpdir(), 'cju-qa-save-')); await writeFile(join(tempDir, 'lesson-image.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')); });
+  before(async () => { tempDir = await mkdtemp(join(tmpdir(), 'cju-qa-save-')); await writeFile(join(tempDir, 'lesson-image.png'), COMMON_IMAGE); });
   after(() => rm(tempDir, { recursive: true, force: true }));
   const enterAmount = async (value, { repeat = false } = {}) => {
     await page.run((selector) => { const input = document.querySelector(selector); for (let node = input; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true; input.focus(); input.select(); }, AMOUNT);
@@ -109,9 +110,9 @@ appSuite('QA-06 direct save browser regression', (t, { page, start, called, unti
     await openAll(); await fill('[data-field="packages.0.max"] input', '3'); await saveAndReload('인원', () => { assert.equal(row().packages[0].participants.max, 3); });
     await openAll(); await fill('[data-field="lesson.title"] input', '직접 저장한 레슨 제목'); await saveAndReload('텍스트', () => { assert.equal(row().title, '직접 저장한 레슨 제목'); });
     await openAll();
-    const publicBox = await page.run(() => { const label = [...document.querySelectorAll('label.ui-check')].find((e) => e.textContent.trim() === '플랫폼에 공개'); label.scrollIntoView({ block: 'center' }); const r = label.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    const publicBox = await page.run(() => { const label = document.querySelector('label.ui-check:has(input[aria-label="플랫폼에 공개"])'); label.scrollIntoView({ block: 'center' }); const r = label.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     await page.clickAt(publicBox.x, publicBox.y);
-    assert.equal(await page.run(() => [...document.querySelectorAll('label.ui-check')].find((e) => e.textContent.trim() === '플랫폼에 공개').querySelector('input').checked), true, 'checkbox receives the user click');
+    assert.equal(await page.run(() => document.querySelector('label.ui-check:has(input[aria-label="플랫폼에 공개"])').querySelector('input').checked), true, 'checkbox receives the user click');
     assert.equal(await page.run(() => [...document.querySelectorAll('.app-foot button')].find((x) => x.textContent.trim() === '저장').disabled), false, 'checkbox makes the edit saveable');
     await saveAndReload('체크박스', () => { assert.equal(t.server.state.lessons.find((x) => x.lesson_id === uuid(2)).latest.profile.contacts[0].public, true); });
     await openAll(); await page.click('[data-field="packages.0.unit"] .ui-choice:nth-of-type(3)'); await saveAndReload('선택', () => { assert.equal(row().packages[0].pricing.price_time_unit, 'PER_HOUR'); });

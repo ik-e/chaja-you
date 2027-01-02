@@ -60,3 +60,19 @@ function helpers(t) {
 
   return { page, open, count, focused, lowContrast, text, until, seen, at, start, called, type };
 }
+
+
+// Legacy workflow tests intentionally proceed through the new advisory.
+// Dedicated tests exercise cancellation, highlighting, and confirmation.
+export async function continuePlatformPrecheck(page) {
+  for(let i=0;i<60;i++){
+    const state=await page.run(()=>{
+      const modal=document.querySelector('dialog.lesson-precheck-dialog:modal');
+      if(modal){[...modal.querySelectorAll('button')].find(b=>b.textContent==='플랫폼 선택하기')?.click();return 'done';}
+      if(location.hash.startsWith('#/work')||document.querySelector('dialog:modal')||document.querySelector('.app-main .ui-alert--error'))return 'done';
+      return 'waiting';
+    });
+    if(state==='done')return;
+    await sleep(50);
+  }
+}

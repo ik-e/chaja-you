@@ -586,7 +586,8 @@ class PreparationService:
             source=run_read(self._s.uow_factory,lambda uow:uow.lessons.get(profile_source,account_id))
             if source is None or source.retired_at is not None or not source.latest:
                 return blocked("CONV_NO_LATEST",target_url)
-            conversion_latest=source_projection(source.latest)
+            from app.adapters.browser.soomgo_education_write_candidate import education_write_reference
+            conversion_latest=source_projection(source.latest, include_education=education_write_reference(snapshot.reference))
             pins["soomgo_profile_source"]=source_pin(source)
         if conversion_latest is None:
             return blocked("CONV_NO_LATEST", target_url, lesson_path="/latest")
@@ -724,6 +725,27 @@ class PreparationService:
                 and isinstance(self._converter, ConversionEngine) and applied is not None):
             from app.services.kmong_delta import derive_delta, derive_observed_edit, unchanged_media, MEDIA, PRICE
             if isinstance(observed_fields, dict):
+                from app.services.kmong_media_delta import derive_media_edit
+                media_edit=derive_media_edit(lesson,applied,result,observed_fields,material_files,snapshot.reference)
+                if media_edit is not None:
+                    row,guard,files=media_edit
+                    from app.services.write_projection import approved_text_plan,reference_text_mappings
+                    from app.adapters.browser.write_plan import compile_write_plan
+                    outcome=self._project(base,purpose,replace(result,items=[row],unresolved=[],run_status="COMPLETED",readiness="READY_FOR_APPROVAL"),target_url,pins,blocked,files)
+                    if outcome.basis.get("executable"):
+                        b=outcome.basis
+                        b["pins"].update(kmong_delta_guard=guard)
+                        b["plan_items"][0].update(kmong_delta_guard=guard,expected_previous=guard["before"])
+                        try:
+                            cmd=WriteCommand(0,0,account_id,LinkedDetail(snapshot.platform_id,lesson_id,target_url),
+                                             purpose,snapshot.version,inputs=tuple(b["plan_items"]),expected_effects=("EXTERNAL_UPDATE",))
+                            compile_write_plan(cmd,snapshot.reference,own_list_links=["https://kmong.com/my-gigs/edit/"+target_url.rsplit("/",1)[-1]+"?rootCategoryId=1&subCategoryId=1&thirdCategoryId=1"])
+                            if approved_text_plan(b,reference_text_mappings(snapshot,snapshot.platform_id)) is not None:
+                                outcome.public["update_status"]="ready"
+                                return self._finish(outcome.public,b,blocked,target_url)
+                        except WritePlanRejected:
+                            pass
+                    return blocked("WRITE_PLAN_UNAVAILABLE",target_url)
                 position = next((i for i, row in enumerate(lesson.applied or []) if row == applied), None)
                 if position is not None and unchanged_media(lesson.materials or [], position):
                     unresolved = [u for u in result.unresolved if u.get("target") not in MEDIA]
@@ -846,9 +868,14 @@ class PreparationService:
             cmd = WriteCommand(0, 0, account_id, LinkedDetail(snapshot.platform_id, lesson_id, target_url),
                                purpose, snapshot.version, inputs=inputs, expected_effects=("EXTERNAL_UPDATE",), locator_bindings=snapshot.locator_bindings)
             try:
-                groups = compile_soomgo_update(cmd, snapshot.reference)
-                if set(groups) - set(SOOMGO_WRITE_ROUTES):
-                    raise WritePlanRejected("reference_plan_rejected")
+                from app.services.lesson.soomgo_education_candidate import EDUCATION_RECORDS_FIELD
+                if any(row.get("field_id") == EDUCATION_RECORDS_FIELD for row in inputs):
+                    from app.adapters.browser.soomgo_education_write_candidate import compile_education_update
+                    compile_education_update(cmd, snapshot.reference)
+                else:
+                    groups = compile_soomgo_update(cmd, snapshot.reference)
+                    if set(groups) - set(SOOMGO_WRITE_ROUTES):
+                        raise WritePlanRejected("reference_plan_rejected")
             except WritePlanRejected:
                 result = replace(result, error=_error("WRITE_PLAN_UNAVAILABLE"))
         from app.services.lesson.materials import typed_material_route_matches
@@ -1094,7 +1121,8 @@ class PreparationService:
             {
                 "label": i.get("field_name", i["field_id"]),
                 **{k: i.get(k) for k in _PLAN_KEYS},
-                **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and str(i.get("field_id", "")).startswith(("PROMPIE-P18-","SOOMGO-QUOTE-")) and "applied_value" in i else {}),
+                **({"row_bindings":i["row_bindings"]} if i.get("row_bindings") else {}),
+                **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and (str(i.get("field_id", "")).startswith(("PROMPIE-P18-","SOOMGO-QUOTE-")) or i.get("field_id") == "SOOMGO-EDUCATION-RECORDS") and "applied_value" in i else {}),
                 **({"expected_previous": i["applied_value"]} if purpose is Purpose.UPDATE and (i.get("field_id")=="KMONG-P07-F01" or str(i.get("field_id","")).startswith(("HIPHOPLE-","HIPHOPPLAYA-","SOOMGO-"))) and i.get("applied_diff")=="CHANGED" and isinstance(i.get("applied_value"),str) else {}),
             }
             for i in executable_items

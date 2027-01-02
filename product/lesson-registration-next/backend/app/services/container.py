@@ -58,6 +58,8 @@ class Services:
     live_work: LiveWork = field(default_factory=LiveWork)
     import_projector: ImportProjector | None = None
     import_image: Callable[[int, str], str] | None = None
+    observed_image_checksum: Callable[[str], str] | None = None
+    observed_video_checksum: Callable[[str], str] | None = None
     write_text_mappings: tuple["LessonTextMapping", ...] = ()
     # Runtime projection consumes the exact persisted Reference pin. The static tuple is
     # retained for injected mock adapters with an explicit mapping contract.

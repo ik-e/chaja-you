@@ -513,8 +513,10 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
             allow_write=bool(SOOMGO_WRITE_ROUTES) and env.get("CHAJAYOU_TEST_SOOMGO_WRITE_ENABLED", "false").lower() == "true")
     from app.services.reference.service import LocalSoomgoQuoteValidationSupport
     if local_platform_validation_enabled(env, settings.trusted_origins, "CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED"):
-        from app.adapters.browser.soomgo_quote import load_active_quote_reference
-        quote_reference=load_active_quote_reference()
+        from app.adapters.browser.soomgo_quote import load_active_quote_reference, load_local_education_reference
+        from app.services.reference.service import local_soomgo_education_validation_enabled
+        education_local = local_soomgo_education_validation_enabled(env, settings.trusted_origins)
+        quote_reference=load_local_education_reference() if education_local else load_active_quote_reference()
         services.support_policy=LocalSoomgoQuoteValidationSupport(services.support_policy,quote_reference,
             allow_quote_write=env.get("CHAJAYOU_TEST_SOOMGO_QUOTE_WRITE_ENABLED","false").lower()=="true",
             allow_profile_write=env.get(f"CHAJAYOU_TEST_SOOMGO_V{quote_reference['version']}_PROFILE_WRITE_ENABLED","false").lower()=="true")
@@ -528,6 +530,12 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
             services.support_policy, {seed.homepage_url: seed.reference for seed in load_seeds()},
             reviewed_soomgo_reference=reviewed["https://soomgo.com"],
         )
+    from urllib.parse import urlsplit
+    from app.adapters.platform_seed.kmong_media_candidate import local_candidate_enabled
+    from app.services.reference.service import LocalKmongMediaCandidateSupport
+    if local_candidate_enabled(env) and tuple(settings.trusted_origins) and all(
+            urlsplit(origin).hostname in {"127.0.0.1","localhost","::1"} for origin in settings.trusted_origins):
+        services.support_policy=LocalKmongMediaCandidateSupport(services.support_policy)
     from app.services.reference.service import LocalMuleOwnerQASupport, local_mule_owner_qa_account
     if local_mule_owner_qa_account(env, settings.trusted_origins) is not None:
         services.support_policy = LocalMuleOwnerQASupport(services.support_policy)
@@ -572,24 +580,9 @@ def create_runtime_app(env: Mapping[str, str] | None = None) -> FastAPI:
         services.storage = S3ObjectStorage(client, S3Settings(bucket=bucket), presign_client)
         from app.services.lesson.files import FileService
         services.import_image = FileService(services, settings).import_observed_image
+        services.observed_image_checksum = FileService(services, settings).observed_image_checksum
+        services.observed_video_checksum = FileService(services, settings).observed_video_checksum
     runtime = create_app(settings, services)
-    if env.get("CHAJAYOU_DEV_LOCAL_DEMO_ENABLED") == "true":
-        from app.adapters.browser.local_demo import LocalDemoRelay, configured_owner
-        demo_owner = configured_owner(env, settings.trusted_origins)
-        if demo_owner is None:
-            raise ValueError("local demo is not configured")
-        from app.api.identity import csrf_guard
-        from app.adapters.browser.viewer import VIEWER_KEYS, parse_input
-        from app.adapters.browser.viewer_http import _PAGE
-        from app.services.identity.service import IdentityService
-
-        def authenticate_demo(token):
-            return IdentityService(services, settings).authenticate(token).account.id
-
-        LocalDemoRelay(demo_owner, env["CHAJAYOU_DEV_QA_ORIGIN"], authenticate_demo,
-                       csrf_dependency=csrf_guard, page_template=_PAGE,
-                       parse_event=parse_input, keys=VIEWER_KEYS).install(runtime)
-        runtime.state.local_demo_enabled = True
     if services.browser_worker_client is not None and services.storage is not None:
         from fastapi import Header
         from app.adapters.browser.file_transfer import MaterialTransfer
@@ -636,12 +629,8 @@ async def _release_fence(request: Request, call_next, release_id: str):
     native_viewer_read = request.method == "GET" and re.fullmatch(
         r"/viewer/[A-Za-z0-9_-]{43}", path
     ) is not None
-    native_demo_read = (getattr(request.app.state, "local_demo_enabled", False) is True
-                        and request.method == "GET"
-                        and (path == "/viewer/local-demo/control"
-                             or re.fullmatch(r"/viewer/local-demo/[A-Za-z0-9_-]{43}", path) is not None))
     exempt = (path in {"/health", "/ready", "/auth/google", "/_internal/metrics"}
-              or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read or native_demo_read)
+              or path.startswith("/internal/v1/browser-materials/") or native_material_read or native_viewer_read)
     if not exempt and request.headers.get("x-client-release") != release_id:
         request.state.audit_denial_reason = "release_mismatch"
         response = JSONResponse(

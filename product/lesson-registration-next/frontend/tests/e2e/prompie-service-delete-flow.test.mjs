@@ -36,6 +36,7 @@ workSuite('프람피 서비스 삭제 공통 승인 및 결과',(t,{page,start,g
     await page.run(()=>{const card=[...document.querySelectorAll('.prompie-service-group')].find(g=>g.textContent.includes('보컬 레슨'));card.querySelector('button').click();});
     await heading(/삭제할 서비스 확인/);
     assert.equal(await count('dialog'),0);assert.equal(writes,0);
+    assert.equal(await text('.panel--right .guide-box--now li'),'삭제할 서비스와 하위 커리큘럼 확인하기\n삭제 대상 확인 후 승인하기');assert.equal(await count('.panel--right details.guide-box'),1);
     assert.match(await text('.app-main'),/보컬 레슨[\s\S]*0개/);assert.doesNotMatch(await text('.app-main'),/랩 레슨/);
     assert.deepEqual(await steps(),'done now locked');
     // An unapproved preparation does not survive a page reload as a write.
@@ -47,8 +48,9 @@ workSuite('프람피 서비스 삭제 공통 승인 및 결과',(t,{page,start,g
     await press('취소','dialog');await until('closed',async()=>await count('dialog')===0);assert.equal(writes,0);
     await press('서비스 삭제','.app-foot');await seen('dialog');
     await page.run(()=>document.querySelector('dialog:modal input').click());await until('confirm enabled',async()=>await page.run(()=>document.querySelector('dialog:modal .ui-btn--danger')?.disabled===false));await press('서비스 삭제 승인','dialog');
-    await heading(/결과 확인/);await main(/처리 중[\s\S]*예상 약 10초/);assert.equal(writes,1);
+    await heading(/결과 확인/);await main(/처리 중/);assert.match(await text('.page-head__meta'),/총 예상 시간[\s\S]*약 10초/);assert.equal(writes,1);
     complete=true;await press('지금 상태 확인','.app-foot');await main(/서비스 삭제 완료/);assert.equal(writes,1);
+    assert.equal(await text('.panel--right .guide-box--now li'),'서비스 삭제 결과 확인하기\n필요하면 플랫폼에서 현재 상태 조회하기');await page.click('.panel--right details.guide-box summary');assert.match(await text('.panel--right'),/다시 삭제하지 말고 플랫폼에서 조회/);
     await page.run(()=>location.reload());await main(/서비스 삭제 완료/);assert.equal(writes,1);
     await press('플랫폼으로 돌아가기','.app-foot');await main(/방금 조회한 결과/);assert.equal(await count('.prompie-service-group'),1);
     assert.match(await text('.app-main'),/랩 레슨/);assert.doesNotMatch(await text('.app-main'),/보컬 레슨/);assert.equal(called('W03'),1);clean();

@@ -61,9 +61,9 @@ export function createStepCards({ onOpen, onLocked, definitions = STEPS }) {
 }
 
  /** Visible workflow: select/login + verify, approve, execute and see results. */
-export function createWorkStepCards({onOpen,onLocked}) {
+export function createWorkStepCards({onOpen,onLocked,includeLesson=true}) {
   let resultView='login';
-  const definitions=[{id:'write',name:'플랫폼 선택 및 로그인',picture:2},{id:'approve',name:'업무 확정 승인',picture:1},{id:'result',name:'결과 확인',picture:3}];
+  const definitions=[...(includeLesson?[{id:'lesson',name:STEPS[0].name,picture:0}]:[]),{id:'write',name:STEPS[1].name,picture:2},{id:'approve',name:STEPS[2].name,picture:1},{id:'result',name:STEPS[3].name,picture:3}];
   const cards=createStepCards({definitions,onOpen:id=>onOpen(id==='result'?resultView:id),onLocked});
   const update=cards.update;
   return {...cards,update(states){
@@ -71,6 +71,6 @@ export function createWorkStepCards({onOpen,onLocked}) {
     resultView=result.state==='locked'?'login':'result';
     const running=login.state==='now'||result.state==='locked'&&login.state==='running';
     const execution=running?{...login,note:login.note,state:login.state}:result;
-    update([write,approve,execution]);
+    update([...(includeLesson?[{state:'done',note:'레슨 작성 내용 보기'}]:[]),write,approve,execution]);
   }};
 }

@@ -1,3 +1,4 @@
+import { COMMON_IMAGE } from '../support/common-image.mjs';
 import assert from 'node:assert/strict';
 import test, {before,after} from 'node:test';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
@@ -7,7 +8,7 @@ import {appSuite} from '../support/gallery-suite.mjs';
 import {FULL,lesson,uuid} from '../support/sample-lessons.mjs';
 appSuite('레슨 입력 폼 v2', (t,{page,count,text,until,seen,start,called,type})=>{
   let dir;
-  before(async()=>{dir=await mkdtemp(join(tmpdir(),'cju-form-v2-'));await writeFile(join(dir,'회차.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64'));});
+  before(async()=>{dir=await mkdtemp(join(tmpdir(),'cju-form-v2-'));await writeFile(join(dir,'회차.png'),COMMON_IMAGE);});
   after(()=>rm(dir,{recursive:true,force:true}));
   const press=(label,selector='#root')=>page.run((l,s)=>{const b=[...document.querySelectorAll(s+' button')].find(x=>x.checkVisibility()&&(x.textContent.trim()===l||x.getAttribute('aria-label')===l));if(!b)throw Error(l);b.click();},label,selector);
   test('전체 스키마 입력 보존, 의미별 구역, 추가 및 삭제만, 실제 레슨 저장 및 재조회',async()=>{

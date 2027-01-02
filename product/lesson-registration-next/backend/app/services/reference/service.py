@@ -193,7 +193,7 @@ class DevelopmentQASupport(SupportPolicy):
         }
         for origin, (version, allowed) in purposes.items():
             reference = references.get(origin)
-            accepted_versions=(3,4) if origin=="https://prompie.com" else (version,)
+            accepted_versions=(3,4) if origin=="https://prompie.com" else (15,16,17,18) if origin=="https://kmong.com" else (version,)
             if isinstance(reference, dict) and reference.get("version") in accepted_versions:
                 self._reviewed[(origin, reference["version"], canonical_digest(reference))] = allowed
 
@@ -396,6 +396,12 @@ class LocalPrompieValidationSupport(SupportPolicy):
         return self.ordinary.facts(anchor, row, purpose, target)
 
 
+def local_soomgo_education_validation_enabled(env, origins):
+    return (env.get("CHAJAYOU_DEPLOYMENT_ENV", "").lower() == "local"
+            and local_platform_validation_enabled(env, origins, "CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED")
+            and env.get("CHAJAYOU_TEST_SOOMGO_EDUCATION_WORKBENCH_ENABLED", "false").lower() == "true")
+
+
 class LocalSoomgoValidationSupport(SupportPolicy):
     """One own public profile is the linked lesson target, never one URL per category."""
     def __init__(self,ordinary,reference,*,allow_write=False):
@@ -467,6 +473,39 @@ class DevelopmentSoomgoQuoteSupport(LocalSoomgoQuoteValidationSupport):
         return (SupportFacts("supported", "development_qa_only")
                 if facts.availability == "supported" else facts)
 
+
+
+class LocalKmongMediaCandidateSupport(SupportPolicy):
+    """Exact private test reference; never authorize other targets or operations."""
+    def __init__(self, ordinary):
+        self._ordinary=ordinary
+
+    def qa_candidate(self,row):
+        from app.adapters.platform_seed.kmong_media_candidate import is_candidate,is_restore,base_seed
+        if row.homepage_url=="https://kmong.com" and is_candidate(row.reference):return True
+        if row.homepage_url=="https://kmong.com" and is_restore(row.reference):
+            row=replace(row,reference=base_seed().reference)
+        check=getattr(self._ordinary,"qa_candidate",None)
+        return bool(check(row)) if callable(check) else False
+
+    def facts(self,anchor,row,purpose,target=None):
+        from app.adapters.platform_seed.kmong_media_candidate import is_candidate,is_restore,base_seed,QA_URL,QA_LESSON
+        from app.ports.types import LinkedDetail, PlatformList
+        if row.homepage_url=="https://kmong.com" and is_restore(row.reference):
+            return self._ordinary.facts(anchor,replace(row,reference=base_seed().reference),purpose,target)
+        if row.homepage_url!="https://kmong.com" or not is_candidate(row.reference):
+            return self._ordinary.facts(anchor,row,purpose,target)
+        if purpose is Purpose.READ and (target is None or isinstance(target,PlatformList) or
+                isinstance(target,LinkedDetail) and target.url==QA_URL and str(target.lesson_id)==QA_LESSON):
+            return SupportFacts("supported","local_media_candidate_only")
+        if purpose is Purpose.UPDATE and (target is None or
+                isinstance(target,LinkedDetail) and target.url==QA_URL and str(target.lesson_id)==QA_LESSON):
+            return SupportFacts("supported","local_media_candidate_only")
+        return SupportFacts("unsupported","local_media_candidate_only")
+
+    def bindings_for(self,anchor,row):
+        resolver=getattr(self._ordinary,"bindings_for",None)
+        return resolver(anchor,row) if callable(resolver) else ()
 
 def _version(row: PlatformRow) -> int | None:
     version = (row.reference or {}).get("version")

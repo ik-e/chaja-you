@@ -61,6 +61,15 @@ export function targetState(operation, platform, lesson) {
   const support = SUPPORT[platform.operations[operation]]; if (support) return no(support, operation === 'CREATE' ? 'manual' : null);
   return { can: true, text: `${NAMES[operation]}할 수 있음`, next: null, url };
 }
+// Selection presents capability, not a claim that an external listing exists.
+export function selectionSupport(row) {
+  const operation=row.platform?.operations?.[row.operation];
+  const read=row.operation==='DELETE'?'supported':row.platform?.operations?.READ;
+  if(operation==='unsupported'||read==='unsupported')return '미지원';
+  if(operation!=='supported'||read!=='supported')return '지원 여부 확인 전';
+  return '지원';
+}
+
 export const operationFor = (lesson,platformId) => (lesson.applied??[]).some(a=>a.platform_id===platformId)?'UPDATE':'CREATE';
 export const targetRows = (operation, platforms, lessons) => lessons.flatMap((lesson) => platforms.map((platform) => {
   const actual=operation==='APPLY'?operationFor(lesson,platform.platform_id):operation;

@@ -29,6 +29,7 @@ workSuite('크몽 일반 수정: 플랫폼→준비→승인 계약',(t,{page,st
     const target=sent('W01')[0].targets[0];
     assert.equal(target.lesson_id,id);assert.equal(target.platform_id,1);assert.ok(Number.isSafeInteger(target.observation_work_id));
     assert.equal('update_fields' in target,false);
+    await press('변경 내용 보기','.review-card');
     assert.match(await text('.review-card'),/이번 조회에서 확인한 외부 값/);
     assert.match(await text('.review-card'),/외부 설명[\s\S]*새 설명/);
     assert.equal(await count('.review-card table.compare tbody tr'),2);

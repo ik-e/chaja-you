@@ -113,7 +113,7 @@ def test_v13_database_is_upgraded_to_v14_without_reapplying_v13(monkeypatch):
             (12, migrate.SCHEMA_SHA256),
             (13, migrate.MATERIAL_PURPOSE_SHA256),
         ]),
-        None, None, None,
+        None, None, None, None, None, None,
     ]
     manager = MagicMock()
     manager.__enter__.return_value = conn
@@ -122,5 +122,6 @@ def test_v13_database_is_upgraded_to_v14_without_reapplying_v13(monkeypatch):
     settings = SimpleNamespace(conninfo="postgresql://celladmin:synthetic@db/postgres", sslmode=None,
                                sslrootcert=None, connect_timeout_s=1)
     assert migrate.apply_baseline(settings, "not-used") == "upgrade-material-filename"
-    assert conn.execute.call_args_list[-2].args[0] == migrate._material_filename_ddl()
-    assert conn.execute.call_args_list[-1].args[1] == (14, migrate.MATERIAL_FILENAME_SHA256)
+    assert conn.execute.call_args_list[-5].args[0] == migrate._material_filename_ddl()
+    assert conn.execute.call_args_list[-2].args[0] == migrate._curriculum_stage_ddl()
+    assert conn.execute.call_args_list[-1].args[1] == (15, migrate.CURRICULUM_STAGE_SHA256)

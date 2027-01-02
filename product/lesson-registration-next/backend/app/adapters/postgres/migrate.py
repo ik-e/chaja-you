@@ -21,6 +21,9 @@ MATERIAL_PURPOSE_SHA256 = "60ac6c8ca4a32b788b73e74fcfee7d3165a4c7edd2a378cb6a62a
 MATERIAL_FILENAME_VERSION = 14
 MATERIAL_FILENAME_FILE = Path(__file__).with_name("schema_v14_material_filename.sql")
 MATERIAL_FILENAME_SHA256 = "afc16138e36710bdbfbfce752f2afab29cd779d8912744fa8784c27fc40bae9a"
+CURRICULUM_STAGE_VERSION = 15
+CURRICULUM_STAGE_FILE = Path(__file__).with_name("schema_v15_curriculum_stage.sql")
+CURRICULUM_STAGE_SHA256 = "c7f486f20eb6fb6b321fbc2bce88bba69f4961e98f880dfcb6ed1f6b420e6c04"
 SCHEMA_NAME = "chajayou"
 _ROLE = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
@@ -46,6 +49,13 @@ def _material_filename_ddl() -> str:
     raw = MATERIAL_FILENAME_FILE.read_bytes()
     if hashlib.sha256(raw).hexdigest() != MATERIAL_FILENAME_SHA256:
         raise RuntimeError("pinned material filename migration digest does not match")
+    return raw.decode("utf-8")
+
+
+def _curriculum_stage_ddl() -> str:
+    raw=CURRICULUM_STAGE_FILE.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=CURRICULUM_STAGE_SHA256:
+        raise RuntimeError("pinned curriculum stage migration digest does not match")
     return raw.decode("utf-8")
 
 
@@ -118,10 +128,12 @@ def apply_baseline(settings: PostgresSettings, app_dsn: str) -> str:
                 ).fetchall()
                 baseline = [(SCHEMA_VERSION, SCHEMA_SHA256)]
                 current = baseline + [(MATERIAL_PURPOSE_VERSION, MATERIAL_PURPOSE_SHA256)]
-                latest = current + [(MATERIAL_FILENAME_VERSION, MATERIAL_FILENAME_SHA256)]
-                if versions not in (baseline, current, latest):
+                previous = current + [(MATERIAL_FILENAME_VERSION, MATERIAL_FILENAME_SHA256)]
+                latest = previous + [(CURRICULUM_STAGE_VERSION,CURRICULUM_STAGE_SHA256)]
+                if versions not in (baseline, current, previous, latest):
                     raise RuntimeError("database migration history differs from the pinned migration sequence")
                 result = ("already-current" if versions == latest else
+                          "upgrade-curriculum-stage" if versions == previous else
                           "upgrade-material-filename" if versions == current else "upgrade-material-purpose")
             else:
                 result = None
@@ -152,13 +164,17 @@ def apply_baseline(settings: PostgresSettings, app_dsn: str) -> str:
                     "INSERT INTO chajayou.schema_migrations(version,sha256) VALUES (%s,%s)",
                     (MATERIAL_PURPOSE_VERSION, MATERIAL_PURPOSE_SHA256),
                 )
-            if result != "already-current":
+            if result in ("applied","upgrade-material-purpose","upgrade-material-filename"):
                 conn.execute(f"SET LOCAL search_path={SCHEMA_NAME},pg_catalog")
                 conn.execute(_material_filename_ddl(), prepare=False)
                 conn.execute(
                     "INSERT INTO chajayou.schema_migrations(version,sha256) VALUES (%s,%s)",
                     (MATERIAL_FILENAME_VERSION, MATERIAL_FILENAME_SHA256),
                 )
+            if result != "already-current":
+                conn.execute(f"SET LOCAL search_path={SCHEMA_NAME},pg_catalog")
+                conn.execute(_curriculum_stage_ddl(),prepare=False)
+                conn.execute("INSERT INTO chajayou.schema_migrations(version,sha256) VALUES (%s,%s)",(CURRICULUM_STAGE_VERSION,CURRICULUM_STAGE_SHA256))
     _ensure_app_role(settings, app_dsn)
     return result
 

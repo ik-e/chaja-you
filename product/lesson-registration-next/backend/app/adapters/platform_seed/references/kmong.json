@@ -2,7 +2,7 @@
   "name": "크몽",
   "homepage_url": "https://kmong.com",
   "reference": {
-    "version": 15,
+    "version": 18,
     "pages": [
       {
         "page_url": "https://kmong.com/",
@@ -1585,7 +1585,7 @@
           },
           {
             "locator": {
-              "fixed": "css=#CURRICULUM input[type=\"file\"]"
+              "pattern": "css=#CURRICULUM ol > li:has(textarea[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]) input[type=\"file\"]"
             },
             "actions": [
               {
@@ -1605,7 +1605,7 @@
           },
           {
             "locator": {
-              "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input)[{index}]"
+              "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input[@role=\"combobox\"])[{index}]"
             },
             "actions": [
               {
@@ -1811,7 +1811,7 @@
           },
           {
             "locator": {
-              "fixed": "css=#GIG_PLACE button:text-is(\"추가\")"
+              "fixed": "css=#GIG_PLACE button:has-text(\"추가\")"
             },
             "actions": [
               {
@@ -2503,7 +2503,7 @@
           },
           {
             "locator": {
-              "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input)[{index}]/following::div[label[starts-with(normalize-space(.),\"시간\")]][1]//input"
+              "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input[@role=\"combobox\"])[{index}]/following::div[label[starts-with(normalize-space(.),\"시간\")]][1]//input[@role=\"combobox\"]"
             },
             "actions": [
               {
@@ -2667,7 +2667,7 @@
           },
           {
             "locator": {
-              "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input)[{index}]/following::div[label[starts-with(normalize-space(.),\"시간\")]][2]//input"
+              "pattern": "xpath=(//*[@id=\"TIMETABLE\"]//div[label[starts-with(normalize-space(.),\"요일\")]]//input[@role=\"combobox\"])[{index}]/following::div[label[starts-with(normalize-space(.),\"시간\")]][2]//input[@role=\"combobox\"]"
             },
             "actions": [
               {
@@ -2849,6 +2849,18 @@
               {
                 "type": "READ",
                 "property": "text"
+              }
+            ]
+          },
+          {
+            "locator": {
+              "pattern": "css=#CURRICULUM ol > li:has(textarea[name=\"CURRICULUM.valueData.curriculums.{index}.description\"]) img[data-testid=\"thumbnail-img\"]"
+            },
+            "actions": [
+              {
+                "type": "READ",
+                "property": "attribute",
+                "attribute": "title"
               }
             ]
           }

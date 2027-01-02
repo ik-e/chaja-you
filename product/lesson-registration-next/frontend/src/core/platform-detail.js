@@ -16,6 +16,7 @@ const packages = (content) => content?.lesson?.packages ?? [];
 function curriculumSaved(content) {
   const [pkg] = packages(content);
   if (packages(content).length !== 1) return null;
+  if(pkg.curriculum?.classes?.length&&pkg.curriculum.classes.every(c=>Array.isArray(c.stages)))return pkg.curriculum.classes.flatMap(c=>c.stages.map(s=>({title:s.title,description:s.description??''})));
   const items = pkg.curriculum?.items ?? [];
   const stages = pkg.curriculum?.stages ?? [];
   if ((pkg.curriculum?.classes ?? []).length || items.length === 0 || stages.length !== items.length || stages.some((stage, i) =>
@@ -74,8 +75,15 @@ export function comparePlatformDetail({ platformName, platformFields = [], lates
     const curriculumExternal = Array.isArray(titleField?.value) && Array.isArray(textField?.value) && titleField.value.length === textField.value.length && titleField.value.every((v) => typeof v === 'string' && v.trim()) && textField.value.every((v) => typeof v === 'string')
       ? titleField.value.map((title, i) => ({ title, description: textField.value[i] })) : undefined;
     const curriculum = curriculumSaved(content);
+    const savedClasses=packages(content)[0]?.curriculum?.classes;
+    const isNested=Array.isArray(savedClasses)&&savedClasses.length&&savedClasses.every(c=>Array.isArray(c.stages));
+    let curriculumValues;
+    if(curriculumExternal&&isNested&&curriculumExternal.length===savedClasses.reduce((n,c)=>n+c.stages.length,0)){
+      let index=0;
+      curriculumValues=[{path:'packages.0.rounds',value:savedClasses.map(c=>({title:c.title??'',stages:c.stages.map(()=>curriculumExternal[index++])}))}];
+    }else if(curriculumExternal&&!isNested)curriculumValues=[{path:'packages.0.items',value:curriculumExternal},{path:'packages.0.stages',value:curriculumExternal.map((stage,i)=>({title:stage.title,items:[i]}))}];
     const curriculumRow = compare({ label: '커리큘럼 단계', fieldIds: ['PROMPIE-P18-F11', 'PROMPIE-P18-F12'], external: curriculumExternal, saved: curriculum,
-      form_path: 'packages.0.items', values: curriculumExternal ? [{ path: 'packages.0.items', value: curriculumExternal }, { path: 'packages.0.stages', value: curriculumExternal.map((stage, i) => ({ title: stage.title, items: [i] })) }] : undefined,
+      form_path:isNested?'packages.0.rounds':'packages.0.items',values:curriculumValues,
       state: (readStatus === 'confirmed' || titleField || textField) ? 'observed' : readStatus });
     curriculumRow.observed_at = dateFor('PROMPIE-P18-F11', 'PROMPIE-P18-F12'); rows.push(curriculumRow);
   } else if (platformName === '크몽') {

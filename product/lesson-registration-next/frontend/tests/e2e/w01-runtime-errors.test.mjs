@@ -52,7 +52,7 @@ workSuite('W01 runtime 오류/부분 성공/보충 재요청', (t, { page, open,
       assert.doesNotMatch(await text('.app-main'),/이번 플랫폼 등록에 필요한 추가 정보/);
       assert.equal(await page.run(()=>document.querySelectorAll('.review-card :is(input:not([type=checkbox]),textarea,select)').length),0);
       assert.equal(called('W03'),0);assert.equal(sent('W01')[0].targets[0].supplement,undefined);
-      await press(message+' 보완하기','.app-main');
+      await press('보완하기','.review-card[data-review-state=fix]');
       await until('targeted canonical field',async()=>await page.run(f=>Boolean(document.querySelector('[data-field="'+f+'"] .platform-field-hint')),field));
       assert.equal(called('L05'),0);
     }

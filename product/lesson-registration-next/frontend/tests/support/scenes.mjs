@@ -25,7 +25,7 @@ export function scenes(t, k) {
     '연결된 등록물': then(at('#/platforms/1', '.listing'), stableControls), '조회 결과': then(at('#/platforms/1', '.pick .listing'), () => k.main(/방금 조회한 결과[\s\S]*재즈 화성학/), stableControls),
     '조회 중': then(at('#/platforms/1', '.skeleton', {}, 'running'), stableControls),
     '조회 로그인 대기': then(at('#/platforms/1', '.platform-login-actions', {}, 'login'), () => k.main(/로그인이 필요/), stableControls),
-    '등록할 플랫폼 고르기': (size) => k.open(1, { size }), '확인하고 승인': review, '직접 등록용 작성안': then((size) => k.open(2, { size, ready: { ...SUPPORTED, CREATE: 'unverified' } }), press('직접 등록용 작성안', '.targets'), modal),
+    '등록할 플랫폼 고르기': (size) => k.open(1, { size }), '확인하고 승인': review, '직접 등록용 작성안': then(async(size)=>{await k.open(1,{size,operation:'UPDATE',lessons:[lesson(1,{latest:FULL,applied:[applied(1,short('크몽판'))],materials:[{url:materialAt(901),targets:['/latest/lesson']}]})]});await k.prepare('크몽');},press('직접 등록용 작성안 열기','.app-foot'),modal),
     '자동 등록 불가': async (size) => { await k.open(2, { size, lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); await k.prepare('탈잉'); },
     '로그인 대기': sent('login'), '로그인 창': then(sent('login'), press('탈잉 로그인 열기', '.app-foot'), modal), '승인 뒤 다시 보기': then(sent('login'), () => k.step('업무 확정 승인'), () => k.heading(/승인한 내용/)),
     '진행 중인 업무 안내': then(sent('login'), () => k.go('#/lessons'), () => k.shows('.works-now', /로그인 필요/)), '사진·자료와 함께 승인': async (size) => { await k.open(2, { size, lessons: [lesson(2, { latest: FULL, materials: [{ url: materialAt(901), targets: ['/latest/lesson'] }] })] }); t.server.state.works.prep.files = { 2: '커버 이미지에 사진 1장' }; await k.prepare('탈잉'); },

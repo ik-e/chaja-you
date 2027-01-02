@@ -60,6 +60,8 @@ def test_login_wait_exposes_only_owned_viewer_and_reobserves_before_d1():
         "operation": "READ", "status": "interaction_required",
         "interaction": {"url": "https://viewer.invalid/session", "platform_id": 1,
                         "expires_at": (NOW + timedelta(seconds=10)).isoformat()},
+        "target_progress": [{"goal_index": 0, "lesson_id": None, "platform_id": 1,
+                             "state": "login_required"}],
     }]
     assert revoked == [(account, work_id)]
     assert len(browser.probes) == 2 and len(browser.reads) == 1

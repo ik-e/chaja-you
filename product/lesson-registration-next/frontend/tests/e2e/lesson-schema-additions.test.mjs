@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { appSuite } from '../support/gallery-suite.mjs';
-import { lesson, uuid } from '../support/sample-lessons.mjs';
+import { FULL, lesson, uuid } from '../support/sample-lessons.mjs';
 const field=path=>'[data-field="'+path+'"]';
 const input=path=>field(path)+' input';
 appSuite('Expanded lesson form', (t,{page,start,seen,until,type,called,count,text})=>{
@@ -11,16 +11,54 @@ appSuite('Expanded lesson form', (t,{page,start,seen,until,type,called,count,tex
  const openProfile=()=>page.run(()=>document.querySelectorAll('.ed-section')[2].open=true);
  const openKmong=()=>page.run(()=>[...document.querySelectorAll('.ed-subsection')].find(d=>d.querySelector('summary').textContent.includes('크몽 추가 조건')).open=true);
  const clean=()=>{assert.deepEqual(t.server.contractErrors,[]);assert.deepEqual(page.errors,[])};
- test('플랫폼별 필수 및 조건부 안내는 신규 폼에서 보이며 저장 자체를 막지 않는다',async()=>{
+ test('입력란 hover·focus에서 설명과 플랫폼별 안내를 보이며 저장 자체를 막지 않는다',async()=>{
    await start('#/lessons/new',{lessons:1});await seen('.ed-section');
-   const hint=path=>text(field(path)+' .platform-requirement');
-   assert.match(await hint('lesson.subject'),/필수: 크몽 · 프람피/);
-   assert.equal(await hint('lesson.description'),'필수: 숨고(견적) · 크몽 / 조건부: 프람피 · 힙합플레이야');
+   const hint=async(path)=>{const host=field(path),selector=host+' .lesson-field-help';const b=await page.box(host+' :is(input,textarea,select,button)');await page.move(b.x+b.w/2,b.y+b.h/2);await seen(selector);return text(selector+' .platform-requirement');};
+   assert.equal(await count('.lesson-field-help'),0);
+   await hint('lesson.title'); assert.match(await text(field('lesson.title')+' .lesson-field-help'),/수강생이 레슨을 알아볼 수 있는 제목/);
+   await page.key('Escape'); assert.equal(await count('.lesson-field-help'),0);
+   await page.run(s=>document.querySelector(s).focus(),input('lesson.title')); await seen(field('lesson.title')+' .lesson-field-help');
+   assert.match(await page.run(s=>document.querySelector(s).getAttribute('aria-describedby'),input('lesson.title')),/lesson-help-/);
+   await page.key('Escape');
+   assert.match(await hint('lesson.subject'),/조건부: 크몽 · 프람피\(서비스\)/);
+   await hint('lesson.description');assert.deepEqual(await page.run(()=>[...document.querySelectorAll('[data-field="lesson.description"] .platform-requirement .help-value-line')].map(x=>x.textContent)),['필수: 숨고(견적) · 크몽 · 힙합플레이야','선택: 프람피(서비스 소개)']);
+   assert.equal(await page.run(()=>getComputedStyle(document.querySelector('[data-field="lesson.description"] .field-help-row')).display),'grid');
+   assert.ok(await page.run(()=>document.querySelector('[data-field="lesson.platformSource.kmong.service_process"] textarea')!==null));
+   assert.deepEqual(await page.run(()=>[...document.querySelectorAll('[data-material-purpose] input[type="file"]')].map(x=>x.accept)),['image/png,image/jpeg','image/png,image/jpeg','video/mp4']);
    assert.doesNotMatch(await hint('lesson.description'),/뮬|힙합LE/);
    await openKmong();assert.equal(await hint('packages.0.workDays'),'필수: 크몽');
    assert.equal(await hint('packages.0.revisionCount'),'필수: 크몽');
-   assert.match(await text('[data-material-purpose="cover_image"] .platform-requirement'),/필수: 크몽/);
+   const cover='[data-material-purpose="cover_image"] .file-drop';await page.run(s=>document.querySelector(s).scrollIntoView({block:'center',behavior:'instant'}),cover);const b=await page.box(cover);await page.move(b.x+b.w/2,b.y+b.h/2);assert.equal(await page.run((s,x,y)=>document.querySelector(s).contains(document.elementFromPoint(x,y)),cover,b.x+b.w/2,b.y+b.h/2),true);await seen(cover+' .lesson-field-help');assert.match(await text(cover+' .platform-requirement'),/필수: 크몽/);
    await type(input('lesson.title'),'안내 검증');await press('저장');await until('L01',async()=>called('L01')===1);clean();
+ });
+ test('전체 입력 컨트롤의 도움말은 같은 세 분류와 근거 있는 형식으로 구성한다',async(ctx)=>{
+   const full=structuredClone(FULL);full.profile.public_links=[{kind:'HOMEPAGE',url:'https://example.com'}];full.lesson.platform_source={kmong:{common_preparation:'준비 안내',service_process:'수업 절차',common_curriculum:['공통 과정']}};
+   await start('#/lessons/'+uuid(1),{lessons:[lesson(1,{latest:full})]});await seen('.ed-section');
+   await page.run(()=>document.querySelectorAll('.app-main details').forEach(d=>d.open=true));
+   await page.run(()=>{const b=[...document.querySelectorAll('button[data-editor-add]')].find(e=>e.dataset.editorAdd==='packages.0:times');b.click();});
+   await page.run(()=>document.querySelectorAll('.app-main details').forEach(d=>d.open=true));
+   const scan=await page.run(()=>{
+     const all=[...document.querySelectorAll('.app-main :is(input:not([type=hidden]):not([type=file]),select,textarea,.ui-choice)')].filter(e=>e.checkVisibility()||e.disabled);
+     const missing=all.filter(e=>!e.getAttribute('aria-describedby')?.split(' ').some(id=>document.getElementById(id)?.classList.contains('lesson-field-help'))).map(e=>e.getAttribute('aria-label')??e.closest('[data-field]')?.dataset.field??e.outerHTML.slice(0,120));
+     const hints=[...document.querySelectorAll('.app-main .lesson-field-help')];const malformed=hints.filter(h=>JSON.stringify([...h.querySelectorAll('[data-help-kind]')].map(e=>e.dataset.helpKind))!==JSON.stringify(['description','requirement','format'])||[...h.querySelectorAll('[data-help-kind] > span')].some(e=>!e.textContent.trim())).map(h=>h.id);
+     return {controls:all.length,help:hints.length,missing,malformed};
+   });
+   ctx.diagnostic(JSON.stringify(scan));assert.ok(scan.controls>=45&&scan.help>=45,JSON.stringify(scan));assert.deepEqual(scan.missing,[]);assert.deepEqual(scan.malformed,[]);assert.doesNotMatch(await page.run(()=>[...document.querySelectorAll('.lesson-field-help .platform-requirement')].map(x=>x.textContent).join(' ')),/필수·조건부 없음|사용처 미확인/);
+   const help=path=>page.run(p=>document.querySelector(`[data-field="${p}"] > .lesson-field-help`).textContent,path);
+   assert.match(await help('lesson.description'),/공통 권장: 100~1,000자/);assert.match(await help('lesson.description'),/모든 상품에 공통/);assert.match(await help('packages.0.description'),/이 상품에서만/);assert.doesNotMatch(await help('packages.0.description'),/10,000자/);assert.match(await help('packages.0.minutes'),/크몽: 30~540분.*프람피: 15\/30\/45/);assert.match(await help('profile.activity_name'),/숨고 프로필: 1~30자/);assert.match(await help('lesson.keywords'),/키워드당 20자 이하/);
+   assert.doesNotMatch(await page.run(()=>[...document.querySelectorAll('.lesson-field-help')].map(h=>h.textContent).join(' ')),/준비 검사|검사합니다|로그인·인증 정보 없는/);clean();
+ });
+ test('좁은 화면에서도 입력 도움말은 화면 밖으로 나가지 않고 레이아웃을 바꾸지 않는다',async()=>{
+   for(const width of [360,860,1440]){
+     await start('#/lessons/new',{lessons:1,size:[width,740]});await seen('.ed-section');
+     const selector=input('lesson.title'), host=field('lesson.title'), tooltip=host+' .lesson-field-help';
+     await page.run(s=>document.querySelector(s).scrollIntoView({block:'center',behavior:'instant'}),selector);
+     const before=await page.run(s=>({height:document.querySelector(s).getBoundingClientRect().height,scroll:document.documentElement.scrollHeight}),host);
+     await page.click(selector);await seen(tooltip);
+     const check=await page.run((h,t)=>{const r=document.querySelector(t).getBoundingClientRect();return {height:document.querySelector(h).getBoundingClientRect().height,scroll:document.documentElement.scrollHeight,inBounds:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight};},host,tooltip);
+     assert.deepEqual({height:check.height,scroll:check.scroll},before);assert.equal(check.inBounds,true);
+     await page.key('Escape');assert.equal(await count('.lesson-field-help'),0);
+   }
  });
  test('신규 레슨 UI에서 확장 typed 계약을 저장·재조회·다시 저장한다',async()=>{
    await start('#/lessons/new',{lessons:1});await seen('.ed-section');

@@ -23,12 +23,18 @@ export function createDesk(store, onWorks = () => {}) {
   let lostPrep = session?.prepared === true && session.work === undefined;
   const save = () => { if (session) store.remember(SESSION, JSON.stringify(session)); else store.forget(SESSION); };
   const saveWorks = () => { if (works.length > 0) store.remember(WORKS, JSON.stringify(works)); else store.forget(WORKS); onWorks(works); };
-  const begin = (next) => { session = { operation: null, lessons: [], picks: [], ...next }; prep = null; lostPrep = false; desk.fix = null; desk.pendingPreparation = null; save(); };
+  const begin = (next) => { session = { operation: null, lessons: [], picks: [], ...next }; prep = null; lostPrep = false; desk.fix = null; desk.pendingPreparation = null; desk.selectionView=null; desk.reviewView=null; desk.reviewChoices.clear(); save(); };
   const desk = {
     /** 준비가 끝나면 바로 준비 검사를 하라는 표시(보완하고 돌아올 때, 못 한 대상만 다시 할 때). 한 번 쓰면 지운다. */
     auto: false,
     // Explicit W01 supplements remain in this account's in-memory review only.
     pendingPreparation: null,
+    // Presentation state for the current intent only; never persisted in storage.
+    // Restoring a view is not authorization, nor does it renew a preparation.
+    selectionView: null,
+    reviewView: null,
+    // These are user choices, not preparation results or approval authority.
+    reviewChoices: new Map(),
     /** 보완하러 갈 레슨과 입력칸. { lesson_id, path } */
     fix: null,
     /** 결과가 불명이라 조회하러 갈 플랫폼. 플랫폼 화면이 열리면 바로 조회하고 지운다. */
@@ -83,14 +89,14 @@ export function createDesk(store, onWorks = () => {}) {
       session={...session,picks:session.picks.map(idsOf)};
       if(session.batch)session.batch={...session.batch,plan:session.batch.plan.map(ordinary),remaining:session.batch.remaining.map(ordinary)};
       if(session.readCheck)session.readCheck={...session.readCheck,picks:session.readCheck.picks.map(idsOf)};
-      prep=null;lostPrep=false;this.pendingPreparation=null;this.auto=false;
+      prep=null;lostPrep=false;this.pendingPreparation=null;this.selectionView=null;this.reviewView=null;this.reviewChoices.clear();this.auto=false;
       delete session.prepared;save();return true;
     },
     startBatch(groups,{reuse=false}={}){
       if(session?.submit||session?.work||!groups.length||!groups.every(isGroup))return false;
       const [first,...remaining]=groups;
       const kept=reuse&&prep?.operation===first.operation&&same(prep.picks,first.picks);
-      if(!kept)prep=null;lostPrep=false;
+      if(!kept){prep=null;this.reviewView=null;}lostPrep=false;
       session={...session,operation:first.operation,picks:first.picks.map(pickOf),fixedOperation:true,batch:{plan:groups,remaining,completed:[]}};
       if(!kept)delete session.prepared;save();return true;
     },
@@ -105,22 +111,22 @@ export function createDesk(store, onWorks = () => {}) {
       const batch=session.batch;const [next,...remaining]=batch.remaining;
       const completed=[...batch.completed,{id,operation:session.operation}];
       session={...session,operation:next.operation,picks:next.picks.map(pickOf),batch:{...batch,remaining,completed}};
-      delete session.work;delete session.prepared;delete session.readCheck;prep=null;lostPrep=false;this.auto=true;save();return true;
+      delete session.work;delete session.prepared;delete session.readCheck;prep=null;this.selectionView=null;this.reviewView=null;this.reviewChoices.clear();lostPrep=false;this.auto=true;save();return true;
     },
-    prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(pickOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; lostPrep = false; session = { ...session, prepared: true }; save(); },
+    prepared({ operation, picks, lessons, preparation, supplements = [] }) { prep = { operation, supplements, picks: picks.map(pickOf), marks: new Map(lessons.map((l) => [l.lesson_id, fingerprint(l)])), id: preparation.preparation_id ?? null, targets: preparation.targets, stale: false }; this.reviewView=null;lostPrep = false; session = { ...session, prepared: true }; save(); },
     reusable({ operation, picks, lessons }) { return Boolean(prep) && !prep.stale && prep.operation === operation && same(prep.picks, picks) && [...prep.marks].every(([id, mark]) => { const l = lessons.find((x) => x.lesson_id === id); return l && fingerprint(l) === mark; }); },
-    drop() { prep = null; this.pendingPreparation = null; lostPrep = false; if (session) { session = { ...session }; delete session.prepared; save(); } },
-    lessonSaved(lesson) { if (prep?.marks.has(lesson.lesson_id) && prep.marks.get(lesson.lesson_id) !== fingerprint(lesson)) this.drop(); },
+    drop({keepChoices=false} = {}) { if(!keepChoices)this.reviewChoices.clear(); prep = null; this.pendingPreparation = null; this.selectionView=null;this.reviewView=null;lostPrep = false; if (session) { session = { ...session }; delete session.prepared; save(); } },
+    lessonSaved(lesson) { const marks=prep?.marks??this.selectionView?.marks;if(marks?.has(lesson.lesson_id)&&marks.get(lesson.lesson_id)!==fingerprint(lesson))this.drop({keepChoices:this.fix?.lesson_id===lesson.lesson_id}); },
     /** 응답을 못 받아도 같은 요청으로 업무 번호를 되찾을 수 있게 보내기 전에 적는다. */
     submitting(targets) { session = { ...session, submit: { preparation_id: prep.id, targets: targets.map(idsOf) } }; save(); },
-    refused() { session = { ...session }; delete session.submit; if (prep) prep.stale = true; save(); },
+    refused() { session = { ...session }; delete session.submit; if (prep) prep.stale = true; this.selectionView=null;this.reviewView=null;this.reviewChoices.clear();save(); },
     /** 보내지 않은 것이 확인되면 같은 준비로 다시 승인할 수 있다. */
     notSent() { session = { ...session }; delete session.submit; save(); },
     accepted(id, requestId = null) {
       const { operation, from, submit } = session; const keys = new Set(submit.targets.map(keyOf));
       if (prep?.id === submit.preparation_id) approved.set(id, { operation, requestId, targets: prep.targets.filter((t) => keys.has(keyOf(t))) });
       const recordedTargets=submit.targets.map((t)=>pickOf(session.picks.find((p)=>keyOf(p)===keyOf(t)) ?? t));
-      const record = { id, operation, targets: recordedTargets, from, ...(session.soomgoCompanion&&['CREATE','UPDATE'].includes(operation)?{soomgoCompanion:session.soomgoCompanion}:{}) }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
+      const record = { id, operation, targets: recordedTargets, from, ...(session.soomgoCompanion&&['CREATE','UPDATE'].includes(operation)?{soomgoCompanion:session.soomgoCompanion}:{}) }; records.set(id, record); works = [...works.filter((w) => w.id !== id), record]; saveWorks(); prep = null; this.selectionView=null;this.reviewView=null;this.reviewChoices.clear();session = { ...session, picks: recordedTargets, work: id }; delete session.submit; delete session.prepared; if(session.batch?.plan.length===1)delete session.batch;save();
     },
     approved: (id) => approved.get(id) ?? null,
     workOf: (id) => records.get(id) ?? null,

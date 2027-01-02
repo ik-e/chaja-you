@@ -1,3 +1,4 @@
+import { COMMON_IMAGE } from '../support/common-image.mjs';
 
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -8,7 +9,7 @@ import { appSuite } from '../support/gallery-suite.mjs';
 import { FULL, lesson, uuid } from '../support/sample-lessons.mjs';
 
 appSuite('Lesson focus and scroll', (t,{page,start,seen,until,type,text})=>{
- let dir;before(async()=>{dir=await mkdtemp(join(tmpdir(),'lesson-focus-'));await writeFile(join(dir,'sample.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64'));});after(()=>rm(dir,{recursive:true,force:true}));
+ let dir;before(async()=>{dir=await mkdtemp(join(tmpdir(),'lesson-focus-'));await writeFile(join(dir,'sample.png'),COMMON_IMAGE);});after(()=>rm(dir,{recursive:true,force:true}));
  const field=p=>'[data-field="'+p+'"]';const input=p=>field(p)+' input';
  const open=async (size=[1280,800])=>{await start('#/lessons/'+uuid(1),{lessons:[lesson(1,{latest:FULL})],size});await seen('.ed-section');await page.run(()=>{for(const d of document.querySelectorAll('.ed-section,.ed-more,.ed-subsection')) if(!d.querySelector('summary')?.textContent.includes('크몽 추가 조건')) d.open=true;});};
  const position=async(sel)=>page.run(s=>{const e=document.querySelector(s);if(!e)throw Error(s);for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;window.scrollBy({top:e.getBoundingClientRect().top-180,behavior:'instant'});e.focus({preventScroll:true});return {scroll:window.scrollY,y:e.getBoundingClientRect().top,active:e===document.activeElement};},sel);

@@ -190,3 +190,192 @@ def test_online_place_blank_to_value_native_delta():
     assert values["packages"][0]["pricing"]["amount"]==130000
     changed=deepcopy(actual);changed[OFFLINE_MODE]=True
     assert derive_observed_edit(lesson,applied,result,changed) is None
+
+
+
+def curriculum_case():
+    from app.services.kmong_delta import CURRICULUM, CURRICULUM_IMAGE
+    lesson, applied, result, actual = make()
+    old = ["기존 내용"]
+    new = ["수정된 내용"]
+    actual.update({CURRICULUM:old, CURRICULUM_IMAGE:[{"row_index":0,"file_name":"stored.png"}]})
+    lesson.materials=[{"url":"https://files.example.test/curriculum.png","purpose":"curriculum_image",
+        "targets":["/latest/lesson/packages/0/curriculum/items/0","/applied/0/content/lesson/packages/0/curriculum/items/0"]}]
+    result.items.append({"field_id":CURRICULUM,"status":"READY","value":new,"applied_value":old,"applied_diff":"CHANGED"})
+    return lesson,applied,result,actual
+
+
+def test_curriculum_same_row_edit_preserves_image_and_other_package_values():
+    from app.services.kmong_delta import CURRICULUM, CURRICULUM_IMAGE, COMMON_TEXT
+    lesson,applied,result,actual=curriculum_case()
+    for field in COMMON_TEXT:
+        actual[field]="Old common text"
+        result.items.append({"field_id":field,"status":"READY","value":"New common text","applied_value":actual[field],"applied_diff":"CHANGED"})
+    applied["content"]["lesson"]["platform_source"]={"kmong":{"common_location":{"online":True}}}
+    rows,guard,values,_=derive_observed_edit(lesson,applied,result,actual)
+    assert valid_observed_guard(guard)
+    assert guard["context"][CURRICULUM_IMAGE]==actual[CURRICULUM_IMAGE]
+    assert guard["after"][CURRICULUM]==["수정된 내용"]
+    assert values["packages"][0]["curriculum"]=={"items":[{"title":"수정된 내용"}]}
+    assert values["platform_source"]["kmong"]=={"common_location":{"online":True},"service_process":"New common text","common_preparation":"New common text"}
+    assert values["packages"][0]["pricing"]["amount"]==160000
+    assert lesson.materials[0]["targets"]==["/latest/lesson/packages/0/curriculum/items/0","/applied/0/content/lesson/packages/0/curriculum/items/0"]
+
+
+@pytest.mark.parametrize("invalid",["missing_image", "row_count", "wrong_image_row", "ambiguous_inverse", "wrong_name"])
+def test_curriculum_delta_refuses_unproven_row_identity(invalid):
+    from app.services.kmong_delta import CURRICULUM, CURRICULUM_IMAGE
+    lesson,applied,result,actual=curriculum_case()
+    if invalid=="missing_image": actual.pop(CURRICULUM_IMAGE)
+    elif invalid=="row_count": result.items[-1]["value"].append("new row")
+    elif invalid=="wrong_image_row": actual[CURRICULUM_IMAGE][0]["row_index"]=1
+    elif invalid=="ambiguous_inverse": applied["content"]["lesson"]["packages"][0]["curriculum"]["stages"]=[{"title":"stage","item_indices":[0]}]
+    elif invalid=="wrong_name": actual[NAMES]=["different"]
+    assert derive_observed_edit(lesson,applied,result,actual) is None
+
+
+@pytest.mark.parametrize("invalid",[None,"different_count","reversed_time","missing_field","ambiguous_source"])
+def test_timetable_existing_row_consistent_triplet(invalid):
+    from app.services.kmong_delta import TIMETABLE
+    lesson,applied,result,actual=make()
+    day,start,end=TIMETABLE
+    actual.update({day:["수"],start:["18:00"],end:["20:00"]})
+    proposed={day:["목"],start:["18:30"],end:["20:00"]}
+    if invalid=="different_count": proposed[day].append("금")
+    if invalid=="reversed_time": proposed[start]=["21:00"]
+    for k in TIMETABLE:
+        result.items.append({"field_id":k,"status":"READY","value":proposed[k],"applied_value":actual[k],"applied_diff":"CHANGED" if proposed[k]!=actual[k] else "SAME"})
+    prior=[{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"},"available_times":[{"day":"WED","start":"18:00","end":"20:00"}]}]
+    applied["content"]["lesson"]["packages"][0]["schedule"]=prior
+    if invalid=="missing_field": actual.pop(end)
+    if invalid=="ambiguous_source": prior.append({"available_times":[{"day":"FRI","start":"10:00","end":"11:00"}]})
+    edit=derive_observed_edit(lesson,applied,result,actual)
+    if invalid: assert edit is None
+    else:
+        rows,guard,values,_=edit
+        assert valid_observed_guard(guard)
+        assert guard["context"][end]==["20:00"]
+        assert values["packages"][0]["schedule"]==[{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"},"available_times":[{"day":"THU","start":"18:30","end":"20:00"}]}]
+
+
+@pytest.mark.parametrize("invalid",[None,"changed_count","stale_summary","ambiguous_names"])
+def test_existing_name_and_summary_rows_map_without_losing_other_facts(invalid):
+    from app.services.kmong_delta import SUMMARY_LISTS
+    lesson,applied,result,actual=make()
+    audience,service,ready=SUMMARY_LISTS
+    actual.update({audience:["초보자"],service:["발성"],ready:["물"]})
+    prior=applied["content"]["lesson"]
+    prior["summary"]="제공 방식: 개인레슨\n대상자: 초보자\n서비스 내용: 발성\n준비물: 물"
+    prior["packages"][0]["preparations"]=["물"]
+    for row in result.items:
+        if row["field_id"]==NAMES:row.update(value=["새 기본"],applied_diff="CHANGED")
+    for k,v in ((audience,["입문자"]),(service,["기초 발성"]),(ready,["필기구"])):
+        result.items.append({"field_id":k,"status":"READY","value":v,"applied_value":actual[k],"applied_diff":"CHANGED"})
+    if invalid=="changed_count":result.items[-1]["value"].append("물")
+    if invalid=="stale_summary":prior["summary"]="대상자: 다른 값"
+    if invalid=="ambiguous_names":actual[NAMES]=["다른 이름"]
+    edit=derive_observed_edit(lesson,applied,result,actual)
+    if invalid:assert edit is None
+    else:
+        _,guard,values,_=edit
+        assert valid_observed_guard(guard)
+        assert values["packages"][0]["title"]=="새 기본"
+        assert values["packages"][0]["preparations"]==["필기구"]
+        assert values["summary"]=="제공 방식: 개인레슨\n대상자: 입문자\n서비스 내용: 기초 발성\n준비물: 필기구"
+
+
+@pytest.mark.parametrize("direction",["group","individual","unknown"])
+def test_summary_type_inverse_never_invents_group_bounds(direction):
+    from app.services.kmong_delta import SUMMARY_TYPE
+    lesson,applied,result,actual=make()
+    prior=applied["content"]["lesson"]
+    old,new=("개인레슨","그룹교육") if direction=="group" else ("그룹교육","개인레슨") if direction=="individual" else ("개인레슨","미확인")
+    prior["summary"]="제공 방식: "+old+"\n대상자: 초보자"
+    prior["packages"][0]["participants"]={"description":"초보자",**({"min":1,"max":1} if old=="개인레슨" else {})}
+    actual[SUMMARY_TYPE]=old
+    result.items.append({"field_id":SUMMARY_TYPE,"status":"READY","value":new,"applied_value":old,"applied_diff":"CHANGED"})
+    edit=derive_observed_edit(lesson,applied,result,actual)
+    if direction=="unknown":assert edit is None
+    else:
+        _,guard,values,_=edit
+        assert valid_observed_guard(guard)
+        assert values["summary"]=="제공 방식: "+new+"\n대상자: 초보자"
+        expected={"description":"초보자",**({"min":1,"max":1} if new=="개인레슨" else {})}
+        assert values["packages"][0]["participants"]==expected
+
+@pytest.mark.parametrize("invalid", [None, "different_region", "non_negotiable", "unknown_detail", "stale_projection", "duplicate_offline"])
+def test_observed_offline_detail_preserves_same_region_and_other_schedule(invalid):
+    from app.services.kmong_delta import OFFLINE_MODE, ONLINE_MODE, OFFLINE_REGION, OFFLINE_NEGOTIABLE, OFFLINE_DETAIL
+    lesson,applied,result,actual=make()
+    actual.update({OFFLINE_MODE:True,ONLINE_MODE:True,OFFLINE_NEGOTIABLE:True,OFFLINE_REGION:"관악/동작",OFFLINE_DETAIL:"서울대"})
+    prior=applied["content"]["lesson"]
+    prior["platform_source"]={"kmong":{"common_location":{"offline":True,"online":True,"region":"관악/동작","detail":"서울대","negotiable":True,"online_meeting_place":"Zoom"}}}
+    schedule=[{"location":{"mode":"IN_PERSON","region":"관악/동작 서울대","negotiable":True,"address_visibility":"REGION_ONLY"},"available_times":[{"day":"THU","start":"18:30","end":"20:30"}]},{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"}}]
+    prior["packages"][0]["schedule"]=schedule
+    proposed="신림" if invalid!="unknown_detail" else "미확인"
+    result.items.append({"field_id":OFFLINE_DETAIL,"status":"READY","value":proposed,"applied_value":"서울대","applied_diff":"CHANGED"})
+    if invalid=="different_region":actual[OFFLINE_REGION]="강남/서초"
+    if invalid=="non_negotiable":actual[OFFLINE_NEGOTIABLE]=False
+    if invalid=="stale_projection":prior["platform_source"]["kmong"]["common_location"]["detail"]="사당"
+    if invalid=="duplicate_offline":schedule.append(deepcopy(schedule[0]))
+    edit=derive_observed_edit(lesson,applied,result,actual)
+    if invalid:
+        assert edit is None
+    else:
+        rows,guard,values,_=edit
+        assert valid_observed_guard(guard)
+        assert guard["context"]=={OFFLINE_MODE:True,ONLINE_MODE:True,OFFLINE_NEGOTIABLE:True,OFFLINE_REGION:"관악/동작"}
+        assert values["packages"][0]["schedule"][0]["location"]["region"]=="관악/동작 신림"
+        assert values["packages"][0]["schedule"][0]["available_times"]==schedule[0]["available_times"]
+        assert values["packages"][0]["schedule"][1]==schedule[1]
+        assert values["platform_source"]["kmong"]["common_location"]["detail"]=="신림"
+        assert values["platform_source"]["kmong"]["common_location"]["online_meeting_place"]=="Zoom"
+
+@pytest.mark.parametrize("invalid",[None,"not_absent","wrong_switch","wrong_source","missing_pair"])
+def test_address_activation_requires_known_negotiation_and_absent_address(invalid):
+    from app.services.kmong_delta import OFFLINE_MODE, ONLINE_MODE, OFFLINE_REGION, OFFLINE_NEGOTIABLE, OFFLINE_DETAIL, OFFLINE_ADDRESS
+    lesson,applied,result,actual=make()
+    actual.update({OFFLINE_MODE:True,ONLINE_MODE:True,OFFLINE_NEGOTIABLE:True,OFFLINE_REGION:"관악/동작",OFFLINE_DETAIL:"신림"})
+    prior=applied["content"]["lesson"]
+    prior["platform_source"]={"kmong":{"common_location":{"offline":True,"online":True,"region":"관악/동작","detail":"신림","negotiable":True,"online_meeting_place":"Zoom"}}}
+    schedule=[{"location":{"mode":"IN_PERSON","region":"관악/동작 신림","negotiable":True,"address_visibility":"REGION_ONLY"},"available_times":[{"day":"THU","start":"18:30","end":"20:30"}]},{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"}}]
+    prior["packages"][0]["schedule"]=schedule
+    result.items.append({"field_id":OFFLINE_NEGOTIABLE,"status":"READY","value":False,"applied_value":True,"applied_diff":"CHANGED"})
+    result.items.append({"field_id":OFFLINE_ADDRESS,"status":"READY","value":"QA test address","applied_value":None,"applied_diff":"CHANGED"})
+    if invalid=="not_absent":actual[OFFLINE_ADDRESS]="Different"
+    if invalid=="wrong_switch":actual[OFFLINE_NEGOTIABLE]=False
+    if invalid=="wrong_source":schedule[0]["location"]["address"]="Existing"
+    if invalid=="missing_pair":result.items.pop()
+    edit=derive_observed_edit(lesson,applied,result,actual)
+    if invalid:
+        assert edit is None
+    else:
+        _,guard,values,_=edit
+        assert valid_observed_guard(guard)
+        assert guard["before"][OFFLINE_ADDRESS] is None
+        assert guard["after"][OFFLINE_NEGOTIABLE] is False
+        assert values["packages"][0]["schedule"][0]["location"]=={"mode":"IN_PERSON","region":"관악/동작 신림","negotiable":False,"address_visibility":"FULL_ADDRESS","address":"QA test address"}
+        assert values["packages"][0]["schedule"][0]["available_times"]==schedule[0]["available_times"]
+        assert values["platform_source"]["kmong"]["common_location"]["address"]=="QA test address"
+
+@pytest.mark.parametrize("invalid",[None,"unknown_detail","missing_detail_change","stale_address"])
+def test_pinned_region_transition_keeps_nonnegotiated_address(invalid):
+    from app.services.kmong_delta import OFFLINE_MODE, ONLINE_MODE, OFFLINE_REGION, OFFLINE_NEGOTIABLE, OFFLINE_DETAIL, OFFLINE_ADDRESS
+    lesson,applied,result,actual=make()
+    actual.update({OFFLINE_MODE:True,ONLINE_MODE:True,OFFLINE_NEGOTIABLE:False,OFFLINE_REGION:"관악/동작",OFFLINE_DETAIL:"신림",OFFLINE_ADDRESS:"QA address"})
+    prior=applied["content"]["lesson"]
+    prior["platform_source"]={"kmong":{"common_location":{"offline":True,"online":True,"region":"관악/동작","detail":"신림","negotiable":False,"address":"QA address","online_meeting_place":"Zoom"}}}
+    schedule=[{"location":{"mode":"IN_PERSON","region":"관악/동작 신림","negotiable":False,"address_visibility":"FULL_ADDRESS","address":"QA address"}},{"location":{"mode":"ONLINE","online_meeting_place":"Zoom"}}]
+    prior["packages"][0]["schedule"]=schedule
+    result.items.extend([{"field_id":OFFLINE_REGION,"status":"READY","value":"강남/서초","applied_value":"관악/동작","applied_diff":"CHANGED"},{"field_id":OFFLINE_DETAIL,"status":"READY","value":"강남" if invalid!="unknown_detail" else "미확인","applied_value":"신림","applied_diff":"CHANGED"}])
+    if invalid=="missing_detail_change":result.items.pop()
+    if invalid=="stale_address":actual[OFFLINE_ADDRESS]="Different"
+    edit=derive_observed_edit(lesson,applied,result,actual)
+    if invalid:assert edit is None
+    else:
+        _,guard,values,_=edit
+        assert valid_observed_guard(guard)
+        assert guard["context"][OFFLINE_ADDRESS]=="QA address"
+        assert values["packages"][0]["schedule"][0]["location"]["region"]=="강남/서초 강남"
+        assert values["packages"][0]["schedule"][0]["location"]["address"]=="QA address"
+        assert values["platform_source"]["kmong"]["common_location"]["region"]=="강남/서초"

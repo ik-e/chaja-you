@@ -167,3 +167,45 @@ test('크몽 공통 관측값은 상품에 복제하지 않고 저장하며 입�
   assert.deepEqual(updated.content.lesson.packages, original.lesson.packages);
   valid(updated.content);
 });
+
+
+test('nested curriculum round-trip, material reindex and explicit safe legacy migration',async()=>{
+ const {toForm,readForm,migrateLegacyCurriculum}=await import('../../src/core/lesson-schema.js');
+ const original={lesson:{packages:[{curriculum:{items:[{title:'호흡',description:'호흡 연습'}],stages:[{title:'기초',item_indices:[0]}],classes:[{title:'첫 회',item_indices:[0]}]}}]}};
+ const form=toForm(original), links=[{url:'https://example.test/a.png',purpose:'curriculum_image',targets:['/lesson/packages/0/curriculum/items/0']}];
+ assert.deepEqual(readForm(form,links).content,original);
+ assert.equal(migrateLegacyCurriculum(form.packages[0],links,0),true);
+ let got=readForm(form,links);
+ assert.equal(got.errors.size,0);
+ assert.deepEqual(got.content.lesson.packages[0].curriculum,{classes:[{title:'첫 회',stages:[{title:'기초 · 호흡',description:'호흡 연습'}]}]});
+ assert.deepEqual(got.links[0].targets,['/lesson/packages/0/curriculum/classes/0/stages/0']);
+ assert.deepEqual(readForm(toForm(got.content),got.links).content,got.content);
+ const ambiguous=toForm({lesson:{packages:[{curriculum:{items:[{title:'A'},{title:'B'}],stages:[{title:'S',item_indices:[0,1]}]}}]}});
+ const before=structuredClone(ambiguous);
+ assert.equal(migrateLegacyCurriculum(ambiguous.packages[0],[],0),false);
+ assert.deepEqual(ambiguous,before);
+});
+
+test('explicit class count creates exact round slots and never discards filled or attached rounds',async()=>{
+ const {blankPackage,syncRounds,readForm,blankForm}=await import('../../src/core/lesson-schema.js');
+ const p=blankPackage();p.count='4';
+ assert.equal(syncRounds(p),true);assert.equal(p.rounds.length,4);
+ assert.equal(p.rounds.every(r=>r.stages.length===0),true);
+ p.rounds[3].stages.push({title:'실전',description:'연습'});
+ p.count='2';assert.equal(syncRounds(p),false);assert.equal(p.rounds.length,4);
+ let f=blankForm();f.packages=[p];assert.match(readForm(f).errors.get('packages.0.count'),/초과 회차/);
+ p.rounds[3].stages=[];const links=[{url:'https://example.test/image.png',purpose:'curriculum_image',targets:['/lesson/packages/0/curriculum/classes/3/stages/0']}];
+ assert.equal(syncRounds(p,links),false);assert.equal(p.rounds.length,4);
+ assert.equal(syncRounds(p,[]),true);assert.equal(p.rounds.length,2);
+ assert.equal(readForm(f).content.lesson.packages[0].curriculum,undefined);
+ assert.equal(readForm(f).content.lesson.packages[0].pricing.class_count,2);
+});
+
+test('correction paths distinguish nested rounds and legacy links, exact public contact control',()=>{
+ const content={lesson:{packages:[{curriculum:{classes:[{title:'첫 회',stages:[{title:'호흡',description:'연습'}]}]}}]}};
+ assert.equal(fieldForPointer('/latest/lesson/packages/0/curriculum',content),'packages.0.rounds');
+ assert.equal(fieldForPointer('/latest/lesson/packages/0/curriculum/classes/0/title',content),'packages.0.rounds.0.title');
+ assert.equal(fieldForPointer('/latest/lesson/packages/0/curriculum/classes/0/stages/0/description',content),'packages.0.rounds.0.stages.0.description');
+ assert.equal(fieldForPointer('/latest/lesson/packages/0/curriculum/stages/1/item_indices/0'),'packages.0.stages.1.items');
+ assert.equal(fieldForPointer('/latest/profile/contacts/0/public'),'contacts.0.public');
+});

@@ -57,7 +57,7 @@ export async function lessonsPage({ api, desk, toast, route, lessonId, lessons, 
   const side = createSide({ guide: 'lesson', onGo: (m) => view.goTo(m), onUnlink: (m) => view.unlink(m), sheetAction: () => { sheetButton = button('플랫폼 선택', { grade: 'primary', onClick: () => view.next() }); return sheetButton; } });
   side.syncAction = (from) => { sheetButton.textContent = from.textContent; sheetButton.disabled = from.disabled; };
   view = createEditView({
-    api, toast, names, lesson: now, side, fix, initialOperation, pending: desk.registering(lessonId), lastWork: desk.lastWorkOf, onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },
+    api, toast, names, platforms:platforms.data??[], platformScope:pendingFlow?.from?.platform_id??null, lesson: now, side, fix, initialOperation, pending: desk.registering(lessonId), lastWork: desk.lastWorkOf, onProgress: progress, onTitle: (text) => { page.title = title(text); if (page.element?.isConnected) document.title = page.title; },
     async onSaved(saved) {
       now = saved; desk.lessonSaved(saved); progress(made);
       if (location.hash === NEW) history.replaceState(null, '', `#/lessons/${saved.lesson_id}`);

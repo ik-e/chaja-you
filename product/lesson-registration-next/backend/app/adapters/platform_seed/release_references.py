@@ -13,7 +13,7 @@ from app.services.operations.digest import canonical_digest
 
 # Exact generations independently verified by local owner CRUD and read tests.
 REVIEWED_RELEASE_PINS = {
-    "https://kmong.com": (15, "6daeb1ae20aac6697884550c9dda6ca01ff4c08917c9f2ce76b842741fcbeda3"),
+    "https://kmong.com": (18, "f3f48ff3d21b3460873b940f2ded926565663a3c307fe0d5c19088a4a37962c2"),
     "https://soomgo.com": (6, "a71489d3842840509d6c5109fd663dd95a6ff1130e2c22d21b2101b4eddae59b"),
     "https://prompie.com": (4, "ae1be9bcb02c8ed7ca2dafcc6a4ae8ee4b0e5bb735ceca3905eefac13a6e8a67"),
     "https://hiphopplaya.com": (3, "38260af74e11ebd1cde1d088283ccf0dc8343ce477ea451ab284444c139768ad"),

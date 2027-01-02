@@ -2,9 +2,7 @@ import { button, linkButton, setButtonBusy } from '../button.js';
 import { tabStore } from '../../core/prefs.js';
 import { openDataConsent } from '../policy-notice.js';
 import { el } from '../dom.js';
-import { guideContent } from '../guide.js';
 import { askConsent, askRetire } from '../overlays/account.js';
-import { createPanel } from '../panels.js';
 import { policyNav } from '../policy-links.js';
 import { createShell } from '../shell.js';
 
@@ -48,19 +46,20 @@ export function settingsPage({ api, settings, toast, onLogout, onRetired, privac
     else modal.setBusy(false, r.code === 'CONFLICT' ? '진행 중인 업무가 있어 탈퇴하지 못했습니다. 업무가 끝난 뒤 다시 시도해 주세요.' : '탈퇴하지 못했습니다. 잠시 후 다시 시도해 주세요.', { error: true });
   }
 
-  const back = () => linkButton('레슨으로 돌아가기', { grade: 'primary', href: '#/lessons' });
+  const back = () => linkButton('레슨으로 돌아가기', { grade: 'secondary', href: '#/lessons' });
   const card = (title, ...children) => el('section', { class: 'ui-card' }, el('h2', {}, title), ...children);
+  const caution = (title, message, action, extraClass = '') => el('div', { class: 'account-caution ' + extraClass }, el('div', { class: 'account-caution__copy' }, el('h3', {}, title), el('p', { class: 'ui-sub' }, message)), action);
   const policies = policyNav();
   const { element } = createShell({
-    current: 'account', right: createPanel({ side: 'right', title: '이 화면 가이드', content: guideContent('settings'), sheetAction: back }),
-    footStart: [button('계정 탈퇴', { grade: 'danger-entry', onClick: () => askRetire(retire) })], footEnd: [button('로그아웃', { grade: 'secondary', onClick: onLogout }), back()],
+    current: 'account',
+    footEnd: [back()],
     main: [
       el('header', { class: 'page-head' }, el('span', { class: 'page-head__script', 'aria-hidden': 'true', hidden:true }, 'account'), el('h1', {}, '계정')),
       el('section', { class: 'ui-card' }, el('div', { class: 'switch-row' }, el('h2', { id: 'keep-title' }, '플랫폼 인증 정보 보관'), state, toggle),
-        el('p', { class: 'ui-sub', id: 'keep-note' }, '켜면 로그인 상태를 보관하고 등록물을 정기적으로 확인합니다.'), slot),
+        el('p', { class: 'ui-sub', id: 'keep-note' }, '켜면 로그인 상태를 보관하고 등록물을 정기적으로 확인합니다. 꺼도 대행업무를 이용할 수 있으며 필요하면 다시 로그인합니다.'), slot),
       card('주의사항',
-        el('h3', {}, '로그아웃'), el('p', { class: 'ui-sub' }, '공용 PC에서는 작업이 끝나면 로그아웃해 주세요. 이미 승인한 업무는 취소되지 않습니다. 로그인을 기다리던 플랫폼은 시작하지 못한 것으로 끝납니다.'),
-        el('h3', {}, '계정 탈퇴'), el('p', { class: 'ui-sub' }, '계정과 레슨이 폐기되며 되돌릴 수 없습니다. 플랫폼에 올린 등록물은 지워지지 않습니다.')),
+        caution('로그아웃', '공용 PC에서는 작업이 끝나면 로그아웃해 주세요. 이미 승인한 업무는 취소되지 않습니다. 로그인을 기다리던 플랫폼은 시작하지 못한 것으로 끝납니다.', button('로그아웃', { grade: 'secondary', onClick: onLogout })),
+        caution('계정 탈퇴', '계정과 레슨이 폐기되며 되돌릴 수 없습니다. 플랫폼에 올린 등록물은 지워지지 않습니다.', button('계정 탈퇴', { grade: 'danger-entry', onClick: () => askRetire(retire) }), 'account-caution--danger')),
       policies && card('약관과 개인정보', policies),
     ],
   });

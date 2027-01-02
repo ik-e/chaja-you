@@ -122,16 +122,28 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
                 limitations.append("TIMETABLE_ROWS_UNCONFIRMED")
         if count==1:
             schedule = {"available_times": slots} if slots else {}
-            # One package is an unambiguous association. The native editor
-            # must explicitly show online selected AND offline deselected.
-            # Keep the original platform-source record as well; do not invent
-            # addresses or copy a common location to several packages.
-            if common_location.get("online") is True and common_location.get("offline") is False:
-                schedule["location"] = {"mode": "ONLINE"}
-                if common_location.get("online_meeting_place"):
-                    schedule["location"]["online_meeting_place"] = common_location["online_meeting_place"]
-            if schedule:
-                packages[0]["schedule"]=[schedule]
+            # A single package has an unambiguous native common-place association.
+            # Explicit region + detail + negotiation facts are needed to import offline.
+            places = []
+            offline = common_location.get("offline")
+            online = common_location.get("online")
+            if offline is True and isinstance(common_location.get("region"), str) and isinstance(common_location.get("detail"), str) and type(common_location.get("negotiable")) is bool:
+                negotiated = common_location["negotiable"]
+                if negotiated or common_location.get("address"):
+                    places.append({"mode": "IN_PERSON", "region": common_location["region"]+" "+common_location["detail"],
+                                   "negotiable": negotiated, "address_visibility": "REGION_ONLY" if negotiated else "FULL_ADDRESS",
+                                   **({"address": common_location["address"]} if not negotiated else {})})
+            if online is True and type(offline) is bool:
+                places.append({"mode": "ONLINE", **({"online_meeting_place": common_location["online_meeting_place"]}
+                                                      if common_location.get("online_meeting_place") else {})})
+            schedules=[]
+            if places:
+                schedules=[{"location": place} for place in places]
+                schedules[0].update(schedule)
+            elif schedule:
+                schedules=[schedule]
+            if schedules:
+                packages[0]["schedule"]=schedules
             if kind=="개인레슨":
                 packages[0]["participants"]={"min":1,"max":1}
             elif kind=="그룹교육":
@@ -157,7 +169,8 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
         if get("KMONG-P08.2.1-F01") is True or get("KMONG-P08.2.1-F01-ONLINE") is True:
             if count != 1:
                 limitations.append("LOCATION_PACKAGE_ASSOCIATION_LOST")
-            elif not (common_location.get("online") is True and common_location.get("offline") is False):
+            elif ((common_location.get("offline") is True and not any(r.get("location", {}).get("mode") == "IN_PERSON" for r in packages[0].get("schedule", [])))
+                  or (common_location.get("online") is True and not any(r.get("location", {}).get("mode") == "ONLINE" for r in packages[0].get("schedule", [])))):
                 limitations.append("LOCATION_MAPPING_UNCONFIRMED")
         lesson["packages"]=packages
     else:
@@ -171,6 +184,11 @@ def project_kmong_form(form: JsonObject) -> ImportProjection | None:
             limitations.append("PREPARATION_PACKAGE_ASSOCIATION_LOST")
     if source:
         lesson["platform_source"]={"kmong":source}
+    from app.adapters.browser.kmong_curriculum_image import FIELD as CURRICULUM_IMAGE
+    if get(CURRICULUM_IMAGE):
+        # Persisted filename/row identity is observed; the displayed generic icon
+        # is not an asset URL. Do not attach it or invent a package association.
+        limitations.append("CURRICULUM_IMAGE_SOURCE_NOT_IMPORTABLE")
     from app.services.lesson.materials import media_reference
     media_urls=[];media_roles={}
     for key,kind in (("KMONG-P08.2-F03","image"),("KMONG-P08.2-F04","image"),("KMONG-P08.2-F05","video")):
@@ -454,7 +472,10 @@ def project_soomgo_form(form: JsonObject) -> ImportProjection | None:
         ("homepage", "facebook", "x", "instagram", "blog", "kakaostory"),
         strict=True,
     ))
-    education = {"SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR"}
+    from app.services.lesson.soomgo_education_candidate import (
+        EDUCATION_RECORDS_FIELD, observed_education_records, education_to_credential,
+    )
+    education = {"SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR", EDUCATION_RECORDS_FIELD}
     preferences = {f"SOOMGO-PREF-{i:02d}" for i in range(1, 17)}
     from app.services.lesson.soomgo_fields import FAQ_QUESTIONS
     faq_fields = {f"SOOMGO-QNA-{i}": q for i,q in enumerate(FAQ_QUESTIONS,1)}
@@ -486,6 +507,16 @@ def project_soomgo_form(form: JsonObject) -> ImportProjection | None:
         links.append({"kind":role.upper(),"url":value})
     if links:
         content.setdefault("profile", {})["public_links"] = links
+    if EDUCATION_RECORDS_FIELD in form:
+        # Full, date-preserving observation is mutually exclusive with legacy
+        # scalars. No native identity or proof URL is retained in lesson data.
+        if {"SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR"} & set(form):
+            return None
+        try:
+            facts = observed_education_records(form[EDUCATION_RECORDS_FIELD])
+        except ValueError:
+            return None
+        content.setdefault("profile", {})["credentials"] = [education_to_credential(f) for f in facts]
     school, major = (form.get("SOOMGO-EDUCATION-SCHOOL"), form.get("SOOMGO-EDUCATION-MAJOR"))
     for value, maximum in ((school, 50), (major, 20)):
         if value not in (None, "") and (not isinstance(value, str) or not value.strip() or len(value)>maximum or "\n" in value or "\r" in value):

@@ -50,6 +50,11 @@ def reference_text_mappings(row, platform_id: int) -> tuple[LessonTextMapping, .
         from app.adapters.browser.soomgo_services import UPDATE_FIELDS
 
         destinations = {k: "soomgo:" + k for k in UPDATE_FIELDS}
+        if version == 7:
+            from app.adapters.browser.soomgo_education_write_candidate import education_write_reference
+            from app.services.lesson.soomgo_education_candidate import EDUCATION_RECORDS_FIELD
+            if education_write_reference(reference):
+                destinations[EDUCATION_RECORDS_FIELD] = "soomgo:" + EDUCATION_RECORDS_FIELD
     elif row.homepage_url == "https://kmong.com":
         from app.adapters.browser.writer import create_readback_selectors, kmong_create_list_readback
 
@@ -58,6 +63,9 @@ def reference_text_mappings(row, platform_id: int) -> tuple[LessonTextMapping, .
             return ()
         destinations.update({r.field_id: f"kmong-edit:{r.field_id}" for r in rules.rules
                              if r.binding and r.binding.get("page_url", "").startswith("https://kmong.com/my-gigs/edit/")})
+        from app.adapters.browser.kmong_curriculum_image import FIELD, curriculum_reference
+        if curriculum_reference(reference):
+            destinations[FIELD] = f"kmong-edit:{FIELD}"
     else:
         return ()
     mappings=tuple(LessonTextMapping(platform_id, version, rules.digest, key, dest) for key, dest in destinations.items())
@@ -176,6 +184,19 @@ def approved_text_plan(
         from app.services.kmong_delta import valid_guard, PRICE, TITLE
         guard = pins["kmong_delta_guard"]
         values = pins.get("kmong_delta_values")
+        if isinstance(guard,dict) and guard.get("version")==3:
+            from app.services.kmong_media_delta import valid_media_guard, CURRICULUM_FIELD
+            if (not valid_media_guard(guard) or pins.get("operation")!="UPDATE" or len(items)!=1
+                    or items[0].get("field_id")!=guard["field"] or items[0].get("value")!=guard["after"]
+                    or items[0].get("expected_previous")!=guard["before"] or items[0].get("kmong_delta_guard")!=guard
+                    or items[0].get("status") not in ("READY","NEEDS_CONFIRM") or len(basis.get("material_files",[]))!=1):
+                return None
+            if guard["field"]==CURRICULUM_FIELD and items[0].get("row_bindings")!=[guard["row_binding"]]:
+                return None
+            matches=[m for m in mappings if m.platform_id==basis["platform_id"] and m.reference_version==pins["reference_version"]
+                     and m.rules_blob==pins.get("rules_blob") and m.field_id==guard["field"] and m.destination=="kmong-edit:"+guard["field"]]
+            if len(matches)!=1:return None
+            return TextPlan(tuple(items),{}, {guard["field"]:matches[0].destination})
         if isinstance(guard, dict) and guard.get("version") == 2:
             from app.services.kmong_delta import valid_observed_guard
             if (not valid_observed_guard(guard) or pins.get("operation") != "UPDATE"
@@ -248,6 +269,27 @@ def approved_text_plan(
                          and m.rules_blob == pins.get("rules_blob") and m.destination.startswith("soomgo:")}
     if items and any(i["field_id"] in soomgo_candidates for i in items):
         from app.services.import_projection import project_soomgo_form
+        from app.services.lesson.soomgo_education_candidate import EDUCATION_RECORDS_FIELD, single_education_delta
+        if any(i.get("field_id") == EDUCATION_RECORDS_FIELD for i in items):
+            from app.adapters.browser.soomgo_education_write_candidate import BINDING, VALUE_TYPE
+            if (len(items) != 1 or EDUCATION_RECORDS_FIELD not in soomgo_candidates
+                    or pins.get("reference_version") != 7 or pins.get("operation") != "UPDATE"):
+                return None
+            row = items[0]
+            if (row.get("binding") != BINDING or row.get("value_type") != VALUE_TYPE
+                    or row.get("status") != "READY" or row.get("when_runtime_checks")):
+                return None
+            try:
+                _, previous, desired = single_education_delta(row.get("expected_previous"), row.get("value"))
+                if previous.ongoing or desired.ongoing:
+                    return None
+            except ValueError:
+                return None
+            projected = project_soomgo_form({EDUCATION_RECORDS_FIELD: row["value"]})
+            if projected is None:
+                return None
+            return TextPlan(tuple(items), {}, {EDUCATION_RECORDS_FIELD: soomgo_candidates[EDUCATION_RECORDS_FIELD]},
+                            projected.content.get("profile", {}))
         facts = {}
         for row in items:
             k = row["field_id"]

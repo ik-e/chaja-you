@@ -30,23 +30,23 @@ appSuite('I1 계정', (t, { page, count, focused, lowContrast, text, until, seen
     }
   });
   test('S34 로그아웃: 탭 저장소 0건, 로그인 화면으로, 뒤로 가도 계정 화면이 나오지 않는다', async () => {
-    await account(); await page.run(() => sessionStorage.setItem('cju.example', '1')); await page.click('.app-foot .ui-btn--secondary'); await seen('.login'); assert.equal(await at(), '/login/?state=signed-out'); assert.equal(await page.run(() => sessionStorage.length), 0); assert.equal(called('A04'), 1); assert.equal(called('A01'), 0);
+    await account(); await page.run(() => sessionStorage.setItem('cju.example', '1')); await page.click('.account-caution .ui-btn--secondary'); await seen('.login'); assert.equal(await at(), '/login/?state=signed-out'); assert.equal(await page.run(() => sessionStorage.length), 0); assert.equal(called('A04'), 1); assert.equal(called('A01'), 0);
     await page.run(() => history.back()).catch(() => {}); await page.go(`${t.server.origin}/#/settings`); await seen('.login'); assert.equal(await count('.switch'), 0);
   });
   test('로그아웃을 확인하지 못하면 개인 화면을 지우고 다시 로그아웃을 보인다', async () => {
-    for (const [when, kind] of [['before', 'drop'], ['after', 'html'], ['before', 'CSRF_INVALID']]) { await account(); t.server.fail('A04', when, kind); await page.click('.app-foot .ui-btn--secondary'); await seen('.login'); assert.equal(await at(), '/login/?state=logout-unknown'); assert.equal(await text('.ui-alert .ui-btn'), '다시 로그아웃'); assert.equal(await count('.switch'), 0); assert.doesNotMatch(await text('.login'), /로그아웃했습니다/); }
+    for (const [when, kind] of [['before', 'drop'], ['after', 'html'], ['before', 'CSRF_INVALID']]) { await account(); t.server.fail('A04', when, kind); await page.click('.account-caution .ui-btn--secondary'); await seen('.login'); assert.equal(await at(), '/login/?state=logout-unknown'); assert.equal(await text('.ui-alert .ui-btn'), '다시 로그아웃'); assert.equal(await count('.switch'), 0); assert.doesNotMatch(await text('.login'), /로그아웃했습니다/); }
     await page.click('.ui-alert .ui-btn'); await until('확인', async () => /로그아웃했습니다/.test(await text('.ui-alert')));
   });
   test('탈퇴: 처음 초점은 취소, 성공하면 완료를 알린다', async () => {
-    await account(); await page.click('.app-foot .ui-btn--danger-entry'); assert.equal(await focused(), '취소'); assert.match(await text('dialog'), /복구할 수 없습니다[\s\S]*등록물은 지워지지 않습니다/); await page.key('Enter'); assert.equal(called('A03'), 0); await closed();
-    await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await seen('.login'); assert.equal(await at(), '/login/?state=retired'); assert.equal(called('A03'), 1); assert.match(await text('.login .ui-alert'), /탈퇴했습니다/);
+    await account(); assert.equal(await count('.app-foot .ui-btn--danger-entry'),0); assert.equal(await count('.app-foot button.ui-btn--secondary'),0); assert.equal(await count('.account-caution'),2); await page.click('.account-caution--danger .ui-btn--danger-entry'); assert.equal(await focused(), '취소'); assert.equal(await count('dialog .retire-warning'),1); assert.match(await text('dialog'), /계정을 영구 탈퇴할까요/); assert.match(await text('dialog'), /복구할 수 없습니다[\s\S]*등록물은 지워지지 않습니다/); await page.key('Enter'); assert.equal(called('A03'), 0); await closed();
+    await page.click('.account-caution--danger .ui-btn--danger-entry'); await confirm('danger'); await seen('.login'); assert.equal(await at(), '/login/?state=retired'); assert.equal(called('A03'), 1); assert.match(await text('.login .ui-alert'), /탈퇴했습니다/);
   });
   test('탈퇴 충돌과 처리되지 않은 실패는 창에 이유를 남긴다', async () => {
-    await account(); t.server.fail('A03', 'before', 'CONFLICT'); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await until('충돌', async () => /진행 중인 업무가 있어 탈퇴하지 못했습니다/.test(await text('dialog'))); t.server.fail('A03', 'before', 'UNAVAILABLE'); await confirm('danger'); await until('실패', async () => /탈퇴하지 못했습니다. 잠시 후/.test(await text('dialog'))); assert.equal(t.server.state.retired, false);
+    await account(); t.server.fail('A03', 'before', 'CONFLICT'); await page.click('.account-caution--danger .ui-btn--danger-entry'); await confirm('danger'); await until('충돌', async () => /진행 중인 업무가 있어 탈퇴하지 못했습니다/.test(await text('dialog'))); t.server.fail('A03', 'before', 'UNAVAILABLE'); await confirm('danger'); await until('실패', async () => /탈퇴하지 못했습니다. 잠시 후/.test(await text('dialog'))); assert.equal(t.server.state.retired, false);
   });
   test('탈퇴 여부를 모르면 단정하지 않고, 다시 로그인하면 그 계정의 지금 상태만 보인다', async () => {
     for (const [when, kind] of [['after', 'MUTATION_UNKNOWN'], ['before', 'drop']]) {
-      await account(); t.server.fail('A03', when, kind); await page.click('.app-foot .ui-btn--danger-entry'); await confirm('danger'); await seen('.login__google button'); assert.equal(await at(), '/login/?state=retire-unknown'); assert.match(await text('.login .ui-alert'), /탈퇴됐는지 확인하지 못했습니다/); assert.doesNotMatch(await text('.login'), /탈퇴했습니다/); assert.equal(await page.run(() => sessionStorage.length), 0);
+      await account(); t.server.fail('A03', when, kind); await page.click('.account-caution--danger .ui-btn--danger-entry'); await confirm('danger'); await seen('.login__google button'); assert.equal(await at(), '/login/?state=retire-unknown'); assert.match(await text('.login .ui-alert'), /탈퇴됐는지 확인하지 못했습니다/); assert.doesNotMatch(await text('.login'), /탈퇴했습니다/); assert.equal(await page.run(() => sessionStorage.length), 0);
       await page.click('.login__google button'); if (when === 'after') await until('거절', async () => /탈퇴한 계정입니다/.test(await text('.login .ui-alert'))); else await seen('.lesson-list');
       assert.doesNotMatch(await text('#root'), /탈퇴되지 않았습니다|탈퇴가 처리/); assert.equal(await page.run(() => sessionStorage.length), 0); assert.equal(called('A03'), 1);
     }
@@ -58,7 +58,7 @@ appSuite('I1 계정', (t, { page, count, focused, lowContrast, text, until, seen
   test('조회 실패, 가이드, 이동, 폭별 배치와 대비', async () => {
     await start('#/settings'); t.server.fail('A02', 'before', 'INTERNAL_ERROR'); await page.go(`${t.server.origin}/?x#/settings`); await seen('.focus-page .ui-alert--error'); await page.click('.focus-page .ui-btn--primary'); await seen('.switch');
     for (const w of [360, 860, 1440]) { await account({ size: [w, 740], saved: w === 860 }); assert.ok(await page.run(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${w}px`); assert.deepEqual(await lowContrast(), [], `${w}px`); }
-    assert.equal(await count('.panel--right .guide-box'), 2); assert.equal(await page.run(() => document.querySelector('.app-nav__account').getAttribute('aria-current')), 'page'); assert.equal(await count('.panel--left'), 0); assert.equal(await count('.app-main details'),0); assert.equal(await count('.policy-links a'),2);
-    await page.click('.app-foot .ui-btn--primary'); await until('레슨', async () => (await at()).endsWith('#/lessons')); await until('제목 초점', async () => (await page.run(() => document.activeElement.id)) === 'main'); assert.deepEqual(page.errors, []); assert.deepEqual(t.server.contractErrors, []);
+    assert.equal(await count('.panel--right,.app-guide,.guide-box'), 0); assert.equal(await page.run(() => document.querySelector('.app-nav__account').getAttribute('aria-current')), 'page'); assert.equal(await count('.panel--left'), 0); assert.equal(await count('.app-main details'),0); assert.equal(await count('.policy-links a'),2);
+    await page.click('.app-foot a.ui-btn--secondary'); await until('레슨', async () => (await at()).endsWith('#/lessons')); await until('제목 초점', async () => (await page.run(() => document.activeElement.id)) === 'main'); assert.deepEqual(page.errors, []); assert.deepEqual(t.server.contractErrors, []);
   });
 });

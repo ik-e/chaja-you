@@ -71,3 +71,14 @@
 
 .ob-end { display: flex; flex-wrap: wrap; gap: var(--sp-8) var(--sp-16); align-items: center; justify-content: center; }
 .ob-end p { margin: 0; }
+
+/* Account caution actions stay next to their respective consequence. */
+.account-caution { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-12); }
+.account-caution + .account-caution { border-top: 1px solid var(--c-line); padding-top: var(--sp-12); }
+.account-caution__copy { display: grid; gap: var(--sp-4); overflow-wrap: anywhere; }
+.account-caution--danger h3 { color: var(--c-danger-ink); }
+.retire-warning { display: grid; gap: var(--sp-8); padding: var(--sp-12); border: 1px solid var(--c-danger); border-radius: var(--r-12); background: var(--c-danger-bg); color: var(--c-danger-ink); }
+@media (max-width: 540px) {
+  .account-caution { grid-template-columns: minmax(0, 1fr); }
+  .account-caution > .ui-btn { justify-self: end; }
+}

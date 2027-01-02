@@ -70,7 +70,30 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
                     absent(key, "unknown")
                 else:
                     present(key, mode)
+            elif key in {"KMONG-P08.2.1-F01", "KMONG-P08.2.1-F01-ONLINE"} and reference.get("version", 0) >= 16:
+                offs = page.locator('#GIG_PLACE input[type=radio][value="offline"]')
+                ons = page.locator('#GIG_PLACE input[type=radio][value="online"]')
+                if offs.count() != ons.count() or not 1 <= offs.count() <= 2:
+                    raise ValueError("unconfirmed location rows")
+                flags = [(offs.nth(i).is_checked(), ons.nth(i).is_checked()) for i in range(offs.count())]
+                if any(a == b for a, b in flags) or len(set(flags)) != len(flags):
+                    raise ValueError("unconfirmed location mode")
+                present(key, any(row[0 if key.endswith("F01") else 1] for row in flags))
             elif kind=="file[]":
+                if key == "KMONG-P08.2-F05":
+                    # The pinned native gallery exposes saved MP4 names, not a
+                    # downloadable source URL. Observe identities without inventing URLs.
+                    from app.adapters.browser.write_plan import kmong_file_readback
+                    from app.adapters.browser.writer import _video_gallery_names
+                    selector = kmong_file_readback(reference, key)
+                    names = _video_gallery_names(page, execution_selector(selector)) if selector else None
+                    if names is None:
+                        absent(key, "unknown")
+                    elif names:
+                        present(key, [{"file_name": name} for name in names])
+                    else:
+                        absent(key)
+                    continue
                 module={"KMONG-P08.2-F03":"MAIN_GALLERY","KMONG-P08.2-F04":"IMAGE_GALLERY"}.get(key)
                 if module is None:absent(key,"unsupported");continue
                 selector=f"css=#{module} button > img[alt][src]"
@@ -148,6 +171,32 @@ def read_kmong_form(page, reference, title, categories, timeout_ms):
                 elif v=="" and key!="KMONG-P08.2.1-ONLINE-PLACE":absent(key)
                 else:present(key,v)
         except (PlaywrightError,ValueError,TypeError):absent(key,"unknown")
+    from app.adapters.browser.kmong_curriculum_image import FIELD, ROW, curriculum_reference
+    if curriculum_reference(reference):
+        try:
+            entries=[]
+            descriptions=values.get("KMONG-P08.5-F04",{}).get("value")
+            if not isinstance(descriptions,list):
+                absent(FIELD,"unknown")
+            else:
+                for index,description in enumerate(descriptions):
+                    row=page.locator(ROW.replace("{index}",str(index)))
+                    if row.count()!=1:
+                        raise ValueError("curriculum row not unique")
+                    img=row.locator('img[data-testid="thumbnail-img"]')
+                    if img.count()==0:
+                        continue
+                    if img.count()!=1:
+                        raise ValueError("curriculum image not unique")
+                    name=img.get_attribute("title");source=img.get_attribute("src")
+                    if (not isinstance(name,str) or not re.fullmatch(r"[A-Za-z0-9_-]+\.(?:png|jpe?g)",name,re.I)
+                            or len(name)>255 or source!="https://static.cdn.kmong.com/assets/icon/file/etc@2x.png"):
+                        raise ValueError("curriculum filename not confirmed")
+                    entries.append({"row_index":index,"file_name":name})
+                if entries:present(FIELD,entries)
+                else:absent(FIELD)
+        except (PlaywrightError,ValueError,TypeError):
+            absent(FIELD,"unknown")
     return values
 
 

@@ -1,15 +1,16 @@
+import { COMMON_IMAGE } from '../support/common-image.mjs';
 
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, before } from 'node:test';
-import { appSuite } from '../support/gallery-suite.mjs';
+import { appSuite, continuePlatformPrecheck } from '../support/gallery-suite.mjs';
 import { FULL, lesson, uuid } from '../support/sample-lessons.mjs';
 appSuite('Material purpose UI', (t, {page, until, seen, start, called, type, text}) => {
-let dir;before(async()=>{dir=await mkdtemp(join(tmpdir(),'cju-purpose-'));await writeFile(join(dir,'sample.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64'));await writeFile(join(dir,'sample.mp4'),Buffer.from('00000018667479706d703432000000006d70343269736f6d','hex'));});after(()=>rm(dir,{recursive:true,force:true}));
+let dir;before(async()=>{dir=await mkdtemp(join(tmpdir(),'cju-purpose-'));await writeFile(join(dir,'sample.png'),COMMON_IMAGE);await writeFile(join(dir,'sample.mp4'),Buffer.from('00000018667479706d703432000000006d70343269736f6d','hex'));});after(()=>rm(dir,{recursive:true,force:true}));
 const panel=(purpose,target='/lesson')=>'[data-material-purpose="'+purpose+'"][data-material-target="'+target+'"]';
-const press=(label,inside='#root')=>page.run((l,s)=>{const e=[...document.querySelectorAll(s+' button')].find(x=>x.checkVisibility() && x.textContent.trim()===l);if(!e)throw Error(l);e.click();},label,inside);
+const press= async (label,inside='#root')=> {await page.run((l,s)=>{const e=[...document.querySelectorAll(s+' button')].find(x=>x.checkVisibility() && x.textContent.trim()===l);if(!e)throw Error(l);e.click();},label,inside);if(label==="플랫폼 선택")await continuePlatformPrecheck(page);};
 const choose=async(purpose,name,target='/lesson')=>{
 const sel=panel(purpose,target);await page.run((s)=>{const box=document.querySelector(s);for(let n=box;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;if(box.querySelector('details'))box.querySelector('details').open=true;},sel);const {root}=await page.send('DOM.getDocument');const {nodeId}=await page.send('DOM.querySelector',{nodeId:root.nodeId,selector:sel+' input[type=file]'});await page.send('DOM.setFileInputFiles',{nodeId,files:[join(dir,name)]});await until('upload done',async()=>/업로드 완료/.test(await text(sel+' .file-list')));};
 test('불러온 자료의 구조화된 용도와 Vimeo 주소가 각 입력 영역에 나타난다',async()=>{

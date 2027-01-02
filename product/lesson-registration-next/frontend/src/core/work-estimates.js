@@ -11,3 +11,11 @@ export function estimateWork(name, operation) {
   const upper = UPPER[name]?.[operation];
   return upper ? `약 ${upper}초` : null;
 }
+
+export function estimateTotalWork(names,operation) {
+  if(!names.length)return null;
+  const seconds=names.map(name=>UPPER[name]?.[operation]);
+  if(seconds.some(s=>!s))return null;
+  const total=seconds.reduce((sum,s)=>sum+s,0),min=Math.floor(total/60),rest=total%60;
+  return '약 '+(min?min+'분'+(rest?' '+rest+'초':''):total+'초');
+}

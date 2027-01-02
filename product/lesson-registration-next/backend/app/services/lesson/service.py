@@ -18,7 +18,7 @@ from app.services.file_cleanup import cleanup_fenced
 from app.services.identity.service import IdentityService
 from app.services.lesson.files import FileService
 from app.services.lesson.materials import (
-    MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets, youtube_reference, media_reference, restore_imported_material_purposes,
+    MaterialError, merge_snapshot_materials, remove_snapshot_pointers, validate_material_targets, public_video_reference, restore_imported_material_purposes,
 )
 from app.services.lesson.observations import lesson_observations
 from app.services.operations.conflicts import ensure_no_active_effect
@@ -87,7 +87,7 @@ class LessonService:
             if file_id is None:
                 if "original_filename" in material:
                     raise Unprocessable("Original filename is available only for uploaded files.")
-                if material.get("purpose") is not None and not (material["purpose"] == "intro_video" and (youtube_reference(material["url"]) or (material["url"] in attached and media_reference(material["url"], "video") == material["url"]))):
+                if material.get("purpose") is not None and not (material["purpose"] == "intro_video" and public_video_reference(material["url"])):
                     raise Unprocessable("Invalid material source for purpose.")
                 continue
             if material["url"] not in attached:
@@ -180,9 +180,6 @@ class LessonService:
             self._guard_cleanup_fences(uow, account_id, file_locks)
             ensure_no_active_effect(uow, account_id, str(lesson_id))
             existing = restore_imported_material_purposes(row, uow.operations.get)
-            attached={m["url"] for m in existing}
-            if any(m.get("purpose")=="intro_video" and media_reference(m["url"],"video")==m["url"] and m["url"] not in attached for m in materials):
-                raise Unprocessable("Imported video reference no longer belongs to this lesson.")
             merged = _merged(existing, materials, snapshot)
             new = replace(row, materials=merged, **{snapshot: content})
             _validated(merged, _row_view(new))

@@ -87,6 +87,7 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
                 route.fulfill(status=200,body="ok");return
             if req.method=="POST" and parts.path=="/mock-save":
                 writes.append("edit")
+                state["edit_reads_before_save"] = state["edit_reads"]
                 if mode=="partial":
                     route.abort();return
                 if mode != "readback_mismatch": state.update(json.loads(req.post_data))
@@ -188,6 +189,11 @@ def test_same_detail_save_is_used_for_create_and_update(monkeypatch, mode, borro
         assert result.claim_record_id==command.claim_record_id
         assert not result.effects
         return
+    if mode=="create":
+        # The borrowed flow retains the initial editor, rather than opening
+        # a second document before save. Independent post-save proof remains.
+        assert state["edit_reads_before_save"] == (1 if borrowed else 2)
+        assert state["edit_reads"] > state["edit_reads_before_save"]
     if mode=="missing_toast":
         assert state["edit_reads"]==2
         assert result.claim_record_id==command.claim_record_id

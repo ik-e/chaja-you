@@ -184,7 +184,26 @@ def read_own_soomgo_profile_form(page, reference, target_url):
     own_url=open_own_soomgo_profile(page,reference)
     if own_url is None or urlsplit(own_url).path!=urlsplit(target_url).path:
         return None
-    return read_soomgo_public_form(page,reference,own_url)
+    form = read_soomgo_public_form(page, reference, own_url)
+    if form is None:
+        return None
+    if reference.get("version") == 7:
+        from app.adapters.browser.soomgo_education_read_candidate import (
+            education_read_reference, public_education_projection, read_own_education_projection,
+            EDUCATION_RECORDS_FIELD,
+        )
+        if education_read_reference(reference):
+            try:
+                public = public_education_projection(page)
+            except (PlaywrightError, ValueError):
+                return None
+            records = read_own_education_projection(page, reference, own_url, public_projection=public)
+            if records is None:
+                return None
+            form.pop("SOOMGO-EDUCATION-SCHOOL", None)
+            form.pop("SOOMGO-EDUCATION-MAJOR", None)
+            form[EDUCATION_RECORDS_FIELD] = records
+    return form
 
 def plan_soomgo_profile_update(before, desired, *, offered_categories=None, selectable_categories=None):
     """Build explicit changed-field groups for one profile. No external writes.

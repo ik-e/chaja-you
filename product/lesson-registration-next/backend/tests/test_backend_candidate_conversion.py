@@ -646,19 +646,20 @@ def test_current_runtime_mappings_match_all_six_pinned_references():
             schema = components[schema["$ref"].rsplit("/", 1)[-1]]
         return schema
     def common_path_exists(path):
-        schema = dereference(components["DB_Lesson_Content"])
-        for segment in path.strip("/").split("/"):
-            array = segment.endswith("[]")
-            key = segment[:-2] if array else segment
-            schema = dereference(schema)
-            if key not in schema.get("properties", {}):
-                return False
-            schema = dereference(schema["properties"][key])
+        def walk(schema,segments):
+            schema=dereference(schema)
+            if not segments:return True
+            if "oneOf" in schema:return any(walk(branch,segments) for branch in schema["oneOf"])
+            segment,*rest=segments
+            array=segment.endswith("[]")
+            key=segment[:-2] if array else segment
+            if key not in schema.get("properties",{}):return False
+            child=dereference(schema["properties"][key])
             if array:
-                if schema.get("type") != "array":
-                    return False
-                schema = dereference(schema["items"])
-        return True
+                if child.get("type")!="array":return False
+                child=child["items"]
+            return walk(child,rest)
+        return walk(components["DB_Lesson_Content"],path.strip("/").split("/"))
     for seed in seeds:
         entries = rules[seed["homepage_url"]]
         assert entries and len({r.field_id for r in entries}) == len(entries)

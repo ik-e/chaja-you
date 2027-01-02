@@ -180,3 +180,132 @@ def test_full_detail_reads_only_active_grades(monkeypatch, mode):
             assert result["KMONG-P08.3.1-F10"]["value"]==[False]*count
             for key in ("F03","F05","F06","F07","F08"):
                 assert len(result["KMONG-P08.3.1-"+key]["value"])==count
+
+
+@pytest.mark.parametrize("gallery, expected", [
+    ('<div id="VIDEO_GALLERY"><p>(1/6)</p><span>stored.mp4</span></div>', {"state":"present", "value":[{"file_name":"stored.mp4"}]}),
+    ('<div id="VIDEO_GALLERY"><p>(0/6)</p></div>', {"state":"absent"}),
+    ('<div id="VIDEO_GALLERY"><p>(2/6)</p><span>stored.mp4</span></div>', {"state":"unknown"}),
+])
+def test_full_detail_reads_pinned_video_names_without_inventing_urls(monkeypatch, gallery, expected):
+    from app.adapters.browser.kmong_detail import read_kmong_form
+    seed_dir = Path(__file__).parents[2] / "app/adapters/platform_seed"
+    ref = json.loads((seed_dir/"references/kmong.json").read_text(encoding="utf8"))["reference"]
+    monkeypatch.setattr(writer, "_open_kmong_edit_sections", lambda *_: True)
+    channel = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel=channel, headless=True)
+        except Error:
+            pytest.skip("test browser unavailable")
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        page.set_content(gallery)
+        result = read_kmong_form(page, ref, "Title", ["A", "B", "C"], 500)
+        browser.close()
+    assert result["KMONG-P08.2-F05"] == expected
+
+
+
+def test_guarded_curriculum_compiles_only_existing_row_and_native_readback(monkeypatch):
+    from app.adapters.browser.write_plan import compile_write_plan
+    from app.services.kmong_delta import CURRICULUM, CURRICULUM_IMAGE
+    seed_dir = Path(__file__).parents[2] / "app/adapters/platform_seed"
+    ref = json.loads((seed_dir/"references/kmong.json").read_text(encoding="utf8"))["reference"]
+    rules = {r.field_id:r for s in candidate_rule_sets() if s.platform_key=="https://kmong.com" for r in s.rules}
+    guard={"version":2,"title":"Title","categories":["A","B","C"],"before":{CURRICULUM:["old content"]},"after":{CURRICULUM:["new content"]},"names":["Basic"],"context":{CURRICULUM_IMAGE:[{"row_index":0,"file_name":"stored.png"}]}}
+    row={"field_id":CURRICULUM,"destination":"kmong-edit:"+CURRICULUM,"binding":rules[CURRICULUM].binding,"value":guard["after"][CURRICULUM],"expected_previous":guard["before"][CURRICULUM],"kmong_delta_guard":guard}
+    command=WriteCommand(41,9,3,LinkedDetail(1,UUID(int=1),"https://kmong.com/gig/123"),Purpose.UPDATE,ref["version"],inputs=(row,),expected_effects=("EXTERNAL_UPDATE",))
+    plan=compile_write_plan(command,ref,own_list_links=["https://kmong.com/my-gigs/edit/123?rootCategoryId=1&subCategoryId=2&thirdCategoryId=3"])
+    assert len(plan.inputs)==1 and plan.inputs[0].add_selector is None
+    assert plan.inputs[0].selector.endswith('curriculums.0.description"]')
+    monkeypatch.setattr(writer,"_open_kmong_edit_sections",lambda *_:True)
+    channel = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
+    with sync_playwright() as pw:
+        try: browser=pw.chromium.launch(channel=channel,headless=True)
+        except Error: pytest.skip("test browser unavailable")
+        page=browser.new_page(); page.route("**/*",lambda route:route.abort())
+        page.set_content('<textarea name="CURRICULUM.valueData.curriculums.0.description">old content</textarea>')
+        assert page.locator(plan.inputs[0].selector).count()==1
+        page.locator(plan.inputs[0].selector).fill(plan.inputs[0].value)
+        assert page.locator(plan.inputs[0].selector).input_value()=="new content"
+        browser.close()
+
+
+
+def test_guarded_timetable_compiles_only_existing_slots():
+    from app.adapters.browser.write_plan import compile_write_plan
+    from app.services.kmong_delta import TIMETABLE
+    seed_dir = Path(__file__).parents[2] / "app/adapters/platform_seed"
+    ref = json.loads((seed_dir/"references/kmong.json").read_text(encoding="utf8"))["reference"]
+    rules = {r.field_id:r for s in candidate_rule_sets() if s.platform_key=="https://kmong.com" for r in s.rules}
+    day,start,end=TIMETABLE
+    guard={"version":2,"title":"Title","categories":["A","B","C"],"before":{day:["수"],start:["18:00"]},"after":{day:["목"],start:["18:30"]},"names":["Basic"],"context":{end:["20:00"]}}
+    inputs=tuple({"field_id":key,"binding":rules[key].binding,"value":guard["after"][key],"expected_previous":guard["before"][key],"kmong_delta_guard":guard} for key in (day,start))
+    cmd=WriteCommand(41,9,3,LinkedDetail(1,UUID(int=1),"https://kmong.com/gig/123"),Purpose.UPDATE,ref["version"],inputs=inputs,expected_effects=("EXTERNAL_UPDATE",))
+    plan=compile_write_plan(cmd,ref,own_list_links=["https://kmong.com/my-gigs/edit/123?rootCategoryId=1&subCategoryId=2&thirdCategoryId=3"])
+    assert len(plan.inputs)==2 and all(x.add_selector is None for x in plan.inputs)
+    assert [x.field_id for x in plan.inputs]==[day,start]
+    assert all('@role="combobox"' in x.selector for x in plan.inputs)
+
+@pytest.mark.parametrize("mode", ["closed", "open", "ambiguous", "wrong_options", "same"])
+def test_kmong_observed_recruitment_multiselect(mode):
+    from app.adapters.browser.write_plan import PlannedInput
+    channel = os.environ.get("CHAJA_TEST_BROWSER_CHANNEL") or None
+    with sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(channel=channel, headless=True)
+        except Error:
+            pytest.skip("test browser unavailable")
+        page = browser.new_page()
+        page.route("**/*", lambda route: route.abort())
+        choices = ["개인레슨", "그룹교육", "기업강의"]
+        initial = choices[:2] if mode == "ambiguous" else choices[:1]
+        if mode == "wrong_options":
+            choices[-1] = "Other"
+        fixture = """
+        <div id="METADATA"><div id="control" style="width:200px; height:40px">
+        <p class="truncate"></p><input role="combobox" readonly
+        id="react-select-gig-metadata-0-input" aria-expanded="false"></div>
+        <div id="menu"></div></div>
+        <script>
+        const choices = CHOICES, selected = new Set(INITIAL);
+        const control = document.querySelector('#control'), menu = document.querySelector('#menu');
+        const input = control.querySelector('input'), label = control.querySelector('p');
+        const close = () => {menu.innerHTML=''; input.setAttribute('aria-expanded','false');};
+        function render() {
+          label.textContent = [...selected].join(', ');
+          menu.innerHTML = '';
+          if(input.getAttribute('aria-expanded') !== 'true') return;
+          choices.forEach((name,i) => {
+            const option=document.createElement('div');
+            option.id='react-select-gig-metadata-0-option-'+i;
+            option.setAttribute('role','option'); option.setAttribute('aria-selected', String(selected.has(name)));
+            option.textContent = name;
+            option.onclick=()=> {
+              selected.has(name) ? selected.delete(name) : selected.add(name);
+              if(CLOSE_AFTER) close();
+              render();
+            };
+            menu.append(option);
+          });
+        }
+        control.onclick=()=> {input.setAttribute('aria-expanded','true'); render();};
+        input.onkeydown=e=> {if(e.key==='Escape') close();};
+        render();
+        </script>
+        """.replace("CHOICES", json.dumps(choices, ensure_ascii=False)).replace(
+            "INITIAL", json.dumps(initial, ensure_ascii=False)).replace(
+            "CLOSE_AFTER", "false" if mode == "open" else "true")
+        page.set_content(fixture)
+        desired = "개인레슨" if mode == "same" else "그룹교육"
+        locator = page.locator("#METADATA input")
+        if mode == "ambiguous":
+            assert not writer._replace_kmong_recruitment_type(page, locator, ", ".join(initial), desired)
+        else:
+            result = writer._replace_kmong_recruitment_type(page, locator, initial[0], desired)
+            assert result is (mode != "wrong_options")
+        assert writer._selected_combobox(locator) == (
+            desired if mode in {"closed", "open", "same"} else ", ".join(initial)
+        )
+        browser.close()

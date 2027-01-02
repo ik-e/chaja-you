@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { fileProblem, fileSize, internalFileId, uploadFile } from '../../src/core/file-upload.js';
+import { lessonImageDimensionsProblem, lessonMediaGroupProblem, lessonImageProblem, LESSON_IMAGE_TYPES, fileProblem, fileSize, internalFileId, uploadFile } from '../../src/core/file-upload.js';
 import { materialAt, uuid } from '../support/sample-lessons.mjs';
 
 const file = (text = 'hello', type = 'image/png') => new File([text], 'a.png', { type });
@@ -28,4 +28,20 @@ test('MP4는 500MB까지, 이미지는 10MB까지 검증한다', () => {
   assert.equal(fileProblem({ type: 'video/mp4', size: 500 * 1024 * 1024 }), null);
   assert.match(fileProblem({ type: 'video/mp4', size: 500 * 1024 * 1024 + 1 }), /500MB/);
   assert.match(fileProblem({ type: 'image/png', size: 10 * 1024 * 1024 + 1 }), /10MB/);
+});
+
+test('new lesson images have one common PNG/JPEG format; legacy storage contract remains intact',()=>{assert.deepEqual(LESSON_IMAGE_TYPES,['image/png','image/jpeg']);assert.equal(lessonImageProblem({type:'image/png',size:100}),null);assert.equal(lessonImageProblem({type:'image/jpeg',size:100}),null);assert.match(lessonImageProblem({type:'image/webp',size:100}),/PNG 또는 JPEG/);assert.equal(fileProblem({type:'image/webp',size:100}),null);});
+
+test('올리오 공통 자료 규격은 파일 용량·실제 크기·항목별 개수·영상 총량을 제한한다',()=>{
+ const mb=1024**2;
+ assert.equal(lessonImageProblem({type:'image/png',size:5*mb}),null);
+ assert.match(lessonImageProblem({type:'image/png',size:5*mb+1}),/5MB/);
+ for(const [w,h] of [[652,488],[2000,3000]])assert.equal(lessonImageDimensionsProblem(w,h),null);
+ for(const [w,h] of [[651,488],[652,487],[2001,488],[652,3001]])assert.match(lessonImageDimensionsProblem(w,h),/652/);
+ for(const [purpose,max] of Object.entries({cover_image:4,detail_image:9,curriculum_image:1,intro_video:6})){
+  assert.equal(lessonMediaGroupProblem(purpose,Array(max-1).fill({size:1}),{size:1}),null);
+  assert.match(lessonMediaGroupProblem(purpose,Array(max).fill({size:1}),{size:1}),/최대/);
+ }
+ assert.equal(lessonMediaGroupProblem('intro_video',[{size:400*mb}],{size:100*mb}),null);
+ assert.match(lessonMediaGroupProblem('intro_video',[{size:400*mb}],{size:100*mb+1}),/합계/);
 });

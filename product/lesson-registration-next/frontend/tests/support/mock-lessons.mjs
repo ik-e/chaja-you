@@ -1,3 +1,4 @@
+import { videoReference } from '../../src/core/youtube.js';
 // 레슨(L01~L07)과 자료(F01, F02), 저장소 대역. 저장본별 연결만 바꾸는 규칙은 서버(services/lesson)와 같다.
 import { createHash, randomUUID } from 'node:crypto';
 import { FILE_ORIGIN, summaryOf } from './sample-lessons.mjs';
@@ -14,13 +15,13 @@ export function lessonHandlers(state, MockError) {
     for (const m of materials) {
       if (seen.has(m.url)) throw new MockError('UNPROCESSABLE'); seen.add(m.url);
       const prior = l.materials.find((x) => x.url === m.url); if (prior && prior.purpose !== m.purpose) throw new MockError('UNPROCESSABLE','자료의 용도를 바꾸려면 새 자료를 업로드해 주세요.');
-      if (m.purpose && m.targets.some((t) => m.purpose === 'curriculum_image' ? !/^\/(draft|latest)\/lesson\/packages\/\d+\/curriculum(?:\/items\/(?:0|[1-9][0-9]*))?$/.test(t) : t !== `/${kind}/lesson`)) throw new MockError('UNPROCESSABLE','자료 용도에 맞지 않는 위치입니다.');
+      if (m.purpose && m.targets.some((t) => m.purpose === 'curriculum_image' ? !/^\/(draft|latest)\/lesson\/packages\/\d+\/curriculum(?:\/items\/(?:0|[1-9][0-9]*)|\/classes\/(?:0|[1-9][0-9]*)\/stages\/(?:0|[1-9][0-9]*))?$/.test(t) : t !== `/${kind}/lesson`)) throw new MockError('UNPROCESSABLE','자료 용도에 맞지 않는 위치입니다.');
       if (m.targets.some((t) => !t.startsWith(`/${kind}/`))) throw new MockError('UNPROCESSABLE', '자료는 저장하는 저장본에만 연결할 수 있고 URL이 중복될 수 없습니다.');
       const file = m.url.startsWith(FILE_ORIGIN) && !l.materials.some((x) => x.url === m.url) ? state.files.get(m.url.split('/').at(-1)) : undefined;
       if (m.purpose) {
         const facts = state.files.get(m.url.split('/').at(-1));
         const internal = m.url.startsWith(FILE_ORIGIN);
-        const valid = m.purpose === 'intro_video' ? (internal ? facts?.media_type === 'video/mp4' : /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(m.url)) : internal && facts?.media_type?.startsWith('image/');
+        const valid = m.purpose === 'intro_video' ? (internal ? facts?.media_type === 'video/mp4' : videoReference(m.url) === m.url) : internal && facts?.media_type?.startsWith('image/');
         if (!valid) throw new MockError('UNPROCESSABLE', '자료 용도에 맞는 파일 또는 URL이 아닙니다.');
       }
       if (file && !file.bytes) throw new MockError('CONFLICT', '업로드가 끝나지 않은 파일이 있습니다.');

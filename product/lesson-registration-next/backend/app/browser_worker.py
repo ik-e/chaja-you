@@ -256,8 +256,10 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         values,origins,"CHAJAYOU_TEST_SOOMGO_QUOTE_WORKBENCH_ENABLED")
     dev_soomgo_quote=_soomgo_dev_candidate_enabled(values,origins)
     if local_soomgo_quote or dev_soomgo_quote:
-        from app.adapters.browser.soomgo_quote import load_active_quote_reference
-        quote_reference=load_active_quote_reference()
+        from app.adapters.browser.soomgo_quote import load_active_quote_reference, load_local_education_reference
+        from app.services.reference.service import local_soomgo_education_validation_enabled
+        education_local = local_soomgo_education_validation_enabled(values, origins)
+        quote_reference=load_local_education_reference() if education_local else load_active_quote_reference()
         soomgo_quote_pin=(quote_reference["version"],canonical_digest(quote_reference))
 
     from app.adapters.browser.admission import BrowserAdmission, AdmissionDeferred
@@ -624,6 +626,11 @@ def create_browser_worker_app(env: dict[str, str] | None = None) -> FastAPI:
         enabled_for_platform = (
             write_enabled and urlsplit(profile.origin).hostname in write_hosts
         )
+        if profile.origin=="https://kmong.com" and (body.reference_version>=19 or body.reference.get("version",0)>=19):
+            from app.adapters.platform_seed.kmong_media_candidate import candidate_write_allowed,is_restore,local_candidate_enabled
+            enabled_for_platform=(enabled_for_platform and (
+                local_candidate_enabled(values) and body.reference_version==20 and is_restore(body.reference)
+                or candidate_write_allowed(body.reference,body.reference_version,body.target,body.purpose,body.inputs,values)))
         if profile.origin=="https://soomgo.com":
             import re
             from app.adapters.browser.soomgo_quote import quote_bookmark_id

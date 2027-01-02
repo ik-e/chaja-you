@@ -353,7 +353,8 @@ def _kmong_service_process(values: list[Any]) -> str:
     for package in packages:
         if not isinstance(package, dict):
             continue
-        items = (package.get("curriculum") or {}).get("items", [])
+        from app.services.lesson.curriculum import stage_rows
+        items = [{"title": (" · ".join(t for t in (parent,title) if isinstance(t,str) and t.strip())), "description": description} for _,parent,title,description in stage_rows(package.get("curriculum") or {})] if (package.get("curriculum") or {}).get("classes") and any("stages" in x for x in package["curriculum"]["classes"]) else (package.get("curriculum") or {}).get("items", [])
         lines = []
         for index, item in enumerate(items, 1):
             if isinstance(item, dict) and isinstance(item.get("title"), str) and item["title"].strip():
@@ -391,9 +392,8 @@ def _kmong_services(values: list[Any]) -> list[str]:
         return _kmong_summary_items(values, "서비스 내용")
     except UnresolvedMapping:
         # Prefer structured common lesson facts when no explicit platform text exists.
-        facts = values[1] if len(values) > 1 else None
-        if not isinstance(facts, list) or not facts or not all(isinstance(v, str) and v.strip() for v in facts):
-            raise
+        facts = [v for part in values[1:] if isinstance(part,list) for v in part]
+        if not facts or not all(isinstance(v,str) and v.strip() for v in facts):raise
         return list(dict.fromkeys(v.strip() for v in facts))
 
 
@@ -455,6 +455,12 @@ def _package_curriculum(values: list[Any]) -> list[str]:
         curriculum = package.get("curriculum", {})
         if not isinstance(curriculum, dict):
             raise TransformError("package curriculum must be an object")
+        from app.services.lesson.curriculum import nested_classes,curriculum_text_rows
+        if nested_classes(curriculum):
+            for _,value in curriculum_text_rows(curriculum):
+                if value and value not in seen:
+                    result.append(value);seen.add(value)
+            continue
         items = curriculum.get("items", [])
         groups = [*curriculum.get("stages", []), *curriculum.get("classes", [])]
         if not isinstance(items, list) or not isinstance(groups, list):
@@ -839,8 +845,9 @@ def _prompie_composition(values: list[Any], *, details: bool) -> str:
     curriculum = package.get("curriculum")
     if isinstance(curriculum, dict):
         curriculum_lines = []
+        from app.services.lesson.curriculum import nested_classes,curriculum_text_rows
         for key in ("items", "stages", "classes"):
-            rows = curriculum.get(key, [])
+            rows = [text for _,text in curriculum_text_rows(curriculum)] if nested_classes(curriculum) and key=="items" else ([] if nested_classes(curriculum) else curriculum.get(key, []))
             if isinstance(rows, list):
                 for row in rows:
                     if isinstance(row, str) and row.strip():
@@ -949,7 +956,8 @@ def _board_lesson_sections(values: list[Any]) -> list[str]:
         if type(lo) is int and type(hi) is int:
             lines.append("인원: "+(f"{lo}명" if lo==hi else f"{lo}~{hi}명"))
         curriculum=package.get("curriculum") or {}
-        items=curriculum.get("items") or []
+        from app.services.lesson.curriculum import flattened_items
+        items=flattened_items(curriculum) or []
         if items:
             entries=[]
             for row in items:
@@ -1066,6 +1074,18 @@ def _prompie_single_price(values: list[Any]) -> str:
 def _prompie_stage_rows(values: list[Any], *, title: bool) -> list[str]:
     package=_one_package(values)
     curriculum=package.get("curriculum") or {}; groups=curriculum.get("stages");items=curriculum.get("items")
+    from app.services.lesson.curriculum import nested_classes,stage_rows
+    if nested_classes(curriculum):
+        stages=list(stage_rows(curriculum))
+        if not 1<=len(stages)<=10:raise UnresolvedMapping("1 to 10 stages required")
+        output=[]
+        for _,_,name,description in stages:
+            value=name if title else description
+            if not isinstance(value,str) or not value.strip() or len(value)>(50 if title else 1000):
+                raise UnresolvedMapping("stage title or description unavailable")
+            output.append(value)
+        return output
+
     # The editor permits a flat ordered curriculum. Each explicit item can
     # become one stage without inventing a title, content or membership.
     if not groups and not curriculum.get("classes") and isinstance(items, list):
@@ -1482,15 +1502,19 @@ def _kmong_location_value(values: list[Any], field: str) -> Any:
                 public=lines[0].split(" | ")
             return _kmong_common_location_value(common, public, field)
     if not locations or any(
-        not isinstance(location, dict) or location != locations[0]
+        not isinstance(location, dict) or location.get("mode") not in {"IN_PERSON", "ONLINE"}
         for location in locations
     ):
-        raise UnresolvedMapping("Kmong location must be consistent across packages")
-    location = locations[0]
+        raise UnresolvedMapping("Kmong location mode is unconfirmed")
+    by_mode = {mode: [location for location in locations if location["mode"] == mode]
+               for mode in ("IN_PERSON", "ONLINE")}
+    if any(group and any(location != group[0] for location in group) for group in by_mode.values()):
+        raise UnresolvedMapping("Kmong shared location must match across packages for each mode")
     if field == "online":
-        return True if location.get("mode") == "ONLINE" else _MISSING
-    if location.get("mode") != "IN_PERSON":
-        raise UnresolvedMapping("Kmong offline location is unavailable")
+        return True if by_mode["ONLINE"] else _MISSING
+    if not by_mode["IN_PERSON"]:
+        return _MISSING
+    location = by_mode["IN_PERSON"][0]
     if field == "offline":
         return True
     if field == "negotiable":
@@ -1506,12 +1530,20 @@ def _kmong_location_value(values: list[Any], field: str) -> Any:
         return address
     region = location.get("region", "")
     tokens = set(re.findall(r"[가-힣]+", region))
+    from app.services.kmong_location_data import KMONG_REGION_DETAILS
+    districts=[]
+    if tokens & {"관악구", "동작구", "관악", "동작"}: districts.append("관악/동작")
+    if tokens & {"강남구", "서초구", "강남", "서초"}: districts.append("강남/서초")
+    if len(districts)>1: raise UnresolvedMapping("Ambiguous Kmong district")
     if field == "region":
-        if tokens & {"관악구", "동작구", "관악", "동작"}:
-            return "관악/동작"
-        return region
-    if tokens & {"서울대입구", "서울대입구역", "서울대"}:
+        return districts[0] if districts else region
+    if (not districts or districts==["관악/동작"]) and tokens & {"서울대입구", "서울대입구역", "서울대"}:
         return "서울대"
+    # Only explicitly observed dependent options; no inferred geography.
+    if len(districts)==1:
+        parts=region.strip().split()
+        if len(parts)>=2 and parts[-1] in KMONG_REGION_DETAILS[districts[0]]:
+            return parts[-1]
     raise UnresolvedMapping("Kmong district option is unconfirmed")
 
 
@@ -1542,7 +1574,7 @@ def _kmong_online_place(values: list[Any]) -> Any:
     locations = values[0] if values else []
     common = values[1] if len(values) > 1 else None
     if not locations:
-        if isinstance(common, dict) and common.get("online") is True and common.get("offline") is False:
+        if isinstance(common, dict) and common.get("online") is True and type(common.get("offline")) is bool:
             return common.get("online_meeting_place", _MISSING)
         return _MISSING
     if not isinstance(locations, list) or any(not isinstance(loc, dict) for loc in locations):
@@ -1550,7 +1582,7 @@ def _kmong_online_place(values: list[Any]) -> Any:
     online = [loc for loc in locations if loc.get("mode") == "ONLINE"]
     if not online:
         return _MISSING
-    if len(online) != len(locations) or len({loc.get("online_meeting_place", "") for loc in online}) != 1:
+    if len({loc.get("online_meeting_place", "") for loc in online}) != 1:
         raise UnresolvedMapping("online places must match the confirmed common control")
     value = online[0].get("online_meeting_place", "")
     if not isinstance(value, str):
@@ -1987,6 +2019,10 @@ class ConversionEngine:
                 return ConversionResult("FAILED", None, [], [], None,
                                         error={"code": "CONV_RULES_MISSING", "retryable": False})
             if request.purpose is Purpose.UPDATE:
+                from app.adapters.browser.kmong_curriculum_image import FIELD as CURRICULUM_IMAGE
+                if any(row["field_id"] == CURRICULUM_IMAGE for row in items):
+                    unresolved.append({"target":CURRICULUM_IMAGE,"field_name":"Curriculum image",
+                        "reason_code":"CURRICULUM_IMAGE_WRITE_UNVERIFIED","owner":"R03","impact":"verification"})
                 rules = {rule.field_id: rule for rule in self._rules.get(request.snapshot.homepage_url).rules}
                 # An existing listing need not satisfy every CREATE-required field.
                 # Preserve an unresolved input only when its common source did not change;
@@ -2026,6 +2062,13 @@ class ConversionEngine:
                                 applied = [x["url"] for x in applied]
                         if applied is not _MISSING and type(applied) is not type(row["value"]):
                             applied = _MISSING
+                        if (row["field_id"] == "KMONG-P08.2.1-F05" and applied is _MISSING
+                                and request.observed_fields.get("KMONG-P08.2.1-F02") is True
+                                and any(r.get("field_id") == "KMONG-P08.2.1-F02" and r.get("value") is False for r in items)):
+                            # A true negotiation switch makes the address inapplicable.
+                            # The native writer must recheck that fact and the absent
+                            # address control before changing either of these fields.
+                            applied = None
                     else:
                         try:
                             applied = self._code_value(rule, (request.applied or {}).get("content"))
@@ -2052,6 +2095,12 @@ class ConversionEngine:
         if getattr(request.snapshot, "homepage_url", None) == "https://soomgo.com" and request.purpose is Purpose.UPDATE:
             from app.adapters.browser.soomgo_services import UPDATE_FIELDS, PUBLIC_PROFILE_PATTERN
             import re
+            from app.adapters.browser.soomgo_education_write_candidate import education_write_reference, BINDING, VALUE_TYPE
+            from app.services.lesson.soomgo_education_candidate import (
+                EDUCATION_RECORDS_FIELD, explicit_education_records, education_to_credential,
+                observed_education_records, single_education_delta,
+            )
+            education_enabled = education_write_reference(request.snapshot.reference)
             form = self.convert_form(request.latest, request.snapshot.platform_id, snapshot=request.snapshot, materials=request.materials)
             if form.error:
                 return form
@@ -2066,6 +2115,8 @@ class ConversionEngine:
                 block("SOOMGO_PROFILE_TARGET")
             for row in form.items:
                 field = row["field_id"]
+                if education_enabled and field in {"SOOMGO-EDUCATION-SCHOOL", "SOOMGO-EDUCATION-MAJOR"}:
+                    continue  # V7 uses the exact whole collection delta instead
                 prior = before.get(field, {})
                 value = row.get("value")
                 former = (request.observed_fields.get(field) if isinstance(request.observed_fields, dict)
@@ -2081,6 +2132,29 @@ class ConversionEngine:
                     block(field, row.get("field_name")); continue
                 items.append({**{k:v for k,v in row.items() if k != "form_page"},
                               "applied_value": former, "applied_diff": "CHANGED"})
+            if education_enabled:
+                profile = (request.latest or {}).get("profile", {})
+                credentials = profile.get("credentials") if isinstance(profile, dict) else None
+                supplied = isinstance(credentials, list) and any(
+                    isinstance(c, dict) and c.get("type") == "학력" for c in credentials)
+                if supplied:
+                    try:
+                        observed = request.observed_fields.get(EDUCATION_RECORDS_FIELD) if isinstance(request.observed_fields, dict) else None
+                        prior_facts = observed_education_records(observed)
+                        next_facts = explicit_education_records(credentials)
+                        former = [education_to_credential(f) for f in prior_facts]
+                        value = [education_to_credential(f) for f in next_facts]
+                        if former != value:
+                            index, prior, desired = single_education_delta(former, value)
+                            if prior.ongoing or desired.ongoing or items:
+                                raise ValueError("education requires independent completed record update")
+                            items.append({"field_id": EDUCATION_RECORDS_FIELD, "field_name": "학력",
+                                "binding": BINDING, "value_type": VALUE_TYPE, "repeated": False,
+                                "produced_by": "CODE", "sources": [], "status": "READY",
+                                "when_runtime_checks": [], "value": value,
+                                "applied_value": former, "applied_diff": "CHANGED"})
+                    except ValueError:
+                        block(EDUCATION_RECORDS_FIELD, "학력")
             if request.materials:
                 block("SOOMGO_MEDIA_NOT_VERIFIED")
             current_categories = (request.latest or {}).get("lesson", {}).get("keywords")
@@ -2465,6 +2539,17 @@ class ConversionEngine:
                         and item.value == preserved[item.rule.field_id]):
                     continue
                 self._check_value(item)
+                if item.rule.field_id == "KMONG-P08.2.1-F05":
+                    # The observed/pinned address requirement depends on the
+                    # approved negotiation switch, not an unknown external fact.
+                    switch = 'xpath=(//*[@id="GIG_PLACE"]//input[@role="switch"])[{index}]'
+                    expected = {"kind":"value_required","value":True,"when":[{"target":{"locator":switch,"property":"checked"},"expected":False}]}
+                    negotiation = [x for x in items if x.rule.field_id == "KMONG-P08.2.1-F02" and x.status in ("READY","NEEDS_CONFIRM")]
+                    if (list(item.rule.constraints) == [expected] and len(negotiation) == 1
+                            and negotiation[0].value is False and isinstance(item.value,str) and item.value.strip()
+                            and item.constraint_results == [{"kind":"value_required","result":"UNKNOWN"}]):
+                        item.constraint_results = [{"kind":"value_required","result":"PASS"}]
+                        item.unresolved = [u for u in item.unresolved if u.get("reason_code") != "CONSTRAINT_UNKNOWN"]
                 if item.rule.field_id in preserved and item.value != preserved[item.rule.field_id]:
                     item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")
 
@@ -2840,6 +2925,12 @@ class ConversionEngine:
                 if not value:
                     value = _MISSING
             else:
+                if rule.field_id.startswith("KMONG-P08.2.1-") and request.snapshot.reference.get("version", 0) < 17:
+                    locations = _resolve_path_values(request.latest, "/lesson/packages[]/schedule[]/location")
+                    modes = {v.get("mode") for _, v in locations if isinstance(v, dict)}
+                    common = (request.latest or {}).get("lesson", {}).get("platform_source", {}).get("kmong", {}).get("common_location", {})
+                    if modes == {"IN_PERSON", "ONLINE"} or (common.get("online") is True and common.get("offline") is True):
+                        raise UnresolvedMapping("mixed place rows require corrected V17 reference")
                 value = self._code_value(rule, request.latest)
         except UnresolvedMapping:
             item.block("NEEDS_INPUT", "MAPPING_UNCONFIRMED")

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { appSuite } from './gallery-suite.mjs';
+import { appSuite, continuePlatformPrecheck } from './gallery-suite.mjs';
 import { FULL, SUPPORTED, applied, lesson, confirmedWorkListings, short } from './sample-lessons.mjs';
 
 /** 파일이 연결되지 않은 레슨 1(크몽에 연결), 최신본만 있는 레슨 2, 크몽 반영본만 있는 레슨 5 */
@@ -9,7 +9,7 @@ export const workLessons = () => structuredClone([lesson(1, { latest: FULL, appl
 export function workSuite(name, define) {
   appSuite(name, (t, tools) => {
     const { page, text, until, start, called, count } = tools;
-    const press = (label, inside = 'body') => page.run((l, s) => { const top = [...document.querySelectorAll('dialog:modal')].at(-1); const e = [...document.querySelectorAll(`${s} :is(button, a, summary)`)].find((x) => (!top || top.contains(x)) && x.checkVisibility() && (x.textContent.trim() === l || x.getAttribute('aria-label') === l)); if (!e) throw new Error(`버튼 없음: ${l}`); if (e.disabled) throw new Error(`잠긴 버튼: ${l}`); e.focus(); e.click(); }, label, inside);
+    const press = async (label, inside = 'body') => {await page.run((l, s) => { const top = [...document.querySelectorAll('dialog:modal')].at(-1); const e = [...document.querySelectorAll(`${s} :is(button, a, summary)`)].find((x) => (!top || top.contains(x)) && x.checkVisibility() && (x.textContent.trim() === l || x.getAttribute('aria-label') === l)); if (!e) throw new Error(`버튼 없음: ${l}`); if (e.disabled) throw new Error(`잠긴 버튼: ${l}`); e.focus(); e.click(); }, label, inside);if(label==="플랫폼 선택")await continuePlatformPrecheck(page);};
     const shows = (selector, pattern) => until(`${selector} ${pattern}`, async () => pattern.test(await text(selector))); const main = (pattern) => shows('.app-main', pattern); const foot = () => text('.app-foot');
     const works = () => t.server.state.works; const row = (n) => t.server.state.lessons.find((l) => l.lesson_id.endsWith(String(n))); const sent = (id) => t.server.calls.filter((c) => c.id === id).map((c) => JSON.parse(c.body)); const heading = (pattern) => shows('.page-head h1', pattern);
     const go = (hash) => page.run((h) => { location.hash = h; }, hash);

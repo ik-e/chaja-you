@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-const STEPS = ['플랫폼 선택 및 로그인','업무 확정 승인','결과 확인'];
+const STEPS = ['레슨 작성','플랫폼 선택 및 로그인','업무 확정 승인','결과 확인'];
 import { lesson, short, uuid } from '../support/sample-lessons.mjs';
 import { workLessons, workSuite } from '../support/work-suite.mjs';
 
@@ -12,12 +12,12 @@ workSuite('I4 대행 업무: 로그인과 결과', (t, { page, count, text, unti
   test('supported platforms display distinct approximate processing times while running', async () => {
     await run({hold:'running',names:['숨고']});
     await main(/숨고[\s\S]*예상 약 20초/);
-    assert.match(await text('.app-main'),/대기·로그인 시간은 제외/);
+    assert.match(await text('.app-main'),/대기·로그인 시간은 제외/);assert.match(await text('.page-head__meta'),/총 예상 시간[\s\S]*약 20초/);assert.equal(await count('.work-indicator .prep-indicator__symbol'),1);
     works().hold=null;await press('지금 상태 확인','.app-foot');await heading(/결과 확인/);
     assert.equal(await count('.work-estimate'),0);assert.equal(called('W03'),1);clean();
   });
   test('③ 로그인: 창 안에서 열고, 닫아도 업무는 계속되며, 확인되면 스스로 닫힌다', async () => {
-    await run({ hold: 'login' }); await main(/탈잉 로그인이 필요합니다/); assert.match(await text('.app-main'), /1분 \d+초 남음[\s\S]*승인한 곳 1곳[\s\S]*로그인을 기다리고 있습니다/); assert.deepEqual(await primary(), [['탈잉 로그인 열기', false]]); assert.equal(await steps(), 'done done now'); assert.match(await page.run(() => document.querySelector('.mini-step.is-now').title), /탈잉 로그인 대기/); assert.deepEqual(await lowContrast(), []);
+    await run({ hold: 'login' }); await main(/탈잉 로그인이 필요합니다/); assert.match(await text('.app-main'), /1분 \d+초 남음[\s\S]*승인한 곳 1곳[\s\S]*로그인을 기다리고 있습니다/); assert.deepEqual(await primary(), [['탈잉 로그인 열기', false]]); assert.equal(await steps(), 'done done done now'); assert.match(await page.run(() => document.querySelector('.mini-step.is-now').title), /탈잉 로그인 대기/); assert.deepEqual(await lowContrast(), []);
     await press('탈잉 로그인 열기', '.app-foot'); await seen('.modal--login iframe'); await until('로그인 화면', () => page.run(() => /모의 플랫폼 로그인/.test(document.querySelector('iframe').contentDocument?.body.innerText))); assert.match(await text('dialog'), /비밀번호와 인증번호를 저장하지 않습니다[\s\S]*남음[\s\S]*이미 승인한 내용만/); assert.doesNotMatch(await stored(), /mock-grant|viewer/); assert.deepEqual(await lowContrast(), []);
     await page.run(() => { window.opened = []; window.open = (...a) => { window.opened.push(a); return null; }; }); await press('새 창으로 열기 ↗', 'dialog'); assert.match(await page.run(() => window.opened[0].join(' ')), /\/viewer\/mock-grant _blank noopener/); const before = called('W04'); await press('다시 연결', 'dialog'); await until('W04 확인', async () => called('W04') > before); await until('버튼 풀림', () => page.run(() => document.querySelector('.modal__foot .ui-btn--secondary')?.disabled === false));
     await press('닫기', '.modal__foot'); await until('창 치우기', () => page.run(() => document.querySelectorAll('dialog, iframe').length === 0)); await main(/로그인이 필요합니다/); assert.equal(await focused(), '탈잉 로그인 열기'); await press('탈잉 로그인 열기', '.app-foot'); await seen('iframe'); works().hold = null; await press('지금 상태 확인', 'dialog'); await heading(/결과 확인/); await until('창 치우기', () => page.run(() => document.querySelectorAll('dialog, iframe').length === 0)); assert.equal(called('W03'), 1); clean();
@@ -38,23 +38,23 @@ workSuite('I4 대행 업무: 로그인과 결과', (t, { page, count, text, unti
     works().hold = null; await press('지금 상태 확인', 'dialog'); await heading(/결과 확인/); assert.equal(called('W03'), 1); clean();
   });
   test('여러 곳: 로그인할 곳 하나만 알리고 나머지를 추정하지 않는다. 단계는 뒤로 가지 않는다 (S41)', async () => {
-    await run({ hold: 'login', names: ['탈잉', '숨고'] }); works().loginAt = 2; await main(/탈잉 로그인이 필요합니다[\s\S]*숨고\s*대기 중/); assert.doesNotMatch(await text('.app-main'), /%/); await press('탈잉 로그인 열기', '.app-foot'); await seen('iframe'); works().loginAt = 3; await press('지금 상태 확인', 'dialog'); await main(/숨고 로그인이 필요합니다/); await until('다른 플랫폼의 로그인으로 바뀌면 앞의 창을 닫는다', async () => (await count('dialog')) === 0); assert.equal(await steps(), 'done done now');
-    works().hold = 'running'; await press('지금 상태 확인', '.app-foot'); await main(/승인한 작업을 차례대로 처리하고 있습니다/); assert.equal(await steps(), 'done done now'); assert.equal(await page.run(() => document.querySelectorAll('.steps-mini [aria-current=step]').length), 1); assert.doesNotMatch(await text('#root'), /중단|업무 취소/); clean();
+    await run({ hold: 'login', names: ['탈잉', '숨고'] }); works().loginAt = 2; await main(/탈잉 로그인이 필요합니다[\s\S]*숨고[\s\S]*대기 중/); assert.doesNotMatch(await text('.app-main'), /%/); await press('탈잉 로그인 열기', '.app-foot'); await seen('iframe'); works().loginAt = 3; await press('지금 상태 확인', 'dialog'); await main(/숨고 로그인이 필요합니다/); await until('다른 플랫폼의 로그인으로 바뀌면 앞의 창을 닫는다', async () => (await count('dialog')) === 0); assert.equal(await steps(), 'done done done now');
+    works().hold = 'running'; await press('지금 상태 확인', '.app-foot'); await main(/승인한 작업을 차례대로 처리하고 있습니다/); assert.equal(await steps(), 'done done done now'); assert.equal(await page.run(() => document.querySelectorAll('.steps-mini [aria-current=step]').length), 1); assert.doesNotMatch(await text('#root'), /중단|업무 취소/); clean();
   });
   test('실행 중 ①·②와 뒤로 가기는 읽기 전용이고 로그인 안내가 남는다. 승인은 다시 보내지 않는다 (S39)', async () => {
-    await run({ hold: 'login' }); await main(/로그인이 필요/); await step('업무 확정 승인'); await heading(/승인한 내용/); assert.match(await text('.app-main'), /이미 승인했습니다[\s\S]*탈잉 로그인이 필요합니다[\s\S]*승인함[\s\S]*힙합 기초 1:1 레슨/); assert.equal(await steps(), 'done now running'); assert.equal(await count('.app-main input'), 0); assert.deepEqual(await primary(), [['탈잉 로그인 열기', false]]); assert.deepEqual(await lowContrast(), []);
+    await run({ hold: 'login' }); await main(/로그인이 필요/); await step('업무 확정 승인'); await heading(/승인한 내용/); assert.match(await text('.app-main'), /이미 승인했습니다[\s\S]*탈잉 로그인이 필요합니다[\s\S]*승인함[\s\S]*힙합 기초 1:1 레슨/); assert.equal(await steps(), 'done done now running'); assert.equal(await count('.app-main input'), 0); assert.deepEqual(await primary(), [['탈잉 로그인 열기', false]]); assert.deepEqual(await lowContrast(), []);
     await press('레슨 작성 내용 보기'); await heading(/등록 대상/); assert.equal(await count('.app-main input'), 0); assert.match(await text('.app-main'), /로그인이 필요합니다[\s\S]*탈잉/); await page.run(() => { document.querySelector('.app-main').dataset.before = ''; history.back(); }); await until('뒤로', async () => (await here()).endsWith('#/work') && (await count('.app-main:not([data-before])')) === 1); await main(/이미 승인했습니다/); assert.equal(await count('.app-main input'), 0); await press('플랫폼 로그인으로 돌아가기'); await heading(/필요 시 로그인/); await step('결과 확인'); await heading(/필요 시 로그인/); assert.equal(called('W03'), 1); assert.equal(called('W01'), 1); clean();
   });
   test('실행 중 새로고침하면 같은 업무로 돌아오고, 승인한 내용은 왜 못 보는지 알린다 (S33, S42)', async () => {
-    await run({ hold: 'running' }); await main(/차례대로 처리/); await page.go(`${t.server.origin}/?r#/works/${latestWriteId()}`); await main(/차례대로 처리[\s\S]*탈잉/); assert.equal(await steps(), 'done locked now'); await step('플랫폼 선택 및 로그인'); await heading(/등록 대상 확인/); assert.equal(await count('.app-main input'),0); assert.equal(called('W03'), 1);
+    await run({ hold: 'running' }); await main(/차례대로 처리/); await page.go(`${t.server.origin}/?r#/works/${latestWriteId()}`); await main(/차례대로 처리[\s\S]*탈잉/); assert.equal(await steps(), 'done done locked now'); await step('플랫폼 선택 및 로그인'); await heading(/등록 대상 확인/); assert.equal(await count('.app-main input'),0); assert.equal(called('W03'), 1);
     await page.go(`${t.server.origin}/?s`); await until('진행 중 업무', async () => /진행 중 업무 1/.test(await text('.app-bar'))); await press('진행 중 업무 1', '.app-bar'); await main(/차례대로 처리/); works().hold = null; await press('지금 상태 확인', '.app-foot'); await heading(/결과 확인/); assert.doesNotMatch(await text('.app-bar'), /진행 중 업무/); assert.doesNotMatch(await stored(), /cju\.work/); clean();
   });
   test('다른 단계를 보는 동안 끝나면 화면을 옮기지 않고 결과 보기를 준다 (S42)', async () => {
-    await run({ hold: 'running' }); await main(/차례대로 처리/); await step('업무 확정 승인'); await heading(/승인한 내용/); works().hold = null; await main(/결과가 나왔습니다/); await heading(/승인한 내용/); assert.equal(await steps(), 'done now done'); await press('결과 보기', '.app-foot'); await heading(/결과 확인/); await press('‹ 이전 단계','.app-foot'); await main(/탈잉\s*플랫폼 반영 확인/); assert.equal(await count('.app-main input'), 0); clean();
+    await run({ hold: 'running' }); await main(/차례대로 처리/); await step('업무 확정 승인'); await heading(/승인한 내용/); works().hold = null; await main(/결과가 나왔습니다/); await heading(/승인한 내용/); assert.equal(await steps(), 'done done now done'); await press('결과 보기', '.app-foot'); await heading(/결과 확인/); await press('‹ 이전 단계','.app-foot'); await main(/탈잉[\s\S]*플랫폼 반영 확인/); assert.equal(await count('.app-main input'), 0); clean();
   });
   test('④ 한 곳의 결과: 플랫폼 반영과 올리오 기록을 두 줄로 나누고 등록물을 연다', async () => {
-    await run(); await heading(/결과 확인/); assert.match(await text('.app-main'), /1건 중 1건 등록 완료[\s\S]*등록했습니다[\s\S]*탈잉[\s\S]*등록물 열기 ↗[\s\S]*플랫폼 반영\s*확인됨[\s\S]*올리오 기록\s*저장됨/); assert.equal(await count('.verdict--ok'), 1); assert.deepEqual(await primary(), [['레슨으로 돌아가기', false]]); assert.equal(await steps(), 'done done now'); assert.equal(await retries(), 0); assert.deepEqual(await lowContrast(), []);
-    await press('오류 상세와 요청 번호'); await shows('dialog', new RegExp(`업무 번호\\s*${latestWriteId()}[\\s\\S]*요청 번호\\s*[0-9a-f]{32}`)); await press('닫기', '.modal__foot'); await press('레슨으로 돌아가기'); await seen('.ed-section'); assert.ok((await here()).endsWith(uuid(1))); assert.equal(row(1).applied.length, 2); clean();
+    await run(); await heading(/결과 확인/); assert.match(await text('.app-main'), /1건 중 1건 등록 완료[\s\S]*등록했습니다[\s\S]*탈잉[\s\S]*등록물 열기 ↗[\s\S]*플랫폼 반영\s*확인됨[\s\S]*올리오 기록\s*저장됨/); assert.equal(await count('.verdict--ok'), 1); assert.deepEqual(await primary(), [['레슨으로 돌아가기', false]]); assert.equal(await steps(), 'done done done now'); assert.equal(await retries(), 0); assert.deepEqual(await lowContrast(), []);
+    assert.doesNotMatch(await foot(),/오류 상세와 요청 번호/); await press('레슨으로 돌아가기'); await seen('.ed-section'); assert.ok((await here()).endsWith(uuid(1))); assert.equal(row(1).applied.length, 2); clean();
   });
   test('반영됐거나 반영 여부를 모르면 다시 준비 버튼이 없고 조회만 있다', async () => {
     for (const [name, pattern] of [['unknown', /반영됐는지 확인하지 못했습니다[\s\S]*확인 못함[\s\S]*바꾸지 않음[\s\S]*다시 등록하지 않습니다/], ['unrecorded', /올리오 기록에 남기지 못했습니다[\s\S]*확인됨[\s\S]*저장하지 못함/], ['unsure', /올리오 기록에 남기지 못했습니다/], ['mismatch', /승인한 값과 다릅니다/]]) { await open(); works().outcomes[2] = name; await prepare('탈잉'); await approve('탈잉 1곳에 등록 승인'); await heading(/결과 확인/); await main(pattern); assert.equal(await retries(), 0, name); assert.match(await text('.app-main'), /플랫폼 목록 조회/); assert.equal(await count('.verdict--unknown'), 1); assert.deepEqual(await lowContrast(), []); } clean();
@@ -68,7 +68,7 @@ workSuite('I4 대행 업무: 로그인과 결과', (t, { page, count, text, unti
     works().hold = null; await press('지금 상태 확인', '.app-foot'); await heading(/결과 확인/); await press('‹ 이전 단계','.app-foot');
     const rows = await page.run(() => [...document.querySelectorAll('.work-list tbody tr')].map((row) => row.innerText));
     assert.match(rows[0], /크몽[\s\S]*플랫폼 반영 확인/); assert.match(rows[1], /탈잉[\s\S]*플랫폼 반영 실패/); assert.match(rows[2], /숨고[\s\S]*플랫폼 반영 여부 미확인/);
-    assert.match(await page.run(() => [...document.querySelectorAll('.steps-mini .mini-step')][2].title), /인증 상태는 플랫폼별 결과에서 확인/); clean();
+    assert.match(await page.run(() => [...document.querySelectorAll('.steps-mini .mini-step')][3].title), /인증 상태는 플랫폼별 결과에서 확인/); clean();
   });
   test('등록 결과가 불명이면 폼 지원 플랫폼 목록에서 외부 등록물을 새 편집본으로 가져온다. 등록은 다시 보내지 않는다 (S30)', async () => {
     await open(2); works().outcomes[3] = 'unknown'; await prepare('숨고'); await approve('숨고 1곳에 등록 승인'); await heading(/결과 확인/); await press('플랫폼 목록 조회'); await until('플랫폼', async () => (await here()).endsWith('#/platforms/3')); await main(/방금 조회한 결과입니다/); assert.equal(called('W02'), 2);
@@ -101,8 +101,8 @@ workSuite('I4 대행 업무: 로그인과 결과', (t, { page, count, text, unti
     }
     await page.size(1440, 900); await press('탈잉 로그인 열기', '.app-foot'); await seen('.modal--login iframe'); assert.equal(await count('.modal--login .modal__foot .ui-btn'), 4, '넓은 화면은 그대로다'); assert.match(await text('.login-head'), /직접 로그인해 주세요/); assert.equal(await count('.login-short'), 0);
   });
-  test('모바일: 세 단계가 가로로 넘치지 않고 로그인 창은 화면을 모두 쓴다', async () => {
-    await open(1, { size: [360, 740] }); await fits(); assert.match(await text('.steps-mini'), /1\/3 플랫폼 선택 및 로그인/); await page.click('.targets input[aria-label="탈잉 고르기"]'); works().hold = 'login'; await until('고름', async () => /1곳 준비 검사/.test(await foot())); await press('1곳 준비 검사', '.app-foot'); await heading(/(?:등록 내용|수정 내용|삭제할 등록물) 확인/); await fits(); await tick(CHECK); await press('탈잉 1곳에 등록 승인', '.app-foot'); await main(/로그인이 필요/); await fits();
+  test('모바일: 네 단계가 가로로 넘치지 않고 로그인 창은 화면을 모두 쓴다', async () => {
+    await open(1, { size: [360, 740] }); await fits(); assert.match(await text('.steps-mini'), /2\/4 플랫폼 선택 및 로그인/); await page.click('.targets input[aria-label="탈잉 고르기"]'); works().hold = 'login'; await until('고름', async () => /1곳 준비 검사/.test(await foot())); await press('1곳 준비 검사', '.app-foot'); await heading(/(?:등록 내용|수정 내용|삭제할 등록물) 확인/); await fits(); await tick(CHECK); await press('탈잉 1곳에 등록 승인', '.app-foot'); await main(/로그인이 필요/); await fits();
     await press('탈잉 로그인 열기', '.app-foot'); await seen('iframe'); await fits(); assert.deepEqual(await page.run(() => { const r = document.querySelector('.modal--login').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), [0, 0, 360, 740]); assert.ok(await page.run(() => document.querySelector('iframe').getBoundingClientRect().height) > 380); assert.equal(await count('.fab'), 0); works().hold = null; await press('지금 상태 확인', 'dialog'); await heading(/결과 확인/); await fits(); assert.match(await foot(), /레슨으로 돌아가기/); clean();
   });
 });

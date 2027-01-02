@@ -20,6 +20,6 @@ export function askConsent(next, onConfirm) {
 }
 /** SCR-063 */
 export const askRetire = (onConfirm) => openModal({
-  title: '계정을 탈퇴할까요?', focusCancel: true, actions: [CANCEL, { label: '계정 탈퇴', grade: 'danger', onClick: onConfirm }],
-  body: [el('p', {}, '계정과 레슨이 모두 폐기되며 복구할 수 없습니다.'), el('p', {}, '플랫폼에 올린 등록물은 지워지지 않습니다.')],
+  title: '계정을 영구 탈퇴할까요?', focusCancel: true, actions: [CANCEL, { label: '계정 영구 탈퇴', grade: 'danger', onClick: onConfirm }],
+  body: [el('div', { class: 'retire-warning', role: 'note' }, el('strong', {}, '복구할 수 없는 작업입니다.'), el('p', {}, '계정과 레슨이 모두 폐기되며 복구할 수 없습니다.')), el('p', {}, '플랫폼에 올린 등록물은 지워지지 않습니다.')],
 });

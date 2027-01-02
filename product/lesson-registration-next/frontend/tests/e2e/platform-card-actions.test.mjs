@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {appSuite} from '../support/gallery-suite.mjs';
+import {appSuite,continuePlatformPrecheck} from '../support/gallery-suite.mjs';
 import {SUPPORTED,lesson,short,applied,observed,sampleLessons,sampleListings,urlAt,uuid,FULL} from '../support/sample-lessons.mjs';
 import {KMONG_PRICE_FIELD} from '../../src/core/work-targets.js';
 appSuite('플랫폼 카드 단일 작업 및 내부 조회', (t,{page,start,seen,until,count,text,called,at})=>{
  const sent=id=>t.server.calls.filter(c=>c.id===id).map(c=>JSON.parse(c.body));
- const click=(label,selector='.app-main')=>page.run((label,selector)=>{const b=[...document.querySelectorAll(selector+' button')].find(b=>b.checkVisibility()&&!b.disabled&&b.textContent.trim()===label);if(!b)throw Error(label);b.click();},label,selector);
+ const click= async (label,selector='.app-main')=> {await page.run((label,selector)=>{const b=[...document.querySelectorAll(selector+' button')].find(b=>b.checkVisibility()&&!b.disabled&&b.textContent.trim()===label);if(!b)throw Error(label);b.click();},label,selector);if(label==="플랫폼 선택")await continuePlatformPrecheck(page);};
  const main=re=>until(String(re),async()=>re.test(await text('.app-main')));
  async function open(lessons=sampleLessons(),listings=sampleListings()){
    for(const p of t.server.state.platforms)p.operations={...SUPPORTED};

@@ -13,7 +13,28 @@ export const blankPublicLink = () => ({ kind:'', url:'' });
 
 export const isFilled = (v) => typeof v === 'string' && /\S/.test(v);
 export const blankPlace = (showLocation = true, showTimes = true) => ({ showLocation, showTimes, mode: '', venue: '', region: '', address: '', visibility: '', negotiable: undefined, online: '', times: [], adding: null });
-export const blankPackage = () => ({ title: '', description: '', count: '', undecided: false, amount: '', unit: '', minutes: '', min: '', max: '', noMax: false, audience: '', purposes: [], levels: [], classroomIncluded: undefined, materialsIncluded: undefined, workDays: '', revisionCount: '', preparations: [], adding: '', tax: undefined, scope: '', note: '', items: [], stages: [], classes: [], places: [blankPlace(true,false), blankPlace(false,true)] });
+export const blankPackage = () => ({ title: '', description: '', count: '', undecided: false, amount: '', unit: '', minutes: '', min: '', max: '', noMax: false, audience: '', purposes: [], levels: [], classroomIncluded: undefined, materialsIncluded: undefined, workDays: '', revisionCount: '', preparations: [], adding: '', tax: undefined, scope: '', note: '', items: [], stages: [], classes: [], rounds: [], hasStoredRounds:false, legacyCurriculum: false, places: [blankPlace(true,false), blankPlace(false,true)] });
+export const blankRound=()=>({title:'',stages:[]});
+export function roundCount(p) {
+  if(p.undecided||!/^\s*[0-9][0-9,]*\s*$/.test(p.count??''))return null;
+  const n=Number(p.count.replaceAll(',',''));
+  return Number.isSafeInteger(n)&&n>=1&&n<=1000?n:null;
+}
+/** Empty trailing placeholders may disappear; written content or attached media never may. */
+export function syncRounds(p,links=[],packageIndex=0) {
+  if(p.legacyCurriculum||p.items.length||p.stages.length||p.classes.length)return false;
+  const n=roundCount(p);if(n===null)return false;
+  const base=`/lesson/packages/${packageIndex}/curriculum/classes/`;
+  const before=p.rounds.length;
+  while(p.rounds.length<n)p.rounds.push(blankRound());
+  while(p.rounds.length>n){
+    const i=p.rounds.length-1,c=p.rounds[i];
+    const used=isFilled(c.title)||c.stages.some(s=>isFilled(s.title)||isFilled(s.description))||links.some(m=>m.targets.some(t=>t===base+i||t.startsWith(base+i+'/')));
+    if(used)break;
+    p.rounds.pop();
+  }
+  return before!==p.rounds.length;
+}
 export const blankCredential = () => ({ type: '', description: '', start: '', end: '', ongoing: undefined });
 export const blankContact = () => ({ type: 'PHONE', value: '', public: false });
 export const blankFaq = () => ({ question: '', answer: '' });
@@ -25,10 +46,10 @@ const texts = (source, keys) => Object.fromEntries(keys.map((k) => [k, source[k]
 
 export function toForm({ lesson = {}, profile = {} }) {
   const pack = (p) => {
-    const { pricing = {}, participants = {}, curriculum = {}, platform_options: {kmong = {}} = {} } = p; const group = (g) => ({ title: g.title ?? '', items: [...g.item_indices] });
+    const { pricing = {}, participants = {}, curriculum = {}, platform_options: {kmong = {}} = {} } = p; const group = (g) => ({ title: g.title ?? '', items: [...g.item_indices] }); const nested=Array.isArray(curriculum.classes)&&curriculum.classes.length>0&&curriculum.classes.every(c=>Array.isArray(c.stages));
     return { ...blankPackage(), ...texts(p, ['title', 'description']), count: number(pricing.class_count), undecided: pricing.class_count === null, amount: number(pricing.amount), unit: pricing.price_time_unit ?? '', minutes: number(pricing.minutes_per_class),
       tax: pricing.tax_included, scope: pricing.price_group_scope ?? '', note: pricing.note ?? '', min: number(participants.min), max: number(participants.max), noMax: participants.max === null, audience: participants.description ?? '', purposes: [...participants.purposes ?? []], levels: [...participants.levels ?? []], classroomIncluded: pricing.classroom_included, materialsIncluded: pricing.materials_included, workDays: number(kmong.work_days), revisionCount: number(kmong.revision_count), preparations: [...p.preparations ?? []],
-      items: (curriculum.items ?? []).map((i) => texts(i, ['title', 'description'])), stages: (curriculum.stages ?? []).map(group), classes: (curriculum.classes ?? []).map(group),
+      items: (curriculum.items ?? []).map((i) => texts(i, ['title', 'description'])), stages: (curriculum.stages ?? []).map(group), classes: nested?[]:(curriculum.classes ?? []).map(group), rounds:nested?curriculum.classes.map(c=>({title:c.title??'',stages:c.stages.map(i=>texts(i,['title','description']))})):[], legacyCurriculum:!nested&&Object.keys(curriculum).length>0, hasStoredRounds:nested,
       places: (p.schedule?.length ? p.schedule.map(({ location: l = {}, available_times: t = [] }) => ({ ...blankPlace(Object.keys(l).length > 0, t.length > 0), ...texts(l, ['mode', 'region', 'address']), venue: l.venue_type ?? '', visibility: l.address_visibility ?? '', negotiable: l.negotiable, online: l.online_meeting_place ?? '', times: t.map((x) => ({ ...x })) })) : [blankPlace(true,false), blankPlace(false,true)]) };
   };
   return {
@@ -125,6 +146,19 @@ export function readForm(form, links = []) {
     }
     const items = rows(p.items, `${pointer}/curriculum/items`, (x, n) => pack({ title: text(x.title, `${at}.items.${n}.title`), description: text(x.description, `${at}.items.${n}.description`) }));
     const groups = (kind) => rows(p[kind], `${pointer}/curriculum/${kind}`, (g, n) => { const indices = g.items.filter((x) => items.places.has(x)).map((x) => items.places.get(x)); return g.title === '' && indices.length === 0 ? undefined : { ...pack({ title: text(g.title, `${at}.${kind}.${n}.title`) }), item_indices: indices }; }).kept;
+    const rounds=rows(p.rounds??[], `${pointer}/curriculum/classes`, (c,n)=>{
+      const here=`${at}.rounds.${n}`;
+      const stages=rows(c.stages??[],`${pointer}/curriculum/classes/${n}/stages`,(stage,j)=>pack({
+        title:text(stage.title,`${here}.stages.${j}.title`), description:text(stage.description,`${here}.stages.${j}.description`)
+      })).kept;
+      if(!c.title&&!stages.length&&roundCount(p)===null)return undefined;
+      return {...pack({title:text(c.title,here+'.title')}),stages};
+    }).kept;
+    if(!p.legacyCurriculum&&p.rounds.length&&roundCount(p)!==null&&p.rounds.length>roundCount(p))fail(at+'.count','작성된 회차 또는 연결 자료가 남아 있습니다. 내용을 확인한 뒤 초과 회차를 삭제해 주세요.');
+    const legacyCurriculum=pack({items:items.kept,stages:groups('stages'),classes:groups('classes')});
+    if(rounds.length&&legacyCurriculum)fail(at+'.rounds','기존 커리큘럼과 새 회차 구조를 함께 저장할 수 없습니다.');
+    const hasRoundContent=rounds.some(c=>isFilled(c.title)||c.stages.length>0);
+    const curriculum=rounds.length&&(p.hasStoredRounds||hasRoundContent)?{classes:rounds}:legacyCurriculum;
     const schedule = rows(p.places, `${pointer}/schedule`, (l, n) => {
       const here = `${at}.places.${n}`; if (l.adding && (l.adding.start || l.adding.end)) {pending.add(`${here}.times`);fail(`${here}.times`, '적은 시간을 추가하거나 취소해 주세요.');}
       if (l.venue && !l.mode) fail(`${here}.mode`, '수업 방식을 골라 주세요.');
@@ -132,7 +166,7 @@ export function readForm(form, links = []) {
         : { mode: l.mode, venue_type: l.venue, region: text(l.region, `${here}.region`), address: text(l.address, `${here}.address`), address_visibility: l.visibility, negotiable: l.negotiable };
       return pack({ location: pack(place), available_times: l.times.map((t) => ({ ...t })) });
     });
-    return pack({ title: text(p.title, `${at}.title`), description: text(p.description, `${at}.description`), curriculum: pack({ items: items.kept, stages: groups('stages'), classes: groups('classes') }), participants: pack({ description: text(p.audience, `${at}.audience`), min, max, purposes: stringArray(p.purposes, `${at}.purposes`), levels: stringArray(p.levels, `${at}.levels`) }),
+    return pack({ title: text(p.title, `${at}.title`), description: text(p.description, `${at}.description`), curriculum, participants: pack({ description: text(p.audience, `${at}.audience`), min, max, purposes: stringArray(p.purposes, `${at}.purposes`), levels: stringArray(p.levels, `${at}.levels`) }),
       platform_options: pack({kmong:pack({work_days:bounded(p.workDays,`${at}.workDays`,1,90),revision_count:bounded(p.revisionCount,`${at}.revisionCount`,0,15)})}), schedule: schedule.kept, preparations: [...p.preparations], pricing: pack({ minutes_per_class: whole(p.minutes, `${at}.minutes`, 1, '60'), class_count: p.undecided ? null : whole(p.count, `${at}.count`, 1, '4'), amount, tax_included: p.tax, classroom_included: p.classroomIncluded, materials_included: p.materialsIncluded, price_time_unit: p.unit, price_group_scope: p.scope, note: text(p.note, `${at}.note`) }) });
   });
   if (form.lesson.adding !== '') fail('lesson.keywords', '적은 키워드를 추가하거나 지워 주세요.');
@@ -191,6 +225,33 @@ export function moveOffRow(targets, list, index) {
   }
   return { targets: kept, lost };
 }
+/** Translate an unambiguous legacy graph to containment without losing source titles or material links.
+ * More complex shared or multi-item stage groupings stay in the legacy editor until explicitly reorganized.
+ */
+export function migrateLegacyCurriculum(p,links,packageIndex) {
+  const items=p.items??[],stages=p.stages??[],classes=p.classes??[];
+  if(!items.length)return false;
+  const valid=g=>g.items.length>0&&new Set(g.items).size===g.items.length&&g.items.every(i=>Number.isInteger(i)&&i>=0&&i<items.length);
+  if(![...stages,...classes].every(valid)||stages.some(g=>g.items.length!==1))return false;
+  if(items.some((_,i)=>stages.filter(g=>g.items.includes(i)).length>1||classes.filter(g=>g.items.includes(i)).length>1))return false;
+  const ordered=classes.length?[...classes]:[...items.map((_,i)=>({title:'',items:[i]}))];
+  if(classes.length)for(let i=0;i<items.length;i++)if(!classes.some(g=>g.items.includes(i)))ordered.push({title:'',items:[i]});
+  const base=`/lesson/packages/${packageIndex}/curriculum`;
+  const map=new Map();
+  const rounds=ordered.map((g,ci)=>({title:g.title??'',stages:g.items.map((i,si)=>{
+    map.set(`${base}/items/${i}`,`${base}/classes/${ci}/stages/${si}`);
+    const group=stages.find(g=>g.items.includes(i));
+    const names=[group?.title,items[i].title].filter(isFilled);
+    return {title:[...new Set(names)].join(' · '),description:items[i].description??''};
+  })}));
+  if(rounds.some(c=>c.stages.some(s=>!isFilled(s.title)&&!isFilled(s.description))))return false;
+  const related=links.flatMap(m=>m.targets.filter(t=>t===base||t.startsWith(base+'/')));
+  if(related.some(t=>!map.has(t)&&!(t===base&&map.size===1)))return false;
+  if(map.size===1)map.set(base,[...map.values()][0]);
+  for(const material of links)material.targets=material.targets.map(t=>map.get(t)??t);
+  Object.assign(p,{rounds,items:[],stages:[],classes:[],legacyCurriculum:false});
+  return true;
+}
 /** 커리큘럼 항목이 빠지면 단계와 회차가 가리키는 번호도 당긴다. */
 export function removeItem(p, index) {
   p.items.splice(index, 1);
@@ -211,17 +272,20 @@ const ROWS = [
   [/^\/profile(?:\/(activity_name|headline|summary|description))?$/, (m) => `profile.${m[1] === 'headline' ? 'summary' : m[1] ?? 'activity_name'}`],
   [/^\/lesson\/faq(?:\/(\d+)(?:\/(question|answer))?)?$/, (m) => `faq.${m[1] ?? 0}.${m[2] ?? 'question'}`],
   [/^\/profile\/public_links(?:\/(\d+)(?:\/(kind|url))?)?$/, (m) => m[1]===undefined ? 'publicLinks' : `publicLinks.${m[1]}.${m[2] ?? 'url'}`],
-  [/^\/profile\/contacts(?:\/(\d+)(?:\/\w+)?)?$/, (m) => `contacts.${m[1] ?? 0}.value`],
+  [/^\/profile\/contacts(?:\/(\d+)(?:\/(value|public))?)?$/, (m) => `contacts.${m[1] ?? 0}.${m[2]??'value'}`],
   [/^\/profile\/credentials(?:\/(\d+)(?:\/(type|description|start_month|end_month|ongoing))?)?$/, (m) => `credentials.${m[1] ?? 0}.${(m[2] ?? 'type').replace('_month', '')}`],
-  [/^\/lesson\/packages\/(\d+)\/curriculum\/(items|stages|classes)(?:\/(\d+)(?:\/(title|description|item_indices)(?:\/\d+)?)?)?$/, (m) => (m[3] ? `packages.${m[1]}.${m[2]}.${m[3]}.${m[4] === 'description' ? 'description' : 'title'}` : `packages.${m[1]}.items`)],
+  [/^\/lesson\/packages\/(\d+)\/curriculum\/classes\/(\d+)\/stages\/(\d+)(?:\/(title|description))?$/, (m)=>`packages.${m[1]}.rounds.${m[2]}.stages.${m[3]}.${m[4]??'title'}`],
+  [/^\/lesson\/packages\/(\d+)\/curriculum\/(items|stages|classes)(?:\/(\d+)(?:\/(title|description|item_indices)(?:\/\d+)?)?)?$/, (m) => (m[3] ? `packages.${m[1]}.${m[2]}.${m[3]}.${m[4] === 'description' ? 'description' : m[4] === 'item_indices' ? 'items' : 'title'}` : `packages.${m[1]}.items`)],
   [/^\/lesson\/packages\/(\d+)\/schedule\/(\d+)\/available_times(?:\/.*)?$/, (m) => `packages.${m[1]}.places.${m[2]}.times`],
   [/^\/lesson\/packages\/(\d+)\/schedule\/(\d+)(?:\/location(?:\/(\w+))?)?$/, (m) => join(`packages.${m[1]}.places.${m[2]}`, PLACE_FIELDS, m[3])],
   [/^\/lesson\/packages(?:\/(\d+)(?:\/(.+?))?)?$/, (m) => join(`packages.${m[1] ?? 0}`, PACKAGE_FIELDS, m[2]?.replace(/^(preparations|participants\/(?:purposes|levels))\/\d+$/, '$1'))],
 ];
 const join = (at, fields, key = '') => (Object.hasOwn(fields, key) ? `${at}.${fields[key]}` : null);
 /** 준비 검사(W01)의 lesson_path나 자료의 연결 위치를 입력칸 이름으로 바꾼다. 모르는 경로는 null. */
-export function fieldForPointer(pointer) {
+export function fieldForPointer(pointer, content=null) {
   const path = pointer.replace(/^\/(draft|latest|applied\/\d+\/content)(?=\/)/, '').replace(/\[\]/g, '/0');
+  const curriculum=path.match(/^\/lesson\/packages\/(\d+)\/curriculum(?:\/classes(?:\/(\d+)(?:\/(title|stages))?)?)?$/);
+  if(curriculum&&content){const [,p,r,field]=curriculum,c=content.lesson?.packages?.[Number(p)]?.curriculum;const nested=!c||(!c.items?.length&&!c.stages?.length&&(!c.classes?.length||c.classes.every(x=>Array.isArray(x.stages))));if(nested)return `packages.${p}.rounds`+(r===undefined?'':`.${r}.${field??'title'}`);}
   for (const [pattern, name] of ROWS) { const m = pattern.exec(path); if (m) return name(m); }
   return null;
 }
