@@ -216,7 +216,7 @@ export function createEditor({ form, links, api, toast, onChange, onPreview, onU
   }
   function pack(p, i) {
     const at = `packages.${i}`; syncRounds(p,links,i); const f = (key, label, more) => ({ path: `${at}.${key}`, label, of: p, key, ...more });
-    const undecided = fields.check({ path:`${at}.undecided`, label: '미정', of: p, key: 'undecided', onPick: () => {fields.setDisabled(`${at}.count`,p.undecided,p.count,p.undecided?'미정':'');syncRounds(p,links,i);redraw(1,'packages.',at+'.count',{preserveVisited:true});} }); const noMax = fields.check({ path:`${at}.noMax`, label: '제한 없음', of: p, key: 'noMax', onPick: () => fields.setDisabled(`${at}.max`,p.noMax,p.max,p.noMax?'제한 없음':'') });
+    const undecided = fields.check({ path:`${at}.undecided`, label: '미정', of: p, key: 'undecided', onPick: () => {fields.setDisabled(`${at}.count`,p.undecided,p.count,p.undecided?'미정':'');syncRounds(p,links,i);redraw(1,'packages.',at+'.count',{sameControl:true,preserveVisited:true});} }); const noMax = fields.check({ path:`${at}.noMax`, label: '제한 없음', of: p, key: 'noMax', onPick: () => fields.setDisabled(`${at}.max`,p.noMax,p.max,p.noMax?'제한 없음':'') });
     const countField=fields.text(f('count','총 횟수',{tidy:'number',unit:'회',disabled:p.undecided,placeholder:p.undecided?'미정':null,after:undecided}));
     countField.querySelector('input:not([type=checkbox])').addEventListener('change',()=>{if(syncRounds(p,links,i))redraw(1,'packages.',at+'.count',{sameControl:true,preserveVisited:true});else changed();});
     const isNew = JSON.stringify(p) === JSON.stringify(blankPackage());

@@ -677,20 +677,27 @@ def test_existing_conversion_catalog_executor_assignments_match_all_six_referenc
         return schema
 
     def v12_path_exists(path):
-        current = dereference(components["DB_Lesson_Content"])
-        for segment in path.split("."):
+        # Historical fields must remain traversable through the legacy branch
+        # of the current oneOf curriculum contract; do not skip any paths.
+        def walk(schema, segments):
+            schema = dereference(schema)
+            if not segments:
+                return True
+            if "oneOf" in schema:
+                return any(walk(branch, segments) for branch in schema["oneOf"])
+            segment, *remaining = segments
             is_array = segment.endswith("[]")
             key = segment[:-2] if is_array else segment
-            current = dereference(current)
-            if key not in current.get("properties", {}):
+            if key not in schema.get("properties", {}):
                 return False
-            current = current["properties"][key]
+            value = dereference(schema["properties"][key])
             if is_array:
-                current = dereference(current)
-                if current.get("type") != "array":
+                if value.get("type") != "array":
                     return False
-                current = current.get("items", {})
-        return True
+                value = value.get("items", {})
+            return walk(value, remaining)
+
+        return walk(components["DB_Lesson_Content"], path.split("."))
 
     assert all(
         v12_path_exists(path)

@@ -6,7 +6,7 @@ const field=p=>'[data-field="'+p+'"]';
 appSuite('Lesson UI independent lists', (t,{page,start,seen,text,until,type,called})=>{
  const press=(label,where='#root')=>page.run((l,s)=>{const e=[...document.querySelectorAll(s+' button')].find(x=>x.checkVisibility()&&(x.textContent.trim()===l||x.getAttribute('aria-label')===l));if(!e)throw Error(l);e.scrollIntoView({block:'nearest'});e.focus({preventScroll:true});const y=e.getBoundingClientRect().top;e.click();return y},label,where);
  const open=async(size=[1280,800])=>{await start('#/lessons/'+uuid(1),{lessons:[lesson(1,{latest:FULL})],size});await seen('.ed-section');await page.run(()=>document.querySelectorAll('.ed-section').forEach(d=>d.open=true));};
- const current=()=>page.run(()=>{const a=document.activeElement,r=a.getBoundingClientRect();return {field:a.closest('[data-field]')?.dataset.field,pack:a.closest('.ed-pack')?.getAttribute('aria-label'),text:a.textContent?.trim(),aria:a.getAttribute('aria-label'),editorAdd:a.dataset.editorAdd,y:r.top,bottom:r.bottom,scroll:window.scrollY,h:window.innerHeight,header:document.querySelector('.app-bar').getBoundingClientRect().bottom,footer:document.querySelector('.app-foot').getBoundingClientRect().top}});
+ const current=()=>page.run(()=>{const a=document.activeElement,r=a.getBoundingClientRect();return {tag:a.tagName,field:a.closest('[data-field]')?.dataset.field,pack:a.closest('.ed-pack')?.getAttribute('aria-label'),text:a.textContent?.trim(),aria:a.getAttribute('aria-label'),editorAdd:a.dataset.editorAdd,y:r.top,bottom:r.bottom,scroll:window.scrollY,h:window.innerHeight,header:document.querySelector('.app-bar').getBoundingClientRect().bottom,footer:document.querySelector('.app-foot').getBoundingClientRect().top}});
  const visible=c=>assert.ok(c.y>=Math.max(0,c.header)-1&&c.bottom<=Math.min(c.h,c.footer)+1,JSON.stringify(c));
  const clean=()=>{assert.deepEqual(t.server.contractErrors,[]);assert.deepEqual(page.errors,[])};
  test('정상 준비물 입력 두 번째부터도 빨강 오류가 없어야 한다',async()=>{
@@ -34,7 +34,7 @@ appSuite('Lesson UI independent lists', (t,{page,start,seen,text,until,type,call
    await page.run(()=>document.querySelectorAll('.ed-pack > details.ed-more')[1].open=false);
    await press('상품 1 삭제');await seen('dialog');await press('상품 삭제','dialog');
    await until('상품 삭제',async()=>await page.run(()=>document.querySelectorAll('.ed-pack').length===2));
-   const c=await current();assert.equal(c.pack,'상품 1');assert.equal(c.field,undefined);assert.equal(await page.run(()=>document.querySelectorAll('.ed-pack > details.ed-more')[0].open),false);clean();
+   const c=await current();assert.equal(c.pack,'상품 1');assert.equal(c.field,'packages');assert.equal(c.tag,'SUMMARY');assert.equal(await page.run(()=>document.querySelectorAll('.ed-pack > details.ed-more')[0].open),false);clean();
  });
  test('desktop/mobile 상품 추가·첫/중간/끝 삭제마다 인접 헤더 또는 추가 버튼, 화면 안 위치',async()=>{
    for(const size of [[1280,800],[390,760]]){
@@ -45,7 +45,7 @@ appSuite('Lesson UI independent lists', (t,{page,start,seen,text,until,type,call
        await press('상품 '+(at+1)+' 삭제');await seen('dialog');await press('상품 삭제','dialog');
        await until('삭제',async()=>await page.run(()=>document.querySelectorAll('.ed-pack').length===2));
        const c=await current();visible(c);
-       if(at===2)assert.equal(c.editorAdd,'package:add');else {assert.equal(c.pack,'상품 '+(at+1));assert.equal(c.field,undefined);assert.equal(await page.run(i=>document.querySelectorAll('.ed-pack > details.ed-more')[i].open,at),false);}
+       if(at===2)assert.equal(c.editorAdd,'package:add');else {assert.equal(c.pack,'상품 '+(at+1));assert.equal(c.field,'packages');assert.equal(c.tag,'SUMMARY');assert.equal(await page.run(i=>document.querySelectorAll('.ed-pack > details.ed-more')[i].open,at),false);}
        await press('＋ 상품 추가');const created=await current();assert.equal(created.field,'packages.2.title');visible(created);assert.equal(created.pack,'상품 3');
        await type(field('packages.2.title')+' input','새 상품');assert.equal(await page.run(()=>document.querySelector('[data-field="packages.2.title"] input').value),'새 상품');clean();
      }
